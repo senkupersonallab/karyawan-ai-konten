@@ -1,0 +1,68 @@
+name: Buat video
+
+on:
+  schedule:
+    - cron: "0 22 * * *" # setiap hari jam 05:00 WIB
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topik khusus (boleh dikosongkan)"
+        required: false
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q -r requirements.txt
+      - name: Buat video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+          TOPIC: ${{ github.event.inputs.topic }}
+        run: |
+          python -m pipeline.generate
+          echo "VID=$(cat out/latest_id)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ env.VID }}
+          path: |
+            out/${{ env.VID }}/video.mp4
+            out/${{ env.VID }}/meta.json
+          retention-days: 7
+      - name: Simpan riwayat topik
+        run: |
+          git config user.name "karyawan-ai"
+          git config user.email "karyawan-ai@users.noreply.github.com"
+          git add data/history.json
+          git commit -m "Video ${VID}" || exit 0
+          git pull --rebase -q && git push -q
+      - name: Kabari kalau gagal
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ Pembuatan video hari ini gagal. Lihat: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null

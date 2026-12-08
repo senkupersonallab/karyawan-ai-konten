@@ -1,0 +1,357 @@
+"""Make one video: idea -> script -> images -> voice -> subtitles -> mp4 -> Telegram for approval.
+
+Usage: python -m pipeline.generate [--offline] [--topic "..."]
+  --offline  skip Gemini/Cloudflare/edge-tts/Telegram and use placeholder
+             assets (for testing the video assembly only).
+"""
+import argparse
+import asyncio
+import base64
+import datetime as dt
+import json
+import os
+import random
+import re
+import subprocess
+import wave
+from pathlib import Path
+
+from .common import DATA, ROOT, env, gemini_json, load_config, load_json, request_with_retry, save_json, tg
+
+W, H, FPS = 1080, 1920, 30
+OUT = ROOT / "out"
+FONT_NAME = "DejaVu Sans"
+
+
+# ------------------------------------------------------------------ 1. idea + script
+def write_script(cfg, history, topic_hint=None):
+    recent = [h["judul"] for h in history[-120:]]
+    tema = topic_hint or random.choice(cfg["tema"])
+    prompt = f"""Kamu adalah penulis konten video pendek (TikTok/Reels) tentang pengetahuan umum.
+Tema hari ini: {tema}.
+Bahasa: {cfg['bahasa']}.
+
+Buat SATU video tentang satu fakta menarik yang BENAR dan sudah diterima luas secara ilmiah/sejarah.
+Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
+Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_ascii=False)}
+
+Aturan naskah:
+- Total narasi {cfg['durasi_detik']} detik jika dibacakan (sekitar 100-140 kata).
+- Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.
+- Adegan terakhir mengajak penonton follow / komentar.
+- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat.
+- Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
+
+Untuk setiap adegan buat juga prompt gambar dalam BAHASA INGGRIS yang menggambarkan adegan itu secara visual
+(subjek di tengah, komposisi vertikal, tanpa tulisan apa pun di gambar).
+
+Balas HANYA JSON dengan format:
+{{
+  "judul": "judul singkat",
+  "caption": "caption untuk media sosial, 1-3 kalimat, boleh pakai emoji",
+  "hashtag": ["#...", "#..."],
+  "catatan_fakta": "ringkasan fakta utama + sumber umum yang bisa dicek (misal: NASA, National Geographic)",
+  "adegan": [{{"narasi": "...", "prompt_gambar": "..."}}]
+}}"""
+    data = gemini_json(prompt)
+    if not data.get("adegan"):
+        raise RuntimeError(f"Naskah kosong dari Gemini: {data}")
+    data["tema"] = tema
+    return data
+
+
+# ------------------------------------------------------------------ 2. images
+def make_image(prompt, style, path):
+    account = env("CLOUDFLARE_ACCOUNT_ID")
+    url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+    r = request_with_retry(
+        "POST",
+        url,
+        headers={"Authorization": f"Bearer {env('CLOUDFLARE_API_TOKEN')}"},
+        json={"prompt": f"{prompt}. {style}", "steps": 6},
+    )
+    if r.status_code != 200:
+        raise RuntimeError(f"Cloudflare AI error {r.status_code}: {r.text[:500]}")
+    path.write_bytes(base64.b64decode(r.json()["result"]["image"]))
+
+
+# ------------------------------------------------------------------ 3. voice
+async def _edge_tts(text, voice, rate, mp3_path):
+    import edge_tts
+
+    comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+    words = []
+    with open(mp3_path, "wb") as f:
+        async for chunk in comm.stream():
+            if chunk["type"] == "audio":
+                f.write(chunk["data"])
+            elif chunk["type"] == "WordBoundary":
+                start = chunk["offset"] / 1e7
+                words.append((start, start + chunk["duration"] / 1e7, chunk["text"]))
+    return words
+
+
+def gemini_tts(text, wav_path):
+    """Backup voice if edge-tts stops working (Gemini TTS, free tier)."""
+    model = os.environ.get("GEMINI_TTS_MODEL") or "gemini-2.5-flash-preview-tts"
+    r = request_with_retry(
+        "POST",
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        headers={"x-goog-api-key": env("GEMINI_API_KEY")},
+        json={
+            "contents": [{"parts": [{"text": f"Bacakan dengan semangat dan jelas: {text}"}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Puck"}}},
+            },
+        },
+    )
+    if r.status_code != 200:
+        raise RuntimeError(f"Gemini TTS error {r.status_code}: {r.text[:500]}")
+    pcm = base64.b64decode(r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+    with wave.open(str(wav_path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(24000)
+        w.writeframes(pcm)
+
+
+def make_voice(text, cfg, base_path):
+    """Returns (audio_path, word_timings or None)."""
+    mp3 = base_path.with_suffix(".mp3")
+    try:
+        words = asyncio.run(_edge_tts(text, cfg["suara"], cfg["kecepatan_suara"], mp3))
+        if mp3.stat().st_size > 1000:
+            return mp3, words
+    except Exception as e:  # noqa: BLE001
+        print(f"edge-tts gagal ({e}); pakai suara cadangan Gemini.")
+    wav = base_path.with_suffix(".wav")
+    gemini_tts(text, wav)
+    return wav, None
+
+
+def duration(path):
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    return float(out.strip())
+
+
+# ------------------------------------------------------------------ 4. subtitles
+def chunk_words(words, text, dur, max_words=3):
+    """Group words into short caption chunks: [(start, end, text)]."""
+    if not words:  # no timings: spread the text evenly over the clip
+        tokens = text.split()
+        words, step = [], dur / max(len(tokens), 1)
+        for i, t in enumerate(tokens):
+            words.append((i * step, (i + 1) * step, t))
+    chunks, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= max_words or re.search(r"[.,!?;:]$", w[2]):
+            chunks.append(cur)
+            cur = []
+    if cur:
+        chunks.append(cur)
+    out = []
+    for i, c in enumerate(chunks):
+        end = chunks[i + 1][0][0] if i + 1 < len(chunks) else max(c[-1][1], dur - 0.05)
+        out.append((c[0][0], end, " ".join(x[2] for x in c)))
+    return out
+
+
+def ass_time(t):
+    t = max(t, 0)
+    h, rem = divmod(t, 3600)
+    m, s = divmod(rem, 60)
+    return f"{int(h)}:{int(m):02d}:{s:05.2f}"
+
+
+def write_ass(lines, path):
+    head = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Main,{FONT_NAME},86,&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,7,3,2,80,80,620,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    body = []
+    for i, (s, e, text) in enumerate(lines):
+        text = text.upper().replace("{", "(").replace("}", ")")
+        colour = r"{\c&H00F7FF&}" if i % 2 else ""  # alternate white / yellow
+        body.append(f"Dialogue: 0,{ass_time(s)},{ass_time(e)},Main,,0,0,0,,{{\\fad(60,0)}}{colour}{text}")
+    path.write_text(head + "\n".join(body) + "\n", encoding="utf-8")
+
+
+# ------------------------------------------------------------------ 5. video
+def ffmpeg(*args):
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *args], check=True)
+
+
+def render_scene(img, audio, dur, idx, out):
+    frames = int(dur * FPS) + 1
+    # cover 1080x1920, upscale 2x for smooth motion, then slow zoom in/out
+    if idx % 2 == 0:
+        z = f"min(1+0.12*on/{frames},1.12)"
+    else:
+        z = f"max(1.12-0.12*on/{frames},1)"
+    vf = (
+        f"scale={W*2}:{H*2}:force_original_aspect_ratio=increase,crop={W*2}:{H*2},"
+        f"zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={W}x{H}:fps={FPS},"
+        "format=yuv420p"
+    )
+    ffmpeg(
+        "-loop", "1", "-framerate", str(FPS), "-i", str(img), "-i", str(audio),
+        "-filter_complex", f"[0:v]{vf}[v];[1:a]apad,aresample=48000[a]",
+        "-map", "[v]", "-map", "[a]", "-t", f"{dur:.3f}",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-r", str(FPS),
+        "-c:a", "aac", "-b:a", "160k", "-ac", "2", str(out),
+    )
+
+
+def assemble(scene_files, ass_path, music, music_vol, out):
+    lst = out.parent / "scenes.txt"
+    lst.write_text("".join(f"file '{p.name}'\n" for p in scene_files))
+    joined = out.parent / "joined.mp4"
+    ffmpeg("-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined))
+    sub = f"subtitles={ass_path.name}:fontsdir=/usr/share/fonts"
+    args = ["-i", joined.name]
+    if music and music.exists():
+        args += ["-stream_loop", "-1", "-i", str(music)]
+        fc = f"[0:v]{sub}[v];[1:a]volume={music_vol}[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]"
+        maps = ["-map", "[v]", "-map", "[a]"]
+    else:
+        fc = f"[0:v]{sub}[v]"
+        maps = ["-map", "[v]", "-map", "0:a"]
+    cwd = os.getcwd()
+    os.chdir(out.parent)  # subtitles filter is happiest with a relative path
+    try:
+        ffmpeg(
+            *args, "-filter_complex", fc, *maps,
+            "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-g", str(FPS * 2),
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
+            "-movflags", "+faststart", out.name,
+        )
+    finally:
+        os.chdir(cwd)
+
+
+# ------------------------------------------------------------------ offline placeholders
+def fake_script(cfg):
+    lines = [
+        "Tahukah kamu, gurita punya tiga jantung?",
+        "Dua jantung memompa darah ke insang, tempat gurita bernapas.",
+        "Satu jantung lagi memompa darah ke seluruh tubuhnya.",
+        "Uniknya, darah gurita berwarna biru, bukan merah.",
+        "Warna biru itu berasal dari protein bernama hemosianin yang mengandung tembaga.",
+        "Saat gurita berenang, jantung utamanya malah berhenti berdetak.",
+        "Follow untuk fakta unik lainnya, dan tulis di komentar hewan favoritmu!",
+    ]
+    return {
+        "judul": "Gurita punya tiga jantung", "tema": "fakta unik hewan",
+        "caption": "Gurita ternyata punya 3 jantung dan darah biru! 🐙", "hashtag": ["#gurita"],
+        "catatan_fakta": "Contoh offline.",
+        "adegan": [{"narasi": t, "prompt_gambar": "octopus"} for t in lines],
+    }
+
+
+def fake_image(i, path):
+    colours = ["0x1e3a8a", "0x7c3aed", "0x0f766e", "0xb45309", "0xbe123c", "0x15803d", "0x334155"]
+    ffmpeg("-f", "lavfi", "-i", f"color=c={colours[i % 7]}:s=1024x1024,drawgrid=w=128:h=128:t=3:c=white@0.3",
+           "-frames:v", "1", str(path))
+
+
+def fake_voice(text, base):
+    wav = base.with_suffix(".wav")
+    secs = max(len(text.split()) * 0.38, 1.5)
+    ffmpeg("-f", "lavfi", "-i", f"sine=frequency=330:duration={secs}", "-af", "volume=0.2", str(wav))
+    return wav, None
+
+
+# ------------------------------------------------------------------ main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--topic", default=os.environ.get("TOPIC") or None)
+    a = ap.parse_args()
+
+    cfg = load_config()
+    history = load_json(DATA / "history.json", [])
+    vid = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y%m%d-%H%M")
+    work = OUT / vid
+    work.mkdir(parents=True, exist_ok=True)
+
+    script = fake_script(cfg) if a.offline else write_script(cfg, history, a.topic)
+    print("Judul:", script["judul"])
+
+    scene_files, subs, t = [], [], 0.0
+    for i, sc in enumerate(script["adegan"]):
+        img = work / f"img{i}.jpg"
+        if a.offline:
+            fake_image(i, img)
+            audio, words = fake_voice(sc["narasi"], work / f"voice{i}")
+        else:
+            make_image(sc["prompt_gambar"], cfg["gaya_gambar"], img)
+            audio, words = make_voice(sc["narasi"], cfg, work / f"voice{i}")
+        d = duration(audio) + (0.35 if i < len(script["adegan"]) - 1 else 0.8)
+        for s, e, txt in chunk_words(words, sc["narasi"], d - 0.2):
+            subs.append((t + s, t + e, txt))
+        scene = work / f"scene{i}.mp4"
+        render_scene(img, audio, d, i, scene)
+        scene_files.append(scene)
+        t += duration(scene)
+        print(f"  adegan {i + 1}: {d:.1f}s")
+
+    ass = work / "subs.ass"
+    write_ass(subs, ass)
+    final = work / "video.mp4"
+    assemble(scene_files, ass, ROOT / "assets" / "music.mp3", cfg["volume_musik"], final)
+    total = duration(final)
+    print(f"Video jadi: {final} ({total:.1f} detik)")
+
+    tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))
+    caption = f"{script['caption']}\n\n{' '.join(tags)}"
+    meta = {"id": vid, "judul": script["judul"], "tema": script["tema"], "caption": caption,
+            "catatan_fakta": script.get("catatan_fakta", ""), "naskah": [s["narasi"] for s in script["adegan"]],
+            "durasi": round(total, 1)}
+    save_json(work / "meta.json", meta)
+    (OUT / "latest_id").write_text(vid)
+
+    if a.offline:
+        return
+
+    history.append({"id": vid, "judul": script["judul"], "tema": script["tema"], "status": "menunggu"})
+    save_json(DATA / "history.json", history)
+
+    text = (
+        f"🎬 Video baru siap dicek ({total:.0f} detik)\n\n"
+        f"📌 {script['judul']}\n\n"
+        f"📝 Caption:\n{caption}\n\n"
+        f"🔎 Cek fakta: {meta['catatan_fakta']}"
+    )[:1024]
+    tg(
+        "sendVideo",
+        files={"video": ("video.mp4", final.read_bytes(), "video/mp4")},
+        chat_id=env("TELEGRAM_CHAT_ID"),
+        caption=text,
+        supports_streaming="true",
+        width=W, height=H, duration=int(total),
+        reply_markup={"inline_keyboard": [[
+            {"text": "✅ Posting", "callback_data": f"ok:{vid}"},
+            {"text": "❌ Tolak", "callback_data": f"no:{vid}"},
+        ], [
+            {"text": "🔁 Buat video lain", "callback_data": f"redo:{vid}"},
+        ]]},
+    )
+    print("Terkirim ke Telegram untuk dicek.")
+
+
+if __name__ == "__main__":
+    main()

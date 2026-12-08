@@ -1,0 +1,165 @@
+"""Read Telegram button presses; on approve, post the video to Facebook + Instagram.
+
+Runs every hour from GitHub Actions. TikTok is posted by hand from Telegram.
+"""
+import io
+import json
+import time
+import zipfile
+from pathlib import Path
+
+import requests
+
+from .common import DATA, ROOT, env, load_json, request_with_retry, save_json, tg, tg_say
+
+GRAPH = "https://graph.facebook.com/v24.0"
+RUPLOAD = "https://rupload.facebook.com"
+
+
+# ------------------------------------------------------------------ GitHub artifact
+def gh(method, path, **kw):
+    headers = {"Authorization": f"Bearer {env('GITHUB_TOKEN')}", "Accept": "application/vnd.github+json"}
+    return request_with_retry(method, f"https://api.github.com/repos/{env('GITHUB_REPOSITORY')}{path}",
+                              headers=headers, **kw)
+
+
+def fetch_video(vid, dest: Path):
+    r = gh("GET", f"/actions/artifacts?name=video-{vid}&per_page=5")
+    arts = [a for a in r.json().get("artifacts", []) if not a.get("expired")]
+    if not arts:
+        raise RuntimeError("File video sudah tidak ada (lewat 7 hari). Tekan 🔁 untuk buat video baru.")
+    z = gh("GET", f"/actions/artifacts/{arts[0]['id']}/zip", timeout=600)
+    if z.status_code != 200:
+        raise RuntimeError(f"Gagal mengunduh video: {z.status_code}")
+    dest.mkdir(parents=True, exist_ok=True)
+    zipfile.ZipFile(io.BytesIO(z.content)).extractall(dest)
+    meta = json.loads((dest / "meta.json").read_text(encoding="utf-8"))
+    return dest / "video.mp4", meta
+
+
+def rerun_generate():
+    r = gh("POST", "/actions/workflows/generate.yml/dispatches", json={"ref": "main"})
+    if r.status_code not in (200, 204):
+        raise RuntimeError(f"Gagal memulai video baru: {r.status_code} {r.text[:300]}")
+
+
+# ------------------------------------------------------------------ Meta
+def _check(r, what):
+    if r.status_code != 200:
+        raise RuntimeError(f"{what} gagal: {r.status_code} {r.text[:500]}")
+    return r.json()
+
+
+def _upload_bytes(url, token, data):
+    r = requests.post(url, data=data, timeout=900, headers={
+        "Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(data)),
+        "Content-Type": "application/octet-stream",
+    })
+    return _check(r, "Upload video")
+
+
+def post_facebook(video: Path, caption: str):
+    page, token = env("FB_PAGE_ID"), env("FB_PAGE_TOKEN")
+    start = _check(requests.post(f"{GRAPH}/{page}/video_reels", timeout=120,
+                                 data={"upload_phase": "start", "access_token": token}), "Facebook start")
+    vid = start["video_id"]
+    _upload_bytes(f"{RUPLOAD}/video-upload/v24.0/{vid}", token, video.read_bytes())
+    _check(requests.post(f"{GRAPH}/{page}/video_reels", timeout=120, data={
+        "upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED",
+        "description": caption, "access_token": token,
+    }), "Facebook publish")
+    return f"https://www.facebook.com/reel/{vid}"
+
+
+def post_instagram(video: Path, caption: str):
+    ig, token = env("IG_USER_ID"), env("FB_PAGE_TOKEN")
+    c = _check(requests.post(f"{GRAPH}/{ig}/media", timeout=120, data={
+        "media_type": "REELS", "upload_type": "resumable", "caption": caption,
+        "share_to_feed": "true", "access_token": token,
+    }), "Instagram container")
+    cid = c["id"]
+    _upload_bytes(f"{RUPLOAD}/ig-api-upload/v24.0/{cid}", token, video.read_bytes())
+    for _ in range(60):  # wait up to ~10 minutes for Instagram to process
+        s = _check(requests.get(f"{GRAPH}/{cid}", timeout=60,
+                                params={"fields": "status_code,status", "access_token": token}), "Instagram status")
+        if s.get("status_code") == "FINISHED":
+            break
+        if s.get("status_code") in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram menolak video: {s}")
+        time.sleep(10)
+    else:
+        raise RuntimeError("Instagram terlalu lama memproses video.")
+    p = _check(requests.post(f"{GRAPH}/{ig}/media_publish", timeout=120,
+                             data={"creation_id": cid, "access_token": token}), "Instagram publish")
+    link = requests.get(f"{GRAPH}/{p['id']}", timeout=60,
+                        params={"fields": "permalink", "access_token": token}).json().get("permalink")
+    return link or "(terposting)"
+
+
+# ------------------------------------------------------------------ main
+def set_status(history, vid, status):
+    for h in history:
+        if h["id"] == vid:
+            h["status"] = status
+
+
+def main():
+    chat = str(env("TELEGRAM_CHAT_ID"))
+    updates = tg("getUpdates", timeout=0, allowed_updates=["callback_query", "message"])
+    if not updates:
+        print("Tidak ada tombol yang ditekan.")
+        return
+    history = load_json(DATA / "history.json", [])
+    done = {h["id"]: h.get("status") for h in history}
+
+    for u in updates:
+        cq = u.get("callback_query")
+        if not cq or str(cq["message"]["chat"]["id"]) != chat:
+            continue
+        action, _, vid = cq.get("data", "").partition(":")
+        try:
+            tg("answerCallbackQuery", callback_query_id=cq["id"], text="Diproses…")
+        except Exception:  # noqa: BLE001  (old button presses expire; ignore)
+            pass
+        try:  # remove the buttons so they are not pressed twice
+            tg("editMessageReplyMarkup", chat_id=chat, message_id=cq["message"]["message_id"],
+               reply_markup={"inline_keyboard": []})
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            if action == "no":
+                set_status(history, vid, "ditolak")
+                tg_say(f"❌ Video {vid} ditolak, tidak diposting.")
+            elif action == "redo":
+                set_status(history, vid, "ditolak")
+                rerun_generate()
+                tg_say("🔁 Oke, sedang membuat video lain. Tunggu sekitar 5–10 menit.")
+            elif action == "ok":
+                if done.get(vid) == "terposting":
+                    tg_say(f"Video {vid} sudah pernah diposting, tidak diposting ulang.")
+                    continue
+                video, meta = fetch_video(vid, ROOT / "out" / "publish" / vid)
+                hasil = []
+                for name, fn in (("Facebook", post_facebook), ("Instagram", post_instagram)):
+                    try:
+                        hasil.append(f"✅ {name}: {fn(video, meta['caption'])}")
+                    except Exception as e:  # noqa: BLE001
+                        hasil.append(f"⚠️ {name} gagal: {e}")
+                ok = any(h.startswith("✅") for h in hasil)
+                set_status(history, vid, "terposting" if ok else "gagal")
+                done[vid] = "terposting" if ok else "gagal"
+                tg_say(
+                    f"📤 Hasil posting \"{meta['judul']}\":\n" + "\n".join(hasil) +
+                    "\n\n📱 TikTok: simpan video di atas, lalu upload di aplikasi TikTok dengan caption:\n\n"
+                    f"{meta['caption']}\n\n(Nyalakan label \"Konten buatan AI\" di pengaturan postingan TikTok.)"
+                )
+        except Exception as e:  # noqa: BLE001
+            tg_say(f"⚠️ Ada masalah untuk video {vid}: {e}")
+
+    # confirm handled updates so they are not processed again
+    tg("getUpdates", offset=updates[-1]["update_id"] + 1, timeout=0)
+    save_json(DATA / "history.json", history)
+
+
+if __name__ == "__main__":
+    main()

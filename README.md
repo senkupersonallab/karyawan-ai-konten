@@ -1,0 +1,105 @@
+# Karyawan AI Konten (versi gratis)
+
+Setiap hari jam 05:00 WIB, sistem ini otomatis:
+
+1. Mencari ide fakta pengetahuan umum dan menulis naskah (Gemini).
+2. Membuat gambar AI bergaya kartun 3D untuk tiap adegan (Cloudflare Workers AI).
+3. Membuat suara bahasa Indonesia (suara Microsoft Edge) dan subtitle.
+4. Merakit video vertikal 9:16 berdurasi sekitar 40–55 detik (FFmpeg).
+5. Mengirim video ke Telegram Anda dengan tombol **✅ Posting / ❌ Tolak / 🔁 Buat video lain**.
+
+Setelah Anda menekan ✅, paling lambat 1 jam kemudian video otomatis terposting ke
+**Facebook Reels** dan **Instagram Reels**. Untuk **TikTok**, simpan video dari Telegram lalu
+upload sendiri (caption-nya sudah disiapkan bot).
+
+Semua berjalan gratis di GitHub Actions. Laptop tidak perlu menyala.
+
+---
+
+## Langkah setup (sekali saja, sekitar 45–60 menit)
+
+> ⚠️ Jangan pernah kirim token/kunci rahasia di chat. Tempelkan hanya di GitHub Secrets (langkah 6).
+
+### 1. Bot Telegram
+1. Buka Telegram, cari **@BotFather**, kirim `/newbot`, lalu ikuti petunjuknya.
+2. Simpan **token** yang diberikan, contohnya `123456:ABC-xyz`. Ini `TELEGRAM_BOT_TOKEN`.
+3. Buka bot baru Anda, lalu tekan **Start** dan kirim pesan apa saja, misalnya "halo".
+4. Buka di browser: `https://api.telegram.org/bot<TOKEN>/getUpdates` (ganti `<TOKEN>`).
+   Cari `"chat":{"id":123456789` dan simpan angkanya. Ini `TELEGRAM_CHAT_ID`.
+
+### 2. Gemini (penulis naskah)
+1. Buka https://aistudio.google.com/apikey dan login dengan akun Google.
+2. Klik **Create API key** dan simpan kuncinya. Ini `GEMINI_API_KEY`.
+
+### 3. Cloudflare (pembuat gambar)
+1. Daftar gratis di https://dash.cloudflare.com.
+2. Di halaman utama dashboard, salin **Account ID**. Ini `CLOUDFLARE_ACCOUNT_ID`.
+3. Buka **My Profile → API Tokens → Create Token**, pilih template **Workers AI**, lalu klik Create.
+   Simpan tokennya. Ini `CLOUDFLARE_API_TOKEN`.
+
+### 4. Instagram + Facebook
+1. Di aplikasi Instagram buka **Pengaturan → Jenis akun → Beralih ke akun profesional**
+   (pilih Kreator atau Bisnis).
+2. Pastikan Anda punya **Halaman Facebook**, lalu hubungkan Instagram ke Halaman itu
+   (Halaman Facebook → Pengaturan → Akun tertaut → Instagram).
+3. Buka https://developers.facebook.com, login, lalu klik **My Apps → Create App**.
+   Pilih kegunaan yang berhubungan dengan *Halaman* dan *Instagram*, dan beri nama bebas.
+   Aplikasi boleh tetap dalam mode *Development* karena hanya dipakai untuk akun Anda sendiri.
+4. Buka **Graph API Explorer** (https://developers.facebook.com/tools/explorer/):
+   - Pilih aplikasi Anda, lalu pilih **User Token**.
+   - Centang izin `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`,
+     `instagram_basic`, `instagram_content_publish`, dan `business_management`.
+   - Klik **Generate Access Token**, lalu izinkan Halaman dan akun Instagram Anda.
+5. Klik ikon ⓘ di samping token, pilih **Open in Access Token Tool**, lalu klik
+   **Extend Access Token** dan salin token panjangnya.
+6. Kembali ke Explorer, tempel token panjang itu, lalu jalankan `GET me/accounts`.
+   Dari hasilnya, salin:
+   - `id` Halaman Anda sebagai `FB_PAGE_ID`
+   - `access_token` Halaman sebagai `FB_PAGE_TOKEN` (token ini tidak kedaluwarsa)
+7. Jalankan `GET <FB_PAGE_ID>?fields=instagram_business_account`, lalu salin `id`-nya sebagai `IG_USER_ID`.
+
+### 5. GitHub (tempat sistem berjalan)
+1. Daftar gratis di https://github.com.
+2. Buat repository baru yang **Private**, misalnya bernama `karyawan-ai-konten`.
+3. Upload semua file proyek ini, termasuk folder `.github`.
+   (Atau sambungkan GitHub ke Claude supaya Claude yang mengunggahnya.)
+
+### 6. Isi kunci rahasia di GitHub
+Di repository buka **Settings → Secrets and variables → Actions → New repository secret**, lalu tambahkan:
+
+| Nama | Isi |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | dari langkah 1 |
+| `TELEGRAM_CHAT_ID` | dari langkah 1 |
+| `GEMINI_API_KEY` | dari langkah 2 |
+| `CLOUDFLARE_ACCOUNT_ID` | dari langkah 3 |
+| `CLOUDFLARE_API_TOKEN` | dari langkah 3 |
+| `FB_PAGE_ID` | dari langkah 4 |
+| `FB_PAGE_TOKEN` | dari langkah 4 |
+| `IG_USER_ID` | dari langkah 4 |
+
+### 7. Coba jalankan
+Buka tab **Actions → Buat video → Run workflow**. Sekitar 5–10 menit kemudian video masuk ke Telegram.
+Tekan ✅ Posting. Kalau tidak mau menunggu jadwal per jam, buka **Actions → Cek persetujuan & posting → Run workflow**.
+
+---
+
+## Mengubah pengaturan
+Edit `config.json` langsung di GitHub (ikon pensil):
+- `tema`: daftar tema konten yang dipilih acak setiap hari
+- `suara`: `id-ID-ArdiNeural` (pria) atau `id-ID-GadisNeural` (wanita)
+- `gaya_gambar`: gaya visual gambar AI
+- `jumlah_adegan`, `durasi_detik`: panjang video
+
+**Musik latar (opsional):** upload file MP3 bebas royalti (misalnya dari YouTube Audio Library)
+ke `assets/music.mp3`.
+
+**Jam posting:** ubah baris `cron` di `.github/workflows/generate.yml` (dalam UTC; WIB = UTC+7).
+
+## Batas versi gratis
+- Gemini gratis: naskah boleh dipakai Google untuk melatih AI. Untuk konten publik ini aman.
+- Cloudflare gratis: sekitar 200 gambar/hari, jauh lebih dari cukup.
+- GitHub private gratis: 2.000 menit/bulan. Sistem ini memakai sekitar 1.000 menit untuk 1 video/hari.
+- Suara Edge tidak resmi. Kalau suatu hari berhenti, sistem otomatis memakai suara Gemini.
+- Video disimpan 7 hari. Lewat dari itu, tombol ✅ tidak bisa dipakai lagi.
+- Kalau ada yang gagal, bot mengirim pesan ⚠️ ke Telegram.

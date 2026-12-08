@@ -1,0 +1,20 @@
+{
+  "bahasa": "Bahasa Indonesia santai tapi sopan, cocok untuk semua umur",
+  "tema": [
+    "fakta unik hewan",
+    "fakta tubuh manusia",
+    "luar angkasa dan planet",
+    "sejarah dunia yang jarang diketahui",
+    "sains sehari-hari",
+    "geografi dan negara-negara unik",
+    "teknologi dan penemuan",
+    "fakta unik Indonesia"
+  ],
+  "jumlah_adegan": 7,
+  "durasi_detik": "35 sampai 55",
+  "gaya_gambar": "3D animated cartoon style, cute, vibrant colors, soft cinematic lighting, highly detailed, no text, no letters, no watermark",
+  "suara": "id-ID-ArdiNeural",
+  "kecepatan_suara": "+8%",
+  "hashtag_tetap": ["#faktaunik", "#pengetahuanumum", "#tahukahkamu"],
+  "volume_musik": 0.12
+}

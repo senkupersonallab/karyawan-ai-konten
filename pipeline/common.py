@@ -1,0 +1,88 @@
+"""Shared helpers: config, Telegram, Gemini, small JSON store."""
+import json
+import os
+import time
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+
+
+def env(name, default=None, required=True):
+    value = os.environ.get(name, default)
+    if required and not value:
+        raise SystemExit(f"Secret/variabel '{name}' belum diisi di GitHub Settings.")
+    return value
+
+
+def load_config():
+    return json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+
+
+def load_json(path, default):
+    path = Path(path)
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return default
+
+
+def save_json(path, data):
+    Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def request_with_retry(method, url, tries=4, **kwargs):
+    kwargs.setdefault("timeout", 120)
+    last = None
+    for attempt in range(tries):
+        try:
+            r = requests.request(method, url, **kwargs)
+            if r.status_code < 500 and r.status_code != 429:
+                return r
+            last = RuntimeError(f"{r.status_code}: {r.text[:500]}")
+        except requests.RequestException as e:  # network hiccup
+            last = e
+        time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"Gagal memanggil {url.split('?')[0]}: {last}")
+
+
+# ---------------------------------------------------------------- Gemini
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+
+def gemini_json(prompt, temperature=1.0):
+    model = os.environ.get("GEMINI_MODEL") or "gemini-flash-latest"
+    r = request_with_retry(
+        "POST",
+        GEMINI_URL.format(model=model),
+        headers={"x-goog-api-key": env("GEMINI_API_KEY")},
+        json={
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"},
+        },
+    )
+    if r.status_code != 200:
+        raise RuntimeError(f"Gemini error {r.status_code}: {r.text[:800]}")
+    parts = r.json()["candidates"][0]["content"]["parts"]
+    text = "".join(p.get("text", "") for p in parts)
+    return json.loads(text)
+
+
+# ---------------------------------------------------------------- Telegram
+def tg(method, files=None, **params):
+    token = env("TELEGRAM_BOT_TOKEN")
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    if files:
+        data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
+        r = request_with_retry("POST", url, data=data, files=files, timeout=600)
+    else:
+        r = request_with_retry("POST", url, json=params)
+    body = r.json()
+    if not body.get("ok"):
+        raise RuntimeError(f"Telegram {method} gagal: {body}")
+    return body["result"]
+
+
+def tg_say(text):
+    tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=text[:4000])
