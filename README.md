@@ -8,7 +8,7 @@ Setiap hari jam 05:00 WIB, sistem ini otomatis:
 4. Merakit video vertikal 9:16 berdurasi sekitar 40–55 detik (FFmpeg).
 5. Mengirim video ke Telegram Anda dengan tombol **✅ Posting / ❌ Tolak / 🔁 Buat video lain**.
 
-Setelah Anda menekan ✅, paling lambat 1 jam kemudian video otomatis terposting ke
+Setelah Anda menekan ✅, paling lambat 30 menit kemudian (jam 05:00–23:00 WIB) video otomatis terposting ke
 **Facebook Reels** dan **Instagram Reels**. Untuk **TikTok**, simpan video dari Telegram lalu
 upload sendiri (caption-nya sudah disiapkan bot).
 
@@ -99,7 +99,7 @@ ke `assets/music.mp3`.
 ## Batas versi gratis
 - Gemini gratis: naskah boleh dipakai Google untuk melatih AI. Untuk konten publik ini aman.
 - Cloudflare gratis: sekitar 200 gambar/hari, jauh lebih dari cukup.
-- GitHub private gratis: 2.000 menit/bulan. Sistem ini memakai sekitar 1.000 menit untuk 1 video/hari.
+- GitHub private gratis: 2.000 menit/bulan. Sistem ini memakai sekitar 1.300 menit untuk 1 video/hari.
 - Suara Edge tidak resmi. Kalau suatu hari berhenti, sistem otomatis memakai suara Gemini.
 - Video disimpan 7 hari. Lewat dari itu, tombol ✅ tidak bisa dipakai lagi.
 - Kalau ada yang gagal, bot mengirim pesan ⚠️ ke Telegram.
