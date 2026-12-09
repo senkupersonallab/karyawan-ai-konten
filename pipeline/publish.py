@@ -145,6 +145,7 @@ def main():
                         hasil.append(f"✅ {name}: {fn(video, meta['caption'])}")
                     except Exception as e:  # noqa: BLE001
                         hasil.append(f"⚠️ {name} gagal: {e}")
+                print("\n".join(hasil))  # also visible in the GitHub log
                 ok = any(h.startswith("✅") for h in hasil)
                 set_status(history, vid, "terposting" if ok else "gagal")
                 done[vid] = "terposting" if ok else "gagal"
