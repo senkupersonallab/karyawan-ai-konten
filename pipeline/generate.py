@@ -168,7 +168,7 @@ def ass_time(t):
     return f"{int(h)}:{int(m):02d}:{s:05.2f}"
 
 
-def write_ass(lines, path):
+def write_ass(lines, path, title=None, title_secs=2.2):
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -177,12 +177,16 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Title,{FONT_NAME},104,&H0000F7FF,&H0000FFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,9,4,8,70,70,260,1
 Style: Main,{FONT_NAME},86,&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,7,3,2,80,80,620,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     body = []
+    if title:  # big title on the first frames = thumbnail on every platform
+        t = title.upper().replace("{", "(").replace("}", ")")
+        body.append(f"Dialogue: 1,{ass_time(0)},{ass_time(title_secs)},Title,,0,0,0,,{{\\fad(0,250)}}{t}")
     for i, (s, e, text) in enumerate(lines):
         text = text.upper().replace("{", "(").replace("}", ")")
         colour = r"{\c&H00F7FF&}" if i % 2 else ""  # alternate white / yellow
@@ -310,7 +314,7 @@ def main():
         print(f"  adegan {i + 1}: {d:.1f}s")
 
     ass = work / "subs.ass"
-    write_ass(subs, ass)
+    write_ass(subs, ass, title=script["judul"])
     final = work / "video.mp4"
     assemble(scene_files, ass, ROOT / "assets" / "music.mp3", cfg["volume_musik"], final)
     total = duration(final)
