@@ -135,7 +135,21 @@ def set_status(history, vid, status):
             h["status"] = status
 
 
+def youtube_only(vid):
+    """Manual run: upload an already-made video to YouTube only."""
+    video, meta = fetch_video(vid, ROOT / "out" / "publish" / vid)
+    try:
+        msg = f"✅ YouTube: {post_youtube(video, meta['caption'], meta['judul'])}"
+    except Exception as e:  # noqa: BLE001
+        msg = f"⚠️ YouTube gagal: {e}"
+    print(msg)
+    tg_say(f"📤 \"{meta['judul']}\"\n{msg}")
+
+
 def main():
+    import os
+    if os.environ.get("YOUTUBE_ONLY_ID"):
+        return youtube_only(os.environ["YOUTUBE_ONLY_ID"].strip())
     chat = str(env("TELEGRAM_CHAT_ID"))
     updates = tg("getUpdates", timeout=0, allowed_updates=["callback_query", "message"])
     if not updates:

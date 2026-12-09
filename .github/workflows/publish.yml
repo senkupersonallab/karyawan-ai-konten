@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "*/30 22-23,0-15 * * *" # tiap 30 menit, jam 05:00–22:59 WIB
   workflow_dispatch:
+    inputs:
+      youtube_only_id:
+        description: "Kosongkan. (Isi ID video untuk upload ulang ke YouTube saja)"
+        required: false
 
 concurrency:
   group: pipeline
@@ -34,6 +38,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YOUTUBE_ONLY_ID: ${{ github.event.inputs.youtube_only_id }}
         run: python -m pipeline.publish
       - name: Simpan status
         run: |
