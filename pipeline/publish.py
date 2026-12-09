@@ -108,6 +108,8 @@ def main():
     updates = tg("getUpdates", timeout=0, allowed_updates=["callback_query", "message"])
     if not updates:
         print("Tidak ada tombol yang ditekan.")
+        info = tg("getWebhookInfo")
+        print("webhook:", {k: v for k, v in info.items() if k != "url"}, "url_set:", bool(info.get("url")))
         return
     history = load_json(DATA / "history.json", [])
     done = {h["id"]: h.get("status") for h in history}
