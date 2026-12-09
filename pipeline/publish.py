@@ -135,6 +135,28 @@ def set_status(history, vid, status):
             h["status"] = status
 
 
+def post_all(vid, history):
+    video, meta = fetch_video(vid, ROOT / "out" / "publish" / vid)
+    hasil = []
+    targets = [("Facebook", post_facebook), ("Instagram", post_instagram)]
+    if youtube_enabled():
+        targets.append(("YouTube", lambda v, c: post_youtube(v, c, meta["judul"])))
+    for name, fn in targets:
+        try:
+            hasil.append(f"✅ {name}: {fn(video, meta['caption'])}")
+        except Exception as e:  # noqa: BLE001
+            hasil.append(f"⚠️ {name} gagal: {e}")
+    print("\n".join(hasil))  # also visible in the GitHub log
+    ok = any(h.startswith("✅") for h in hasil)
+    set_status(history, vid, "terposting" if ok else "gagal")
+    tg_say(
+        f"📤 Hasil posting \"{meta['judul']}\":\n" + "\n".join(hasil) +
+        "\n\n📱 TikTok: simpan video di atas, lalu upload di aplikasi TikTok dengan caption:\n\n"
+        f"{meta['caption']}\n\n(Nyalakan label \"Konten buatan AI\" di pengaturan postingan TikTok.)"
+    )
+    return ok
+
+
 def youtube_only(vid):
     """Manual run: upload an already-made video to YouTube only."""
     video, meta = fetch_video(vid, ROOT / "out" / "publish" / vid)
@@ -150,6 +172,10 @@ def main():
     import os
     if os.environ.get("YOUTUBE_ONLY_ID"):
         return youtube_only(os.environ["YOUTUBE_ONLY_ID"].strip())
+    if os.environ.get("PUBLISH_ID"):  # manual run: post this video now, no button needed
+        history = load_json(DATA / "history.json", [])
+        post_all(os.environ["PUBLISH_ID"].strip(), history)
+        return save_json(DATA / "history.json", history)
     chat = str(env("TELEGRAM_CHAT_ID"))
     updates = tg("getUpdates", timeout=0, allowed_updates=["callback_query", "message"])
     if not updates:
@@ -189,25 +215,8 @@ def main():
             elif action == "ok":
                 if done.get(vid) in ("terposting", "ditolak"):
                     continue  # repeated button presses: ignore quietly
-                video, meta = fetch_video(vid, ROOT / "out" / "publish" / vid)
-                hasil = []
-                targets = [("Facebook", post_facebook), ("Instagram", post_instagram)]
-                if youtube_enabled():
-                    targets.append(("YouTube", lambda v, c: post_youtube(v, c, meta["judul"])))
-                for name, fn in targets:
-                    try:
-                        hasil.append(f"✅ {name}: {fn(video, meta['caption'])}")
-                    except Exception as e:  # noqa: BLE001
-                        hasil.append(f"⚠️ {name} gagal: {e}")
-                print("\n".join(hasil))  # also visible in the GitHub log
-                ok = any(h.startswith("✅") for h in hasil)
-                set_status(history, vid, "terposting" if ok else "gagal")
+                ok = post_all(vid, history)
                 done[vid] = "terposting" if ok else "gagal"
-                tg_say(
-                    f"📤 Hasil posting \"{meta['judul']}\":\n" + "\n".join(hasil) +
-                    "\n\n📱 TikTok: simpan video di atas, lalu upload di aplikasi TikTok dengan caption:\n\n"
-                    f"{meta['caption']}\n\n(Nyalakan label \"Konten buatan AI\" di pengaturan postingan TikTok.)"
-                )
         except Exception as e:  # noqa: BLE001
             tg_say(f"⚠️ Ada masalah untuk video {vid}: {e}")
 
