@@ -8,6 +8,12 @@ on:
       youtube_only_id:
         description: "Kosongkan. (Isi ID video untuk upload ulang ke YouTube saja)"
         required: false
+      action:
+        description: "Diisi otomatis oleh Cloudflare (ok / no / redo)"
+        required: false
+      video_id:
+        description: "Diisi otomatis oleh Cloudflare"
+        required: false
       publish_id:
         description: "Kosongkan. (Isi ID video untuk langsung diposting tanpa tombol)"
         required: false
@@ -43,6 +49,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           YOUTUBE_ONLY_ID: ${{ github.event.inputs.youtube_only_id }}
           PUBLISH_ID: ${{ github.event.inputs.publish_id }}
+          ACTION: ${{ github.event.inputs.action }}
+          VIDEO_ID: ${{ github.event.inputs.video_id }}
         run: python -m pipeline.publish
       - name: Simpan status
         run: |

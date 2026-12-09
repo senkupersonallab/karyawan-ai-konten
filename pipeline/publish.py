@@ -177,55 +177,64 @@ def youtube_only(vid):
     tg_say(f"📤 \"{meta['judul']}\"\n{msg}")
 
 
+def handle(action, vid, history, done):
+    """One button press: ok / no / redo for video `vid`."""
+    if done.get(vid) in ("terposting", "ditolak"):
+        return  # repeated button presses: ignore quietly
+    if action == "no":
+        set_status(history, vid, "ditolak")
+        done[vid] = "ditolak"
+        tg_say(f"❌ Video {vid} ditolak, tidak diposting.")
+    elif action == "redo":
+        set_status(history, vid, "ditolak")
+        done[vid] = "ditolak"
+        rerun_generate()
+        tg_say("🔁 Oke, sedang membuat video lain. Tunggu sekitar 5–10 menit.")
+    elif action == "ok":
+        ok = post_all(vid, history)
+        done[vid] = "terposting" if ok else "gagal"
+
+
 def main():
     import os
     if os.environ.get("YOUTUBE_ONLY_ID"):
         return youtube_only(os.environ["YOUTUBE_ONLY_ID"].strip())
-    if os.environ.get("PUBLISH_ID"):  # manual run: post this video now, no button needed
-        history = load_json(DATA / "history.json", [])
-        post_all(os.environ["PUBLISH_ID"].strip(), history)
-        return save_json(DATA / "history.json", history)
-    chat = str(env("TELEGRAM_CHAT_ID"))
-    updates = tg("getUpdates", timeout=0, allowed_updates=["callback_query", "message"])
-    if not updates:
-        print("Tidak ada tombol yang ditekan.")
-        info = tg("getWebhookInfo")
-        print("webhook:", {k: v for k, v in info.items() if k != "url"}, "url_set:", bool(info.get("url")))
-        return
     history = load_json(DATA / "history.json", [])
     done = {h["id"]: h.get("status") for h in history}
+    if os.environ.get("PUBLISH_ID"):  # manual run: post this video now, no button needed
+        post_all(os.environ["PUBLISH_ID"].strip(), history)
+        return save_json(DATA / "history.json", history)
+    if os.environ.get("ACTION") and os.environ.get("VIDEO_ID"):  # sent by the Cloudflare worker
+        try:
+            handle(os.environ["ACTION"].strip(), os.environ["VIDEO_ID"].strip(), history, done)
+        except Exception as e:  # noqa: BLE001
+            tg_say(f"⚠️ Ada masalah untuk video {os.environ['VIDEO_ID']}: {e}")
+        return save_json(DATA / "history.json", history)
 
+    # Fallback without the worker: read button presses by polling Telegram.
+    chat = str(env("TELEGRAM_CHAT_ID"))
+    try:
+        updates = tg("getUpdates", timeout=0, allowed_updates=["callback_query"])
+    except RuntimeError as e:
+        print("Polling dilewati (tombol sudah ditangani Cloudflare worker):", e)
+        return
+    if not updates:
+        print("Tidak ada tombol yang ditekan.")
+        return
     for u in updates:
         cq = u.get("callback_query")
         if not cq or str(cq["message"]["chat"]["id"]) != chat:
             continue
         action, _, vid = cq.get("data", "").partition(":")
+        for method, params in (("answerCallbackQuery", {"callback_query_id": cq["id"], "text": "Diproses…"}),
+                               ("editMessageReplyMarkup", {"chat_id": chat, "message_id": cq["message"]["message_id"],
+                                                           "reply_markup": {"inline_keyboard": []}})):
+            try:
+                tg(method, **params)
+            except Exception:  # noqa: BLE001  (old presses expire; ignore)
+                pass
         try:
-            tg("answerCallbackQuery", callback_query_id=cq["id"], text="Diproses…")
-        except Exception:  # noqa: BLE001  (old button presses expire; ignore)
-            pass
-        try:  # remove the buttons so they are not pressed twice
-            tg("editMessageReplyMarkup", chat_id=chat, message_id=cq["message"]["message_id"],
-               reply_markup={"inline_keyboard": []})
-        except Exception:  # noqa: BLE001
-            pass
-        try:
-            if action in ("no", "redo") and done.get(vid) in ("terposting", "ditolak"):
-                continue
-            if action == "no":
-                set_status(history, vid, "ditolak")
-                done[vid] = "ditolak"
-                tg_say(f"❌ Video {vid} ditolak, tidak diposting.")
-            elif action == "redo":
-                set_status(history, vid, "ditolak")
-                done[vid] = "ditolak"
-                rerun_generate()
-                tg_say("🔁 Oke, sedang membuat video lain. Tunggu sekitar 5–10 menit.")
-            elif action == "ok":
-                if done.get(vid) in ("terposting", "ditolak"):
-                    continue  # repeated button presses: ignore quietly
-                ok = post_all(vid, history)
-                done[vid] = "terposting" if ok else "gagal"
+            handle(action, vid, history, done)
         except Exception as e:  # noqa: BLE001
             tg_say(f"⚠️ Ada masalah untuk video {vid}: {e}")
 
