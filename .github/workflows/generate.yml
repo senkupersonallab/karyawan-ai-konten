@@ -49,6 +49,7 @@ jobs:
           path: |
             out/${{ env.VID }}/video.mp4
             out/${{ env.VID }}/meta.json
+            out/${{ env.VID }}/thumb.jpg
           retention-days: 7
       - name: Simpan riwayat topik
         run: |

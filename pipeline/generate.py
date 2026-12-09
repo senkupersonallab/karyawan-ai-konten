@@ -318,6 +318,8 @@ def main():
     final = work / "video.mp4"
     assemble(scene_files, ass, ROOT / "assets" / "music.mp3", cfg["volume_musik"], final)
     total = duration(final)
+    # thumbnail = a frame with the big title on it
+    ffmpeg("-ss", "0.6", "-i", str(final), "-frames:v", "1", "-q:v", "3", str(work / "thumb.jpg"))
     print(f"Video jadi: {final} ({total:.1f} detik)")
 
     tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))

@@ -124,8 +124,17 @@ def post_youtube(video: Path, caption: str, title: str):
                       headers={"Authorization": f"Bearer {tok}", "Content-Type": "video/mp4"})
     body = _check(up, "YouTube upload")
     status = body.get("status", {}).get("privacyStatus")
+    thumb = video.parent / "thumb.jpg"
+    thumb_note = ""
+    if thumb.exists():
+        t = requests.post(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={body['id']}",
+                          data=thumb.read_bytes(), timeout=120,
+                          headers={"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg"})
+        if t.status_code != 200:
+            thumb_note = " (thumbnail gagal: verifikasi channel di youtube.com/verify)"
+            print("thumbnail error:", t.status_code, t.text[:300])
     note = "" if status == "public" else " (masih PRIVATE: ubah ke Publik di YouTube Studio sampai audit API disetujui)"
-    return f"https://youtube.com/shorts/{body['id']}{note}"
+    return f"https://youtube.com/shorts/{body['id']}{note}{thumb_note}"
 
 
 # ------------------------------------------------------------------ main
