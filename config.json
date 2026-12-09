@@ -15,6 +15,11 @@
   "gaya_gambar": "3D animated cartoon style, cute, vibrant colors, soft cinematic lighting, highly detailed, no text, no letters, no watermark",
   "suara": "id-ID-ArdiNeural",
   "kecepatan_suara": "+8%",
-  "hashtag_tetap": ["#faktaunik", "#pengetahuanumum", "#tahukahkamu"],
-  "volume_musik": 0.12
+  "hashtag_tetap": [
+    "#faktaunik",
+    "#pengetahuanumum",
+    "#tahukahkamu"
+  ],
+  "volume_musik": 0.12,
+  "ajakan_follow": "Follow Tau Dikit Aja biar makin tahu banyak hal!"
 }

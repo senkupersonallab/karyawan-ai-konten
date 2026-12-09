@@ -38,7 +38,8 @@ Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_
 Aturan naskah:
 - Total narasi {cfg['durasi_detik']} detik jika dibacakan (sekitar 100-140 kata).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.
-- Adegan terakhir mengajak penonton follow / komentar.
+- Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
+  (boleh didahului satu kalimat penutup singkat).
 - Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat.
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
@@ -57,6 +58,10 @@ Balas HANYA JSON dengan format:
     if not data.get("adegan"):
         raise RuntimeError(f"Naskah kosong dari Gemini: {data}")
     data["tema"] = tema
+    ajakan = cfg.get("ajakan_follow")
+    last = data["adegan"][-1]
+    if ajakan and ajakan.lower().rstrip("!.") not in last["narasi"].lower():
+        last["narasi"] = f"{last['narasi'].rstrip()} {ajakan}"
     return data
 
 
