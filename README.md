@@ -84,6 +84,27 @@ Tekan ✅ Posting. Kalau tidak mau menunggu jadwal per jam, buka **Actions → C
 
 ---
 
+## Tambahan: YouTube Shorts otomatis (gratis, opsional)
+1. Buka https://console.cloud.google.com, lalu buat project baru (misalnya `karyawan-ai`).
+2. Buka **APIs & Services → Library**, cari **YouTube Data API v3**, lalu klik **Enable**.
+3. Buka **OAuth consent screen** dan pilih **External**. Isi nama aplikasi dan email Anda, lalu di bagian
+   *Audience* klik **Publish app** supaya statusnya **In production**. Dengan status ini, token tidak kedaluwarsa tiap 7 hari.
+4. Buka **Credentials → Create Credentials → OAuth client ID**, lalu pilih jenis **Web application**.
+   Di *Authorized redirect URIs* tambahkan `https://developers.google.com/oauthplayground`.
+   Simpan **Client ID** dan **Client secret**.
+5. Buka https://developers.google.com/oauthplayground:
+   - Klik ikon ⚙️ di kanan atas, centang **Use your own OAuth credentials**, lalu isi Client ID dan secret tadi.
+   - Di kolom kiri ketik `https://www.googleapis.com/auth/youtube.upload`, lalu klik **Authorize APIs**.
+     Login dengan akun yang punya channel YouTube. Kalau muncul peringatan "aplikasi belum diverifikasi",
+     klik **Advanced → Go to ... (unsafe)**. Aman, karena ini aplikasi Anda sendiri.
+   - Klik **Exchange authorization code for tokens**, lalu salin **Refresh token**.
+6. Tambahkan 3 secret di GitHub: `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, dan `YT_REFRESH_TOKEN`.
+
+> Catatan: aplikasi API YouTube yang belum diaudit hanya boleh meng-upload video sebagai **Private**.
+> Sampai audit disetujui, ubah videonya ke **Publik** di aplikasi YouTube Studio (sekali klik).
+> Ajukan audit gratis di https://support.google.com/youtube/contact/yt_api_form.
+> Pilih tujuan "upload konten sendiri ke channel sendiri".
+
 ## Mengubah pengaturan
 Edit `config.json` langsung di GitHub (ikon pensil):
 - `tema`: daftar tema konten yang dipilih acak setiap hari

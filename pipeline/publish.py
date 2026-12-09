@@ -96,6 +96,38 @@ def post_instagram(video: Path, caption: str):
     return link or "(terposting)"
 
 
+# ------------------------------------------------------------------ YouTube Shorts
+def youtube_enabled():
+    import os
+    return bool(os.environ.get("YT_REFRESH_TOKEN"))
+
+
+def post_youtube(video: Path, caption: str, title: str):
+    tok = _check(requests.post("https://oauth2.googleapis.com/token", timeout=60, data={
+        "client_id": env("YT_CLIENT_ID"), "client_secret": env("YT_CLIENT_SECRET"),
+        "refresh_token": env("YT_REFRESH_TOKEN"), "grant_type": "refresh_token",
+    }), "YouTube login")["access_token"]
+    title = (title[:90] + " #Shorts").replace("<", "").replace(">", "")
+    meta = {
+        "snippet": {"title": title, "description": caption.replace("<", "").replace(">", ""),
+                    "categoryId": "27", "defaultLanguage": "id", "defaultAudioLanguage": "id"},
+        "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True},
+    }
+    init = requests.post(
+        "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+        json=meta, timeout=60,
+        headers={"Authorization": f"Bearer {tok}", "X-Upload-Content-Type": "video/mp4"},
+    )
+    if init.status_code != 200 or "Location" not in init.headers:
+        raise RuntimeError(f"YouTube mulai upload gagal: {init.status_code} {init.text[:400]}")
+    up = requests.put(init.headers["Location"], data=video.read_bytes(), timeout=900,
+                      headers={"Authorization": f"Bearer {tok}", "Content-Type": "video/mp4"})
+    body = _check(up, "YouTube upload")
+    status = body.get("status", {}).get("privacyStatus")
+    note = "" if status == "public" else " (masih PRIVATE: ubah ke Publik di YouTube Studio sampai audit API disetujui)"
+    return f"https://youtube.com/shorts/{body['id']}{note}"
+
+
 # ------------------------------------------------------------------ main
 def set_status(history, vid, status):
     for h in history:
@@ -142,7 +174,10 @@ def main():
                     continue
                 video, meta = fetch_video(vid, ROOT / "out" / "publish" / vid)
                 hasil = []
-                for name, fn in (("Facebook", post_facebook), ("Instagram", post_instagram)):
+                targets = [("Facebook", post_facebook), ("Instagram", post_instagram)]
+                if youtube_enabled():
+                    targets.append(("YouTube", lambda v, c: post_youtube(v, c, meta["judul"])))
+                for name, fn in targets:
                     try:
                         hasil.append(f"✅ {name}: {fn(video, meta['caption'])}")
                     except Exception as e:  # noqa: BLE001
