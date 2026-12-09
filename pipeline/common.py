@@ -11,7 +11,9 @@ DATA = ROOT / "data"
 
 
 def env(name, default=None, required=True):
-    value = os.environ.get(name, default)
+    value = (os.environ.get(name) or default or "").strip().strip('"').strip("'")
+    if name == "TELEGRAM_BOT_TOKEN" and value.lower().startswith("bot"):
+        value = value[3:]  # people often paste "bot123:ABC"
     if required and not value:
         raise SystemExit(f"Secret/variabel '{name}' belum diisi di GitHub Settings.")
     return value
