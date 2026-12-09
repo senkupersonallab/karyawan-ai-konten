@@ -161,17 +161,20 @@ def main():
         except Exception:  # noqa: BLE001
             pass
         try:
+            if action in ("no", "redo") and done.get(vid) in ("terposting", "ditolak"):
+                continue
             if action == "no":
                 set_status(history, vid, "ditolak")
+                done[vid] = "ditolak"
                 tg_say(f"❌ Video {vid} ditolak, tidak diposting.")
             elif action == "redo":
                 set_status(history, vid, "ditolak")
+                done[vid] = "ditolak"
                 rerun_generate()
                 tg_say("🔁 Oke, sedang membuat video lain. Tunggu sekitar 5–10 menit.")
             elif action == "ok":
-                if done.get(vid) == "terposting":
-                    tg_say(f"Video {vid} sudah pernah diposting, tidak diposting ulang.")
-                    continue
+                if done.get(vid) in ("terposting", "ditolak"):
+                    continue  # repeated button presses: ignore quietly
                 video, meta = fetch_video(vid, ROOT / "out" / "publish" / vid)
                 hasil = []
                 targets = [("Facebook", post_facebook), ("Instagram", post_instagram)]
