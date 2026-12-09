@@ -15,6 +15,9 @@ on:
       publish_id:
         description: "Kosongkan. (Isi ID video untuk langsung diposting tanpa tombol)"
         required: false
+      only_platform:
+        description: "Kosongkan, atau isi facebook / instagram / youtube untuk posting ulang ke satu platform saja"
+        required: false
 
 concurrency:
   group: pipeline
@@ -47,6 +50,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           YOUTUBE_ONLY_ID: ${{ github.event.inputs.youtube_only_id }}
           PUBLISH_ID: ${{ github.event.inputs.publish_id }}
+          ONLY_PLATFORM: ${{ github.event.inputs.only_platform }}
           ACTION: ${{ github.event.inputs.action }}
           VIDEO_ID: ${{ github.event.inputs.video_id }}
         run: python -m pipeline.publish

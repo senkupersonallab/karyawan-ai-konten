@@ -144,12 +144,14 @@ def set_status(history, vid, status):
             h["status"] = status
 
 
-def post_all(vid, history):
+def post_all(vid, history, only=None):
     video, meta = fetch_video(vid, ROOT / "out" / "publish" / vid)
     hasil = []
     targets = [("Facebook", post_facebook), ("Instagram", post_instagram)]
     if youtube_enabled():
         targets.append(("YouTube", lambda v, c: post_youtube(v, c, meta["judul"])))
+    if only:
+        targets = [t for t in targets if t[0].lower() == only.lower()]
     for name, fn in targets:
         try:
             hasil.append(f"✅ {name}: {fn(video, meta['caption'])}")
@@ -202,7 +204,7 @@ def main():
     history = load_json(DATA / "history.json", [])
     done = {h["id"]: h.get("status") for h in history}
     if os.environ.get("PUBLISH_ID"):  # manual run: post this video now, no button needed
-        post_all(os.environ["PUBLISH_ID"].strip(), history)
+        post_all(os.environ["PUBLISH_ID"].strip(), history, os.environ.get("ONLY_PLATFORM", "").strip() or None)
         return save_json(DATA / "history.json", history)
     if os.environ.get("ACTION") and os.environ.get("VIDEO_ID"):  # sent by the Cloudflare worker
         try:
