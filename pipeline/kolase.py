@@ -95,7 +95,8 @@ def pixabay_photo(query, dest, key, used, log=print):
         return len(words & tags)
 
     people = not (words & PEOPLE)  # object queries must not return photos of people (avoids model/fashion shots)
-    hits = [h for h in sorted(hits, key=score, reverse=True) if score(h) > 0  # tag must match, no random photos
+    need = min(len(words), 2)  # every word of a 1-2 word query must be in the tags ("ship funnel" != "cooling tower")
+    hits = [h for h in sorted(hits, key=score, reverse=True) if score(h) >= max(need, 1)
             and not (people and PEOPLE & set(re.split(r"\W+", h.get("tags", "").lower())))]
     for h in hits:
         url = h.get("largeImageURL") or h.get("webformatURL")

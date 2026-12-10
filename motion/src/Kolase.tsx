@@ -16,7 +16,11 @@ const TYPE = "'Special Elite', 'Courier New', monospace";
 const HAND = "'Permanent Marker', 'Caveat', cursive";
 const SANS = "Inter, 'DejaVu Sans', sans-serif";
 const RED = "#D7263D";
-const PAPERS = ["#EFE6D5", "#D9BC93", "#B9CCC0"]; // babak 1, 2, 3: cream, kraft, sage
+// modern palette (brand): gradient per act
+const GRADS: [string, string][] = [["#2EC4B6", "#3A6BFF"], ["#FF6B6B", "#FF9F45"], ["#5B3FD6", "#1F2A5C"]];
+const POP = "'Poppins', 'Inter', sans-serif";
+const YEL = "#FFC93C";
+const NAVY = "#1F2A5C";
 const SPOT_DY = 1150;
 
 type Pic = { src: string; w: number; h: number };
@@ -52,6 +56,8 @@ const Fonts: React.FC = () => (
     @font-face { font-family: 'DM Serif Display'; src: url(${staticFile("fonts/DMSerifDisplay.woff2")}); }
     @font-face { font-family: 'Special Elite'; src: url(${staticFile("fonts/SpecialElite.woff2")}); }
     @font-face { font-family: 'Permanent Marker'; src: url(${staticFile("fonts/PermanentMarker.woff2")}); }
+    @font-face { font-family: Poppins; font-weight: 800; src: url(${staticFile("fonts/Poppins-800.ttf")}); }
+    @font-face { font-family: Poppins; font-weight: 700; src: url(${staticFile("fonts/Poppins-700.ttf")}); }
     @font-face { font-family: Inter; font-weight: 800; src: url(${staticFile("fonts/Inter-800.ttf")}); }
     @font-face { font-family: Inter; font-weight: 700; src: url(${staticFile("fonts/Inter-700.ttf")}); }
   `}</style>
@@ -180,7 +186,7 @@ const Paste: React.FC<{
 const PhotoTape: React.FC<{ left: boolean }> = ({ left }) => (
   <div style={{
     position: "absolute", top: -22, [left ? "left" : "right"]: -26, width: 130, height: 44, zIndex: 2,
-    background: "rgba(240,228,200,.78)", transform: `rotate(${left ? -38 : 38}deg)`, boxShadow: "0 2px 4px rgba(0,0,0,.15)",
+    background: left ? "rgba(255,201,60,.85)" : "rgba(255,107,107,.8)", transform: `rotate(${left ? -38 : 38}deg)`, boxShadow: "0 2px 4px rgba(0,0,0,.15)",
   }} />
 );
 
@@ -192,11 +198,11 @@ const Photo: React.FC<{ pic: Pic; w: number; delay: number }> = ({ pic, w, delay
   const z = 1.04 + Math.min(t, 240) / 240 * 0.14;
   const dx = Math.sin(delay) * 18 * Math.min(t, 240) / 240;
   return (
-    <div style={{ position: "relative", background: "#F7F4EE", padding: 14, paddingBottom: 30, boxShadow: "0 18px 30px rgba(0,0,0,.35), 0 2px 4px rgba(0,0,0,.3)" }}>
-      <div style={{ width: w - 28, height: h, overflow: "hidden" }}>
+    <div style={{ position: "relative", background: "#fff", padding: 14, borderRadius: 14, boxShadow: `22px 22px 0 ${YEL}, 0 24px 40px rgba(0,0,0,.3)` }}>
+      <div style={{ width: w - 28, height: h - 16, overflow: "hidden", borderRadius: 8 }}>
         <Img src={staticFile(pic.src)} style={{
           width: "100%", height: "100%", objectFit: "cover", display: "block",
-          transform: `scale(${z}) translateX(${dx}px)`, filter: "sepia(.12) saturate(1.15) contrast(1.05)",
+          transform: `scale(${z}) translateX(${dx}px)`, filter: "saturate(1.2) contrast(1.06)",
         }} />
       </div>
       <PhotoTape left />
@@ -247,24 +253,24 @@ const Arrow: React.FC<{ delay: number; flip?: boolean }> = ({ delay, flip }) => 
   if (p <= 0) return null;
   return (
     <svg width={170} height={120} style={{ overflow: "visible", transform: flip ? "scaleX(-1)" : undefined }}>
-      <path d="M10 100 C 50 30, 110 20, 150 40" fill="none" stroke={RED} strokeWidth={6} strokeLinecap="round"
+      <path d="M10 100 C 50 30, 110 20, 150 40" fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round"
         strokeDasharray={200} strokeDashoffset={200 * (1 - p)} />
-      {p > 0.9 && <path d="M128 22 L152 40 L126 56" fill="none" stroke={RED} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />}
+      {p > 0.9 && <path d="M128 22 L152 40 L126 56" fill="none" stroke="#fff" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />}
     </svg>
   );
 };
 
 const Tape: React.FC<{ text: string; size?: number }> = ({ text, size = 70 }) => (
   <div style={{
-    display: "inline-block", background: "#151313", color: "#F5F0E6", fontFamily: SERIF, fontSize: size, lineHeight: 1.05,
-    padding: "10px 26px 14px", boxShadow: "0 8px 14px rgba(0,0,0,.35)", whiteSpace: "nowrap",
+    display: "inline-block", background: NAVY, color: "#fff", fontFamily: POP, fontWeight: 800, fontSize: size * 0.85, lineHeight: 1.1,
+    padding: "12px 30px 14px", borderRadius: 16, boxShadow: `8px 8px 0 ${YEL}`, whiteSpace: "nowrap", textTransform: "uppercase",
   }}>{text}</div>
 );
 
 const Label: React.FC<{ text: string }> = ({ text }) => (
   <div style={{
-    display: "inline-block", background: "#FBF8F1", color: "#1d1b19", fontFamily: TYPE, fontSize: 40, padding: "8px 18px",
-    boxShadow: "0 6px 10px rgba(0,0,0,.25)", whiteSpace: "nowrap", letterSpacing: 1,
+    display: "inline-block", background: "#fff", color: NAVY, fontFamily: POP, fontWeight: 700, fontSize: 36, padding: "8px 22px",
+    borderRadius: 40, boxShadow: "0 6px 14px rgba(0,0,0,.2)", whiteSpace: "nowrap", border: `4px solid ${NAVY}`,
   }}>{text}</div>
 );
 
@@ -273,8 +279,8 @@ const Scribble: React.FC<{ text: string; delay: number; size?: number }> = ({ te
   const p = interpolate(f - delay, [0, 14], [0, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <div style={{
-      fontFamily: HAND, color: RED, fontSize: size, whiteSpace: "nowrap", clipPath: `inset(-20% ${100 - p}% -20% 0)`,
-      textShadow: "0 1px 0 rgba(0,0,0,.15)",
+      fontFamily: HAND, color: "#fff", fontSize: size, whiteSpace: "nowrap", clipPath: `inset(-20% ${100 - p}% -20% 0)`,
+      WebkitTextStroke: `3px ${NAVY}`, paintOrder: "stroke fill", textShadow: `4px 4px 0 ${NAVY}`,
     }}>{text}</div>
   );
 };
@@ -286,7 +292,7 @@ const Circle: React.FC<{ w: number; h: number; delay: number }> = ({ w, h, delay
   const L = Math.PI * (w + h) * 1.1;
   return (
     <svg width={w + 80} height={h + 80} style={{ position: "absolute", left: -40, top: -40, overflow: "visible", zIndex: 5 }}>
-      <ellipse cx={(w + 80) / 2} cy={(h + 80) / 2} rx={w / 2 + 22 + Math.sin(f / 7) * 5} ry={h / 2 + 22 + Math.cos(f / 8) * 5} fill="none" stroke={RED} strokeWidth={7}
+      <ellipse cx={(w + 80) / 2} cy={(h + 80) / 2} rx={w / 2 + 22 + Math.sin(f / 7) * 5} ry={h / 2 + 22 + Math.cos(f / 8) * 5} fill="none" stroke={YEL} strokeWidth={9}
         strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - p)} transform={`rotate(-8 ${(w + 80) / 2} ${(h + 80) / 2})`} />
     </svg>
   );
@@ -325,8 +331,8 @@ const PaperMap: React.FC<{ lok: NonNullable<KolaseScene["lokasi"]>; delay: numbe
 
 const NumberCard: React.FC<{ text: string }> = ({ text }) => (
   <div style={{
-    display: "inline-block", background: "#FBF8F1", padding: "18px 30px 22px", fontFamily: SERIF, fontSize: 92, color: "#1d1b19",
-    boxShadow: "0 12px 20px rgba(0,0,0,.3)", whiteSpace: "nowrap",
+    display: "inline-block", background: YEL, padding: "14px 34px 16px", fontFamily: POP, fontWeight: 800, fontSize: 84, color: NAVY,
+    borderRadius: 22, boxShadow: `8px 8px 0 ${NAVY}`, whiteSpace: "nowrap",
   }}>{text}</div>
 );
 
@@ -336,11 +342,11 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const at = (q: number) => from + Math.round(dur * q);
   const rot = (rnd(k + 5) - 0.5) * 8;
   const both = !!(s.foto && s.objek);
-  const fw = both ? 600 : 700;
+  const fw = both ? 660 : 780;
   const fh = s.foto ? Math.min((fw - 28) * (s.foto.h / s.foto.w), 900) + 44 : 0;
   const fx = both ? c.x - 70 : c.x;
   const fy = both ? c.y - 90 : c.y;
-  const ow = both ? 430 : s.foto ? 0 : 640;
+  const ow = both ? 460 : s.foto ? 0 : 700;
   const oh = s.objek ? Math.min(ow * (s.objek.h / s.objek.w), 820) : 0;
   const ox = both ? c.x + 190 : c.x;
   const oy = both ? c.y + fh / 2 - 40 : c.y;
@@ -423,6 +429,103 @@ const Dust: React.FC = () => {
   );
 };
 
+// graph-paper grid drifting slowly
+const Grid: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{
+      opacity: 0.18, backgroundImage: "linear-gradient(rgba(255,255,255,.9) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.9) 2px, transparent 2px)",
+      backgroundSize: "72px 72px", backgroundPosition: `${f * 0.4}px ${f * 0.7}px`,
+    }} />
+  );
+};
+
+// big soft colour blobs moving behind everything
+const Blobs: React.FC = () => {
+  const f = useCurrentFrame();
+  const b = (x: number, y: number, r: number, c: string) => (
+    <div style={{ position: "absolute", left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: "50%", background: c, filter: "blur(60px)", opacity: 0.55 }} />
+  );
+  return (
+    <AbsoluteFill>
+      {b(200 + Math.sin(f / 60) * 120, 300 + Math.cos(f / 70) * 100, 320, "#FFC93C")}
+      {b(900 + Math.cos(f / 55) * 100, 1500 + Math.sin(f / 65) * 140, 380, "#FF6B6B")}
+      {b(800 + Math.sin(f / 80) * 80, 700 + Math.cos(f / 50) * 120, 260, "#ffffff")}
+    </AbsoluteFill>
+  );
+};
+
+// stickers & shapes pasted on the board (move with the camera), each one gently spinning
+const SHAPE_COLS = ["#FFC93C", "#FF6B6B", "#ffffff", "#2EC4B6", "#1F2A5C"];
+const Shapes: React.FC<{ n: number }> = ({ n }) => {
+  const f = useCurrentFrame();
+  return (
+    <>
+      {Array.from({ length: n * 7 }).map((_, i) => {
+        const x = rnd(i + 700) * 1180 - 50;
+        const y = rnd(i + 800) * (n * SPOT_DY + 600) - 300;
+        const c = SHAPE_COLS[i % SHAPE_COLS.length];
+        const sz = 50 + rnd(i + 900) * 110;
+        const kind = i % 6;
+        const spin = (rnd(i + 3) - 0.5) * 2;
+        const style: React.CSSProperties = {
+          position: "absolute", left: x, top: y + Math.sin((f + i * 20) / 40) * 12, width: sz, height: sz,
+          transform: `rotate(${f * spin + i * 30}deg)`, opacity: 0.9,
+        };
+        if (kind === 0) return <div key={i} style={{ ...style, borderRadius: "50%", background: c }} />;
+        if (kind === 1) return <div key={i} style={{ ...style, borderRadius: "50%", border: `${sz / 7}px solid ${c}`, boxSizing: "border-box" }} />;
+        if (kind === 2) return <svg key={i} viewBox="-50 -50 100 100" style={style}><path d="M0-48 L12-12 L48 0 L12 12 L0 48 L-12 12 L-48 0 L-12-12Z" fill={c} /></svg>;
+        if (kind === 3) return <svg key={i} viewBox="0 0 120 40" style={{ ...style, height: sz / 3 }}><path d="M5 20 Q20 0 35 20 T65 20 T95 20 T115 20" fill="none" stroke={c} strokeWidth={9} strokeLinecap="round" /></svg>;
+        if (kind === 4) return <div key={i} style={{ ...style, width: sz * 1.8, height: sz * 0.9, borderRadius: 18, background: c, opacity: 0.35 }} />;
+        return <svg key={i} viewBox="-50 -50 100 100" style={style}><path d="M-10-40h20v30h30v20h-30v30h-20v-30h-30v-20h30z" fill={c} /></svg>;
+      })}
+    </>
+  );
+};
+
+const Sparkles: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {Array.from({ length: 14 }).map((_, k) => {
+        const period = 50 + Math.floor(rnd(k + 3) * 40);
+        const ph = ((f + k * 17) % period) / period;
+        const x = rnd(k + 400 + Math.floor((f + k * 17) / period)) * 1040;
+        const y = rnd(k + 500 + Math.floor((f + k * 17) / period)) * 1800;
+        const sc = Math.sin(ph * Math.PI);
+        return (
+          <svg key={k} viewBox="-50 -50 100 100" width={44} height={44} style={{ position: "absolute", left: x, top: y, transform: `scale(${sc}) rotate(${ph * 90}deg)` }}>
+            <path d="M0-48 L10-10 L48 0 L10 10 L0 48 L-10 10 L-48 0 L-10-10Z" fill={k % 2 ? "#fff" : "#FFC93C"} />
+          </svg>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+// top header: brand pill + title + progress dots (fills the top of the frame)
+const Header: React.FC<{ title: string; i: number; n: number }> = ({ title, i, n }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: f - 4, fps, config: { damping: 14 } });
+  return (
+    <div style={{ position: "absolute", top: 120, left: 0, width: 1080, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, transform: `translateY(${(1 - s) * -200}px)` }}>
+      <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+        <div style={{ background: "#FFC93C", color: "#1F2A5C", fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: 30, padding: "6px 20px", borderRadius: 30, transform: `rotate(${Math.sin(f / 30) * 3}deg)` }}>TAU DIKIT</div>
+        <div style={{ display: "flex", gap: 8 }}>
+          {Array.from({ length: n }).map((_, k) => (
+            <div key={k} style={{ width: k === i ? 40 : 14, height: 14, borderRadius: 7, background: k <= i ? "#fff" : "rgba(255,255,255,.35)" }} />
+          ))}
+        </div>
+      </div>
+      <div style={{
+        maxWidth: 940, textAlign: "center", fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: title.length > 26 ? 52 : 62,
+        lineHeight: 1.1, color: "#fff", textShadow: "4px 4px 0 rgba(31,42,92,.55)",
+      }}>{title}</div>
+    </div>
+  );
+};
+
 /* ---------------- subtitles */
 const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const Subs: React.FC<{ words: Word[]; aksen: string[] }> = ({ words, aksen }) => {
@@ -447,12 +550,12 @@ const Subs: React.FC<{ words: Word[]; aksen: string[] }> = ({ words, aksen }) =>
   return (
     <AbsoluteFill style={{ top: 1500, height: 140, alignItems: "center", justifyContent: "flex-start" }}>
       <div style={{
-        background: "#121010", padding: "12px 26px 16px", maxWidth: 940, textAlign: "center", fontFamily: SANS, fontWeight: 800,
+        background: NAVY, borderRadius: 14, padding: "12px 26px 16px", maxWidth: 940, textAlign: "center", fontFamily: SANS, fontWeight: 800,
         fontSize: 46, lineHeight: 1.2, color: "#F7F2E8", boxShadow: "0 8px 18px rgba(0,0,0,.35)",
         transform: `scale(${0.85 + 0.15 * pop}) rotate(${(1 - pop) * -2}deg)`,
       }}>
         {grp.map((w, i) => (
-          <span key={i} style={{ color: keys.has(norm(w.text)) || /\d/.test(w.text) ? "#FF4B5C" : undefined }}>
+          <span key={i} style={{ color: keys.has(norm(w.text)) || /\d/.test(w.text) ? YEL : undefined }}>
             {w.text}{i < grp.length - 1 ? " " : ""}
           </span>
         ))}
@@ -469,10 +572,10 @@ const Cta: React.FC<{ handle: string; from: number }> = ({ handle, from }) => {
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", top: -160, background: `rgba(0,0,0,${0.35 * s})` }}>
       <div style={{ transform: `rotate(-3deg) scale(${1.3 - 0.3 * s})`, opacity: Math.min(1, s * 3), textAlign: "center" }}>
-        <div style={{ background: "#FBF8F1", padding: "34px 54px 40px", boxShadow: "0 20px 30px rgba(0,0,0,.45)" }}>
-          <div style={{ fontFamily: HAND, color: RED, fontSize: 60 }}>jangan lupa</div>
-          <div style={{ fontFamily: SERIF, fontSize: 110, color: "#151313", lineHeight: 1 }}>Follow</div>
-          <div style={{ fontFamily: TYPE, fontSize: 44, color: "#151313", marginTop: 12 }}>{handle}</div>
+        <div style={{ background: "#fff", padding: "34px 60px 40px", borderRadius: 30, boxShadow: `14px 14px 0 ${YEL}, 0 20px 40px rgba(0,0,0,.35)` }}>
+          <div style={{ fontFamily: HAND, color: "#FF6B6B", fontSize: 56 }}>jangan lupa</div>
+          <div style={{ fontFamily: POP, fontWeight: 800, fontSize: 120, color: NAVY, lineHeight: 1 }}>FOLLOW</div>
+          <div style={{ fontFamily: POP, fontWeight: 700, fontSize: 44, color: "#fff", background: "#FF6B6B", borderRadius: 40, padding: "6px 26px", marginTop: 16 }}>{handle}</div>
         </div>
       </div>
     </AbsoluteFill>
@@ -518,36 +621,35 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   // paper colour follows the act (babak)
   const prevB = p.scenes[Math.max(0, i - 1)].babak ?? 1;
   const curB = s.babak ?? 1;
-  const bg = interpolateColors(move, [0, 1], [PAPERS[(prevB - 1) % 3], PAPERS[(curB - 1) % 3]]);
+  const g0 = interpolateColors(move, [0, 1], [GRADS[(prevB - 1) % 3][0], GRADS[(curB - 1) % 3][0]]);
+  const g1 = interpolateColors(move, [0, 1], [GRADS[(prevB - 1) % 3][1], GRADS[(curB - 1) % 3][1]]);
+  const bg = `linear-gradient(${160 + Math.sin(f / 80) * 12}deg, ${g0}, ${g1})`;
   const dark = false;
   const ctaWord = p.words.findIndex((w) => /^follow/i.test(w.text) && w.start >= p.scenes[last].start);
   const ctaFrom = Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
   return (
     <AbsoluteFill style={{ background: bg, overflow: "hidden" }}>
       <Fonts />
+      <Grid />
+      <Blobs />
+      <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)", maskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)" }}>
       <div style={{
         position: "absolute", left: 0, top: 0, width: 1080, height: n * SPOT_DY + 1400,
-        transform: `translate(540px, 860px) rotate(${tilt}deg) scale(${zoom * zoomBump}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
+        transform: `translate(540px, 930px) rotate(${tilt}deg) scale(${zoom * zoomBump}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
         filter: speed > 0.05 ? `blur(${speed * 5}px)` : undefined,
       }}>
-        <Decor n={n} />
-        <Clippings n={n} dark={dark} />
+        <Shapes n={n} />
         {p.scenes.map((sc, k) => (Math.abs(k - i) <= 1 ? (
           <Group key={k} s={sc} k={k} from={Math.round(sc.start * fps) + (k === 0 ? 0 : 6)}
             dur={Math.round((sc.end - sc.start) * fps)} hits={hitsFor(sc)} numAt={numFor(sc)} />
         ) : null))}
       </div>
-      <Blinds />
-      <Grain />
-      <Dust />
-      <AbsoluteFill style={{
-        mixBlendMode: "screen", opacity: 0.35,
-        background: `radial-gradient(700px 900px at ${200 + Math.sin(f / 70) * 260}px ${300 + Math.cos(f / 90) * 200}px, rgba(255,170,90,.55), rgba(255,170,90,0) 70%)`,
-      }} />
-      <AbsoluteFill style={{ background: "radial-gradient(1000px 1400px at 540px 900px, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%)" }} />
+      </AbsoluteFill>
+      <Sparkles />
+      <Header title={p.title} i={i} n={n} />
       <Subs words={p.words} aksen={s.aksen ?? []} />
       <Cta handle={p.handle} from={ctaFrom} />
-      <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: TYPE, fontSize: 28, color: dark ? "rgba(255,255,255,.55)" : "rgba(0,0,0,.45)" }}>
+      <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: "rgba(255,255,255,.8)" }}>
         {p.handle}
       </div>
       <Audio src={staticFile(p.audio)} />
