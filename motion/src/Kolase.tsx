@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import {
   AbsoluteFill, Audio, Img, interpolate, interpolateColors, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
-import { geoMercator, geoPath } from "d3-geo";
+import { geoGraticule, geoMercator, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import land50 from "world-atlas/land-50m.json";
 import { Word } from "./Video";
@@ -185,7 +185,7 @@ const PaperMap: React.FC<{ lok: NonNullable<KolaseScene["lokasi"]>; delay: numbe
   const W = 400, H = 300;
   const path = useMemo(() => {
     const proj = geoMercator().center([lok.lon, lok.lat]).scale(1400).translate([W / 2, H / 2]);
-    return { d: geoPath(proj)(land) ?? "", pin: proj([lok.lon, lok.lat]) ?? [W / 2, H / 2] };
+    return { d: geoPath(proj)(land) ?? "", g: geoPath(proj)(geoGraticule().step([5, 5])()) ?? "", pin: proj([lok.lon, lok.lat]) ?? [W / 2, H / 2] };
   }, [lok.lat, lok.lon]);
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -194,6 +194,7 @@ const PaperMap: React.FC<{ lok: NonNullable<KolaseScene["lokasi"]>; delay: numbe
     <div style={{ position: "relative", width: W, filter: "drop-shadow(0 12px 14px rgba(0,0,0,.35))" }}>
       <svg width={W} height={H} style={{ display: "block", clipPath: "polygon(2% 4%, 30% 0, 62% 3%, 98% 1%, 100% 40%, 97% 96%, 60% 100%, 25% 97%, 0 100%, 3% 55%)" }}>
         <rect width={W} height={H} fill="#B9CBC9" />
+        <path d={path.g} fill="none" stroke="rgba(70,90,90,.35)" strokeWidth={1} />
         <path d={path.d} fill="#E3D2AE" stroke="#7A6A4C" strokeWidth={1.4} />
         <rect width={W} height={H} fill="rgba(120,90,40,.12)" />
         <g transform={`translate(${path.pin[0]} ${path.pin[1]}) scale(${drop})`}>
@@ -228,6 +229,14 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number }> = ({ s, k, fr
   const ox = both ? c.x + 190 : c.x;
   const oy = both ? c.y + fh / 2 - 40 : c.y;
   const topY = s.foto ? fy - fh / 2 : s.objek ? oy - oh / 2 : c.y - 120;
+  // free slots around the main item so extras never pile up on each other
+  const bottom = c.y + Math.min(Math.max(fh, oh) / 2, 430);
+  const BL = { x: c.x - 250, y: Math.min(bottom - 60, c.y + 300) };
+  const BR = { x: c.x + 230, y: Math.min(bottom - 20, c.y + 360) };
+  const TOP = { x: c.x + 170, y: topY - (s.judul ? 120 : 70) };
+  const free = [both ? null : BR, s.lokasi ? null : BL].filter(Boolean) as { x: number; y: number }[];
+  const angkaAt = s.angka ? (free.shift() ?? { x: c.x - 200, y: topY - 90 }) : null;
+  const scrAt = free.shift() ?? TOP;
   const circleOn = s.lingkari === "objek" && s.objek ? "objek" : s.lingkari ? (s.foto ? "foto" : s.objek ? "objek" : "") : "";
   return (
     <>
@@ -262,18 +271,18 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number }> = ({ s, k, fr
           <div style={{ textAlign: "right" }}><Label text={s.label} /></div>
         </Paste>
       )}
-      {s.angka && (s.foto || s.objek) && (
-        <Paste x={c.x - 170} y={c.y + Math.max(fh, oh) / 2 + 40} w={600} rot={-4} delay={from + 16} z={4}>
-          <NumberCard text={s.angka} />
+      {s.angka && (s.foto || s.objek) && angkaAt && (
+        <Paste x={angkaAt.x} y={angkaAt.y} w={600} rot={-4} delay={from + 16} z={4}>
+          <div style={{ textAlign: "center" }}><NumberCard text={s.angka} /></div>
         </Paste>
       )}
       {s.lokasi && (
-        <Paste x={c.x - 250} y={c.y + Math.min(Math.max(fh, oh) / 2 - 120, 260)} w={400} rot={-5} delay={from + 14} z={4}>
+        <Paste x={BL.x} y={BL.y} w={400} rot={-5} delay={from + 14} z={4}>
           <PaperMap lok={s.lokasi} delay={from + 14} />
         </Paste>
       )}
       {s.coretan && (
-        <div style={{ position: "absolute", left: both ? c.x - 380 : c.x + 40, top: Math.min(c.y + Math.max(fh, oh) / 2 + 10, c.y + 470), transform: "rotate(-7deg)", zIndex: 6 }}>
+        <div style={{ position: "absolute", left: scrAt.x - 160, top: scrAt.y - 40, width: 380, textAlign: "center", transform: "rotate(-7deg)", zIndex: 6 }}>
           <Scribble text={s.coretan} delay={from + 26} />
         </div>
       )}

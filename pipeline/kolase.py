@@ -82,8 +82,14 @@ def pixabay_photo(query, dest, key, used, log=print):
     except Exception as e:  # noqa: BLE001
         log(f"  pixabay foto '{query}' gagal: {e}")
         return None
-    words = {w for w in query.lower().split() if len(w) > 2}
-    hits.sort(key=lambda h: -len(words & set(re.split(r"[ ,]+", h.get("tags", "").lower()))))
+    stem = lambda w: w[:-1] if w.endswith("s") and len(w) > 3 else w  # noqa: E731
+    words = {stem(w) for w in re.split(r"\W+", query.lower()) if len(w) > 2}
+
+    def score(h):
+        tags = {stem(w) for w in re.split(r"\W+", h.get("tags", "").lower()) if w}
+        return len(words & tags)
+
+    hits = [h for h in sorted(hits, key=score, reverse=True) if score(h) > 0]  # tag must match, no random photos
     for h in hits:
         url = h.get("largeImageURL") or h.get("webformatURL")
         if not url or url in used:

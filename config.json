@@ -27,8 +27,10 @@
   "fal_model": "fal-ai/flux-2/klein/4b",
   "maks_gambar_ai": 8,
   "classai_model": "flux-2-klein",
-  "elevenlabs_untuk": [],
-  "suara_elevenlabs": "Raka",
-  "model_elevenlabs": "elevenlabs-flash",
+  "elevenlabs_untuk": [
+    "kolase"
+  ],
+  "suara_elevenlabs": "Reza",
+  "model_elevenlabs": "elevenlabs-v4",
   "maks_gambar_ai_kolase": 2
 }
