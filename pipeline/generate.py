@@ -24,7 +24,7 @@ FONT_NAME = "DejaVu Sans"
 
 
 # ------------------------------------------------------------------ 1. idea + script
-def write_script(cfg, history, topic_hint=None, motion=False, info=False):
+def write_script(cfg, history, topic_hint=None, motion=False, info=False, peta=False):
     recent = [h["judul"] for h in history[-120:]]
     tema = topic_hint or random.choice(cfg["tema"])
     prompt = f"""Kamu adalah penulis konten video pendek (TikTok/Reels) tentang pengetahuan umum.
@@ -54,7 +54,10 @@ Balas HANYA JSON dengan format:
   "catatan_fakta": "ringkasan fakta utama + sumber umum yang bisa dicek (misal: NASA, National Geographic)",
   "adegan": [{{"narasi": "...", "prompt_gambar": "..."}}]
 }}"""
-    if info:
+    if peta:
+        from .peta import PROMPT_PETA
+        prompt += PROMPT_PETA
+    elif info:
         from .motion import PROMPT_INFO
         prompt += PROMPT_INFO
     elif motion:
@@ -298,7 +301,19 @@ def fake_script(cfg):
         {"label_kecil": "UNIKNYA", "judul": "Jantung Berhenti", "aksen": "Berhenti", "tipe": "objek"},
         {"label_kecil": "PENUTUP", "judul": "Follow Yuk", "aksen": "Follow", "tipe": "objek"},
     ]
+    peta_fk = [
+        ("Pulau Ambon", -3.70, 128.15, "jauh", "MALUKU", None),
+        ("Negeri Lima", -3.672, 128.007, "sedang", "DESA", {"nilai": 3000, "satuan": "jiwa", "keterangan": "warga desa"}),
+        ("Gunung Ulakhatu", -3.655, 128.03, "dekat", "JULI 2012", None),
+        ("Danau Way Ela", -3.66, 128.02, "dekat", "DANAU BARU", {"nilai": 186.9, "satuan": "m", "keterangan": "tinggi air danau"}),
+        ("Negeri Lima", -3.672, 128.007, "sedang", "25 JULI 2013", {"nilai": 470, "satuan": "rumah", "keterangan": "rumah hanyut"}),
+        ("Teluk Ambon", -3.68, 128.1, "sedang", "SELAMAT", None),
+        ("Pulau Ambon", -3.70, 128.15, "jauh", "", None),
+    ]
+    for x, (n, la, lo, j, k, an) in zip(info, peta_fk):
+        x.update({"fokus": {"nama": n, "lat": la, "lon": lo}, "jarak": j, "label_kecil": k or x["label_kecil"], "angka": an or x.get("angka")})
     return {
+        "lokasi_utama": {"nama": "Pulau Ambon", "lat": -3.68, "lon": 128.08}, "tanggal": "JULI 2013",
         "aksen_judul": "jantung",
         "judul": "Gurita punya tiga jantung", "tema": "fakta unik hewan",
         "caption": "Gurita ternyata punya 3 jantung dan darah biru! 🐙", "hashtag": ["#gurita"],
@@ -363,8 +378,10 @@ def main():
 
     gaya = (os.environ.get("GAYA_VIDEO") or cfg.get("gaya_video") or "foto").strip().lower()
     info_style = gaya.startswith("info")
-    motion_style = gaya.startswith("motion") or info_style
-    script = fake_script(cfg) if a.offline else write_script(cfg, history, a.topic, motion=motion_style, info=info_style)
+    peta_style = gaya.startswith("peta")
+    motion_style = gaya.startswith("motion") or info_style or peta_style
+    script = fake_script(cfg) if a.offline else write_script(
+        cfg, history, a.topic, motion=motion_style, info=info_style, peta=peta_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
 
     if motion_style:
@@ -377,7 +394,7 @@ def main():
             else:
                 voices.append(make_voice(sc["narasi"], cfg, work / f"voice{i}"))
         final = motion.render(script, voices, cfg, work, duration, offline=a.offline,
-                              template="Info" if info_style else "Video")
+                              template="Peta" if peta_style else "Info" if info_style else "Video")
     else:
         final = make_photo_video(script, cfg, work, a.offline)
     total = duration(final)

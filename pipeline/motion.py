@@ -109,6 +109,25 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
         shutil.rmtree(PUBLIC_WORK)
     PUBLIC_WORK.mkdir(parents=True)
 
+    area = None
+    if template == "Peta":
+        from . import peta
+
+        pts = []
+        for sc in script["adegan"]:
+            fk = sc.get("fokus") or {}
+            try:
+                pts.append((float(fk["lat"]), float(fk["lon"])))
+            except (KeyError, TypeError, ValueError):
+                pass
+        lu = script.get("lokasi_utama") or {}
+        if not pts and lu.get("lat") is not None:
+            pts.append((float(lu["lat"]), float(lu["lon"])))
+        if not pts:
+            raise RuntimeError("Naskah peta tidak punya koordinat.")
+        area = peta.build_area(pts, PUBLIC_WORK)
+        print(f"  peta: zoom {area['zoom']}, {area['size'] / 1000:.1f} km, sumber {area['source']}")
+
     # 1. one voice track with short pauses between scenes; timings for scenes + words
     parts, scenes, words, t = [], [], [], 0.0
     n = len(script["adegan"])
@@ -127,6 +146,8 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
                 "keyword": sc.get("kata_kunci") or "", "emoji": [x for x in emo if x]}
         if template == "Info":
             item.update(_info_fields(sc, script if i == 0 else None))
+        elif template == "Peta":
+            item.update(peta.scene_fields(sc, area))
         scenes.append(item)
         t += d + gap
     lst = work / "voices.txt"
@@ -151,12 +172,17 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
         "duration": round(total, 3),
         "titleSecs": 2.2,
     }
+    if area:
+        props.update({"areaSize": area["size"], "tanggal": str(script.get("tanggal") or "")[:30],
+                      "attribution": peta.ATTRIBUTION if area["source"] == "satelit" else "Ketinggian: AWS Terrain Tiles"})
     props_path = work / "props.json"
     props_path.write_text(json.dumps(props, ensure_ascii=False))
 
     final = work / "video.mp4"
     cmd = ["npx", "remotion", "render", "src/index.ts", template, str(final), f"--props={props_path}",
            "--codec=h264", "--crf=20", "--concurrency=" + os.environ.get("REMOTION_CONCURRENCY", "2")]
+    if template == "Peta":
+        cmd.append("--gl=" + os.environ.get("REMOTION_GL", "angle"))
     chrome = os.environ.get("CHROME_PATH")
     if chrome:
         cmd.append(f"--browser-executable={chrome}")
