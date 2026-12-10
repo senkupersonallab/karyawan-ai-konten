@@ -217,6 +217,15 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
     if chrome:
         cmd.append(f"--browser-executable={chrome}")
     subprocess.run(cmd, cwd=MOTION, check=True)
+    if template == "Kolase":  # designed cover for YouTube thumbnail
+        still = ["npx", "remotion", "still", "src/index.ts", "KolaseThumb", str(work / "thumb.png"), f"--props={props_path}"]
+        if chrome:
+            still.append(f"--browser-executable={chrome}")
+        try:
+            subprocess.run(still, cwd=MOTION, check=True)
+            _ffmpeg("-i", str(work / "thumb.png"), "-q:v", "3", str(work / "thumb.jpg"))
+        except subprocess.CalledProcessError as e:
+            print("thumbnail gagal:", e)
     return add_music(final, script.get("musik"), cfg, work)
 
 

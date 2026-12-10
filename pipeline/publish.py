@@ -75,7 +75,7 @@ def post_instagram(video: Path, caption: str):
     ig, token = env("IG_USER_ID"), env("FB_PAGE_TOKEN")
     c = _check(requests.post(f"{GRAPH}/{ig}/media", timeout=120, data={
         "media_type": "REELS", "upload_type": "resumable", "caption": caption,
-        "share_to_feed": "true", "thumb_offset": "300", "access_token": token,
+        "share_to_feed": "true", "thumb_offset": "100", "access_token": token,
     }), "Instagram container")
     cid = c["id"]
     _upload_bytes(f"{RUPLOAD}/ig-api-upload/v24.0/{cid}", token, video.read_bytes())

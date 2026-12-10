@@ -6,6 +6,7 @@ import { geoGraticule, geoMercator, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import land50 from "world-atlas/land-50m.json";
 import { Word } from "./Video";
+import { Diki } from "./Diki";
 
 // "Kolase / scrapbook" style: textured paper board, archival B&W photos with white borders, cut-out objects
 // with sticker outline, black tape headlines, typewriter labels, red handwritten notes and circles, small paper
@@ -568,6 +569,7 @@ const Cta: React.FC<{ handle: string; from: number }> = ({ handle, from }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f - from, fps, config: { damping: 12 } });
+  const dk = spring({ frame: f - from - 6, fps, config: { damping: 11 } });
   if (f < from) return null;
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", top: -160, background: `rgba(0,0,0,${0.35 * s})` }}>
@@ -578,9 +580,52 @@ const Cta: React.FC<{ handle: string; from: number }> = ({ handle, from }) => {
           <div style={{ fontFamily: POP, fontWeight: 700, fontSize: 44, color: "#fff", background: "#FF6B6B", borderRadius: 40, padding: "6px 26px", marginTop: 16 }}>{handle}</div>
         </div>
       </div>
+      <div style={{ position: "absolute", right: 30, bottom: 330, transform: `translateX(${(1 - dk) * 500}px) rotate(${(1 - dk) * 30}deg)` }}>
+        <Diki pose={f - from < 45 ? "menyapa" : "jempol"} talk={0} height={560} since={f - from < 45 ? from + 6 : from + 45} />
+      </div>
     </AbsoluteFill>
   );
 };
+
+// cover / thumbnail: big title, first photo, Diki. Also flashed in the first frames so IG/FB pick it as cover.
+export const Cover: React.FC<{ p: KolaseProps }> = ({ p }) => {
+  const sc = p.scenes.find((x) => x.foto) ?? p.scenes[0];
+  const pic = sc?.foto ?? sc?.objek ?? null;
+  const words = p.title.split(/\s+/);
+  const key = norm((p.scenes[0]?.aksen?.[0] ?? "").split(/\s+/)[0] ?? "");
+  const hi = Math.max(0, words.findIndex((w) => norm(w) === key));
+  return (
+    <AbsoluteFill style={{ background: `linear-gradient(165deg, ${GRADS[0][0]}, ${GRADS[0][1]})`, overflow: "hidden" }}>
+      <Fonts />
+      <Grid />
+      <Blobs />
+      <AbsoluteFill><div style={{ position: "absolute", inset: 0 }}><Shapes n={2} /></div></AbsoluteFill>
+      {pic && (
+        <div style={{ position: "absolute", left: 120, top: 760, width: 840, transform: "rotate(-4deg)" }}>
+          <div style={{ background: "#fff", padding: 16, borderRadius: 16, boxShadow: `26px 26px 0 ${YEL}, 0 30px 50px rgba(0,0,0,.35)` }}>
+            <Img src={staticFile(pic.src)} style={{ width: 808, height: 620, objectFit: sc?.foto ? "cover" : "contain", display: "block", borderRadius: 10, background: "#fff" }} />
+          </div>
+        </div>
+      )}
+      <div style={{ position: "absolute", top: 150, left: 0, width: 1080, display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
+        <div style={{ background: YEL, color: NAVY, fontFamily: POP, fontWeight: 800, fontSize: 40, padding: "8px 28px", borderRadius: 40, transform: "rotate(-3deg)" }}>TAU DIKIT</div>
+        <div style={{ width: 980, textAlign: "center", fontFamily: POP, fontWeight: 800, fontSize: p.title.length > 30 ? 86 : 104, lineHeight: 1.05, color: "#fff", textShadow: `6px 6px 0 ${NAVY}`, textTransform: "uppercase" }}>
+          {words.map((w, k) => (
+            <span key={k} style={k === hi ? { color: YEL } : undefined}>{w}{k < words.length - 1 ? " " : ""}</span>
+          ))}
+        </div>
+      </div>
+      <div style={{ position: "absolute", right: 10, bottom: 120 }}>
+        <Diki pose="terkejut" talk={0} height={620} since={-30} />
+      </div>
+      <div style={{ position: "absolute", left: 60, bottom: 200, background: NAVY, color: "#fff", fontFamily: POP, fontWeight: 800, fontSize: 46, padding: "12px 30px", borderRadius: 18, transform: "rotate(-4deg)", boxShadow: `8px 8px 0 ${YEL}` }}>
+        TAHUKAH KAMU?
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const KolaseThumb: React.FC<KolaseProps> = (p) => <Cover p={p} />;
 
 export const Kolase: React.FC<KolaseProps> = (p) => {
   const f = useCurrentFrame();
@@ -652,6 +697,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: "rgba(255,255,255,.8)" }}>
         {p.handle}
       </div>
+      {f < 10 && <Cover p={p} />}
       <Audio src={staticFile(p.audio)} />
       {p.music && <Audio src={staticFile(p.music)} volume={p.musicVolume} loop />}
     </AbsoluteFill>

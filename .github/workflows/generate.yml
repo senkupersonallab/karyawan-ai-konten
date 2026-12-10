@@ -69,7 +69,7 @@ jobs:
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
           TOPIC: ${{ github.event.inputs.topic }}
           NASKAH: ${{ github.event.inputs.naskah }}
-          GAYA_VIDEO: ${{ github.event.inputs.gaya || vars.GAYA_VIDEO }}
+          GAYA_VIDEO: ${{ github.event.inputs.gaya }}
           REMOTION_CONCURRENCY: "2"
           REMOTION_GL: swangle
         run: |
