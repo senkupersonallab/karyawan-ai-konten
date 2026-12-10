@@ -33,5 +33,11 @@
   "suara_elevenlabs": "Reza",
   "model_elevenlabs": "elevenlabs-v4-turbo",
   "maks_gambar_ai_kolase": 2,
-  "ilustrasi_tokoh_ai": true
+  "ilustrasi_tokoh_ai": true,
+  "sosmed": {
+    "youtube": {"nama": "YouTube", "emoji": "▶️", "handle": "@taudikit_aja", "link": "https://www.youtube.com/@taudikit_aja"},
+    "instagram": {"nama": "Instagram", "emoji": "📸", "handle": "@taudikit.aja", "link": "https://instagram.com/taudikit.aja"},
+    "tiktok": {"nama": "TikTok", "emoji": "🎵", "handle": "@taudikit.aja", "link": "https://tiktok.com/@taudikit.aja"},
+    "facebook": {"nama": "Facebook", "emoji": "📘", "handle": "Tau Dikit", "link": "https://www.facebook.com/profile.php?id=61597421607147"}
+  }
 }

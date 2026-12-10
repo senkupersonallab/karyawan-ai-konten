@@ -10,7 +10,7 @@ from pathlib import Path
 
 import requests
 
-from .common import DATA, ROOT, env, load_json, request_with_retry, save_json, tg, tg_say
+from .common import DATA, ROOT, env, load_config, load_json, request_with_retry, save_json, tg, tg_say
 
 GRAPH = "https://graph.facebook.com/v24.0"
 RUPLOAD = "https://rupload.facebook.com"
@@ -175,9 +175,21 @@ def set_status(history, vid, status):
     history.append({"id": vid, "judul": "", "tema": "", "status": status})
 
 
+def sosmed(platform):
+    """Links to our other accounts (config "sosmed"), leaving out the platform we post on.
+    Full links where they are clickable (YouTube, Facebook), @handles elsewhere."""
+    akun = {k: v for k, v in (load_config().get("sosmed") or {}).items() if k != platform}
+    if not akun:
+        return ""
+    if platform in ("youtube", "facebook"):
+        return "\n\nIkuti Tau Dikit juga di:\n" + "\n".join(f"{v['emoji']} {v['nama']}: {v['link']}" for v in akun.values())
+    return "\n\nCek juga: " + " · ".join(f"{v['nama']} {v['handle']}" for v in akun.values())
+
+
 def cap(meta, platform):
-    """Per-platform caption from the SEO step, else the standard caption."""
-    return (meta.get("captions") or {}).get(platform.lower()) or meta["caption"]
+    """Per-platform caption from the SEO step (else the standard caption) + links to our other accounts."""
+    platform = platform.lower()
+    return ((meta.get("captions") or {}).get(platform) or meta["caption"]) + sosmed(platform)
 
 
 def post_all(vid, history, only=None):
