@@ -14,8 +14,8 @@ Untuk setiap adegan isi:
   Isi string kosong "" jika latarnya sama dengan adegan sebelumnya (hemat gambar). Maksimal 4 latar berbeda per video.
 - "subjek": prompt BAHASA INGGRIS untuk SATU objek utama adegan (hewan, benda, orang), seluruh badan terlihat.
   Contoh: "a pink flamingo standing on one leg". Boleh string kosong jika adegan cukup dengan latar saja.
-- "video": 1-3 kata BAHASA INGGRIS untuk mencari video stok asli yang cocok dengan adegan (misal "flamingo lake",
-  "koala tree", "microscope"). Pilih kata yang umum dan mudah ditemukan di situs video stok.
+- "video": 1-2 kata BAHASA INGGRIS (kata benda, bukan aksi) untuk mencari video stok asli: subjek utama adegan,
+  misal "flamingo", "sea otter", "salt flat", "microscope". Jangan menulis aksi/emosi seperti "holding hands".
 - "gerak": cara objek bergerak: "jalan", "terbang", "berenang", "melompat", atau "diam".
 - "lokasi": jika adegan menyebut tempat nyata: {"nama": "Danau Natron, Tanzania", "lat": -2.4, "lon": 36.0}, jika tidak null.
   Koordinat harus akurat. Cukup 1-3 adegan yang punya lokasi.
@@ -76,9 +76,17 @@ def pixabay_video(query, dest, name, key, used, log=print):
         log(f"  pixabay '{query}' gagal: {e}")
         return None
     hits = [h for h in hits if h["id"] not in used and h.get("duration", 0) >= 6]
+    # keep only clips whose tags really mention the query words (Pixabay search is loose)
+    words = [w for w in query.lower().split() if len(w) > 2]
+
+    def score(h):
+        tags = h.get("tags", "").lower()
+        return sum(1 for w in words if w in tags or w.rstrip("s") in tags)
+
+    hits = [h for h in hits if score(h) >= max(1, len(words) - 1)]
     if not hits:
         return None
-    h = hits[0]
+    h = max(hits[:8], key=score)
     v = h["videos"].get("medium") or h["videos"].get("small")
     if not v or not v.get("url"):
         return None

@@ -13,7 +13,8 @@ Untuk setiap adegan isi:
 - "label": 1-3 kata judul kartu (misal "Danau Natron", "Fakta 1").
 - "tipe": pilih yang paling cocok: "video" (perlu cuplikan video asli), "angka" (ada angka penting), "perbandingan" (dua hal),
   "daftar" (2-4 poin), "grid" (2-4 benda/hal dengan ikon), "objek" (satu-dua benda). Variasikan, pakai "video" di 2-3 adegan.
-- "video": 1-3 kata BAHASA INGGRIS untuk mencari video stok asli yang cocok (misal "flamingo lake"). Isi di SEMUA adegan.
+- "video": 1-2 kata BAHASA INGGRIS (kata benda, bukan aksi) untuk mencari video stok asli: subjek utama adegan,
+  misal "flamingo", "sea otter", "salt flat". Jangan menulis aksi/emosi. Isi di SEMUA adegan.
 - "emoji": 1-2 emoji Unicode standar untuk objek adegan.
 - "angka": jika tipe "angka": {"nilai": angka (number), "satuan": "teks pendek", "keterangan": "3-6 kata"}.
 - "perbandingan": jika tipe "perbandingan": [{"emoji": "🐘", "label": "1-2 kata", "nilai": "teks pendek"}, {...}].
