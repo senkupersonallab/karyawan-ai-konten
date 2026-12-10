@@ -36,7 +36,7 @@ Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_ascii=False)}
 
 Aturan naskah:
-- Total narasi {cfg['durasi_detik']} detik jika dibacakan (sekitar 170-195 kata, minimal 165 kata).
+- Total narasi {cfg['durasi_detik']} detik jika dibacakan (145-160 kata, JANGAN lebih dari 165 kata; suara Reza membaca sekitar 2 kata per detik).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.{(chr(10) + "- Untuk video INI, hook WAJIB memakai pola: " + cfg["_pola_hook"]) if cfg.get("_pola_hook") else ""}
 Aturan hook & retensi:
 - Adegan 1 (HOOK) WAJIB salah satu pola: pertanyaan yang jawabannya baru muncul di akhir,
@@ -52,7 +52,7 @@ Aturan hook & retensi:
   (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 3-5 hashtag. Tulis nama daerah persis dan benar.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
   (boleh didahului satu kalimat penutup singkat).
-- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 2-3 kalimat.
+- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat (sekitar 18-20 kata per adegan).
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
 Untuk setiap adegan buat juga prompt gambar dalam BAHASA INGGRIS yang menggambarkan adegan itu secara visual
@@ -572,8 +572,9 @@ def main():
             print("Naskah manual ditolak:", e)
             sys.exit(78)
         kata = sum(len(sc["narasi"].split()) for sc in manual["adegan"])
-        pendek = (f"\n⚠️ Naskahnya {kata} kata (±{kata * 60 // 150} detik), kurang dari 61 detik untuk TikTok Creator Rewards. "
-                  "Lain kali minta Claude menulis 170-195 kata.") if kata < 155 else ""
+        detik = kata // 2  # Reza (ElevenLabs Turbo) reads about 2 words per second
+        pendek = (f"\n⚠️ Naskahnya {kata} kata (±{detik} detik), di luar target 75 detik. "
+                  "Lain kali minta Claude menulis 145-160 kata.") if kata < 135 or kata > 170 else ""
         tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan, {kata} kata). "
                f"Video sedang dibuat, ±10-15 menit.{pendek}")
     gaya = ((manual or {}).get("gaya") or os.environ.get("GAYA_VIDEO") or cfg.get("gaya_video") or "foto").strip().lower()
