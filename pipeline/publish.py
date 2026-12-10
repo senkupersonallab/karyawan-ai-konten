@@ -71,7 +71,7 @@ def post_facebook(video: Path, caption: str):
     return f"https://www.facebook.com/reel/{vid}"
 
 
-def ig_ready(video: Path) -> Path:
+def ig_ready(video: Path, rate: str = "2M") -> Path:
     """Instagram only accepts limited-range yuv420p H.264 + AAC with the moov atom first; convert if needed."""
     import subprocess
 
@@ -81,13 +81,11 @@ def ig_ready(video: Path) -> Path:
     moov_first = 0 <= head.find(b"moov") < max(head.find(b"mdat"), 0) or (head.find(b"moov") >= 0 > head.find(b"mdat"))
     size_mb = video.stat().st_size / 1e6
     print(f"IG: video {video.name} {size_mb:.1f} MB, pix_fmt {probe}, moov di depan {moov_first}")
-    if probe == "yuv420p" and moov_first and video.name == "video_ig.mp4":
-        return video
     out = video.with_name("video_ig.mp4")
     print(f"IG: konversi video ({probe}, moov di depan: {moov_first})")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-c:v", "libx264", "-preset", "veryfast",
-                    "-crf", "24", "-maxrate", "4M", "-bufsize", "8M", "-pix_fmt", "yuv420p", "-color_range", "tv",
-                    "-profile:v", "high", "-level", "4.1", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart",
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-vf", "scale=720:1280:flags=lanczos",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", rate, "-bufsize", rate, "-pix_fmt", "yuv420p", "-color_range", "tv",
+                    "-profile:v", "high", "-level", "4.1", "-r", "30", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart",
                     str(out)], check=True)
     print(f"IG: hasil konversi {out.stat().st_size / 1e6:.1f} MB")
     return out
@@ -95,13 +93,21 @@ def ig_ready(video: Path) -> Path:
 
 def post_instagram(video: Path, caption: str):
     ig, token = env("IG_USER_ID"), env("FB_PAGE_TOKEN")
-    video = ig_ready(video)
-    c = _check(requests.post(f"{GRAPH}/{ig}/media", timeout=120, data={
-        "media_type": "REELS", "upload_type": "resumable", "caption": caption,
-        "share_to_feed": "true", "thumb_offset": "300", "access_token": token,
-    }), "Instagram container")
-    cid = c["id"]
-    _upload_bytes(f"{RUPLOAD}/ig-api-upload/v24.0/{cid}", token, video.read_bytes())
+    # Instagram's upload server rejects long 1080p files (ProcessingFailedError); 720p uploads fine.
+    for rate in ("2M", "1200k"):
+        clip = ig_ready(video, rate)
+        c = _check(requests.post(f"{GRAPH}/{ig}/media", timeout=120, data={
+            "media_type": "REELS", "upload_type": "resumable", "caption": caption,
+            "share_to_feed": "true", "thumb_offset": "300", "access_token": token,
+        }), "Instagram container")
+        cid = c["id"]
+        try:
+            _upload_bytes(c.get("uri") or f"{RUPLOAD}/ig-api-upload/v24.0/{cid}", token, clip.read_bytes())
+            break
+        except Exception as e:  # noqa: BLE001
+            print(f"IG: upload {rate} gagal: {e}")
+            if rate == "1200k":
+                raise
     for _ in range(60):  # wait up to ~10 minutes for Instagram to process
         s = _check(requests.get(f"{GRAPH}/{cid}", timeout=60,
                                 params={"fields": "status_code,status", "access_token": token}), "Instagram status")
