@@ -9,7 +9,7 @@ import re
 
 import requests
 
-UA = {"User-Agent": "TauDikitVideoBot/1.0 (educational short videos; GitHub Actions)"}
+UA = {"User-Agent": "TauDikitVideoBot/1.0 (https://github.com/senkupersonallab/karyawan-ai-konten; educational short videos) python-requests"}
 PEOPLE = {"woman", "women", "girl", "girls", "man", "men", "boy", "model", "models", "sexy", "lingerie", "bikini", "fashion",
           "people", "person", "lady", "female", "male", "beauty", "erotic", "body", "pose", "portrait", "adult", "heels",
           "underwear", "swimsuit", "glamour", "hot", "kiss", "couple", "nude", "naked"}

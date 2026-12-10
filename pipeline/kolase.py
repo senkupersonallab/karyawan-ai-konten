@@ -43,7 +43,7 @@ Untuk setiap adegan isi:
 PEOPLE = {"woman", "women", "girl", "girls", "man", "men", "boy", "model", "models", "sexy", "lingerie", "bikini", "fashion",
           "people", "person", "lady", "female", "male", "beauty", "erotic", "body", "pose", "portrait", "adult", "heels",
           "underwear", "swimsuit", "glamour", "hot", "kiss", "couple"}
-UA = {"User-Agent": "TauDikitVideoBot/1.0 (educational short videos; GitHub Actions)"}
+UA = {"User-Agent": "TauDikitVideoBot/1.0 (https://github.com/senkupersonallab/karyawan-ai-konten; educational short videos) python-requests"}
 OK_LICENSE = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?( [\d.]+)?)", re.I)
 STYLE_AI = ("realistic colour photograph, documentary, vivid natural colours, "
             "single subject centered, plain light background, no text, no watermark")
@@ -104,9 +104,11 @@ def _wd(params, log):
             if r.ok:
                 return r.json()
             log(f"  wikidata HTTP {r.status_code}, coba lagi")
+            wait = r.headers.get("Retry-After", "")
         except Exception as e:  # noqa: BLE001
             log(f"  wikidata gagal: {e}")
-        time.sleep(2 + 3 * n)
+            wait = ""
+        time.sleep(min(int(wait), 30) if wait.isdigit() else 5 + 8 * n)
     return {}
 
 
@@ -163,7 +165,11 @@ def tokoh_photo(tokoh, dest, used, log=print):
         if not OK_LICENSE.match(lic):
             log(f"  tokoh '{nama}': lisensi foto '{lic}' tidak aman -> kartu nama")
             return None
-        img = requests.get(ii["thumburl"], headers=UA, timeout=60)
+        for n in range(4):
+            img = requests.get(ii["thumburl"], headers=UA, timeout=60)
+            if img.status_code != 429:
+                break
+            time.sleep(5 + 8 * n)
         img.raise_for_status()
     except Exception as e:  # noqa: BLE001
         log(f"  tokoh '{nama}': foto gagal diambil ({e}) -> kartu nama")
