@@ -142,6 +142,8 @@ def set_status(history, vid, status):
     for h in history:
         if h["id"] == vid:
             h["status"] = status
+            return
+    history.append({"id": vid, "judul": "", "tema": "", "status": status})
 
 
 def post_all(vid, history, only=None):
