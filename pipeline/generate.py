@@ -24,7 +24,7 @@ FONT_NAME = "DejaVu Sans"
 
 
 # ------------------------------------------------------------------ 1. idea + script
-def write_script(cfg, history, topic_hint=None):
+def write_script(cfg, history, topic_hint=None, motion=False):
     recent = [h["judul"] for h in history[-120:]]
     tema = topic_hint or random.choice(cfg["tema"])
     prompt = f"""Kamu adalah penulis konten video pendek (TikTok/Reels) tentang pengetahuan umum.
@@ -54,6 +54,9 @@ Balas HANYA JSON dengan format:
   "catatan_fakta": "ringkasan fakta utama + sumber umum yang bisa dicek (misal: NASA, National Geographic)",
   "adegan": [{{"narasi": "...", "prompt_gambar": "..."}}]
 }}"""
+    if motion:
+        from .motion import PROMPT_EXTRA
+        prompt += PROMPT_EXTRA
     data = gemini_json(prompt)
     if not data.get("adegan"):
         raise RuntimeError(f"Naskah kosong dari Gemini: {data}")
@@ -277,11 +280,14 @@ def fake_script(cfg):
         "Saat gurita berenang, jantung utamanya malah berhenti berdetak.",
         "Follow untuk fakta unik lainnya, dan tulis di komentar hewan favoritmu!",
     ]
+    emo = [["🐙"], ["🫀", "🌊"], ["🫀"], ["🩸", "💙"], ["🧪"], ["🏊", "🐙"], ["🧠"]]
+    keys = ["3 jantung?", "insang", "seluruh tubuh", "darah biru", "hemosianin", "jantung berhenti", "follow"]
     return {
         "judul": "Gurita punya tiga jantung", "tema": "fakta unik hewan",
         "caption": "Gurita ternyata punya 3 jantung dan darah biru! 🐙", "hashtag": ["#gurita"],
         "catatan_fakta": "Contoh offline.",
-        "adegan": [{"narasi": t, "prompt_gambar": "octopus"} for t in lines],
+        "adegan": [{"narasi": t, "prompt_gambar": "octopus", "emoji": e, "kata_kunci": k}
+                   for t, e, k in zip(lines, emo, keys)],
     }
 
 
@@ -298,26 +304,12 @@ def fake_voice(text, base):
     return wav, None
 
 
-# ------------------------------------------------------------------ main
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--offline", action="store_true")
-    ap.add_argument("--topic", default=os.environ.get("TOPIC") or None)
-    a = ap.parse_args()
-
-    cfg = load_config()
-    history = load_json(DATA / "history.json", [])
-    vid = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y%m%d-%H%M")
-    work = OUT / vid
-    work.mkdir(parents=True, exist_ok=True)
-
-    script = fake_script(cfg) if a.offline else write_script(cfg, history, a.topic)
-    print("Judul:", script["judul"])
-
+def make_photo_video(script, cfg, work, offline):
+    """Original style: one AI image per scene with a slow zoom."""
     scene_files, subs, t = [], [], 0.0
     for i, sc in enumerate(script["adegan"]):
         img = work / f"img{i}.jpg"
-        if a.offline:
+        if offline:
             fake_image(i, img)
             audio, words = fake_voice(sc["narasi"], work / f"voice{i}")
         else:
@@ -336,6 +328,39 @@ def main():
     write_ass(subs, ass, title=script["judul"])
     final = work / "video.mp4"
     assemble(scene_files, ass, ROOT / "assets" / "music.mp3", cfg["volume_musik"], final)
+    return final
+
+
+# ------------------------------------------------------------------ main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--topic", default=os.environ.get("TOPIC") or None)
+    a = ap.parse_args()
+
+    cfg = load_config()
+    history = load_json(DATA / "history.json", [])
+    vid = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y%m%d-%H%M")
+    work = OUT / vid
+    work.mkdir(parents=True, exist_ok=True)
+
+    gaya = (os.environ.get("GAYA_VIDEO") or cfg.get("gaya_video") or "foto").strip().lower()
+    motion_style = gaya.startswith("motion")
+    script = fake_script(cfg) if a.offline else write_script(cfg, history, a.topic, motion=motion_style)
+    print("Judul:", script["judul"], "| gaya:", gaya)
+
+    if motion_style:
+        from . import motion
+
+        voices = []
+        for i, sc in enumerate(script["adegan"]):
+            if a.offline:
+                voices.append(fake_voice(sc["narasi"], work / f"voice{i}"))
+            else:
+                voices.append(make_voice(sc["narasi"], cfg, work / f"voice{i}"))
+        final = motion.render(script, voices, cfg, work, duration, offline=a.offline)
+    else:
+        final = make_photo_video(script, cfg, work, a.offline)
     total = duration(final)
     # thumbnail = a frame with the big title on it
     ffmpeg("-ss", "0.6", "-i", str(final), "-frames:v", "1", "-q:v", "3", str(work / "thumb.jpg"))

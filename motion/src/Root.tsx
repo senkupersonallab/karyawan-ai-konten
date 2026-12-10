@@ -1,0 +1,22 @@
+import React from "react";
+import { Composition } from "remotion";
+import { Props, Video } from "./Video";
+
+const FPS = 30;
+const defaults: Props = {
+  title: "Contoh", handle: "@taudikit.aja", audio: "work/voice.mp3", music: null, musicVolume: 0.12,
+  amp: [], scenes: [{ start: 0, end: 3, keyword: "contoh", emoji: [] }], words: [], duration: 3, titleSecs: 2.2,
+};
+
+export const Root: React.FC = () => (
+  <Composition
+    id="Video"
+    component={Video}
+    width={1080}
+    height={1920}
+    fps={FPS}
+    durationInFrames={90}
+    defaultProps={defaults}
+    calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
+  />
+);

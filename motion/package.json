@@ -1,0 +1,17 @@
+{
+  "name": "karyawan-ai-motion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "remotion render src/index.ts Video out/video.mp4 --props=props.json"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "@remotion/lottie": "^4.0.549",
+    "@remotion/media-utils": "^4.0.549",
+    "lottie-web": "^5.13.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549"
+  }
+}
