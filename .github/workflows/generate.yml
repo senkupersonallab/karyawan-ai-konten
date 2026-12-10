@@ -46,7 +46,7 @@ jobs:
         run: pip install -q "rembg[cpu]" || pip install -q rembg onnxruntime
       - uses: actions/cache@v4
         with:
-          path: ~/.u2net
+          path: ~/.rembg
           key: rembg-u2net-v1
       - uses: actions/setup-node@v4
         with:
