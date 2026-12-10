@@ -6,7 +6,7 @@ import {
   AbsoluteFill, Audio, Sequence, continueRender, delayRender, interpolate, spring, staticFile,
   useCurrentFrame, useVideoConfig,
 } from "remotion";
-import { Mascot } from "./Mascot";
+import { Diki } from "./Diki";
 import { Word } from "./Video";
 
 // "Peta 3D" style: camera flies over real terrain; labels, counters and serif subtitles on top.
@@ -239,8 +239,8 @@ const Cta: React.FC<{ handle: string; amp: number[]; from: number }> = ({ handle
   return (
     <AbsoluteFill style={{ background: `rgba(10,20,40,${0.45 * s})`, alignItems: "center", justifyContent: "center" }}>
       <div style={{ transform: `scale(${s})`, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
-        <div style={{ width: 260, height: 260, borderRadius: 130, background: "#2EC4B6", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", border: "8px solid #fff" }}>
-          <Mascot mouth={amp[from + f] ?? 0} size={260} wave />
+        <div style={{ width: 260, height: 260, borderRadius: 130, background: "#FFC93C", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", border: "8px solid #fff" }}>
+          <div style={{ marginTop: 40 }}><Diki pose="menyapa" talk={amp[from + f] ?? 0} height={260} since={0} /></div>
         </div>
         <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 60, color: "#fff", textShadow: "0 3px 8px rgba(0,0,0,.6)" }}>{handle}</div>
         <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 52, color: "#1F2A5C", background: ACC, borderRadius: 999, padding: "16px 60px" }}>+ Follow</div>

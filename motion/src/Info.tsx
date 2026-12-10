@@ -3,7 +3,7 @@ import {
   AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { Emoji, EmojiAsset } from "./Emoji";
-import { Mascot } from "./Mascot";
+import { Diki } from "./Diki";
 import { Word } from "./Video";
 
 // "Infografis UI" style: warm cream background, kicker + bold title with accent word,
@@ -286,8 +286,8 @@ const Cta: React.FC<{ handle: string; amp: number[]; from: number }> = ({ handle
       <div style={{ transform: `translateY(${(1 - p) * 200}px)`, opacity: p }}>
         <Window title="Tau Dikit" width={860}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
-            <div style={{ width: 230, height: 230, borderRadius: 115, background: "#2EC4B6", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-              <Mascot mouth={amp[from + f] ?? 0} size={230} wave />
+            <div style={{ width: 230, height: 230, borderRadius: 115, background: "#FFC93C", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+              <div style={{ marginTop: 40 }}><Diki pose="menyapa" talk={amp[from + f] ?? 0} height={230} since={0} /></div>
             </div>
             <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 54, color: "#fff" }}>{handle}</div>
             <div style={{ fontFamily: FONT, fontWeight: 500, fontSize: 32, color: "#B8B9C4" }}>Fakta seru tiap hari</div>

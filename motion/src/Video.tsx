@@ -4,9 +4,10 @@ import {
   useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { Emoji, EmojiAsset } from "./Emoji";
-import { CORAL, CREAM, Mascot, NAVY, PINK, TEAL, YEL } from "./Mascot";
+import { Diki, defaultPose } from "./Diki";
+import { CORAL, CREAM, NAVY, PINK, TEAL, YEL } from "./Mascot";
 
-export type Scene = { start: number; end: number; keyword: string; emoji: EmojiAsset[] };
+export type Scene = { start: number; end: number; keyword: string; emoji: EmojiAsset[]; pose?: string };
 export type Word = { start: number; end: number; text: string };
 export type Props = {
   title: string;
@@ -184,7 +185,7 @@ const Subtitles: React.FC<{ words: Word[] }> = ({ words }) => {
   const g0 = idx - (idx % 3);
   const group = words.slice(g0, g0 + 3);
   return (
-    <AbsoluteFill style={{ top: 1010, height: 250, justifyContent: "flex-end", alignItems: "center" }}>
+    <AbsoluteFill style={{ top: 960, height: 250, justifyContent: "flex-end", alignItems: "center" }}>
       <div style={{ display: "flex", gap: "0 34px", flexWrap: "wrap", justifyContent: "center", maxWidth: 1000 }}>
         {group.map((w, j) => {
           const on = g0 + j === idx;
@@ -206,19 +207,20 @@ const Subtitles: React.FC<{ words: Word[] }> = ({ words }) => {
   );
 };
 
-/* ---------------- presenter mascot, bottom left, lip-synced to the voice */
-const Presenter: React.FC<{ amp: number[]; ctaFrom: number }> = ({ amp, ctaFrom }) => {
+/* ---------------- presenter mascot (Diki), bottom left, bouncing with the voice; pose follows the scene */
+const Presenter: React.FC<{ amp: number[]; ctaFrom: number; scenes: Scene[] }> = ({ amp, ctaFrom, scenes }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({ frame: f - 6, fps, config: { damping: 12 } });
-  const m = amp[f] ?? 0;
-  const bob = Math.sin(f / 9) * 8 - m * 10;
+  const t = f / fps;
+  const i = sceneAt(scenes, t);
+  const last = scenes.length - 1;
   const cta = f >= ctaFrom;
+  const pose = cta ? "menyapa" : scenes[i]?.pose || defaultPose(i, last);
+  const since = cta ? ctaFrom : Math.round((scenes[i]?.start ?? 0) * fps);
   return (
-    <AbsoluteFill style={{ top: 1270, left: interpolate(enter, [0, 1], [-550, 10]), width: 520, height: 520 }}>
-      <div style={{ transform: `translateY(${bob}px) rotate(${Math.sin(f / 30) * 3}deg)` }}>
-        <Mascot mouth={m} size={500} point={-10} wave={cta} />
-      </div>
+    <AbsoluteFill style={{ top: 1300, left: interpolate(enter, [0, 1], [-550, 10]), width: 480, height: 520 }}>
+      <Diki pose={pose} talk={amp[f] ?? 0} height={500} since={since} />
     </AbsoluteFill>
   );
 };
@@ -266,7 +268,7 @@ export const Video: React.FC<Props> = (p) => {
         <FollowCta handle={p.handle} />
       </Sequence>
       <Subtitles words={p.words} />
-      <Presenter amp={p.amp} ctaFrom={ctaFrom} />
+      <Presenter amp={p.amp} ctaFrom={ctaFrom} scenes={p.scenes} />
       <Audio src={staticFile(p.audio)} />
       {p.music && <Audio src={staticFile(p.music)} volume={p.musicVolume} loop />}
     </AbsoluteFill>

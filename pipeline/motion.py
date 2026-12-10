@@ -23,8 +23,11 @@ sedang dijelaskan. Jadi untuk setiap adegan, selain narasi, isi juga:
 - "emoji": daftar 1 atau 2 emoji Unicode standar yang paling pas menggambarkan objek adegan itu (misal ["🐙"] atau ["🌊", "🐋"]).
   Pilih emoji yang umum (hewan, benda, alam, makanan, wajah, simbol). Jangan pakai bendera atau gabungan warna kulit.
 - "kata_kunci": 1-3 kata singkat paling penting di adegan itu, untuk teks besar di layar (misal "3 JANTUNG", "DARAH BIRU").
+- "pose": pose maskot Diki (bola dunia penjelajah) yang paling cocok dengan adegan, pilih salah satu:
+  "menyapa" (pembuka), "menjelaskan", "berpikir" (pertanyaan), "terkejut" (fakta mengejutkan), "mencari" (menyelidiki),
+  "jempol" (kesimpulan/positif), "lari" (perjalanan/gerak cepat). Variasikan posenya.
 Isi "prompt_gambar" dengan string kosong.
-Format setiap adegan: {"narasi": "...", "emoji": ["..."], "kata_kunci": "...", "prompt_gambar": ""}
+Format setiap adegan: {"narasi": "...", "emoji": ["..."], "kata_kunci": "...", "pose": "...", "prompt_gambar": ""}
 """
 
 
@@ -143,7 +146,8 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
             words.append({"start": round(t + s, 3), "end": round(t + e, 3), "text": txt})
         emo = [emoji_asset(e, PUBLIC_WORK, offline) for e in (sc.get("emoji") or [FALLBACK_EMOJI])[:2]]
         item = {"start": round(t, 3), "end": round(t + d + gap, 3),
-                "keyword": sc.get("kata_kunci") or "", "emoji": [x for x in emo if x]}
+                "keyword": sc.get("kata_kunci") or "", "emoji": [x for x in emo if x],
+                "pose": str(sc.get("pose") or "").strip().lower()}
         if template == "Info":
             item.update(_info_fields(sc, script if i == 0 else None))
         elif template == "Peta":
