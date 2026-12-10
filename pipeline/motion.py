@@ -144,7 +144,8 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
         from . import kolase
 
         assets, script["_kredit"] = kolase.build_assets(
-            script, PUBLIC_WORK, make_image, max_ai=int(cfg.get("maks_gambar_ai_kolase", 2)))
+            script, PUBLIC_WORK, make_image, max_ai=int(cfg.get("maks_gambar_ai_kolase", 2)),
+            ilustrasi=bool(cfg.get("ilustrasi_tokoh_ai", False)))
 
     if template == "Gelap":
         from . import gelap

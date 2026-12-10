@@ -14,9 +14,16 @@ potongan foto objek berwarna yang bergerak, selotip judul, label mesin ketik, co
 Untuk setiap adegan isi:
 - "narasi": seperti biasa, gaya bercerita yang mengalir (seperti dokumenter singkat), bukan daftar fakta.
 - "babak": 1, 2, atau 3 (bagian cerita: 1 = pembuka/latar, 2 = inti/konflik, 3 = puncak/penutup). Urut naik.
-- "foto": kata kunci BAHASA INGGRIS untuk mencari FOTO ASLI di Wikimedia Commons: nama tokoh/tempat/benda/peristiwa
-  yang spesifik dan terkenal, misal "Nikola Tesla portrait", "Niagara Falls 1890", "Brooklyn Bridge 1883",
+- "foto": kata kunci BAHASA INGGRIS untuk mencari FOTO ASLI di Wikimedia Commons: nama tempat/benda/peristiwa
+  yang spesifik dan terkenal (BUKAN orang), misal "Niagara Falls 1890", "Brooklyn Bridge 1883",
   "Rafflesia arnoldii", "Borobudur temple". Kosongkan "" jika adegan tidak butuh foto. Usahakan 4-6 adegan punya foto.
+- "tokoh": WAJIB diisi jika adegan menampilkan ORANG NYATA (tokoh sejarah, pejabat, ilmuwan, dll):
+  {"nama": "nama lengkap persis seperti judul artikel Wikipedia", "wikidata": "Q-id Wikidata jika tahu pasti, misal Q9036, atau \"\"",
+   "keterangan": "tahun dan peran singkat, maks 40 huruf, misal \"1945-1946 · Jaksa Agung pertama\""}.
+  Foto tokoh HANYA diambil dari Wikidata/Wikipedia orang itu sendiri; kalau tidak ada, video menampilkan kartu nama, bukan foto
+  orang lain. Jika adegan tidak menampilkan orang nyata, isi null.
+- JANGAN isi "foto" dengan nama atau deskripsi orang (misal "first attorney general portrait"); foto untuk tempat, benda, peristiwa.
+  Untuk adegan tokoh, "foto" boleh "" dan isi "objek" dengan benda terkait (misal "gavel", "old document").
 - "objek": 1-2 kata benda BAHASA INGGRIS untuk potongan foto objek pendukung (benda nyata yang mudah difoto),
   misal "power socket", "magnet", "coins", "dove", "light bulb", "compass". Kosongkan "" jika tidak perlu.
   Setiap adegan WAJIB punya "foto" atau "objek" (atau keduanya).
@@ -78,6 +85,83 @@ def commons_photo(query, dest, used, log=print):
         credit = "" if lic.lower().startswith(("public domain", "pd", "cc0")) else f"{artist or 'Wikimedia'} ({lic})"
         return dest, ii.get("thumbwidth") or ii["width"], ii.get("thumbheight") or ii["height"], credit
     return None
+
+
+STYLE_ILUSTRASI = ("hand-drawn pencil sketch illustration with soft watercolour wash, clearly a drawing not a photograph, "
+                   "simple bust portrait, plain paper background, no text")
+
+
+def _norm(t):
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(t or "")).encode("ascii", "ignore").decode().lower()
+    return " ".join(re.sub(r"[^a-z0-9 ]+", " ", t).split())
+
+
+def _wd(params, log):
+    try:
+        r = requests.get("https://www.wikidata.org/w/api.php", params={"format": "json", **params}, headers=UA, timeout=40)
+        return r.json()
+    except Exception as e:  # noqa: BLE001
+        log(f"  wikidata gagal: {e}")
+        return {}
+
+
+def tokoh_photo(tokoh, dest, used, log=print):
+    """Photo of a real person ONLY from that person's own Wikidata item (P18), with an exact name match.
+    Returns (file, w, h, credit, qid) or None. Never falls back to free-text search."""
+    nama = str(tokoh.get("nama") or "").strip()
+    qid = str(tokoh.get("wikidata") or "").strip().upper()
+    ids = [qid] if re.fullmatch(r"Q\d+", qid) else []
+    if not ids and nama:
+        for lang in ("id", "en"):
+            d = _wd({"action": "wbsearchentities", "search": nama, "language": lang, "uselang": lang, "type": "item", "limit": 7}, log)
+            ids += [x["id"] for x in d.get("search", []) if x["id"] not in ids]
+    if not ids:
+        return None
+    ents = _wd({"action": "wbgetentities", "ids": "|".join(ids[:14]), "props": "claims|labels|aliases|sitelinks"}, log).get("entities", {})
+    want = _norm(nama)
+    hits = []
+    for i in ids:
+        e = ents.get(i) or {}
+        cl = e.get("claims", {})
+        human = any(c.get("mainsnak", {}).get("datavalue", {}).get("value", {}).get("id") == "Q5" for c in cl.get("P31", []))
+        names = {_norm(v.get("value")) for v in (e.get("labels") or {}).values()}
+        names |= {_norm(a.get("value")) for al in (e.get("aliases") or {}).values() for a in al}
+        names |= {_norm(s.get("title")) for s in (e.get("sitelinks") or {}).values()}
+        exact = (i == qid) or (want and want in names)
+        if human and exact:
+            hits.append((i, cl.get("P18", [])))
+    if qid and hits and hits[0][0] == qid:
+        hits = hits[:1]
+    if len(hits) != 1:
+        log(f"  tokoh '{nama}': {'tidak ada di Wikidata' if not hits else 'nama ambigu (' + ', '.join(h[0] for h in hits) + ')'} -> kartu nama")
+        return None
+    i, p18 = hits[0]
+    if not p18:
+        log(f"  tokoh '{nama}' ({i}): tidak punya foto di Wikidata -> kartu nama")
+        return None
+    fname = p18[0]["mainsnak"]["datavalue"]["value"]
+    try:
+        r = requests.get("https://commons.wikimedia.org/w/api.php", headers=UA, timeout=40, params={
+            "action": "query", "format": "json", "titles": f"File:{fname}", "prop": "imageinfo",
+            "iiprop": "url|size|extmetadata", "iiurlwidth": 900})
+        ii = next(iter(r.json()["query"]["pages"].values()))["imageinfo"][0]
+        meta = ii.get("extmetadata") or {}
+        lic = _clean(meta.get("LicenseShortName", {}).get("value"))
+        if not OK_LICENSE.match(lic):
+            log(f"  tokoh '{nama}': lisensi foto '{lic}' tidak aman -> kartu nama")
+            return None
+        img = requests.get(ii["thumburl"], headers=UA, timeout=60)
+        img.raise_for_status()
+    except Exception as e:  # noqa: BLE001
+        log(f"  tokoh '{nama}': foto gagal diambil ({e}) -> kartu nama")
+        return None
+    used.add(ii["thumburl"])
+    dest.write_bytes(img.content)
+    artist = _clean(meta.get("Artist", {}).get("value"))[:40]
+    credit = "" if lic.lower().startswith(("public domain", "pd", "cc0")) else f"{artist or 'Wikimedia'} ({lic})"
+    log(f"  tokoh '{nama}' -> foto terverifikasi {i}")
+    return dest, ii.get("thumbwidth") or ii["width"], ii.get("thumbheight") or ii["height"], credit, i
 
 
 def pixabay_photo(query, dest, key, used, log=print):
@@ -161,13 +245,32 @@ def cutout_sticker(src, dest, log=print):
     return canvas.width, canvas.height
 
 
-def build_assets(script, dest, make_image=None, max_ai=2, log=print):
+def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, log=print):
     """Fetch photos + objects for every scene. Returns (per-scene dicts, credits list)."""
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     used, credits, out, n_ai = set(), [], [], 0
     for i, sc in enumerate(script["adegan"]):
-        item = {"foto": None, "objek": None}
+        item = {"foto": None, "objek": None, "kartu": None, "ilustrasi": False}
+        tokoh = sc.get("tokoh") if isinstance(sc.get("tokoh"), dict) and (sc["tokoh"].get("nama") or "").strip() else None
         q = (sc.get("foto") or "").strip()
+        if tokoh:
+            q = ""  # a real person is never searched by free text (that once showed the wrong man)
+            got = tokoh_photo(tokoh, dest / f"foto{i}.jpg", used, log)
+            if got:
+                item["foto"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
+                if got[3]:
+                    credits.append(got[3])
+            elif ilustrasi and make_image and n_ai < max_ai:
+                n_ai += 1
+                try:
+                    raw = dest / f"ilustrasi{i}.jpg"
+                    make_image(f"{tokoh['nama']}, {tokoh.get('keterangan') or ''}", STYLE_ILUSTRASI, raw)
+                    item["foto"] = {"src": f"work/{raw.name}", "w": _size(raw)[0], "h": _size(raw)[1]}
+                    item["ilustrasi"] = True
+                except Exception as e:  # noqa: BLE001
+                    log(f"  ilustrasi tokoh gagal: {e}")
+            if not item["foto"]:
+                item["kartu"] = {"nama": str(tokoh["nama"])[:40], "ket": str(tokoh.get("keterangan") or "")[:48]}
         if q:
             got = commons_photo(q, dest / f"foto{i}.jpg", used, log)
             if not got:
@@ -194,7 +297,7 @@ def build_assets(script, dest, make_image=None, max_ai=2, log=print):
                     item["objek"] = {"src": f"work/objek{i}.png", "w": wh[0], "h": wh[1]}
                     if credit:
                         credits.append(credit)
-        if not item["foto"] and not item["objek"] and make_image and n_ai < max_ai:
+        if not item["foto"] and not item["objek"] and not item["kartu"] and make_image and n_ai < max_ai:
             subj = o or q or sc.get("kata_kunci") or script["judul"]
             raw = dest / f"ai{i}.jpg"
             n_ai += 1
@@ -205,7 +308,7 @@ def build_assets(script, dest, make_image=None, max_ai=2, log=print):
                     item["objek"] = {"src": f"work/ai{i}.png", "w": wh[0], "h": wh[1]}
             except Exception as e:  # noqa: BLE001
                 log(f"  gambar AI adegan {i + 1} gagal: {e}")
-        log(f"  adegan {i + 1}: foto={'ya' if item['foto'] else '-'} objek={'ya' if item['objek'] else '-'}")
+        log(f"  adegan {i + 1}: foto={'ilustrasi' if item['ilustrasi'] else 'ya' if item['foto'] else 'kartu nama' if item['kartu'] else '-'} objek={'ya' if item['objek'] else '-'}")
         out.append(item)
         time.sleep(0.3)
     return out, list(dict.fromkeys(credits))
@@ -248,4 +351,6 @@ def scene_fields(sc, asset, idx, n):
         "aksen": [str(a) for a in aksen][:3],
         "foto": asset["foto"],
         "objek": asset["objek"],
+        "kartu": asset.get("kartu"),
+        "ilustrasi": bool(asset.get("ilustrasi")),
     }

@@ -30,9 +30,16 @@ potongan foto objek berwarna yang bergerak, selotip judul, label mesin ketik, co
 Untuk setiap adegan isi:
 - "narasi": seperti biasa, gaya bercerita yang mengalir (seperti dokumenter singkat), bukan daftar fakta.
 - "babak": 1, 2, atau 3 (bagian cerita: 1 = pembuka/latar, 2 = inti/konflik, 3 = puncak/penutup). Urut naik.
-- "foto": kata kunci BAHASA INGGRIS untuk mencari FOTO ASLI di Wikimedia Commons: nama tokoh/tempat/benda/peristiwa
-  yang spesifik dan terkenal, misal "Nikola Tesla portrait", "Niagara Falls 1890", "Brooklyn Bridge 1883",
+- "foto": kata kunci BAHASA INGGRIS untuk mencari FOTO ASLI di Wikimedia Commons: nama tempat/benda/peristiwa
+  yang spesifik dan terkenal (BUKAN orang), misal "Niagara Falls 1890", "Brooklyn Bridge 1883",
   "Rafflesia arnoldii", "Borobudur temple". Kosongkan "" jika adegan tidak butuh foto. Usahakan 4-6 adegan punya foto.
+- "tokoh": WAJIB diisi jika adegan menampilkan ORANG NYATA (tokoh sejarah, pejabat, ilmuwan, dll):
+  {"nama": "nama lengkap persis seperti judul artikel Wikipedia", "wikidata": "Q-id Wikidata jika tahu pasti, misal Q9036, atau """,
+   "keterangan": "tahun dan peran singkat, maks 40 huruf, misal "1945-1946 · Jaksa Agung pertama""}.
+  Foto tokoh HANYA diambil dari Wikidata/Wikipedia orang itu sendiri; kalau tidak ada, video menampilkan kartu nama, bukan foto
+  orang lain. Jika adegan tidak menampilkan orang nyata, isi null.
+- JANGAN isi "foto" dengan nama atau deskripsi orang (misal "first attorney general portrait"); foto untuk tempat, benda, peristiwa.
+  Untuk adegan tokoh, "foto" boleh "" dan isi "objek" dengan benda terkait (misal "gavel", "old document").
 - "objek": 1-2 kata benda BAHASA INGGRIS untuk potongan foto objek pendukung (benda nyata yang mudah difoto),
   misal "power socket", "magnet", "coins", "dove", "light bulb", "compass". Kosongkan "" jika tidak perlu.
   Setiap adegan WAJIB punya "foto" atau "objek" (atau keduanya).

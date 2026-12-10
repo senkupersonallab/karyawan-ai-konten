@@ -39,6 +39,10 @@ export type KolaseScene = {
   angka?: string;
   lokasi?: { nama: string; lat: number; lon: number } | null;
   aksen: string[];
+  // real person without a verified photo: honest name card instead of someone else's picture
+  kartu?: { nama: string; ket: string } | null;
+  // AI drawing of a person (never a photo): shown with an "ILUSTRASI" tag
+  ilustrasi?: boolean;
 };
 export type KolaseProps = {
   title: string;
@@ -192,7 +196,7 @@ const PhotoTape: React.FC<{ left: boolean }> = ({ left }) => (
 );
 
 // colour photo with a slow Ken Burns zoom/pan inside the white frame
-const Photo: React.FC<{ pic: Pic; w: number; delay: number }> = ({ pic, w, delay }) => {
+const Photo: React.FC<{ pic: Pic; w: number; delay: number; tag?: string }> = ({ pic, w, delay, tag }) => {
   const f = useCurrentFrame();
   const t = Math.max(0, f - delay);
   const h = Math.min((w - 28) * (pic.h / pic.w), 900);
@@ -208,10 +212,32 @@ const Photo: React.FC<{ pic: Pic; w: number; delay: number }> = ({ pic, w, delay
       </div>
       <PhotoTape left />
       <PhotoTape left={false} />
-      {t > 30 && <Lens t={t - 30} w={w} h={h} />}
+      {t > 30 && !tag && <Lens t={t - 30} w={w} h={h} />}
+      {tag && (
+        <div style={{ position: "absolute", right: 26, bottom: 26, zIndex: 4, background: "rgba(31,42,92,.88)", color: "#fff",
+          fontFamily: "Poppins", fontWeight: 700, fontSize: 30, letterSpacing: 3, padding: "6px 16px", borderRadius: 8 }}>{tag}</div>
+      )}
     </div>
   );
 };
+
+// ID-card style name card with a neutral silhouette, used when no verified photo of the person exists
+const NameCard: React.FC<{ nama: string; ket: string }> = ({ nama, ket }) => (
+  <div style={{ position: "relative", background: "#FFF8E7", padding: "34px 36px", borderRadius: 18, display: "flex", gap: 30, alignItems: "center",
+    boxShadow: `22px 22px 0 ${YEL}, 0 24px 40px rgba(0,0,0,.3)`, border: "4px solid #1F2A5C" }}>
+    <svg width="190" height="230" viewBox="0 0 190 230" style={{ flexShrink: 0, background: "#DCE3F0", borderRadius: 12 }}>
+      <circle cx="95" cy="88" r="46" fill="#1F2A5C" opacity=".85" />
+      <path d="M15 230 C 20 160, 60 140, 95 140 C 130 140, 170 160, 175 230 Z" fill="#1F2A5C" opacity=".85" />
+      <text x="95" y="100" textAnchor="middle" fontSize="54" fontFamily="Poppins" fontWeight="700" fill="#FFC93C">?</text>
+    </svg>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ fontFamily: "SpecialElite", fontSize: 28, color: "#FF6B6B", letterSpacing: 2 }}>TOKOH</div>
+      <div style={{ fontFamily: "DMSerifDisplay", fontSize: nama.length > 22 ? 50 : 62, lineHeight: 1.05, color: "#1F2A5C", margin: "6px 0 12px" }}>{nama}</div>
+      {ket && <div style={{ fontFamily: "SpecialElite", fontSize: 30, color: "#2B2522", lineHeight: 1.25 }}>{ket}</div>}
+    </div>
+    <PhotoTape left />
+  </div>
+);
 
 // a magnifying glass slowly sliding over the photo
 const Lens: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
@@ -347,10 +373,11 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const fh = s.foto ? Math.min((fw - 28) * (s.foto.h / s.foto.w), 900) + 44 : 0;
   const fx = both ? c.x - 70 : c.x;
   const fy = both ? c.y - 90 : c.y;
-  const ow = both ? 460 : s.foto ? 0 : 700;
+  const card = !s.foto && !!s.kartu;
+  const ow = both ? 460 : s.foto ? 0 : card ? 420 : 700;
   const oh = s.objek ? Math.min(ow * (s.objek.h / s.objek.w), 820) : 0;
-  const ox = both ? c.x + 190 : c.x;
-  const oy = both ? c.y + fh / 2 - 40 : c.y;
+  const ox = both ? c.x + 190 : card ? c.x + 200 : c.x;
+  const oy = both ? c.y + fh / 2 - 40 : card ? c.y + 230 : c.y;
   const topY = s.foto ? fy - fh / 2 : s.objek ? oy - oh / 2 : c.y - 120;
   // free slots around the main item so extras never pile up on each other
   const bottom = c.y + Math.min(Math.max(fh, oh) / 2, 430);
@@ -366,7 +393,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
       {s.foto && (
         <Paste x={fx} y={fy} w={fw} rot={rot} delay={from} hits={both ? [] : hits}>
           <div style={{ position: "relative" }}>
-            <Photo pic={s.foto} w={fw} delay={from} />
+            <Photo pic={s.foto} w={fw} delay={from} tag={s.ilustrasi ? "ILUSTRASI" : undefined} />
             {circleOn === "foto" && <Circle w={fw} h={fh} delay={at(0.62)} />}
           </div>
         </Paste>
@@ -379,7 +406,12 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
           </div>
         </Paste>
       )}
-      {!s.foto && !s.objek && s.angka && (
+      {!s.foto && s.kartu && (
+        <Paste x={s.objek ? c.x - 40 : c.x} y={s.objek ? c.y - 220 : c.y} w={860} rot={rot} delay={from} hits={hits}>
+          <NameCard nama={s.kartu.nama} ket={s.kartu.ket} />
+        </Paste>
+      )}
+      {!s.foto && !s.objek && !s.kartu && s.angka && (
         <Paste x={c.x} y={c.y} w={700} rot={-2} delay={from}>
           <div style={{ textAlign: "center" }}><NumberCard text={s.angka} /></div>
         </Paste>
