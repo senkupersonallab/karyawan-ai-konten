@@ -99,7 +99,7 @@ const Heading: React.FC<{ kicker: string; judul: string; aksen: string }> = ({ k
 };
 
 /* ---------------- window chrome used by the dark cards */
-const Window: React.FC<{ title: string; children: React.ReactNode; width?: number }> = ({ title, children, width = 900 }) => (
+export const Window: React.FC<{ title: string; children: React.ReactNode; width?: number }> = ({ title, children, width = 900 }) => (
   <div style={{
     width, background: CARD_DARK, borderRadius: 34, overflow: "hidden",
     boxShadow: "0 40px 80px rgba(120,60,20,.28), 0 0 0 2px rgba(255,255,255,.06) inset",
@@ -196,7 +196,7 @@ export const PerbandinganCard: React.FC<{ s: InfoScene }> = ({ s }) => {
   );
 };
 
-const DaftarCard: React.FC<{ s: InfoScene }> = ({ s }) => {
+export const DaftarCard: React.FC<{ s: InfoScene }> = ({ s }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const items = (s.daftar ?? []).slice(0, 4);

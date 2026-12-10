@@ -138,6 +138,11 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
         layers = cerita.build_layers(script, make_image, PUBLIC_WORK)
         print(f"  gambar: {sum(1 for x in layers if x['subjek'])} objek, {len({x['latar'] for x in layers if x['latar']})} latar")
 
+    if template == "Gelap":
+        from . import gelap
+
+        video_for = gelap.make_video_lookup(PUBLIC_WORK)
+
     # 1. one voice track with short pauses between scenes; timings for scenes + words
     parts, scenes, words, t = [], [], [], 0.0
     n = len(script["adegan"])
@@ -157,6 +162,8 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
                 "pose": str(sc.get("pose") or "").strip().lower()}
         if template == "Info":
             item.update(_info_fields(sc, script if i == 0 else None))
+        elif template == "Gelap":
+            item.update(gelap.scene_fields(sc, emoji_asset, PUBLIC_WORK, video_for))
         elif template == "Cerita":
             item.update(cerita.scene_fields(sc, layers[i]))
         elif template == "Peta":
@@ -185,6 +192,9 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
         "duration": round(total, 3),
         "titleSecs": 2.2,
     }
+    if template == "Gelap":
+        props["totalLangkah"] = max([s.get("langkah", 0) for s in scenes] + [0])
+        props["langkahLabel"] = str(script.get("label_langkah") or "fakta")[:10]
     if area:
         props.update({"areaSize": area["size"], "tanggal": str(script.get("tanggal") or "")[:30],
                       "attribution": peta.ATTRIBUTION if area["source"] == "satelit" else "Ketinggian: AWS Terrain Tiles"})

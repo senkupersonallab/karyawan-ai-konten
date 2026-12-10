@@ -24,7 +24,7 @@ FONT_NAME = "DejaVu Sans"
 
 
 # ------------------------------------------------------------------ 1. idea + script
-def write_script(cfg, history, topic_hint=None, motion=False, info=False, peta=False, cerita=False):
+def write_script(cfg, history, topic_hint=None, motion=False, info=False, peta=False, cerita=False, gelap=False):
     recent = [h["judul"] for h in history[-120:]]
     tema = topic_hint or random.choice(cfg["tema"])
     prompt = f"""Kamu adalah penulis konten video pendek (TikTok/Reels) tentang pengetahuan umum.
@@ -54,7 +54,10 @@ Balas HANYA JSON dengan format:
   "catatan_fakta": "ringkasan fakta utama + sumber umum yang bisa dicek (misal: NASA, National Geographic)",
   "adegan": [{{"narasi": "...", "prompt_gambar": "..."}}]
 }}"""
-    if cerita:
+    if gelap:
+        from .gelap import PROMPT_GELAP
+        prompt += PROMPT_GELAP
+    elif cerita:
         from .cerita import PROMPT_CERITA
         prompt += PROMPT_CERITA
     elif peta:
@@ -315,6 +318,12 @@ def fake_script(cfg):
     ]
     for x, (n, la, lo, j, k, an) in zip(info, peta_fk):
         x.update({"fokus": {"nama": n, "lat": la, "lon": lo}, "jarak": j, "label_kecil": k or x["label_kecil"], "angka": an or x.get("angka")})
+    gel = [("objek", 0, ["gurita", "jantung"]), ("grid", 1, ["insang"]), ("angka", 2, ["seluruh"]),
+           ("perbandingan", 3, ["biru"]), ("daftar", 3, ["tembaga"]), ("objek", 0, ["berhenti"]), ("objek", 0, ["Follow"])]
+    for x, (tp, lk, ak) in zip(info, gel):
+        x.update({"tipe": tp, "langkah": lk, "aksen": ak, "label": x.get("label_kecil", ""),
+                  "grid": [{"emoji": "🫀", "label": "Jantung kiri"}, {"emoji": "🫀", "label": "Jantung kanan"},
+                           {"emoji": "🫁", "label": "Insang"}, {"emoji": "🐙", "label": "Tubuh"}]})
     gerak = ["berenang", "diam", "melompat", "berenang", "diam", "berenang", "diam"]
     for j, x in enumerate(info):
         x.update({"latar": "deep blue ocean reef" if j in (0, 3) else "", "subjek": "an octopus" if j != 1 else "a heart",
@@ -406,9 +415,10 @@ def main():
     info_style = gaya.startswith("info")
     peta_style = gaya.startswith("peta")
     cerita_style = gaya.startswith("cerita")
-    motion_style = gaya.startswith("motion") or info_style or peta_style or cerita_style
+    gelap_style = gaya.startswith("gelap") or gaya.startswith("ui")
+    motion_style = gaya.startswith("motion") or info_style or peta_style or cerita_style or gelap_style
     script = fake_script(cfg) if a.offline else write_script(
-        cfg, history, a.topic, motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style)
+        cfg, history, a.topic, motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
 
     if motion_style:
@@ -421,7 +431,7 @@ def main():
             else:
                 voices.append(make_voice(sc["narasi"], cfg, work / f"voice{i}"))
         final = motion.render(script, voices, cfg, work, duration, offline=a.offline,
-                              template="Cerita" if cerita_style else "Peta" if peta_style else "Info" if info_style else "Video",
+                              template="Gelap" if gelap_style else "Cerita" if cerita_style else "Peta" if peta_style else "Info" if info_style else "Video",
                               make_image=fake_layer_image if a.offline else make_image)
     else:
         final = make_photo_video(script, cfg, work, a.offline)
@@ -432,7 +442,7 @@ def main():
 
     tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))
     caption = f"{script['caption']}\n\n{' '.join(tags)}"
-    if cerita_style and os.environ.get("PIXABAY_API_KEY"):
+    if (cerita_style or gelap_style) and os.environ.get("PIXABAY_API_KEY"):
         caption += "\n🎥 Video: Pixabay"
     meta = {"id": vid, "judul": script["judul"], "tema": script["tema"], "caption": caption,
             "catatan_fakta": script.get("catatan_fakta", ""), "naskah": [s["narasi"] for s in script["adegan"]],

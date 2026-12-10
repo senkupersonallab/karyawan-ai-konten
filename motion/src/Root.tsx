@@ -5,6 +5,7 @@ import { MascotPreview } from "./Preview";
 import { Info, InfoProps } from "./Info";
 import { Peta, PetaProps } from "./Peta";
 import { Cerita, CeritaProps } from "./Cerita";
+import { Gelap, GelapProps } from "./Gelap";
 
 const FPS = 30;
 const defaults: Props = {
@@ -53,6 +54,16 @@ export const Root: React.FC = () => (
     fps={FPS}
     durationInFrames={90}
     defaultProps={{ ...defaults, scenes: [] } as unknown as CeritaProps}
+    calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
+  />
+  <Composition
+    id="Gelap"
+    component={Gelap}
+    width={1080}
+    height={1920}
+    fps={FPS}
+    durationInFrames={90}
+    defaultProps={{ ...defaults, scenes: [], totalLangkah: 0, langkahLabel: "fakta" } as unknown as GelapProps}
     calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
   />
   </>

@@ -14,9 +14,11 @@ type Props = {
   height: number;
   /** frame at which the current pose started, for the pop-in */
   since: number;
+  /** no drop shadow (for sticker outlines) */
+  flat?: boolean;
 };
 
-export const Diki: React.FC<Props> = ({ pose, talk, height, since }) => {
+export const Diki: React.FC<Props> = ({ pose, talk, height, since, flat }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = (POSES as readonly string[]).includes(pose) || pose === "samping" || pose === "belakang" ? pose : "menjelaskan";
@@ -35,7 +37,7 @@ export const Diki: React.FC<Props> = ({ pose, talk, height, since }) => {
         transformOrigin: "50% 100%",
       }}
     >
-      <Img src={staticFile(`diki/${p}.png`)} style={{ height, filter: "drop-shadow(0 18px 18px rgba(0,0,0,.28))" }} />
+      <Img src={staticFile(`diki/${p}.png`)} style={{ height, filter: flat ? "none" : "drop-shadow(0 18px 18px rgba(0,0,0,.28))" }} />
     </div>
   );
 };
