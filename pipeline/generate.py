@@ -49,7 +49,7 @@ Untuk setiap adegan buat juga prompt gambar dalam BAHASA INGGRIS yang menggambar
 Balas HANYA JSON dengan format:
 {{
   "judul": "judul singkat",
-  "musik": "ceria | misteri | tenang  (suasana musik latar yang paling cocok dengan topik)",
+  "musik": "ceria | tenang | misteri  (BAWAAN ceria untuk hampir semua topik: fakta unik, sejarah, sains, hewan, tempat. tenang HANYA untuk topik sedih/serius: bencana, tragedi, kematian, perang, korban jiwa. misteri HANYA untuk misteri yang belum terpecahkan)",
   "caption": "caption untuk media sosial, 1-3 kalimat, boleh pakai emoji",
   "hashtag": ["#...", "#..."],
   "catatan_fakta": "ringkasan fakta utama + sumber umum yang bisa dicek (misal: NASA, National Geographic)",
