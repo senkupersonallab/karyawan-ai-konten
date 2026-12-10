@@ -35,7 +35,7 @@ Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_ascii=False)}
 
 Aturan naskah:
-- Total narasi {cfg['durasi_detik']} detik jika dibacakan (sekitar 100-140 kata).
+- Total narasi {cfg['durasi_detik']} detik jika dibacakan (sekitar 115-150 kata).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
   (boleh didahului satu kalimat penutup singkat).
