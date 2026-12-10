@@ -8,6 +8,10 @@ on:
       topic:
         description: "Topik khusus (boleh dikosongkan)"
         required: false
+      pratinjau:
+        description: "Simpan cuplikan gambar ke cabang 'pratinjau' (untuk dicek Claude)"
+        required: false
+        default: ""
       gaya:
         description: "Gaya video: foto (gambar AI) atau motion (motion graphic maskot)"
         required: false
@@ -50,7 +54,7 @@ jobs:
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
           TOPIC: ${{ github.event.inputs.topic }}
           GAYA_VIDEO: ${{ github.event.inputs.gaya || vars.GAYA_VIDEO }}
-          REMOTION_CONCURRENCY: "3"
+          REMOTION_CONCURRENCY: "2"
         run: |
           python -m pipeline.generate
           echo "VID=$(cat out/latest_id)" >> "$GITHUB_ENV"
@@ -62,6 +66,16 @@ jobs:
             out/${{ env.VID }}/meta.json
             out/${{ env.VID }}/thumb.jpg
           retention-days: 7
+      - name: Simpan cuplikan pratinjau
+        if: github.event.inputs.pratinjau != ''
+        run: |
+          mkdir -p /tmp/pv && cd /tmp/pv
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$GITHUB_WORKSPACE/out/$VID/video.mp4")
+          ffmpeg -loglevel error -y -i "$GITHUB_WORKSPACE/out/$VID/video.mp4" -vf "fps=8/$D,scale=360:-1,tile=8x1" -frames:v 1 sheet.jpg
+          cp "$GITHUB_WORKSPACE/out/$VID/meta.json" .
+          git init -q && git checkout -q -b pratinjau && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau $VID" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau
       - name: Simpan riwayat topik
         run: |
           git config user.name "karyawan-ai"
