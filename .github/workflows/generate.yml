@@ -1,8 +1,7 @@
 name: Buat video
 
 on:
-  schedule:
-    - cron: "15 0 * * *" # setiap hari jam 07:15 WIB (setelah kuota gratis Cloudflare reset jam 07:00 WIB)
+  # jadwal harian 07:15 WIB dijalankan Cloudflare Worker (cron "15 0 * * *"); jadwal GitHub tidak andal
   workflow_dispatch:
     inputs:
       topic:
