@@ -6,7 +6,7 @@ Buat SATU video dari topik di atas, berisi fakta menarik yang BENAR dan sudah di
 Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 
 Aturan naskah:
-- Total narasi 45 sampai 60 detik jika dibacakan (sekitar 115-150 kata).
+- Total narasi 70 sampai 80 detik jika dibacakan (sekitar 170-195 kata, minimal 165 kata).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.
 Aturan hook & retensi:
 - Adegan 1 (HOOK) WAJIB salah satu pola: pertanyaan yang jawabannya baru muncul di akhir,
@@ -22,7 +22,7 @@ Aturan hook & retensi:
   (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 3-5 hashtag. Tulis nama daerah persis dan benar.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "Follow Tau Dikit Aja biar makin tahu banyak hal!"
   (boleh didahului satu kalimat penutup singkat).
-- Tepat 8 adegan, tiap adegan 1-2 kalimat.
+- Tepat 8 adegan, tiap adegan 2-3 kalimat.
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
 Untuk setiap adegan buat juga prompt gambar dalam BAHASA INGGRIS yang menggambarkan adegan itu secara visual
