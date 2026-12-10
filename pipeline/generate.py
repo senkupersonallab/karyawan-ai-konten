@@ -67,17 +67,31 @@ Balas HANYA JSON dengan format:
 
 # ------------------------------------------------------------------ 2. images
 def make_image(prompt, style, path):
+    """Cloudflare FLUX (free 10k neurons/day). Falls back to Pollinations (free, no key) when the quota is used up."""
     account = env("CLOUDFLARE_ACCOUNT_ID")
     url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+    try:
+        r = request_with_retry(
+            "POST", url, tries=2,
+            headers={"Authorization": f"Bearer {env('CLOUDFLARE_API_TOKEN')}"},
+            json={"prompt": f"{prompt}. {style}", "steps": 4},
+        )
+        if r.status_code == 200:
+            path.write_bytes(base64.b64decode(r.json()["result"]["image"]))
+            return
+        err = f"{r.status_code}: {r.text[:300]}"
+    except RuntimeError as e:
+        err = str(e)[:300]
+    print(f"Cloudflare gagal ({err}); pakai Pollinations.")
+    from urllib.parse import quote
     r = request_with_retry(
-        "POST",
-        url,
-        headers={"Authorization": f"Bearer {env('CLOUDFLARE_API_TOKEN')}"},
-        json={"prompt": f"{prompt}. {style}", "steps": 6},
+        "GET", "https://image.pollinations.ai/prompt/" + quote(f"{prompt}. {style}"),
+        params={"width": 768, "height": 1344, "nologo": "true", "model": "flux", "seed": random.randint(1, 10**6)},
+        timeout=180,
     )
-    if r.status_code != 200:
-        raise RuntimeError(f"Cloudflare AI error {r.status_code}: {r.text[:500]}")
-    path.write_bytes(base64.b64decode(r.json()["result"]["image"]))
+    if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image"):
+        raise RuntimeError(f"Gambar gagal dibuat. Cloudflare: {err} | Pollinations: {r.status_code}")
+    path.write_bytes(r.content)
 
 
 # ------------------------------------------------------------------ 3. voice

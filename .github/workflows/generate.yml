@@ -2,7 +2,7 @@ name: Buat video
 
 on:
   schedule:
-    - cron: "0 22 * * *" # setiap hari jam 05:00 WIB
+    - cron: "15 0 * * *" # setiap hari jam 07:15 WIB (setelah kuota gratis Cloudflare reset jam 07:00 WIB)
   workflow_dispatch:
     inputs:
       topic:
@@ -64,6 +64,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+          T=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); C=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
+          curl -s "https://api.telegram.org/bot${T#bot}/sendMessage" \
+            --data-urlencode "chat_id=${C}" \
             --data-urlencode "text=⚠️ Pembuatan video hari ini gagal. Lihat: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
