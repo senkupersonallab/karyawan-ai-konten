@@ -11,12 +11,13 @@ import datetime as dt
 import json
 import os
 import random
+import sys
 import re
 import subprocess
 import wave
 from pathlib import Path
 
-from .common import DATA, ROOT, env, gemini_json, load_config, load_json, request_with_retry, save_json, tg
+from .common import DATA, ROOT, env, gemini_json, load_config, load_json, request_with_retry, save_json, tg, tg_say
 
 W, H, FPS = 1080, 1920, 30
 OUT = ROOT / "out"
@@ -24,9 +25,7 @@ FONT_NAME = "DejaVu Sans"
 
 
 # ------------------------------------------------------------------ 1. idea + script
-def write_script(cfg, history, topic_hint=None, motion=False, info=False, peta=False, cerita=False, gelap=False):
-    recent = [h["judul"] for h in history[-120:]]
-    tema = topic_hint or random.choice(cfg["tema"])
+def build_prompt(cfg, recent, tema, motion=False, info=False, peta=False, cerita=False, gelap=False):
     prompt = f"""Kamu adalah penulis konten video pendek (TikTok/Reels) tentang pengetahuan umum.
 Tema hari ini: {tema}.
 Bahasa: {cfg['bahasa']}.
@@ -70,14 +69,24 @@ Balas HANYA JSON dengan format:
     elif motion:
         from .motion import PROMPT_EXTRA
         prompt += PROMPT_EXTRA
-    data = gemini_json(prompt)
-    if not data.get("adegan"):
-        raise RuntimeError(f"Naskah kosong dari Gemini: {data}")
-    data["tema"] = tema
+    return prompt
+
+
+def add_follow(data, cfg):
     ajakan = cfg.get("ajakan_follow")
     last = data["adegan"][-1]
     if ajakan and ajakan.lower().rstrip("!.") not in last["narasi"].lower():
         last["narasi"] = f"{last['narasi'].rstrip()} {ajakan}"
+
+
+def write_script(cfg, history, topic_hint=None, **style):
+    recent = [h["judul"] for h in history[-120:]]
+    tema = topic_hint or random.choice(cfg["tema"])
+    data = gemini_json(build_prompt(cfg, recent, tema, **style))
+    if not data.get("adegan"):
+        raise RuntimeError(f"Naskah kosong dari Gemini: {data}")
+    data["tema"] = tema
+    add_follow(data, cfg)
     return data
 
 
@@ -469,14 +478,25 @@ def main():
     work = OUT / vid
     work.mkdir(parents=True, exist_ok=True)
 
-    gaya = (os.environ.get("GAYA_VIDEO") or cfg.get("gaya_video") or "foto").strip().lower()
+    manual = None
+    if os.environ.get("NASKAH", "").strip() and not a.offline:
+        from .manual import parse_naskah
+
+        try:
+            manual = parse_naskah(os.environ["NASKAH"], cfg)
+        except ValueError as e:
+            tg_say(f"⚠️ Naskah manual belum bisa dipakai:\n{e}\n\nPerbaiki lalu kirim lagi dengan /naskah.")
+            print("Naskah manual ditolak:", e)
+            sys.exit(78)
+        tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan). Video sedang dibuat, ±10-15 menit.")
+    gaya = ((manual or {}).get("gaya") or os.environ.get("GAYA_VIDEO") or cfg.get("gaya_video") or "foto").strip().lower()
     info_style = gaya.startswith("info")
     peta_style = gaya.startswith("peta")
     kartun_style = gaya.startswith("kartun") or gaya.startswith("2d")
     cerita_style = gaya.startswith("cerita") or kartun_style
     gelap_style = gaya.startswith("gelap") or gaya.startswith("ui")
     motion_style = gaya.startswith("motion") or info_style or peta_style or cerita_style or gelap_style
-    script = fake_script(cfg) if a.offline else write_script(
+    script = manual if manual else fake_script(cfg) if a.offline else write_script(
         cfg, history, a.topic, motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
 

@@ -12,6 +12,10 @@ on:
         description: "Simpan cuplikan gambar ke cabang 'pratinjau' (untuk dicek Claude)"
         required: false
         default: ""
+      naskah:
+        description: "Naskah manual (JSON dari Claude). Kalau diisi, Gemini dilewati."
+        required: false
+        default: ""
       gaya:
         description: "Gaya video: motion, info, cerita, gelap, kartun (animasi 2D gambar AI fal.ai)"
         required: false
@@ -58,13 +62,17 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
           TOPIC: ${{ github.event.inputs.topic }}
+          NASKAH: ${{ github.event.inputs.naskah }}
           GAYA_VIDEO: ${{ github.event.inputs.gaya || vars.GAYA_VIDEO }}
           REMOTION_CONCURRENCY: "2"
           REMOTION_GL: swangle
         run: |
-          python -m pipeline.generate
+          set +e; python -m pipeline.generate; rc=$?; set -e
+          if [ "$rc" = 78 ]; then echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi  # manual script rejected (user already told)
+          [ "$rc" = 0 ] || exit "$rc"
           echo "VID=$(cat out/latest_id)" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
+        if: env.SKIP != '1'
         with:
           name: video-${{ env.VID }}
           path: |
@@ -73,7 +81,7 @@ jobs:
             out/${{ env.VID }}/thumb.jpg
           retention-days: 7
       - name: Simpan cuplikan pratinjau
-        if: github.event.inputs.pratinjau != ''
+        if: github.event.inputs.pratinjau != '' && env.SKIP != '1'
         run: |
           mkdir -p /tmp/pv && cd /tmp/pv
           D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$GITHUB_WORKSPACE/out/$VID/video.mp4")
@@ -83,6 +91,7 @@ jobs:
             && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau $VID" \
             && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau
       - name: Simpan riwayat topik
+        if: env.SKIP != '1'
         run: |
           git config user.name "karyawan-ai"
           git config user.email "karyawan-ai@users.noreply.github.com"
