@@ -25,5 +25,6 @@
   "gaya_video": "motion",
   "handle": "@taudikit.aja",
   "fal_model": "fal-ai/flux-2/klein/4b",
-  "maks_gambar_ai": 8
+  "maks_gambar_ai": 8,
+  "classai_model": "flux-2-klein"
 }

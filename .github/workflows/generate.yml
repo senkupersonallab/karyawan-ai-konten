@@ -53,6 +53,8 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           FAL_KEY: ${{ secrets.FAL_KEY }}
           FAL_MODEL: ${{ vars.FAL_MODEL }}
+          CLASSAI_API_KEY: ${{ secrets.CLASSAI_API_KEY }}
+          CLASSAI_MODEL: ${{ vars.CLASSAI_MODEL }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
           TOPIC: ${{ github.event.inputs.topic }}

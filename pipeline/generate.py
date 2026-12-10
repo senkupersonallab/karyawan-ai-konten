@@ -104,13 +104,42 @@ def fal_image(prompt, style, path):
         path.write_bytes(request_with_retry("GET", url, timeout=120).content)
 
 
+def classai_image(prompt, style, path):
+    """Classai Router (Indonesia, top-up via QRIS), OpenAI-style images API.
+    Model from env CLASSAI_MODEL or config classai_model (flux-2-klein / z-image-turbo)."""
+    model = (env("CLASSAI_MODEL", required=False) or load_config().get("classai_model") or "flux-2-klein").strip()
+    body = {"model": model, "prompt": f"{prompt}. {style}", "n": 1, "size": "720x1280"}
+    url = "https://router.classai.id/v1/images/generations"
+    headers = {"Authorization": f"Bearer {env('CLASSAI_API_KEY')}"}
+    r = request_with_retry("POST", url, tries=3, timeout=180, headers=headers, json=body)
+    if r.status_code == 400:  # size not supported -> let the provider pick
+        body.pop("size")
+        r = request_with_retry("POST", url, tries=2, timeout=180, headers=headers, json=body)
+    if r.status_code != 200:
+        raise RuntimeError(f"Classai {model} {r.status_code}: {r.text[:300]}")
+    d = r.json()["data"][0]
+    if d.get("b64_json"):
+        path.write_bytes(base64.b64decode(d["b64_json"]))
+    else:
+        path.write_bytes(request_with_retry("GET", d["url"], timeout=120).content)
+    from PIL import Image
+    with Image.open(path) as im:  # keep jpg + portrait framing for the layers
+        im = im.convert("RGB")
+        if im.width > im.height:
+            w = int(im.height * 9 / 16)
+            im = im.crop(((im.width - w) // 2, 0, (im.width + w) // 2, im.height))
+        im.save(path, "JPEG", quality=92)
+
+
 def make_image(prompt, style, path):
-    """fal.ai when FAL_KEY is set; otherwise Cloudflare FLUX (free 10k neurons/day), then Pollinations."""
-    if env("FAL_KEY", required=False):
-        try:
-            return fal_image(prompt, style, path)
-        except Exception as e:  # noqa: BLE001
-            print(f"fal.ai gagal ({str(e)[:200]}); coba Cloudflare.")
+    """Paid provider if its key is set (FAL_KEY, then CLASSAI_API_KEY); otherwise Cloudflare FLUX
+    (free 10k neurons/day), then Pollinations."""
+    for key, fn, name in (("FAL_KEY", fal_image, "fal.ai"), ("CLASSAI_API_KEY", classai_image, "Classai")):
+        if env(key, required=False):
+            try:
+                return fn(prompt, style, path)
+            except Exception as e:  # noqa: BLE001
+                print(f"{name} gagal ({str(e)[:200]}); coba berikutnya.")
     account = env("CLOUDFLARE_ACCOUNT_ID")
     url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/@cf/black-forest-labs/flux-1-schnell"
     try:
