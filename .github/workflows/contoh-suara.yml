@@ -1,0 +1,26 @@
+name: Contoh suara ElevenLabs
+on:
+  workflow_dispatch:
+    inputs:
+      suara:
+        description: "Nama suara dipisah koma (kosong = 10 pilihan)"
+        required: false
+      model:
+        description: "elevenlabs-flash / elevenlabs-v4-turbo / elevenlabs-v2"
+        required: false
+jobs:
+  contoh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt && python tools/contoh_eleven.py
+        env:
+          CLASSAI_API_KEY: ${{ secrets.CLASSAI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SUARA: ${{ github.event.inputs.suara }}
+          MODEL: ${{ github.event.inputs.model }}
