@@ -16,7 +16,7 @@ Untuk setiap adegan isi:
 - "babak": 1, 2, atau 3 (bagian cerita: 1 = pembuka/latar, 2 = inti/konflik, 3 = puncak/penutup). Urut naik.
 - "foto": kata kunci BAHASA INGGRIS untuk mencari FOTO ASLI di Wikimedia Commons: nama tempat/benda/peristiwa
   yang spesifik dan terkenal (BUKAN orang), misal "Niagara Falls 1890", "Brooklyn Bridge 1883",
-  "Rafflesia arnoldii", "Borobudur temple". Kosongkan "" jika adegan tidak butuh foto. Usahakan 4-6 adegan punya foto.
+  "Rafflesia arnoldii", "Borobudur temple". Kosongkan "" jika adegan tidak butuh foto. Usahakan 5-7 adegan punya foto.
 - "tokoh": WAJIB diisi jika adegan menampilkan ORANG NYATA (tokoh sejarah, pejabat, ilmuwan, dll):
   {"nama": "nama lengkap persis seperti judul artikel Wikipedia", "wikidata": "Q-id Wikidata jika tahu pasti, misal Q9036, atau \"\"",
    "keterangan": "tahun dan peran singkat, maks 40 huruf, misal \"1945-1946 · Jaksa Agung pertama\""}.
@@ -24,7 +24,8 @@ Untuk setiap adegan isi:
   orang lain. Jika adegan tidak menampilkan orang nyata, isi null.
 - JANGAN isi "foto" dengan nama atau deskripsi orang (misal "first attorney general portrait"); foto untuk tempat, benda, peristiwa.
   Untuk adegan tokoh, "foto" boleh "" dan isi "objek" dengan benda terkait (misal "gavel", "old document").
-- "objek": 1-2 kata benda BAHASA INGGRIS untuk potongan foto objek pendukung (benda nyata yang mudah difoto),
+- "objek": 1-2 kata benda BAHASA INGGRIS untuk potongan foto objek pendukung (SATU benda nyata yang bentuknya jelas dan
+  bisa dipotong dari latarnya; BUKAN tekstur/pemandangan seperti tanah, ombak, langit, hutan, laut - itu masuk "foto"),
   misal "power socket", "magnet", "coins", "dove", "light bulb", "compass". Kosongkan "" jika tidak perlu.
   Setiap adegan WAJIB punya "foto" atau "objek" (atau keduanya).
 - "gerak": cara potongan objek bergerak di layar: "melayang", "putar" (jam, roda, koin, bola dunia), "goyang"
@@ -313,8 +314,11 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, log=p
                 wh = cutout_sticker(raw, dest / f"objek{i}.png", log)
                 if wh:
                     item["objek"] = {"src": f"work/objek{i}.png", "w": wh[0], "h": wh[1]}
-                    if credit:
-                        credits.append(credit)
+                elif not item["foto"]:  # textures/landscapes (soil, waves) can't be cut out: show the photo framed instead
+                    item["foto"] = {"src": f"work/{raw.name}", "w": _size(raw)[0], "h": _size(raw)[1]}
+                    log("  -> dipakai sebagai foto berbingkai")
+                if (item["objek"] or item["foto"]) and credit:
+                    credits.append(credit)
         if not item["foto"] and not item["objek"] and not item["kartu"] and make_image and n_ai < max_ai:
             subj = o or q or sc.get("kata_kunci") or script["judul"]
             raw = dest / f"ai{i}.jpg"
@@ -324,6 +328,8 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, log=p
                 wh = cutout_sticker(raw, dest / f"ai{i}.png", log)
                 if wh:
                     item["objek"] = {"src": f"work/ai{i}.png", "w": wh[0], "h": wh[1]}
+                else:
+                    item["foto"] = {"src": f"work/{raw.name}", "w": _size(raw)[0], "h": _size(raw)[1]}
             except Exception as e:  # noqa: BLE001
                 log(f"  gambar AI adegan {i + 1} gagal: {e}")
         log(f"  adegan {i + 1}: foto={'ilustrasi' if item['ilustrasi'] else 'ya' if item['foto'] else 'kartu nama' if item['kartu'] else '-'} objek={'ya' if item['objek'] else '-'}")
