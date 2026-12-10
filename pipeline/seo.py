@@ -19,7 +19,7 @@ ATURAN WAJIB:
 - Hanya pakai fakta yang ADA di naskah. Jangan menambah klaim, angka, atau tahun baru. Jangan clickbait bohong.
 - Emoji secukupnya (maksimal 3 per caption).
 - Pakai kata kunci yang dicari orang (nama tokoh/tempat/peristiwa + kata seperti "sejarah", "fakta", "asal-usul").
-- Hashtag huruf kecil tanpa spasi, relevan dengan topik (jangan hashtag umum yang tidak nyambung).
+- Hashtag huruf kecil tanpa spasi, ejaan BENAR (cek ulang tiap huruf), relevan dengan topik (jangan hashtag umum yang tidak nyambung).
 
 Balas HANYA JSON:
 {{
