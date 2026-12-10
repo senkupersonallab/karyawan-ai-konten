@@ -553,6 +553,9 @@ def main():
                               make_image=fake_layer_image if a.offline else make_image, kartun=kartun_style)
     else:
         final = make_photo_video(script, cfg, work, a.offline)
+    if final != work / "video.mp4":  # the artifact/publisher take video.mp4: make it the finished (music) version
+        final.replace(work / "video.mp4")
+        final = work / "video.mp4"
     total = duration(final)
     # thumbnail = a frame with the big title on it
     if not (work / "thumb.jpg").exists():

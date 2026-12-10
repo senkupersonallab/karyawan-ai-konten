@@ -697,7 +697,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: "rgba(255,255,255,.8)" }}>
         {p.handle}
       </div>
-      {f < 10 && <Cover p={p} />}
+      {f < 15 && <Cover p={p} />}
       <Audio src={staticFile(p.audio)} />
       {p.music && <Audio src={staticFile(p.music)} volume={p.musicVolume} loop />}
     </AbsoluteFill>

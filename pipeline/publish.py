@@ -79,13 +79,15 @@ def ig_ready(video: Path) -> Path:
                             "-of", "csv=p=0", str(video)], capture_output=True, text=True).stdout.strip().strip(",")
     head = video.read_bytes()[:4_000_000]
     moov_first = 0 <= head.find(b"moov") < max(head.find(b"mdat"), 0) or (head.find(b"moov") >= 0 > head.find(b"mdat"))
-    if probe == "yuv420p" and moov_first:
+    size_mb = video.stat().st_size / 1e6
+    print(f"IG: video {video.name} {size_mb:.1f} MB, pix_fmt {probe}, moov di depan {moov_first}")
+    if probe == "yuv420p" and moov_first and video.name == "video_ig.mp4":
         return video
     out = video.with_name("video_ig.mp4")
     print(f"IG: konversi video ({probe}, moov di depan: {moov_first})")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-c:v", "libx264", "-preset", "veryfast",
-                    "-crf", "20", "-pix_fmt", "yuv420p", "-color_range", "tv", "-profile:v", "high", "-level", "4.1",
-                    "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart",
+                    "-crf", "21", "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p", "-color_range", "tv",
+                    "-profile:v", "high", "-level", "4.1", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart",
                     str(out)], check=True)
     return out
 
@@ -95,7 +97,7 @@ def post_instagram(video: Path, caption: str):
     video = ig_ready(video)
     c = _check(requests.post(f"{GRAPH}/{ig}/media", timeout=120, data={
         "media_type": "REELS", "upload_type": "resumable", "caption": caption,
-        "share_to_feed": "true", "thumb_offset": "100", "access_token": token,
+        "share_to_feed": "true", "thumb_offset": "300", "access_token": token,
     }), "Instagram container")
     cid = c["id"]
     _upload_bytes(f"{RUPLOAD}/ig-api-upload/v24.0/{cid}", token, video.read_bytes())
