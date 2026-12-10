@@ -1,0 +1,11 @@
+name: Cek Classai (model & suara)
+on: workflow_dispatch
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests && python tools/cek_classai.py
+        env:
+          CLASSAI_API_KEY: ${{ secrets.CLASSAI_API_KEY }}
