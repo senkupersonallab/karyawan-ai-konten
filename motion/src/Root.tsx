@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { Props, Video } from "./Video";
+import { MascotPreview } from "./Preview";
 
 const FPS = 30;
 const defaults: Props = {
@@ -9,6 +10,8 @@ const defaults: Props = {
 };
 
 export const Root: React.FC = () => (
+  <>
+  <Composition id="MascotPreview" component={MascotPreview} width={1080} height={1080} fps={FPS} durationInFrames={90} />
   <Composition
     id="Video"
     component={Video}
@@ -19,4 +22,5 @@ export const Root: React.FC = () => (
     defaultProps={defaults}
     calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
   />
+  </>
 );
