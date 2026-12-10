@@ -6,6 +6,8 @@ import time
 
 import requests
 
+from . import sumber_foto
+
 PROMPT_KOLASE = """
 Video ini bergaya KOLASE / SCRAPBOOK seperti video dokumenter sejarah: foto asli (arsip atau berwarna) ditempel di kertas,
 potongan foto objek berwarna yang bergerak, selotip judul, label mesin ketik, coretan tangan merah, peta kertas kecil. TANPA maskot.
@@ -168,6 +170,9 @@ def build_assets(script, dest, make_image=None, max_ai=2, log=print):
         q = (sc.get("foto") or "").strip()
         if q:
             got = commons_photo(q, dest / f"foto{i}.jpg", used, log)
+            if not got:
+                f = sumber_foto.cari(q, dest / f"foto{i}.jpg", used, log=log)
+                got = (f[0], *_size(f[0]), f[1]) if f else None
             if not got and key:
                 p = pixabay_photo(q, dest / f"foto{i}.jpg", key, used, log)
                 got = (p, *_size(p), "Pixabay") if p else None
@@ -176,13 +181,19 @@ def build_assets(script, dest, make_image=None, max_ai=2, log=print):
                 if got[3]:
                     credits.append(got[3])
         o = (sc.get("objek") or "").strip()
-        if o and key:
-            raw = pixabay_photo(o, dest / f"objek{i}_raw.jpg", key, used, log)
+        if o:
+            raw = pixabay_photo(o, dest / f"objek{i}_raw.jpg", key, used, log) if key else None
+            credit = "Pixabay"
+            if not raw:
+                f = sumber_foto.cari(o, dest / f"objek{i}_raw.jpg", used,
+                                     urutan=("met", "smithsonian", "nasa", "openverse", "pexels"), log=log)
+                raw, credit = (f[0], f[1]) if f else (None, "")
             if raw:
                 wh = cutout_sticker(raw, dest / f"objek{i}.png", log)
                 if wh:
                     item["objek"] = {"src": f"work/objek{i}.png", "w": wh[0], "h": wh[1]}
-                    credits.append("Pixabay")
+                    if credit:
+                        credits.append(credit)
         if not item["foto"] and not item["objek"] and make_image and n_ai < max_ai:
             subj = o or q or sc.get("kata_kunci") or script["judul"]
             raw = dest / f"ai{i}.jpg"
