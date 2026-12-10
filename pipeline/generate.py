@@ -592,6 +592,13 @@ def main():
     script = manual if manual else fake_script(cfg) if a.offline else write_script(
         cfg, history, a.topic or ide.ide_hari_ini(), motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style, kolase=kolase_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
+    if manual and kolase_style:
+        from . import foto_kiriman
+
+        ids = foto_kiriman.muat()
+        if ids:
+            script["_milik"] = foto_kiriman.unduh(ids, work)
+            print("gambar kiriman untuk adegan:", ", ".join(str(i + 1) for i in sorted(script["_milik"])))
 
     if motion_style:
         from . import motion
@@ -658,6 +665,10 @@ def main():
         f"🎬 Video baru siap dicek ({total:.0f} detik)\n\n"
         f"📌 {script['judul']}\n"
         + (f"▶️ Judul YouTube: {seo_out['judul_youtube']}\n" if seo_out else "")
+        + (f"🖼️ Gambar kamu dipakai di adegan {', '.join(str(i + 1) for i in sorted(script['_milik']))}. "
+           "Kalau gambarnya realistis, centang label AI saat posting manual (TikTok).\n" if script.get("_milik") else "")
+        + (f"⚠️ Gambar adegan {', '.join(map(str, script['_milik_ditolak']))} tidak dipakai: adegan tokoh nyata hanya memakai foto asli.\n"
+           if script.get("_milik_ditolak") else "")
         + f"\n🔎 Cek fakta: {meta['catatan_fakta']}{cek}\n\n"
         + (f"📝 Caption Instagram:\n{seo_out['captions']['instagram']}" if seo_out else f"📝 Caption:\n{caption}")
     )[:1024]

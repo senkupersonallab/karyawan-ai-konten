@@ -1,6 +1,8 @@
 // Penerima tombol & perintah Telegram -> menjalankan GitHub Actions.
 // Perintah: /naskah <JSON dari Claude> (atau kirim file .txt dengan caption /naskah), /topik <topik>,
-//           /prompt [gaya], /ide, /bantuan
+//           /prompt [gaya], /ide, /foto, /hapusfoto, /bantuan
+//           Foto/gambar dengan caption "adegan 3" = dipakai di adegan 3 video /naskah berikutnya
+//           (disimpan di data/foto-adegan.json, jadi GITHUB_TOKEN butuh Contents: Read and write).
 // Jadwal (Settings -> Triggers -> Cron Triggers): "30 22 * * *" = kirim 5 ide tema jam 05:30 WIB,
 //                                                "15 0 * * *"  = buat video harian jam 07:15 WIB
 // Tempel seluruh isi file ini di Cloudflare Workers (Edit code), lalu Deploy.
@@ -112,13 +114,64 @@ const BANTUAN = `Perintah bot Tau Dikit:
 /naskah {JSON} — buat video dari naskah Claude (tempel jawaban Claude setelah /naskah). Kalau terlalu panjang, kirim sebagai file .txt dengan caption /naskah
 /topik <topik> — Gemini menulis naskah dari topik kamu
 /ide — cari 5 ide tema yang sedang ramai hari ini (otomatis juga tiap pagi jam 05:30)
+Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim SEBELUM /naskah)
+/foto — lihat gambar adegan yang sudah tersimpan
+/hapusfoto — hapus semua gambar adegan yang tersimpan
 /bantuan — daftar perintah ini`;
+
+const jsonOk = (t) => {
+  try { JSON.parse(t.replace(/[“”]/g, '"').replace(/’/g, "'")); return true; } catch { return false; }
+};
+const FOTO = "data/foto-adegan.json";
+const b64 = (t) => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+const unb64 = (t) => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
+
+// read-modify-write of data/foto-adegan.json in the repo (retries when two photos arrive at once)
+async function ubahFoto(gh, fn) {
+  for (let i = 0; i < 5; i++) {
+    const r = await gh(`contents/${FOTO}?ref=main`);
+    let data = {}, sha;
+    if (r.status === 200) {
+      const j = await r.json();
+      sha = j.sha;
+      try { data = JSON.parse(unb64(j.content)); } catch { data = {}; }
+    } else if (r.status !== 404) return { error: r.status };
+    const baru = fn(data);
+    const w = await gh(`contents/${FOTO}`, {
+      method: "PUT",
+      body: JSON.stringify({ message: "Foto adegan dari Telegram", content: b64(JSON.stringify(baru, null, 1) + "\n"), branch: "main", ...(sha ? { sha } : {}) }),
+    });
+    if (w.status === 200 || w.status === 201) return { data: baru };
+    if (w.status !== 409 && w.status !== 422) return { error: w.status };
+    await new Promise((ok) => setTimeout(ok, 400 + Math.random() * 800));
+  }
+  return { error: 409 };
+}
+const daftarFoto = (d) => Object.keys(d.adegan || {}).map(Number).sort((a, b) => a - b);
 
 async function handleMessage(msg, env, tg, gh, generate, token) {
   const chat = msg.chat?.id;
   if (String(chat) !== String(env.TELEGRAM_CHAT_ID).trim()) return;
   const say = (text) => tg("sendMessage", { chat_id: chat, text });
   let text = (msg.text || msg.caption || "").trim();
+
+  // an image for a scene: photo (or image sent as file) with caption "adegan 3"
+  const gambar = msg.photo ? msg.photo[msg.photo.length - 1] : (msg.document?.mime_type || "").startsWith("image/") ? msg.document : null;
+  if (gambar) {
+    const m = text.match(/adegan\s*(\d{1,2})/i);
+    if (!m) return say('Gambar diterima, tapi untuk adegan berapa? Kirim ulang dengan caption, misal: adegan 3');
+    const n = Number(m[1]);
+    if (n < 1 || n > 14) return say("Nomor adegan harus 1 sampai 14.");
+    const res = await ubahFoto(gh, (d) => {
+      d.adegan = d.adegan || {};
+      d.adegan[n] = { file_id: gambar.file_id, waktu: new Date().toISOString() };
+      return d;
+    });
+    if (res.error === 403 || res.error === 404)
+      return say("⚠️ Gambar tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.");
+    if (res.error) return say(`⚠️ Gambar gagal disimpan (${res.error}). Coba kirim lagi.`);
+    return say(`🖼️ Gambar adegan ${n} disimpan. Tersimpan: adegan ${daftarFoto(res.data).join(", ")}.\nSetelah semua gambar terkirim, kirim naskahnya dengan /naskah.`);
+  }
 
   // a .txt/.json file: read its content (caption /naskah, or a file that looks like a script)
   if (msg.document) {
@@ -133,9 +186,10 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
   if (cmd === "naskah" || (!cmd && text.startsWith("{") && text.includes('"adegan"'))) {
     const naskah = cmd ? arg : text;
     if (!naskah.includes("{")) return say("Tempel JSON dari Claude setelah /naskah. Ketik /prompt untuk ambil template-nya.");
-    if (!naskah.trim().endsWith("}") && !naskah.trim().endsWith("```"))
-      return say("⚠️ Naskah sepertinya terpotong (tidak diakhiri }). Telegram memotong pesan panjang: kirim sebagai file .txt dengan caption /naskah.");
-    const res = await generate({ naskah: naskah.slice(0, 60000) });
+    const json = naskah.slice(naskah.indexOf("{"), naskah.lastIndexOf("}") + 1);
+    if (!json.includes('"adegan"') || (naskah.length > 3900 && !jsonOk(json)))
+      return say("⚠️ Naskah sepertinya terpotong. Telegram memotong pesan panjang: salin blok JSON saja, atau kirim sebagai file .txt dengan caption /naskah.");
+    const res = await generate({ naskah: json.slice(0, 60000) });
     return say(res.status === 204 ? "📥 Naskah diterima, sedang dicek & dibuat videonya (±10-15 menit)." : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
   }
   if (cmd === "topik") {
@@ -155,6 +209,16 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     await say(`Salin pesan berikut ke chat Claude, ganti bagian TOPIK, lalu kirim jawabannya ke sini dengan /naskah.`);
     for (let i = 0; i < p.length; i += 4000) await say(p.slice(i, i + 4000));
     return;
+  }
+  if (cmd === "foto") {
+    const r = await gh(`contents/${FOTO}?ref=main`, { headers: { Accept: "application/vnd.github.raw" } });
+    const d = r.status === 200 ? JSON.parse((await r.text()) || "{}") : {};
+    const n = daftarFoto(d);
+    return say(n.length ? `🖼️ Gambar tersimpan untuk adegan: ${n.join(", ")}. Dipakai di video /naskah berikutnya.` : "Belum ada gambar adegan tersimpan.");
+  }
+  if (cmd === "hapusfoto") {
+    const res = await ubahFoto(gh, () => ({}));
+    return say(res.error ? `⚠️ Gagal menghapus (${res.error}).` : "🗑️ Semua gambar adegan dihapus.");
   }
   if (cmd === "bantuan" || cmd === "help" || cmd === "start") return say(BANTUAN);
 }

@@ -3,6 +3,8 @@ from Pixabay photos (background removed with rembg), at most a couple of AI imag
 import os
 import re
 import time
+import shutil
+from pathlib import Path
 
 import requests
 
@@ -271,10 +273,31 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
     """Fetch photos + objects for every scene. Returns (per-scene dicts, credits list)."""
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     used, credits, out, n_ai, n_klip = set(), [], [], 0, 0
+    milik = script.get("_milik") or {}  # images ojan sent to the bot for a scene (e.g. made in Gemini)
     for i, sc in enumerate(script["adegan"]):
         item = {"foto": None, "objek": None, "kartu": None, "ilustrasi": False}
         tokoh = sc.get("tokoh") if isinstance(sc.get("tokoh"), dict) and (sc["tokoh"].get("nama") or "").strip() else None
         q = (sc.get("foto") or "").strip()
+        o = (sc.get("objek") or "").strip()
+        own = milik.get(i)
+        if own and tokoh:
+            log(f"  gambar kiriman adegan {i + 1} TIDAK dipakai: adegan tokoh nyata hanya memakai foto asli Wikidata")
+            script.setdefault("_milik_ditolak", []).append(i + 1)
+            own = None
+        if own:
+            from .foto_kiriman import latar_putih
+
+            own = Path(shutil.copy(own, dest / own.name))
+
+            wh = cutout_sticker(own, dest / f"kiriman{i}.png", log) if latar_putih(own) else None
+            if wh:  # object on white: becomes the moving sticker, the photo slot still uses the normal sources
+                item["objek"] = {"src": f"work/kiriman{i}.png", "w": wh[0], "h": wh[1]}
+                o = ""
+                log(f"  adegan {i + 1}: gambar kiriman dipakai sebagai objek")
+            else:
+                item["foto"] = {"src": f"work/{own.name}", "w": _size(own)[0], "h": _size(own)[1]}
+                q = ""
+                log(f"  adegan {i + 1}: gambar kiriman dipakai sebagai foto")
         if tokoh:
             q = ""  # a real person is never searched by free text (that once showed the wrong man)
             got = tokoh_photo(tokoh, dest / f"foto{i}.jpg", used, log)
@@ -294,7 +317,7 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
             if not item["foto"]:
                 item["kartu"] = {"nama": str(tokoh["nama"])[:40], "ket": str(tokoh.get("keterangan") or "")[:48]}
         v = str(sc.get("video") or "").strip()
-        if v and not tokoh and n_klip < max_klip:  # short moving clip inside the photo frame
+        if v and not tokoh and not own and n_klip < max_klip:  # short moving clip inside the photo frame
             k = sumber_video.cari(v, dest, f"klip{i}", used, log=log)
             if k:
                 n_klip += 1
@@ -313,7 +336,6 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                 item["foto"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
                 if got[3]:
                     credits.append(got[3])
-        o = (sc.get("objek") or "").strip()
         if o:
             raw = pixabay_photo(o, dest / f"objek{i}_raw.jpg", key, used, log) if key else None
             credit = "Pixabay"

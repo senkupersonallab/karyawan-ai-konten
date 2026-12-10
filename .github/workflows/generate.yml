@@ -110,6 +110,8 @@ jobs:
             git fetch -q origin main && git reset -q --hard origin/main
             python -m pipeline.merge_history /tmp/history-mine.json data/history.json
             git add data/history.json
+            # scene images sent via Telegram are used once: drop the ones this video used
+            if [ -f /tmp/foto-terpakai.json ] && [ -f data/foto-adegan.json ]; then python -m pipeline.foto_kiriman && git add data/foto-adegan.json; fi
             git commit -qm "Video ${VID}" || exit 0
             git push -q && exit 0
             sleep 5

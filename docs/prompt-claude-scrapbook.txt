@@ -74,6 +74,15 @@ Untuk setiap adegan isi:
 ATURAN TAMBAHAN (WAJIB):
 - Tambahkan di JSON utama: "gaya": "kolase".
 - Cek ulang semua fakta dan angka. Kalau ragu, pilih fakta lain yang pasti benar.
-- Balas HANYA dengan SATU blok kode JSON, tanpa penjelasan apa pun sebelum atau sesudahnya.
+- Balas dengan SATU blok kode JSON dulu (tanpa penjelasan sebelumnya).
+- Setelah JSON, tulis judul "GAMBAR UNTUK GEMINI" lalu 2-3 prompt gambar untuk adegan yang paling sulit dicari fotonya
+  (suasana zaman dulu, peristiwa tanpa foto, konsep abstrak, benda langka). Format tiap prompt:
+  "Adegan N (foto)" atau "Adegan N (objek)", lalu SATU blok kode berisi prompt BAHASA INGGRIS siap salin. Aturan prompt:
+  * (objek) = SATU benda, "isolated on a plain pure white background, centered, studio product photo, no text" (jadi stiker).
+  * (foto) = suasana/tempat/peristiwa, "portrait 4:5, documentary photo style, natural light, no text, no logos".
+  * Orang umum: pakai "watercolor sketch illustration", wajah tidak detail. JANGAN wajah realistis tokoh nyata,
+    JANGAN adegan tokoh (tokoh hanya memakai foto asli), JANGAN tulisan/huruf, JANGAN peta.
+  * JANGAN pakai tanda kurung kurawal di bagian ini.
+  Akhiri dengan satu kalimat: Kirim tiap gambar ke bot dengan caption "adegan N", lalu kirim JSON dengan /naskah.
 - Tulis JSON dalam bentuk ringkas (boleh satu baris), usahakan di bawah 3.500 karakter supaya muat di 1 pesan Telegram.
 - Kalau saya minta revisi, kirim ulang JSON LENGKAP yang sudah diperbaiki.
