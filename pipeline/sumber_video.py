@@ -46,8 +46,7 @@ def nasa(q, log):
         except Exception:  # noqa: BLE001
             continue
         mp4 = [u for u in files if u.endswith(".mp4")]
-        pick = next((u for u in mp4 if "~mobile" in u), None) or next((u for u in mp4 if "~preview" in u), None) \
-            or next((u for u in mp4 if "~small" in u), None)
+        pick = next((u for k in ("~medium", "~preview", "~mobile", "~small") for u in mp4 if k in u), None)
         if pick:
             yield {"url": pick.replace("http://", "https://"), "text": text, "credit": "NASA"}
 
