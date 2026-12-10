@@ -33,5 +33,5 @@
   "suara_elevenlabs": "Reza",
   "model_elevenlabs": "elevenlabs-v4-turbo",
   "maks_gambar_ai_kolase": 2,
-  "ilustrasi_tokoh_ai": false
+  "ilustrasi_tokoh_ai": true
 }
