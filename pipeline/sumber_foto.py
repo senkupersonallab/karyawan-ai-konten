@@ -34,7 +34,9 @@ def cocok(query, text):
 
 def _get(url, log, **kw):
     try:
-        r = requests.get(url, timeout=40, headers={**UA, **kw.pop("headers", {})}, **kw)
+        r = requests.get(url, timeout=25, headers={**UA, **kw.pop("headers", {})}, **kw)
+        if not r.ok:
+            log(f"  {url.split('/')[2]} HTTP {r.status_code}: {r.text[:150]}")
         return r.json() if r.ok else None
     except Exception as e:  # noqa: BLE001
         log(f"  {url.split('/')[2]} gagal: {e}")
@@ -43,7 +45,7 @@ def _get(url, log, **kw):
 
 def openverse(q, log):
     d = _get("https://api.openverse.org/v1/images/", log, params={
-        "q": q, "license": "cc0,pdm,by,by-sa", "page_size": 20, "mature": "false"}) or {}
+        "q": q, "license": "cc0,pdm,by,by-sa", "page_size": 20}) or {}
     for h in d.get("results", []):
         lic = (h.get("license") or "").lower()
         if lic not in ("cc0", "pdm", "by", "by-sa") or (h.get("width") or 900) < 400:
@@ -61,14 +63,17 @@ def nasa(q, log):
         href = ((it.get("links") or [{}])[0]).get("href", "")
         if not href:
             continue
-        yield {"url": href.replace("~thumb.", "~medium."), "fallback": href,
+        yield {"url": re.sub(r"~(thumb|small)\.", "~medium.", href), "fallback": href,
                "text": f"{meta.get('title')} " + " ".join(meta.get("keywords") or []), "credit": "NASA"}
 
 
 def met(q, log):
-    d = _get("https://collectionapi.metmuseum.org/public/collection/v1/search", log,
-             params={"q": q, "hasImages": "true"}) or {}
-    for oid in (d.get("objectIDs") or [])[:8]:
+    d = _get("https://collectionapi.metmuseum.org/public/collection/v1.1/search", log,
+             params={"q": q, "hasImages": "true", "isPublicDomain": "true", "limit": 8, "offset": 0}) or {}
+    ids = d.get("objectIDs") or [o.get("objectID") if isinstance(o, dict) else o for o in d.get("results") or d.get("objects") or []]
+    if not ids:
+        log(f"  met: format hasil tidak dikenal {str(d)[:200]}")
+    for oid in [i for i in ids if i][:8]:
         o = _get(f"https://collectionapi.metmuseum.org/public/collection/v1/objects/{oid}", log) or {}
         if o.get("isPublicDomain") and o.get("primaryImageSmall"):
             yield {"url": o["primaryImageSmall"], "credit": "",
@@ -121,7 +126,7 @@ def pexels(q, log):
 SUMBER = {"openverse": openverse, "nasa": nasa, "met": met, "loc": loc, "smithsonian": smithsonian, "pexels": pexels}
 
 
-def cari(q, dest, used, urutan=("openverse", "nasa", "met", "loc", "smithsonian", "pexels"), log=print):
+def cari(q, dest, used, urutan=("openverse", "met", "smithsonian", "nasa", "pexels", "loc"), log=print):
     """Download the first matching image into dest. Returns (dest, credit, source name) or None."""
     for name in urutan:
         try:
@@ -134,8 +139,9 @@ def cari(q, dest, used, urutan=("openverse", "nasa", "met", "loc", "smithsonian"
                     try:
                         img = requests.get(url, headers=UA, timeout=60)
                         ok = img.ok and img.headers.get("content-type", "").startswith("image/") and len(img.content) > 15000
-                    except Exception:  # noqa: BLE001
+                    except Exception as e:  # noqa: BLE001
                         ok = False
+                        log(f"  unduh {url[:60]} gagal: {e}")
                     if ok:
                         used.add(c["url"])
                         dest.write_bytes(img.content)
