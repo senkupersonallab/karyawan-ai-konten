@@ -16,9 +16,11 @@ print("akun", me.status_code, me.text[:200])
 lim = requests.get(f"{GRAPH}/{ig}/content_publishing_limit", params={"fields": "quota_usage,config", "access_token": token}, timeout=60)
 print("limit", lim.status_code, lim.text[:300])
 out = Path("/tmp/igt"); out.mkdir(exist_ok=True)
+L = "testsrc2=s=1080x1920:r=30:d=50"
 tests = {
-    "besar50s": ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=50", "-f", "lavfi", "-i", "sine=f=440:d=50:sample_rate=48000",
-                 "-b:v", "3M"],
+    "50s_1M": ["-f", "lavfi", "-i", L, "-f", "lavfi", "-i", "sine=f=440:d=50:sample_rate=48000", "-b:v", "1M"],
+    "20s_3M": ["-f", "lavfi", "-i", L.replace("d=50", "d=20"), "-f", "lavfi", "-i", "sine=f=440:d=20:sample_rate=48000", "-b:v", "3M"],
+    "50s_720_1500k": ["-f", "lavfi", "-i", "testsrc2=s=720x1280:r=30:d=50", "-f", "lavfi", "-i", "sine=f=440:d=50:sample_rate=48000", "-b:v", "1500k"],
 }
 for name, src in tests.items():
     f = out / f"{name}.mp4"
@@ -27,7 +29,7 @@ for name, src in tests.items():
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *src, *extra, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
                     "-ac", "2", "-movflags", "+faststart", "-shortest", str(f)], check=True)
     print(name, f.stat().st_size / 1e6, "MB")
-    for variant in ("uri", "chunk"):
+    for variant in ("uri",):
         c = requests.post(f"{GRAPH}/{ig}/media", timeout=120, data={"media_type": "REELS", "upload_type": "resumable",
                           "caption": "tes", "access_token": token})
         print(name, "container", c.status_code, c.text[:200])
