@@ -52,6 +52,9 @@ Untuk setiap adegan isi:
   orang lain. Jika adegan tidak menampilkan orang nyata, isi null.
 - JANGAN isi "foto" dengan nama atau deskripsi orang (misal "first attorney general portrait"); foto untuk tempat, benda, peristiwa.
   Untuk adegan tokoh, "foto" boleh "" dan isi "objek" dengan benda terkait (misal "gavel", "old document").
+- "video": kata kunci BAHASA INGGRIS 1-3 kata untuk KLIP VIDEO pendek yang bergerak (alam, tempat, benda, peristiwa umum),
+  misal "ocean waves", "volcano eruption", "rice field", "rocket launch", "rain forest". Isi di 2-3 adegan saja (yang paling
+  cocok dengan gerakan), lainnya "". JANGAN untuk adegan tokoh dan JANGAN klip orang. Kalau klip ketemu, ia menggantikan "foto".
 - "objek": 1-2 kata benda BAHASA INGGRIS untuk potongan foto objek pendukung (SATU benda nyata yang bentuknya jelas dan
   bisa dipotong dari latarnya; BUKAN tekstur/pemandangan seperti tanah, ombak, langit, hutan, laut - itu masuk "foto"),
   misal "power socket", "magnet", "coins", "dove", "light bulb", "compass". Kosongkan "" jika tidak perlu.

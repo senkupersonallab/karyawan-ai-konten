@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import {
-  AbsoluteFill, Audio, Img, interpolate, interpolateColors, spring, staticFile, useCurrentFrame, useVideoConfig,
+  AbsoluteFill, Audio, Img, interpolate, interpolateColors, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { geoGraticule, geoMercator, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
@@ -32,7 +32,7 @@ const YEL = "#FFC93C";
 const NAVY = "#1F2A5C";
 const SPOT_DY = 1150;
 
-type Pic = { src: string; w: number; h: number };
+type Pic = { src: string; w: number; h: number; klip?: string };
 export type KolaseScene = {
   start: number;
   end: number;
@@ -215,14 +215,18 @@ const Photo: React.FC<{ pic: Pic; w: number; delay: number; tag?: string }> = ({
   return (
     <div style={{ position: "relative", background: "#fff", padding: 14, borderRadius: 14, boxShadow: `22px 22px 0 ${YEL}, 0 24px 40px rgba(0,0,0,.3)` }}>
       <div style={{ width: w - 28, height: h - 16, overflow: "hidden", borderRadius: 8 }}>
-        <Img src={staticFile(pic.src)} style={{
-          width: "100%", height: "100%", objectFit: "cover", display: "block",
-          transform: `scale(${z}) translateX(${dx}px)`, filter: "saturate(1.2) contrast(1.06)",
-        }} />
+        <div style={{ position: "relative", width: "100%", height: "100%", transform: `scale(${z}) translateX(${dx}px)` }}>
+          <Img src={staticFile(pic.src)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block", filter: "saturate(1.2) contrast(1.06)" }} />
+          {pic.klip && (
+            <Sequence from={delay} layout="none">
+              <OffthreadVideo src={staticFile(pic.klip)} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "saturate(1.15) contrast(1.05)" }} />
+            </Sequence>
+          )}
+        </div>
       </div>
       <PhotoTape left />
       <PhotoTape left={false} />
-      {t > 30 && !tag && <Lens t={t - 30} w={w} h={h} />}
+      {t > 30 && !tag && !pic.klip && <Lens t={t - 30} w={w} h={h} />}
       {tag && (
         <div style={{ position: "absolute", right: 26, bottom: 26, zIndex: 4, background: "rgba(31,42,92,.88)", color: "#fff",
           fontFamily: "Poppins", fontWeight: 700, fontSize: 30, letterSpacing: 3, padding: "6px 16px", borderRadius: 8 }}>{tag}</div>

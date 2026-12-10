@@ -6,7 +6,7 @@ import time
 
 import requests
 
-from . import sumber_foto
+from . import sumber_foto, sumber_video
 
 PROMPT_KOLASE = """
 Video ini bergaya KOLASE / SCRAPBOOK seperti video dokumenter sejarah: foto asli (arsip atau berwarna) ditempel di kertas,
@@ -24,6 +24,9 @@ Untuk setiap adegan isi:
   orang lain. Jika adegan tidak menampilkan orang nyata, isi null.
 - JANGAN isi "foto" dengan nama atau deskripsi orang (misal "first attorney general portrait"); foto untuk tempat, benda, peristiwa.
   Untuk adegan tokoh, "foto" boleh "" dan isi "objek" dengan benda terkait (misal "gavel", "old document").
+- "video": kata kunci BAHASA INGGRIS 1-3 kata untuk KLIP VIDEO pendek yang bergerak (alam, tempat, benda, peristiwa umum),
+  misal "ocean waves", "volcano eruption", "rice field", "rocket launch", "rain forest". Isi di 2-3 adegan saja (yang paling
+  cocok dengan gerakan), lainnya "". JANGAN untuk adegan tokoh dan JANGAN klip orang. Kalau klip ketemu, ia menggantikan "foto".
 - "objek": 1-2 kata benda BAHASA INGGRIS untuk potongan foto objek pendukung (SATU benda nyata yang bentuknya jelas dan
   bisa dipotong dari latarnya; BUKAN tekstur/pemandangan seperti tanah, ombak, langit, hutan, laut - itu masuk "foto"),
   misal "power socket", "magnet", "coins", "dove", "light bulb", "compass". Kosongkan "" jika tidak perlu.
@@ -264,10 +267,10 @@ def cutout_sticker(src, dest, log=print):
     return canvas.width, canvas.height
 
 
-def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, log=print):
+def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_klip=3, log=print):
     """Fetch photos + objects for every scene. Returns (per-scene dicts, credits list)."""
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
-    used, credits, out, n_ai = set(), [], [], 0
+    used, credits, out, n_ai, n_klip = set(), [], [], 0, 0
     for i, sc in enumerate(script["adegan"]):
         item = {"foto": None, "objek": None, "kartu": None, "ilustrasi": False}
         tokoh = sc.get("tokoh") if isinstance(sc.get("tokoh"), dict) and (sc["tokoh"].get("nama") or "").strip() else None
@@ -290,7 +293,15 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, log=p
                     log(f"  ilustrasi tokoh gagal: {e}")
             if not item["foto"]:
                 item["kartu"] = {"nama": str(tokoh["nama"])[:40], "ket": str(tokoh.get("keterangan") or "")[:48]}
-        if q:
+        v = str(sc.get("video") or "").strip()
+        if v and not tokoh and n_klip < max_klip:  # short moving clip inside the photo frame
+            k = sumber_video.cari(v, dest, f"klip{i}", used, log=log)
+            if k:
+                n_klip += 1
+                item["foto"] = {"src": f"work/{k['poster']}", "w": k["w"], "h": k["h"], "klip": f"work/{k['klip']}"}
+                if k["credit"]:
+                    credits.append(k["credit"])
+        if q and not item["foto"]:
             got = commons_photo(q, dest / f"foto{i}.jpg", used, log)
             if not got:
                 f = sumber_foto.cari(q, dest / f"foto{i}.jpg", used, log=log)
