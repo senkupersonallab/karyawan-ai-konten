@@ -55,15 +55,26 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:ge
 
 def gemini_json(prompt, temperature=1.0):
     model = os.environ.get("GEMINI_MODEL") or "gemini-flash-latest"
-    r = request_with_retry(
-        "POST",
-        GEMINI_URL.format(model=model),
-        headers={"x-goog-api-key": env("GEMINI_API_KEY")},
-        json={
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"},
-        },
-    )
+    # Gemini is sometimes "overloaded" (503): retry longer, then fall back to the lighter model
+    r, last = None, None
+    for m in dict.fromkeys([model, "gemini-flash-latest", "gemini-flash-lite-latest"]):
+        try:
+            r = request_with_retry(
+                "POST",
+                GEMINI_URL.format(model=m),
+                tries=6,
+                headers={"x-goog-api-key": env("GEMINI_API_KEY")},
+                json={
+                    "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"},
+                },
+            )
+            break
+        except RuntimeError as e:
+            last = e
+            print(f"Gemini {m} sibuk, coba model lain...")
+    if r is None:
+        raise last
     if r.status_code != 200:
         raise RuntimeError(f"Gemini error {r.status_code}: {r.text[:800]}")
     parts = r.json()["candidates"][0]["content"]["parts"]
