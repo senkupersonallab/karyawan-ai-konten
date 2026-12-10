@@ -33,7 +33,9 @@ Balas HANYA JSON:
   "youtube": "deskripsi YouTube 2 paragraf pendek kaya kata kunci (hook dulu), lalu ajakan subscribe dan pertanyaan pancingan komentar, lalu 3-5 hashtag",
   "instagram": "hook 1 baris, baris kosong, 2-3 kalimat pendek isi menarik, baris kosong, ajakan simpan/bagikan/follow + pertanyaan pancingan komentar, baris kosong, 3-5 hashtag",
   "facebook": "gaya ngobrol 2-4 kalimat, akhiri dengan pertanyaan untuk memancing komentar, lalu 2-4 hashtag",
-  "tiktok": "maks 150 huruf: hook + pertanyaan pancingan komentar, lalu 3-5 hashtag"
+  "tiktok": "maks 150 huruf: hook + pertanyaan pancingan komentar, lalu 3-5 hashtag",
+  "fakta_kartu": "SATU fakta paling mengejutkan dari naskah, 1 kalimat utuh maks 120 huruf, untuk kartu gambar",
+  "caption_foto": "caption postingan FOTO Facebook (beda dari caption video): 1-2 kalimat menggoda tentang fakta itu, ajak nonton videonya di halaman ini, akhiri pertanyaan pancingan komentar, lalu 3-5 hashtag"
 }}"""
 
 LIMIT = {"youtube": 4500, "instagram": 2100, "facebook": 5000, "tiktok": 2000}
@@ -79,4 +81,7 @@ def tulis(script, cfg, extra_lines=""):
     judul = re.sub(r"\s*#shorts\b", "", str(d.get("judul_youtube") or ""), flags=re.I).strip()[:80]
     alt = [str(x)[:80] for x in (d.get("judul_alternatif") or []) if x][:2]
     print(f"SEO: judul YouTube \"{judul}\"")
-    return {"judul_youtube": judul or script.get("judul", ""), "judul_alternatif": alt, "captions": caps}
+    foto = str(d.get("caption_foto") or "").strip()
+    return {"judul_youtube": judul or script.get("judul", ""), "judul_alternatif": alt, "captions": caps,
+            "fakta_kartu": str(d.get("fakta_kartu") or "").strip()[:160],
+            "caption_foto": _batasi_tag(foto, tetap) if len(foto) > 20 else ""}

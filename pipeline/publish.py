@@ -186,6 +186,23 @@ def sosmed(platform):
     return "\n\nCek juga: " + " · ".join(f"{v['nama']} {v['handle']}" for v in akun.values())
 
 
+def post_facebook_photo(image: Path, caption: str, delay_hours=3):
+    """Photo post on the Page, scheduled a few hours after the video (falls back to posting now)."""
+    page, token = env("FB_PAGE_ID"), env("FB_PAGE_TOKEN")
+    when = int(time.time() + delay_hours * 3600)
+    data = {"message": caption, "access_token": token, "published": "false", "scheduled_publish_time": str(when)}
+    r = requests.post(f"{GRAPH}/{page}/photos", data=data, timeout=180,
+                      files={"source": (image.name, image.read_bytes(), "image/jpeg")})
+    if r.status_code == 200:
+        jam = time.strftime("%H:%M", time.gmtime(when + 7 * 3600))
+        return f"dijadwalkan tayang jam {jam} WIB"
+    print("jadwal foto FB gagal, posting sekarang:", r.status_code, r.text[:300])
+    r = requests.post(f"{GRAPH}/{page}/photos", data={"message": caption, "access_token": token}, timeout=180,
+                      files={"source": (image.name, image.read_bytes(), "image/jpeg")})
+    _check(r, "Foto Facebook")
+    return "diposting sekarang"
+
+
 def cap(meta, platform):
     """Per-platform caption from the SEO step (else the standard caption) + links to our other accounts."""
     platform = platform.lower()
@@ -205,6 +222,13 @@ def post_all(vid, history, only=None):
             hasil.append(f"✅ {name}: {fn(video, cap(meta, name))}")
         except Exception as e:  # noqa: BLE001
             hasil.append(f"⚠️ {name} gagal: {e}")
+    foto = meta.get("foto_fb") or {}
+    img = video.parent / str(foto.get("file") or "fakta.jpg")
+    if foto and img.exists() and any(h.startswith("✅ Facebook") for h in hasil):
+        try:  # never blocks the video posts
+            hasil.append(f"🖼️ Foto fakta Facebook: {post_facebook_photo(img, foto['caption'] + sosmed('facebook'))}")
+        except Exception as e:  # noqa: BLE001
+            hasil.append(f"ℹ️ Foto fakta Facebook tidak terposting: {e}")
     print("\n".join(hasil))  # also visible in the GitHub log
     ok = any(h.startswith("✅") for h in hasil)
     set_status(history, vid, "terposting" if ok else "gagal")

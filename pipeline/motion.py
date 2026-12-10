@@ -231,6 +231,27 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
     return add_music(final, script.get("musik"), cfg, work)
 
 
+def render_fakta(work, fakta):
+    """4:5 fact card (Facebook photo post) from the Kolase props of this video. Returns the jpg or None."""
+    props_path = work / "props.json"
+    if not props_path.exists():
+        return None
+    props = json.loads(props_path.read_text())
+    props["fakta"] = fakta
+    pp = work / "props_fakta.json"
+    pp.write_text(json.dumps(props, ensure_ascii=False))
+    cmd = ["npx", "remotion", "still", "src/index.ts", "FaktaCard", str(work / "fakta.png"), f"--props={pp}"]
+    if os.environ.get("CHROME_PATH"):
+        cmd.append(f"--browser-executable={os.environ['CHROME_PATH']}")
+    try:
+        subprocess.run(cmd, cwd=MOTION, check=True)
+        _ffmpeg("-i", str(work / "fakta.png"), "-q:v", "2", str(work / "fakta.jpg"))
+        return work / "fakta.jpg"
+    except Exception as e:  # noqa: BLE001
+        print("kartu fakta gagal:", e)
+        return None
+
+
 MOODS = ("ceria", "misteri", "tenang")
 SOCIAL_V = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-maxrate", "6M", "-bufsize", "12M", "-pix_fmt", "yuv420p", "-color_range", "tv",
             "-profile:v", "high", "-level", "4.1", "-r", "30", "-g", "60"]

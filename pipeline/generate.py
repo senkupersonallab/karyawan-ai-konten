@@ -621,7 +621,17 @@ def main():
     caption += kredit
     # AI SEO copywriter (free Gemini): per-platform captions + YouTube title; falls back to `caption`
     seo_out = None if a.offline else seo.tulis(script, cfg, kredit.strip())
+    foto_fb = None
+    if kolase_style and not a.offline:  # extra Facebook photo post (fact card), published a few hours after the video
+        from . import motion as _motion
+
+        fakta = (seo_out or {}).get("fakta_kartu") or re.split(r"(?<=[.!?])\s", script["adegan"][min(1, len(script["adegan"]) - 1)]["narasi"])[0]
+        card = _motion.render_fakta(work, fakta)
+        if card:
+            foto_fb = {"file": card.name, "fakta": fakta,
+                       "caption": (seo_out or {}).get("caption_foto") or f"{fakta}\n\nSudah tahu belum? 👇\n\n{' '.join(tags)}"}
     meta = {"id": vid, "judul": script["judul"], "tema": script["tema"], "caption": caption,
+            **({"foto_fb": foto_fb} if foto_fb else {}),
             **({"captions": seo_out["captions"], "judul_youtube": seo_out["judul_youtube"],
                 "judul_alternatif": seo_out["judul_alternatif"]} if seo_out else {}),
             "catatan_fakta": script.get("catatan_fakta", ""), "naskah": [s["narasi"] for s in script["adegan"]],

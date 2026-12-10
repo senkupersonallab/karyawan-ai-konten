@@ -86,6 +86,8 @@ jobs:
             out/${{ env.VID }}/video.mp4
             out/${{ env.VID }}/meta.json
             out/${{ env.VID }}/thumb.jpg
+            out/${{ env.VID }}/fakta.jpg
+            out/${{ env.VID }}/thumb.jpg
           retention-days: 7
       - name: Simpan cuplikan pratinjau
         if: github.event.inputs.pratinjau != '' && env.SKIP != '1'
