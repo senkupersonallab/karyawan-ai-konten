@@ -17,7 +17,7 @@ import subprocess
 import wave
 from pathlib import Path
 
-from . import seo
+from . import ide, seo
 from .common import DATA, ROOT, env, gemini_json, load_config, load_json, request_with_retry, save_json, tg, tg_say
 
 W, H, FPS = 1080, 1920, 30
@@ -549,7 +549,7 @@ def main():
     kolase_style = gaya.startswith("kolase") or gaya.startswith("scrapbook")
     motion_style = gaya.startswith("motion") or info_style or peta_style or cerita_style or gelap_style or kolase_style
     script = manual if manual else fake_script(cfg) if a.offline else write_script(
-        cfg, history, a.topic, motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style, kolase=kolase_style)
+        cfg, history, a.topic or ide.ide_hari_ini(), motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style, kolase=kolase_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
 
     if motion_style:

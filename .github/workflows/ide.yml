@@ -1,0 +1,50 @@
+name: Cari ide tema
+
+# Dijalankan tiap pagi oleh Cloudflare Worker (cron) atau lewat /ide di Telegram.
+on: workflow_dispatch
+
+concurrency:
+  group: ide
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  ide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Cari 5 ide dan kirim ke Telegram
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m pipeline.ide
+      - name: Simpan ide (dibaca tombol Telegram)
+        run: |
+          git config user.name "karyawan-ai"
+          git config user.email "karyawan-ai@users.noreply.github.com"
+          cp data/ide.json /tmp/ide.json
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/ide.json data/ide.json && git add data/ide.json
+            git commit -qm "Ide tema $(date +%F)" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Kabari kalau gagal
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          T=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); C=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
+          curl -s "https://api.telegram.org/bot${T#bot}/sendMessage" --data-urlencode "chat_id=${C}" \
+            --data-urlencode "text=⚠️ Pencarian ide tema gagal. Coba /ide lagi nanti." > /dev/null
