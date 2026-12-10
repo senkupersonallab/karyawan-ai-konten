@@ -121,34 +121,46 @@ def build_video_layers(script, dest, key, log=print):
     return out
 
 
-def build_layers(script, make_image, dest, log=print):
-    """Draw backgrounds + subjects for every scene into dest. Returns per-scene dicts with file names (or None)."""
+STYLE_KARTUN = ("flat 2D cartoon illustration for an educational explainer animation, thick clean dark outlines, "
+                "simple rounded shapes, bright cheerful flat colors, minimal soft shading, playful and friendly, "
+                "consistent children's book style")
+STYLE_BG_KARTUN = STYLE_KARTUN + ", wide scenic background, vertical composition, no text, no letters, no people, no animals"
+STYLE_SUBJ_KARTUN = STYLE_KARTUN + (", cute character, centered, full body, single subject, isolated on a plain pure white "
+                                    "background, no ground, no shadow, no text")
+
+
+def build_layers(script, make_image, dest, log=print, kartun=False, max_images=8):
+    """Draw backgrounds + subjects for every scene into dest. Returns per-scene dicts with file names (or None).
+    kartun=True always uses AI illustrations (no stock video); max_images caps the AI images per video."""
     import os
 
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
-    if key:
+    if key and not kartun:
         vids = build_video_layers(script, dest, key, log)
         if any(x["latar"] for x in vids):
             return vids
-    out, last_bg, n_bg = [], None, 0
+    st_bg, st_subj = (STYLE_BG_KARTUN, STYLE_SUBJ_KARTUN) if kartun else (STYLE_BG, STYLE_SUBJ)
+    out, last_bg, n_bg, n_img = [], None, 0, 0
     for i, sc in enumerate(script["adegan"]):
         item = {"latar": last_bg, "subjek": None}
         lp = (sc.get("latar") or "").strip()
-        if (lp and n_bg < 5) or last_bg is None:
+        if ((lp and n_bg < 5) or last_bg is None) and n_img < max_images:
             lp = lp or sc.get("subjek") or script["judul"]
             f = dest / f"latar{i}.jpg"
+            n_img += 1
             try:
-                make_image(lp, STYLE_BG, f)
+                make_image(lp, st_bg, f)
                 item["latar"] = last_bg = f"work/{f.name}"
                 n_bg += 1
             except Exception as e:  # noqa: BLE001
                 log(f"  latar {i + 1} gagal: {e}")
         sp = (sc.get("subjek") or "").strip()
-        if sp:
+        if sp and n_img < max_images:
             raw = dest / f"subjek{i}_raw.jpg"
             png = dest / f"subjek{i}.png"
+            n_img += 1
             try:
-                make_image(sp, STYLE_SUBJ, raw)
+                make_image(sp, st_subj, raw)
                 if cutout(raw, png):
                     item["subjek"] = f"work/{png.name}"
                 else:
@@ -156,6 +168,7 @@ def build_layers(script, make_image, dest, log=print):
             except Exception as e:  # noqa: BLE001
                 log(f"  subjek {i + 1} gagal: {e}")
         out.append(item)
+    log(f"  gambar AI dipakai: {n_img} (maks {max_images})")
     return out
 
 

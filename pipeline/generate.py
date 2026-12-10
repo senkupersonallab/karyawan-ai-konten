@@ -82,8 +82,35 @@ Balas HANYA JSON dengan format:
 
 
 # ------------------------------------------------------------------ 2. images
+FAL_SEED = random.randint(1, 10**8)  # one seed per video keeps the drawing style consistent
+
+
+def fal_image(prompt, style, path):
+    """fal.ai (paid, pay-as-you-go). Model from env FAL_MODEL or config fal_model,
+    e.g. fal-ai/flux-2/klein/4b (~$0.005/img) or fal-ai/flux/schnell (~$0.003/img)."""
+    model = (env("FAL_MODEL", required=False) or load_config().get("fal_model") or "fal-ai/flux-2/klein/4b").strip().strip("/")
+    r = request_with_retry(
+        "POST", f"https://fal.run/{model}", tries=3, timeout=180,
+        headers={"Authorization": f"Key {env('FAL_KEY')}"},
+        json={"prompt": f"{prompt}. {style}", "image_size": {"width": 720, "height": 1280},
+              "num_images": 1, "seed": FAL_SEED, "output_format": "jpeg", "enable_safety_checker": True},
+    )
+    if r.status_code != 200:
+        raise RuntimeError(f"fal.ai {model} {r.status_code}: {r.text[:300]}")
+    url = r.json()["images"][0]["url"]
+    if url.startswith("data:"):
+        path.write_bytes(base64.b64decode(url.split(",", 1)[1]))
+    else:
+        path.write_bytes(request_with_retry("GET", url, timeout=120).content)
+
+
 def make_image(prompt, style, path):
-    """Cloudflare FLUX (free 10k neurons/day). Falls back to Pollinations (free, no key) when the quota is used up."""
+    """fal.ai when FAL_KEY is set; otherwise Cloudflare FLUX (free 10k neurons/day), then Pollinations."""
+    if env("FAL_KEY", required=False):
+        try:
+            return fal_image(prompt, style, path)
+        except Exception as e:  # noqa: BLE001
+            print(f"fal.ai gagal ({str(e)[:200]}); coba Cloudflare.")
     account = env("CLOUDFLARE_ACCOUNT_ID")
     url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/@cf/black-forest-labs/flux-1-schnell"
     try:
@@ -416,7 +443,8 @@ def main():
     gaya = (os.environ.get("GAYA_VIDEO") or cfg.get("gaya_video") or "foto").strip().lower()
     info_style = gaya.startswith("info")
     peta_style = gaya.startswith("peta")
-    cerita_style = gaya.startswith("cerita")
+    kartun_style = gaya.startswith("kartun") or gaya.startswith("2d")
+    cerita_style = gaya.startswith("cerita") or kartun_style
     gelap_style = gaya.startswith("gelap") or gaya.startswith("ui")
     motion_style = gaya.startswith("motion") or info_style or peta_style or cerita_style or gelap_style
     script = fake_script(cfg) if a.offline else write_script(
@@ -434,7 +462,7 @@ def main():
                 voices.append(make_voice(sc["narasi"], cfg, work / f"voice{i}"))
         final = motion.render(script, voices, cfg, work, duration, offline=a.offline,
                               template="Gelap" if gelap_style else "Cerita" if cerita_style else "Peta" if peta_style else "Info" if info_style else "Video",
-                              make_image=fake_layer_image if a.offline else make_image)
+                              make_image=fake_layer_image if a.offline else make_image, kartun=kartun_style)
     else:
         final = make_photo_video(script, cfg, work, a.offline)
     total = duration(final)
@@ -444,7 +472,7 @@ def main():
 
     tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))
     caption = f"{script['caption']}\n\n{' '.join(tags)}"
-    if (cerita_style or gelap_style) and os.environ.get("PIXABAY_API_KEY"):
+    if ((cerita_style and not kartun_style) or gelap_style) and os.environ.get("PIXABAY_API_KEY"):
         caption += "\n🎥 Video: Pixabay"
     meta = {"id": vid, "judul": script["judul"], "tema": script["tema"], "caption": caption,
             "catatan_fakta": script.get("catatan_fakta", ""), "naskah": [s["narasi"] for s in script["adegan"]],

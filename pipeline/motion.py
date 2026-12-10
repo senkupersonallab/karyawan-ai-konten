@@ -107,7 +107,7 @@ def amplitude(audio: Path, frames: int):
     return out
 
 
-def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, template="Video", make_image=None):
+def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, template="Video", make_image=None, kartun=False):
     """scene_audio: list of (audio_path, word_timings or None) per scene. Returns path of the final mp4."""
     if PUBLIC_WORK.exists():
         shutil.rmtree(PUBLIC_WORK)
@@ -136,7 +136,8 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
     if template == "Cerita":
         from . import cerita
 
-        layers = cerita.build_layers(script, make_image, PUBLIC_WORK)
+        layers = cerita.build_layers(script, make_image, PUBLIC_WORK, kartun=kartun,
+                                     max_images=int(cfg.get("maks_gambar_ai", 8)))
         print(f"  gambar: {sum(1 for x in layers if x['subjek'])} objek, {len({x['latar'] for x in layers if x['latar']})} latar")
 
     if template == "Gelap":
@@ -256,7 +257,7 @@ def _info_fields(sc, script=None):
     out = {
         "kicker": (sc.get("label_kecil") or "").strip()[:28],
         "judul": (sc.get("judul") or sc.get("kata_kunci") or "").strip(),
-        "aksen": (sc.get("aksen") or "").strip(),
+        "aksen": (sc.get("aksen") if isinstance(sc.get("aksen"), str) else "").strip(),
         "tipe": tipe if tipe in ("objek", "angka", "perbandingan", "daftar") else "objek",
         "stiker": (sc.get("stiker") or "").strip()[:18],
     }

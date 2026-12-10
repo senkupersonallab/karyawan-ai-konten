@@ -23,5 +23,7 @@
   "volume_musik": 0.35,
   "ajakan_follow": "Follow Tau Dikit Aja biar makin tahu banyak hal!",
   "gaya_video": "motion",
-  "handle": "@taudikit.aja"
+  "handle": "@taudikit.aja",
+  "fal_model": "fal-ai/flux-2/klein/4b",
+  "maks_gambar_ai": 8
 }
