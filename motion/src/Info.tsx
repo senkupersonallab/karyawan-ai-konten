@@ -41,7 +41,7 @@ export type InfoProps = {
   duration: number;
 };
 
-const Fonts: React.FC = () => (
+export const Fonts: React.FC = () => (
   <style>{`
     @font-face { font-family: Poppins; font-weight: 500; src: url(${staticFile("fonts/Poppins-500.ttf")}); }
     @font-face { font-family: Poppins; font-weight: 700; src: url(${staticFile("fonts/Poppins-700.ttf")}); }
@@ -134,7 +134,7 @@ const ObjekCard: React.FC<{ s: InfoScene }> = ({ s }) => {
   );
 };
 
-const AngkaCard: React.FC<{ s: InfoScene }> = ({ s }) => {
+export const AngkaCard: React.FC<{ s: InfoScene }> = ({ s }) => {
   const f = useCurrentFrame();
   const a = s.angka ?? { nilai: 0, satuan: "", keterangan: "" };
   const t = interpolate(f, [8, 45], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -163,7 +163,7 @@ const AngkaCard: React.FC<{ s: InfoScene }> = ({ s }) => {
   );
 };
 
-const PerbandinganCard: React.FC<{ s: InfoScene }> = ({ s }) => {
+export const PerbandinganCard: React.FC<{ s: InfoScene }> = ({ s }) => {
   const items = (s.perbandingan ?? []).slice(0, 2);
   const vs = useIn(22, 8);
   return (

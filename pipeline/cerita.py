@@ -19,6 +19,9 @@ Untuk setiap adegan isi:
 - "gerak": cara objek bergerak: "jalan", "terbang", "berenang", "melompat", atau "diam".
 - "lokasi": jika adegan menyebut tempat nyata: {"nama": "Danau Natron, Tanzania", "lat": -2.4, "lon": 36.0}, jika tidak null.
   Koordinat harus akurat. Cukup 1-3 adegan yang punya lokasi.
+- "angka": opsional, HANYA jika adegan punya angka penting: {"nilai": angka (number), "satuan": "teks pendek", "keterangan": "3-6 kata"}, selain itu null.
+- "perbandingan": opsional, jika adegan membandingkan dua hal: [{"emoji": "🐘", "label": "1-2 kata", "nilai": "teks pendek"}, {...}], selain itu null.
+  Pakai "angka" atau "perbandingan" di 1-2 adegan saja.
 - "pose": pose maskot Diki: "menyapa", "menjelaskan", "berpikir", "terkejut", "mencari", "jempol", atau "lari".
 - "prompt_gambar": string kosong.
 """
@@ -157,7 +160,14 @@ def scene_fields(sc, layer):
         except (KeyError, TypeError, ValueError):
             loc = None
     gerak = str(sc.get("gerak") or "diam").lower()
+    from .motion import _info_fields
+
+    info = _info_fields({**sc, "tipe": "angka" if sc.get("angka") else "perbandingan" if sc.get("perbandingan") else "objek"})
+    extra = {k: info[k] for k in ("angka", "perbandingan") if k in info}
+    if extra:
+        extra["kicker"] = info.get("kicker") or ""
     return {
+        **extra,
         "latar": layer["latar"],
         "subjek": layer["subjek"],
         "gerak": gerak if gerak in ("jalan", "terbang", "berenang", "melompat", "diam") else "diam",

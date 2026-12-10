@@ -10,6 +10,7 @@ import {
   FollowCta, FontFaces, Keyword, Presenter, Scene, Subtitles, THEMES, TitleCard, Word,
 } from "./Video";
 import { NAVY, YEL } from "./Mascot";
+import { AngkaCard, Fonts as InfoFonts, InfoScene, PerbandinganCard } from "./Info";
 
 // "Cerita" style: illustrated background per scene (slow pan), animated cut-out subject, mini globe to the
 // location, Diki presenting. Falls back to emoji + coloured backdrop when an image is missing.
@@ -20,6 +21,9 @@ export type CeritaScene = Scene & {
   subjek: string | null;
   gerak: "jalan" | "terbang" | "berenang" | "melompat" | "diam";
   lokasi: Lokasi | null;
+  angka?: InfoScene["angka"];
+  perbandingan?: InfoScene["perbandingan"];
+  kicker?: string;
 };
 export type CeritaProps = {
   title: string;
@@ -38,7 +42,7 @@ export type CeritaProps = {
 const Backdrop: React.FC<{ src: string | null; color: string; frames: number; fadeIn: boolean; dir: number }> = ({ src, color, frames, fadeIn, dir }) => {
   const f = useCurrentFrame();
   const k = f / Math.max(frames, 1);
-  const op = fadeIn ? interpolate(f, [0, 10], [0, 1], { extrapolateRight: "clamp" }) : 1;
+  const op = fadeIn ? interpolate(f, [0, 16], [0, 1], { extrapolateRight: "clamp" }) : 1;
   return (
     <AbsoluteFill style={{ backgroundColor: color, opacity: op, overflow: "hidden" }}>
       {src && src.endsWith(".mp4") && (
@@ -69,31 +73,51 @@ const Backdrop: React.FC<{ src: string | null; color: string; frames: number; fa
   );
 };
 
+/* ---------------- soft in/out for everything in the foreground of a scene */
+const SceneFade: React.FC<{ frames: number; children: React.ReactNode }> = ({ frames, children }) => {
+  const f = useCurrentFrame();
+  const inn = interpolate(f, [0, 10], [0, 1], { extrapolateRight: "clamp" });
+  const out = interpolate(f, [frames - 9, frames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const o = Math.min(inn, out);
+  return <AbsoluteFill style={{ opacity: o, transform: `translateY(${(1 - inn) * 30 - (1 - out) * 30}px) scale(${0.97 + 0.03 * o})` }}>{children}</AbsoluteFill>;
+};
+
+const Card: React.FC<{ s: CeritaScene }> = ({ s }) => {
+  const info = { ...s, kicker: s.kicker || s.keyword, judul: "", aksen: "", tipe: "angka" } as unknown as InfoScene;
+  return (
+    <AbsoluteFill style={{ top: 480, height: 560, alignItems: "center", justifyContent: "center" }}>
+      <div style={{ transform: "scale(0.92)" }}>
+        {s.angka ? <AngkaCard s={info} /> : <PerbandinganCard s={info} />}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 /* ---------------- subject cut-out with movement */
 const Subject: React.FC<{ s: CeritaScene; side: number }> = ({ s, side }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const enter = spring({ frame: f - 4, fps, config: { damping: 14, stiffness: 90 } });
+  const enter = spring({ frame: f - 4, fps, config: { damping: 20, stiffness: 70 } });
   const g = s.gerak;
   let x = 0, y = 0, rot = 0, sx = 1, sy = 1, shadow = 1;
   if (g === "jalan") {
     x = (1 - enter) * 900;
-    y = -Math.abs(Math.sin(f / 4)) * 14;
-    rot = Math.sin(f / 4) * 3;
+    y = -Math.abs(Math.sin(f / 7)) * 10;
+    rot = Math.sin(f / 7) * 2;
     x += Math.sin(f / 40) * 30;
   } else if (g === "terbang") {
     x = (1 - enter) * 900 + Math.sin(f / 30) * 60;
     y = (1 - enter) * -500 + Math.sin(f / 12) * 30 - 60;
-    rot = Math.sin(f / 12) * 6;
+    rot = Math.sin(f / 16) * 4;
     shadow = 0.4;
   } else if (g === "berenang") {
     x = (enter - 1) * 900 + Math.sin(f / 25) * 40;
-    y = Math.sin(f / 9) * 18;
-    rot = Math.sin(f / 9) * 5;
+    y = Math.sin(f / 14) * 16;
+    rot = Math.sin(f / 14) * 4;
     shadow = 0;
   } else if (g === "melompat") {
-    const hop = Math.abs(Math.sin(f / 9));
-    y = -hop * 110;
+    const hop = Math.abs(Math.sin(f / 13));
+    y = -hop * 80;
     sy = hop < 0.15 ? 0.9 : 1.03;
     sx = hop < 0.15 ? 1.08 : 0.98;
     x = (1 - enter) * 700;
@@ -191,6 +215,7 @@ export const Cerita: React.FC<CeritaProps> = (p) => {
   return (
     <AbsoluteFill style={{ backgroundColor: NAVY }}>
       <FontFaces />
+      <InfoFonts />
       {p.scenes.map((s, i) => {
         const from = Math.round(s.start * fps);
         const to = i === last ? total : Math.round(p.scenes[i + 1].start * fps);
@@ -211,16 +236,20 @@ export const Cerita: React.FC<CeritaProps> = (p) => {
         return (
           <React.Fragment key={i}>
             {changed && (
-              <Sequence from={bgFrom} durationInFrames={bgEnd - bgFrom}>
+              <Sequence from={bgFrom} durationInFrames={Math.min(total, bgEnd + 16) - bgFrom}>
                 <Backdrop src={s.latar} color={theme.bg} frames={bgEnd - bgFrom} fadeIn={i > 0} dir={i % 2 ? -1 : 1} />
               </Sequence>
             )}
             <Sequence from={from} durationInFrames={objEnd - from}>
-              <Subject s={s} side={lok ? -150 : 0} />
+              <SceneFade frames={objEnd - from}>
+                {s.angka || (s.perbandingan?.length ?? 0) >= 2 ? <Card s={s} /> : <Subject s={s} side={lok ? -150 : 0} />}
+              </SceneFade>
             </Sequence>
             {lok && (
               <Sequence from={from} durationInFrames={objEnd - from}>
-                <Globe lok={lok} from={prevLok} />
+                <SceneFade frames={objEnd - from}>
+                  <Globe lok={lok} from={prevLok} />
+                </SceneFade>
               </Sequence>
             )}
             {i === 0 ? (
@@ -236,7 +265,9 @@ export const Cerita: React.FC<CeritaProps> = (p) => {
               </>
             ) : (
               <Sequence from={from} durationInFrames={objEnd - from}>
-                <Keyword text={s.keyword} accent={YEL} />
+                <SceneFade frames={objEnd - from}>
+                  <Keyword text={s.keyword} accent={YEL} />
+                </SceneFade>
               </Sequence>
             )}
           </React.Fragment>
