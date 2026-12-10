@@ -17,6 +17,7 @@ import subprocess
 import wave
 from pathlib import Path
 
+from . import seo
 from .common import DATA, ROOT, env, gemini_json, load_config, load_json, request_with_retry, save_json, tg, tg_say
 
 W, H, FPS = 1080, 1920, 30
@@ -564,11 +565,17 @@ def main():
 
     tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))
     caption = f"{script['caption']}\n\n{' '.join(tags)}"
+    kredit = ""
     if ((cerita_style and not kartun_style) or gelap_style) and os.environ.get("PIXABAY_API_KEY"):
-        caption += "\n🎥 Video: Pixabay"
+        kredit += "\n🎥 Video: Pixabay"
     if kolase_style and script.get("_kredit"):
-        caption += "\n📷 Foto: Wikimedia Commons / " + ", ".join(script["_kredit"])[:300]
+        kredit += "\n📷 Foto: Wikimedia Commons / " + ", ".join(script["_kredit"])[:300]
+    caption += kredit
+    # AI SEO copywriter (free Gemini): per-platform captions + YouTube title; falls back to `caption`
+    seo_out = None if a.offline else seo.tulis(script, cfg, kredit.strip())
     meta = {"id": vid, "judul": script["judul"], "tema": script["tema"], "caption": caption,
+            **({"captions": seo_out["captions"], "judul_youtube": seo_out["judul_youtube"],
+                "judul_alternatif": seo_out["judul_alternatif"]} if seo_out else {}),
             "catatan_fakta": script.get("catatan_fakta", ""), "naskah": [s["narasi"] for s in script["adegan"]],
             "durasi": round(total, 1)}
     save_json(work / "meta.json", meta)
@@ -582,9 +589,10 @@ def main():
 
     text = (
         f"🎬 Video baru siap dicek ({total:.0f} detik)\n\n"
-        f"📌 {script['judul']}\n\n"
-        f"📝 Caption:\n{caption}\n\n"
-        f"🔎 Cek fakta: {meta['catatan_fakta']}"
+        f"📌 {script['judul']}\n"
+        + (f"▶️ Judul YouTube: {seo_out['judul_youtube']}\n" if seo_out else "")
+        + f"\n🔎 Cek fakta: {meta['catatan_fakta']}\n\n"
+        + (f"📝 Caption Instagram:\n{seo_out['captions']['instagram']}" if seo_out else f"📝 Caption:\n{caption}")
     )[:1024]
     tg(
         "sendVideo",
@@ -600,6 +608,15 @@ def main():
             {"text": "🔁 Buat video lain", "callback_data": f"redo:{vid}"},
         ]]},
     )
+    if seo_out:  # full per-platform captions, for info (posting uses them automatically)
+        c = seo_out["captions"]
+        alt = "\n".join(f"• {j}" for j in seo_out["judul_alternatif"])
+        try:
+            tg_say((f"✍️ Caption dari tim SEO untuk \"{script['judul']}\" (otomatis dipakai saat ✅):\n\n"
+                    f"▶️ YouTube: {seo_out['judul_youtube']}\n" + (f"Judul lain:\n{alt}\n" if alt else "") +
+                    f"\n{c['youtube']}\n\n📘 Facebook:\n{c['facebook']}\n\n🎵 TikTok:\n{c['tiktok']}")[:4000])
+        except Exception as e:  # noqa: BLE001
+            print(f"Pesan caption SEO gagal dikirim: {e}")
     print("Terkirim ke Telegram untuk dicek.")
 
 

@@ -175,17 +175,22 @@ def set_status(history, vid, status):
     history.append({"id": vid, "judul": "", "tema": "", "status": status})
 
 
+def cap(meta, platform):
+    """Per-platform caption from the SEO step, else the standard caption."""
+    return (meta.get("captions") or {}).get(platform.lower()) or meta["caption"]
+
+
 def post_all(vid, history, only=None):
     video, meta = fetch_video(vid, ROOT / "out" / "publish" / vid)
     hasil = []
     targets = [("Facebook", post_facebook), ("Instagram", post_instagram)]
     if youtube_enabled():
-        targets.append(("YouTube", lambda v, c: post_youtube(v, c, meta["judul"])))
+        targets.append(("YouTube", lambda v, c: post_youtube(v, c, meta.get("judul_youtube") or meta["judul"])))
     if only:
         targets = [t for t in targets if t[0].lower() == only.lower()]
     for name, fn in targets:
         try:
-            hasil.append(f"✅ {name}: {fn(video, meta['caption'])}")
+            hasil.append(f"✅ {name}: {fn(video, cap(meta, name))}")
         except Exception as e:  # noqa: BLE001
             hasil.append(f"⚠️ {name} gagal: {e}")
     print("\n".join(hasil))  # also visible in the GitHub log
@@ -194,7 +199,7 @@ def post_all(vid, history, only=None):
     tg_say(
         f"📤 Hasil posting \"{meta['judul']}\":\n" + "\n".join(hasil) +
         "\n\n📱 TikTok: simpan video di atas, lalu upload di aplikasi TikTok dengan caption:\n\n"
-        f"{meta['caption']}\n\n(Nyalakan label \"Konten buatan AI\" di pengaturan postingan TikTok.)"
+        f"{cap(meta, 'tiktok')}\n\n(Nyalakan label \"Konten buatan AI\" di pengaturan postingan TikTok.)"
     )
     return ok
 
@@ -203,7 +208,7 @@ def youtube_only(vid):
     """Manual run: upload an already-made video to YouTube only."""
     video, meta = fetch_video(vid, ROOT / "out" / "publish" / vid)
     try:
-        msg = f"✅ YouTube: {post_youtube(video, meta['caption'], meta['judul'])}"
+        msg = f"✅ YouTube: {post_youtube(video, cap(meta, 'youtube'), meta.get('judul_youtube') or meta['judul'])}"
     except Exception as e:  # noqa: BLE001
         msg = f"⚠️ YouTube gagal: {e}"
     print(msg)
