@@ -96,7 +96,8 @@ def cari_ide(today=None, log=print):
         events="\n".join(otd.get("selected", []) + otd.get("events", []))[:5000] or "(tidak tersedia)",
         holidays="\n".join(otd.get("holidays", [])) or "(tidak tersedia)",
         recent=json.dumps(recent, ensure_ascii=False)), temperature=0.8)
-    ide = [i for i in d.get("ide", []) if isinstance(i, dict) and i.get("tema")][:5]
+    lst = d if isinstance(d, list) else (d.get("ide") or next((v for v in d.values() if isinstance(v, list)), []))
+    ide = [i for i in lst if isinstance(i, dict) and i.get("tema")][:5]  # Gemini sometimes returns a bare list
     if not ide:
         raise RuntimeError("Gemini tidak memberi ide")
     return {"tanggal": today.isoformat(), "ide": ide}
