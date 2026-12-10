@@ -301,6 +301,15 @@ const Arrow: React.FC<{ delay: number; flip?: boolean }> = ({ delay, flip }) => 
   );
 };
 
+// rough text widths (Poppins bold ~0.62em per char) so stickers can be kept inside the frame
+const textW = (text: string, size: number) => text.length * size * 0.62;
+const fitSize = (text: string, size: number, maxW: number) => Math.max(26, Math.min(size, maxW / Math.max(1, text.length * 0.62)));
+const tapeW = (text: string, size: number) => textW(text.toUpperCase(), size * 0.85) + 68;
+const labelW = (text: string, size = 36) => textW(text, size) + 60;
+const numW = (text: string, size = 84) => textW(text, size) + 76;
+// keep a box of width w centred near x inside [lo, hi]
+const fitX = (x: number, w: number, lo: number, hi: number) => (w >= hi - lo ? (lo + hi) / 2 : Math.min(Math.max(x, lo + w / 2), hi - w / 2));
+
 const Tape: React.FC<{ text: string; size?: number }> = ({ text, size = 70 }) => (
   <div style={{
     display: "inline-block", background: NAVY, color: "#fff", fontFamily: POP, fontWeight: 800, fontSize: size * 0.85, lineHeight: 1.1,
@@ -308,9 +317,9 @@ const Tape: React.FC<{ text: string; size?: number }> = ({ text, size = 70 }) =>
   }}>{text}</div>
 );
 
-const Label: React.FC<{ text: string }> = ({ text }) => (
+const Label: React.FC<{ text: string; size?: number }> = ({ text, size = 36 }) => (
   <div style={{
-    display: "inline-block", background: "#fff", color: NAVY, fontFamily: POP, fontWeight: 700, fontSize: 36, padding: "8px 22px",
+    display: "inline-block", background: "#fff", color: NAVY, fontFamily: POP, fontWeight: 700, fontSize: size, padding: "8px 22px",
     borderRadius: 40, boxShadow: "0 6px 14px rgba(0,0,0,.2)", whiteSpace: "nowrap", border: `4px solid ${NAVY}`,
   }}>{text}</div>
 );
@@ -370,9 +379,9 @@ const PaperMap: React.FC<{ lok: NonNullable<KolaseScene["lokasi"]>; delay: numbe
   );
 };
 
-const NumberCard: React.FC<{ text: string }> = ({ text }) => (
+const NumberCard: React.FC<{ text: string; size?: number }> = ({ text, size = 84 }) => (
   <div style={{
-    display: "inline-block", background: YEL, padding: "14px 34px 16px", fontFamily: POP, fontWeight: 800, fontSize: 84, color: NAVY,
+    display: "inline-block", background: YEL, padding: "14px 34px 16px", fontFamily: POP, fontWeight: 800, fontSize: size, color: NAVY,
     borderRadius: 22, boxShadow: `8px 8px 0 ${NAVY}`, whiteSpace: "nowrap",
   }}>{text}</div>
 );
@@ -401,6 +410,19 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const free = [both ? null : BR, s.lokasi ? null : BL].filter(Boolean) as { x: number; y: number }[];
   const angkaAt = s.angka ? (free.shift() ?? { x: c.x + 250, y: c.y - 30 }) : null;
   const scrAt = free.shift() ?? TOP;
+  // safe area: what the camera shows of this group, also after the mid-scene push-in (zoom ~1.2, pan right on photo+object scenes)
+  const LO = c.x - (both ? 310 : 390);
+  const HI = c.x + (both ? 430 : 390);
+  const SAFE = HI - LO;
+  const tapeSize = s.judul ? fitSize(s.judul.toUpperCase(), (s.judul.length > 16 ? 58 : 72) * 0.85, SAFE - 80) / 0.85 : 0;
+  const tW = s.judul ? tapeW(s.judul, tapeSize) : 0;
+  const lSize = s.label ? fitSize(s.label, 36, SAFE - 80) : 36;
+  const lW = s.label ? labelW(s.label, lSize) : 0;
+  const nSize = s.angka ? fitSize(s.angka, 84, SAFE - 100) : 84;
+  const nW = s.angka ? numW(s.angka, nSize) : 0;
+  const scrW = Math.max(380, (s.coretan?.length ?? 0) * 46);
+  // the scribble sits top-right when no other slot is free: then the label moves to the photo's top-left corner
+  const labelLeft = !!s.coretan && scrAt === TOP;
   const circleOn = s.lingkari === "objek" && s.objek ? "objek" : s.lingkari ? (s.foto ? "foto" : s.objek ? "objek" : "") : "";
   return (
     <>
@@ -426,32 +448,32 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {!s.foto && !s.objek && !s.kartu && s.angka && (
-        <Paste x={c.x} y={c.y} w={700} rot={-2} delay={from}>
-          <div style={{ textAlign: "center" }}><NumberCard text={s.angka} /></div>
+        <Paste x={fitX(c.x, nW + 20, LO, HI)} y={c.y} w={nW + 20} rot={-2} delay={from}>
+          <div style={{ textAlign: "center" }}><NumberCard text={s.angka} size={nSize} /></div>
         </Paste>
       )}
       {s.judul && (
-        <Paste x={fx - 20} y={topY - 10} w={900} rot={-3} delay={from + 5} z={4}>
-          <div style={{ textAlign: "center" }}><Tape text={s.judul} size={s.judul.length > 16 ? 58 : 72} /></div>
+        <Paste x={fitX(fx - 20, tW + 30, LO, HI)} y={topY - 10} w={tW + 30} rot={-3} delay={from + 5} z={4}>
+          <div style={{ textAlign: "center" }}><Tape text={s.judul} size={tapeSize} /></div>
         </Paste>
       )}
       {s.label && (
-        <Paste x={(s.foto ? fx + fw / 2 : c.x + 200) - 40} y={card ? c.y - (s.objek ? 220 : 0) + 175 : topY + (s.judul ? 110 : 20)} w={420} rot={4} delay={at(0.12)} z={4}>
-          <div style={{ textAlign: "right" }}><Label text={s.label} /></div>
+        <Paste x={fitX(s.foto ? (labelLeft ? fx - fw / 2 + 30 + lW / 2 : fx + fw / 2 - 30 - lW / 2) : c.x + 240 - lW / 2, lW + 20, LO, HI)} y={card ? c.y - (s.objek ? 220 : 0) + 175 : topY + (s.judul ? 110 : 20)} w={lW + 20} rot={4} delay={at(0.12)} z={4}>
+          <div style={{ textAlign: "center" }}><Label text={s.label} size={lSize} /></div>
         </Paste>
       )}
       {s.angka && (s.foto || s.objek) && angkaAt && (
-        <Paste x={angkaAt.x} y={angkaAt.y} w={600} rot={-4} delay={numAt ?? at(0.45)} z={4} hits={[(numAt ?? at(0.45)) + 12]}>
-          <div style={{ textAlign: "center" }}><NumberCard text={s.angka} /></div>
+        <Paste x={fitX(angkaAt.x, nW + 20, LO, HI)} y={angkaAt.y} w={nW + 20} rot={-4} delay={numAt ?? at(0.45)} z={5} hits={[(numAt ?? at(0.45)) + 12]}>
+          <div style={{ textAlign: "center" }}><NumberCard text={s.angka} size={nSize} /></div>
         </Paste>
       )}
       {s.lokasi && (
-        <Paste x={BL.x} y={BL.y} w={400} rot={-5} delay={at(0.32)} z={4} from="left">
+        <Paste x={fitX(BL.x, 460, LO, HI)} y={BL.y} w={400} rot={-5} delay={at(0.32)} z={4} from="left">
           <PaperMap lok={s.lokasi} delay={at(0.32)} />
         </Paste>
       )}
       {s.coretan && (
-        <div style={{ position: "absolute", left: scrAt.x - 160, top: scrAt.y - 40, width: 380, textAlign: "center", transform: "rotate(-7deg)", zIndex: 6 }}>
+        <div style={{ position: "absolute", left: fitX(scrAt.x + 30, scrW, LO, HI - 40) - scrW / 2, top: scrAt.y - 40, width: scrW, textAlign: "center", transform: "rotate(-7deg)", zIndex: 6 }}>
           <Scribble text={s.coretan} delay={at(0.55)} />
           <div style={{ marginLeft: scrAt.x > c.x ? 0 : 200, marginTop: -6 }}>
             <Arrow delay={at(0.55) + 12} flip={scrAt.x > c.x} />
@@ -741,8 +763,8 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const sEndF = Math.round(s.end * fps);
   const punch = ease(interpolate(f, [sFrom + (sEndF - sFrom) * 0.45, sFrom + (sEndF - sFrom) * 0.45 + 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
   const both = !!(s.foto && s.objek);
-  const px = (both ? 150 : 40 * (i % 2 ? 1 : -1)) * punch;
-  const py = (both ? 170 : -90) * punch;
+  const px = (both ? 120 : 40 * (i % 2 ? 1 : -1)) * punch;
+  const py = (both ? 90 : -90) * punch;
   const camX = (i === 0 ? b.x : a.x + (b.x - a.x) * move) + px;
   const camY = (i === 0 ? b.y : a.y + (b.y - a.y) * move) + py;
   const hitsFor = (sc: KolaseScene) => {
