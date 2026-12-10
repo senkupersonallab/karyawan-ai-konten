@@ -7,8 +7,8 @@ import time
 import requests
 
 PROMPT_KOLASE = """
-Video ini bergaya KOLASE / SCRAPBOOK seperti video dokumenter sejarah: foto arsip hitam-putih asli ditempel di kertas,
-potongan foto objek, selotip judul, label mesin ketik, coretan tangan merah, peta kertas kecil. TANPA maskot.
+Video ini bergaya KOLASE / SCRAPBOOK seperti video dokumenter sejarah: foto asli (arsip atau berwarna) ditempel di kertas,
+potongan foto objek berwarna yang bergerak, selotip judul, label mesin ketik, coretan tangan merah, peta kertas kecil. TANPA maskot.
 Untuk setiap adegan isi:
 - "narasi": seperti biasa, gaya bercerita yang mengalir (seperti dokumenter singkat), bukan daftar fakta.
 - "babak": 1, 2, atau 3 (bagian cerita: 1 = pembuka/latar, 2 = inti/konflik, 3 = puncak/penutup). Urut naik.
@@ -18,6 +18,8 @@ Untuk setiap adegan isi:
 - "objek": 1-2 kata benda BAHASA INGGRIS untuk potongan foto objek pendukung (benda nyata yang mudah difoto),
   misal "power socket", "magnet", "coins", "dove", "light bulb", "compass". Kosongkan "" jika tidak perlu.
   Setiap adegan WAJIB punya "foto" atau "objek" (atau keduanya).
+- "gerak": cara potongan objek bergerak di layar: "melayang", "putar" (jam, roda, koin, bola dunia), "goyang"
+  (benda bergetar/berbunyi), "denyut" (jantung, lampu, ledakan), "geser" (kendaraan, kapal, hewan berjalan), "lompat".
 - "judul": 1-4 kata untuk selotip judul hitam (misal "Nikola Tesla", "Perang Arus"). Pakai di 3-4 adegan saja, lainnya "".
 - "label": label kecil mesin ketik, tahun dan/atau tempat, maksimal 20 huruf (misal "1856 · SMILJAN"), atau "".
 - "coretan": 1-2 kata coretan tangan merah yang seru (misal "MENANG!", "JENIUS", "RAHASIA?"). Pakai di 2-3 adegan saja.
@@ -34,7 +36,7 @@ PEOPLE = {"woman", "women", "girl", "girls", "man", "men", "boy", "model", "mode
           "underwear", "swimsuit", "glamour", "hot", "kiss", "couple"}
 UA = {"User-Agent": "TauDikitVideoBot/1.0 (educational short videos; GitHub Actions)"}
 OK_LICENSE = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?( [\d.]+)?)", re.I)
-STYLE_AI = ("vintage black and white archival photograph, realistic, documentary, high contrast, film grain, "
+STYLE_AI = ("realistic colour photograph, documentary, vivid natural colours, "
             "single subject centered, plain light background, no text, no watermark")
 
 
@@ -228,6 +230,7 @@ def scene_fields(sc, asset, idx, n):
         "label": str(sc.get("label") or "")[:24],
         "coretan": str(sc.get("coretan") or "")[:18],
         "lingkari": ling if ling in ("foto", "objek") else "",
+        "gerak": str(sc.get("gerak") or "melayang").lower()[:10],
         "angka": str(sc.get("angka") or "")[:16],
         "lokasi": loc,
         "aksen": [str(a) for a in aksen][:3],

@@ -16,7 +16,7 @@ const TYPE = "'Special Elite', 'Courier New', monospace";
 const HAND = "'Permanent Marker', 'Caveat', cursive";
 const SANS = "Inter, 'DejaVu Sans', sans-serif";
 const RED = "#D7263D";
-const PAPERS = ["#E8E1D4", "#4B4643", "#5B1F25"]; // babak 1, 2, 3
+const PAPERS = ["#EFE6D5", "#D9BC93", "#B9CCC0"]; // babak 1, 2, 3: cream, kraft, sage
 const SPOT_DY = 1150;
 
 type Pic = { src: string; w: number; h: number };
@@ -30,6 +30,7 @@ export type KolaseScene = {
   label?: string;
   coretan?: string;
   lingkari?: "foto" | "objek" | "";
+  gerak?: string;
   angka?: string;
   lokasi?: { nama: string; lat: number; lon: number } | null;
   aksen: string[];
@@ -111,35 +112,86 @@ const useSlap = (delay: number) => {
 };
 
 const Paste: React.FC<{
-  x: number; y: number; w: number; rot: number; delay: number; children: React.ReactNode; z?: number;
-}> = ({ x, y, w, rot, delay, children, z = 1 }) => {
+  x: number; y: number; w: number; rot: number; delay: number; children: React.ReactNode; z?: number; idle?: number;
+}> = ({ x, y, w, rot, delay, children, z = 1, idle = 1 }) => {
+  const f = useCurrentFrame();
   const { on, scale, op } = useSlap(delay);
   if (!on) return null;
+  const seed = (x * 7 + y * 3) % 100;
+  const sw = Math.sin((f + seed) / 38) * 1.3 * idle; // paper gently breathing on the board
+  const bob = Math.sin((f + seed) / 29) * 5 * idle;
   return (
     <div style={{
       position: "absolute", left: x - w / 2, top: y, width: w, zIndex: z, opacity: op,
-      transform: `translateY(-50%) rotate(${rot}deg) scale(${scale})`,
+      transform: `translateY(calc(-50% + ${bob}px)) rotate(${rot + sw}deg) scale(${scale})`,
     }}>
       {children}
     </div>
   );
 };
 
-const Photo: React.FC<{ pic: Pic; w: number }> = ({ pic, w }) => (
-  <div style={{ background: "#F7F4EE", padding: 14, paddingBottom: 30, boxShadow: "0 18px 30px rgba(0,0,0,.35), 0 2px 4px rgba(0,0,0,.3)" }}>
-    <Img src={staticFile(pic.src)} style={{
-      width: w - 28, height: Math.min((w - 28) * (pic.h / pic.w), 900), objectFit: "cover", display: "block",
-      filter: "grayscale(1) sepia(.18) contrast(1.12) brightness(1.02)",
-    }} />
-  </div>
-);
-
-const Cutout: React.FC<{ pic: Pic; w: number }> = ({ pic, w }) => (
-  <Img src={staticFile(pic.src)} style={{
-    width: w, height: Math.min(w * (pic.h / pic.w), 820), objectFit: "contain", display: "block",
-    filter: "grayscale(1) contrast(1.2) drop-shadow(0 14px 16px rgba(0,0,0,.4))",
+const PhotoTape: React.FC<{ left: boolean }> = ({ left }) => (
+  <div style={{
+    position: "absolute", top: -22, [left ? "left" : "right"]: -26, width: 130, height: 44, zIndex: 2,
+    background: "rgba(240,228,200,.78)", transform: `rotate(${left ? -38 : 38}deg)`, boxShadow: "0 2px 4px rgba(0,0,0,.15)",
   }} />
 );
+
+// colour photo with a slow Ken Burns zoom/pan inside the white frame
+const Photo: React.FC<{ pic: Pic; w: number; delay: number }> = ({ pic, w, delay }) => {
+  const f = useCurrentFrame();
+  const t = Math.max(0, f - delay);
+  const h = Math.min((w - 28) * (pic.h / pic.w), 900);
+  const z = 1.04 + Math.min(t, 240) / 240 * 0.14;
+  const dx = Math.sin(delay) * 18 * Math.min(t, 240) / 240;
+  return (
+    <div style={{ position: "relative", background: "#F7F4EE", padding: 14, paddingBottom: 30, boxShadow: "0 18px 30px rgba(0,0,0,.35), 0 2px 4px rgba(0,0,0,.3)" }}>
+      <div style={{ width: w - 28, height: h, overflow: "hidden" }}>
+        <Img src={staticFile(pic.src)} style={{
+          width: "100%", height: "100%", objectFit: "cover", display: "block",
+          transform: `scale(${z}) translateX(${dx}px)`, filter: "sepia(.12) saturate(1.15) contrast(1.05)",
+        }} />
+      </div>
+      <PhotoTape left />
+      <PhotoTape left={false} />
+    </div>
+  );
+};
+
+export type Gerak = "melayang" | "putar" | "goyang" | "denyut" | "geser" | "lompat";
+// colour cut-out that keeps moving (float / spin / wobble / pulse / slide / hop)
+const Cutout: React.FC<{ pic: Pic; w: number; delay: number; gerak?: string }> = ({ pic, w, delay, gerak }) => {
+  const f = useCurrentFrame();
+  const t = Math.max(0, f - delay);
+  const h = Math.min(w * (pic.h / pic.w), 820);
+  let tr = `translateY(${Math.sin(t / 18) * 14}px) rotate(${Math.sin(t / 26) * 4}deg)`; // melayang
+  if (gerak === "putar") tr = `rotate(${Math.sin(t / 22) * 14}deg) scale(${1 + Math.sin(t / 15) * 0.03})`;
+  if (gerak === "goyang") tr = `rotate(${Math.sin(t / 6) * 6 * Math.max(0.3, Math.abs(Math.sin(t / 40)))}deg)`;
+  if (gerak === "denyut") tr = `scale(${1 + Math.max(0, Math.sin(t / 9)) * 0.08})`;
+  if (gerak === "geser") tr = `translateX(${Math.sin(t / 34) * 46}px) rotate(${Math.sin(t / 34) * 5}deg)`;
+  if (gerak === "lompat") tr = `translateY(${-Math.abs(Math.sin(t / 11)) * 40}px) rotate(${Math.sin(t / 11) * 3}deg)`;
+  const lift = Math.sin(t / 18) * 6;
+  return (
+    <Img src={staticFile(pic.src)} style={{
+      width: w, height: h, objectFit: "contain", display: "block", transform: tr, transformOrigin: "50% 80%",
+      filter: `saturate(1.1) drop-shadow(0 ${16 + lift}px ${16 + lift}px rgba(0,0,0,.4))`,
+    }} />
+  );
+};
+
+// hand-drawn red arrow that draws itself toward the item
+const Arrow: React.FC<{ delay: number; flip?: boolean }> = ({ delay, flip }) => {
+  const f = useCurrentFrame();
+  const p = interpolate(f - delay, [0, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  if (p <= 0) return null;
+  return (
+    <svg width={170} height={120} style={{ overflow: "visible", transform: flip ? "scaleX(-1)" : undefined }}>
+      <path d="M10 100 C 50 30, 110 20, 150 40" fill="none" stroke={RED} strokeWidth={6} strokeLinecap="round"
+        strokeDasharray={200} strokeDashoffset={200 * (1 - p)} />
+      {p > 0.9 && <path d="M128 22 L152 40 L126 56" fill="none" stroke={RED} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />}
+    </svg>
+  );
+};
 
 const Tape: React.FC<{ text: string; size?: number }> = ({ text, size = 70 }) => (
   <div style={{
@@ -243,15 +295,15 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number }> = ({ s, k, fr
       {s.foto && (
         <Paste x={fx} y={fy} w={fw} rot={rot} delay={from}>
           <div style={{ position: "relative" }}>
-            <Photo pic={s.foto} w={fw} />
+            <Photo pic={s.foto} w={fw} delay={from} />
             {circleOn === "foto" && <Circle w={fw} h={fh} delay={from + 22} />}
           </div>
         </Paste>
       )}
       {s.objek && ow > 0 && (
-        <Paste x={ox} y={oy} w={ow} rot={-rot * 0.8} delay={from + (s.foto ? 9 : 0)} z={3}>
+        <Paste x={ox} y={oy} w={ow} rot={-rot * 0.8} delay={from + (s.foto ? 9 : 0)} z={3} idle={0}>
           <div style={{ position: "relative" }}>
-            <Cutout pic={s.objek} w={ow} />
+            <Cutout pic={s.objek} w={ow} delay={from} gerak={s.gerak} />
             {circleOn === "objek" && <Circle w={ow} h={oh} delay={from + 24} />}
           </div>
         </Paste>
@@ -284,9 +336,26 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number }> = ({ s, k, fr
       {s.coretan && (
         <div style={{ position: "absolute", left: scrAt.x - 160, top: scrAt.y - 40, width: 380, textAlign: "center", transform: "rotate(-7deg)", zIndex: 6 }}>
           <Scribble text={s.coretan} delay={from + 26} />
+          <div style={{ marginLeft: scrAt.x > c.x ? 0 : 200, marginTop: -6 }}>
+            <Arrow delay={from + 38} flip={scrAt.x > c.x} />
+          </div>
         </div>
       )}
     </>
+  );
+};
+
+const Dust: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {Array.from({ length: 26 }).map((_, k) => {
+        const x = (rnd(k + 400) * 1080 + Math.sin((f + k * 40) / 60) * 40) % 1080;
+        const y = ((rnd(k + 500) * 1920 - f * (0.6 + rnd(k) * 1.2)) % 1920 + 1920) % 1920;
+        const r = 2 + rnd(k + 9) * 4;
+        return <div key={k} style={{ position: "absolute", left: x, top: y, width: r, height: r, borderRadius: r, background: "rgba(255,248,230,.55)", filter: "blur(.6px)" }} />;
+      })}
+    </AbsoluteFill>
   );
 };
 
@@ -309,12 +378,14 @@ const Subs: React.FC<{ words: Word[]; aksen: string[] }> = ({ words, aksen }) =>
   }, [words]);
   const grp = groups.find((g, i) => t >= g[0].start - 0.05 && (t < (groups[i + 1]?.[0].start ?? g[g.length - 1].end + 0.6)));
   if (!grp) return null;
+  const pop = spring({ frame: f - Math.round(grp[0].start * fps), fps, config: { damping: 12, stiffness: 200 } });
   const keys = new Set(aksen.flatMap((a) => a.split(/\s+/)).map(norm).filter(Boolean));
   return (
     <AbsoluteFill style={{ top: 1500, height: 140, alignItems: "center", justifyContent: "flex-start" }}>
       <div style={{
         background: "#121010", padding: "12px 26px 16px", maxWidth: 940, textAlign: "center", fontFamily: SANS, fontWeight: 800,
         fontSize: 46, lineHeight: 1.2, color: "#F7F2E8", boxShadow: "0 8px 18px rgba(0,0,0,.35)",
+        transform: `scale(${0.85 + 0.15 * pop}) rotate(${(1 - pop) * -2}deg)`,
       }}>
         {grp.map((w, i) => (
           <span key={i} style={{ color: keys.has(norm(w.text)) || /\d/.test(w.text) ? "#FF4B5C" : undefined }}>
@@ -363,11 +434,14 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const sEnd = Math.round(s.end * fps);
   const zoom = 1 + 0.045 * interpolate(f, [sFrom, sEnd], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const sway = Math.sin(f / 50) * 6;
+  const speed = i === 0 ? 0 : Math.abs(Math.sin(Math.PI * interpolate(f - sFrom, [0, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })));
+  const tilt = speed * (i % 2 ? 2.5 : -2.5);
+  const zoomBump = 1 - speed * 0.08;
   // paper colour follows the act (babak)
   const prevB = p.scenes[Math.max(0, i - 1)].babak ?? 1;
   const curB = s.babak ?? 1;
   const bg = interpolateColors(move, [0, 1], [PAPERS[(prevB - 1) % 3], PAPERS[(curB - 1) % 3]]);
-  const dark = curB > 1;
+  const dark = false;
   const ctaWord = p.words.findIndex((w) => /^follow/i.test(w.text) && w.start >= p.scenes[last].start);
   const ctaFrom = Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
   return (
@@ -375,7 +449,8 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       <Fonts />
       <div style={{
         position: "absolute", left: 0, top: 0, width: 1080, height: n * SPOT_DY + 1400,
-        transform: `translate(540px, 860px) scale(${zoom}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
+        transform: `translate(540px, 860px) rotate(${tilt}deg) scale(${zoom * zoomBump}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
+        filter: speed > 0.05 ? `blur(${speed * 5}px)` : undefined,
       }}>
         <Clippings n={n} dark={dark} />
         {p.scenes.map((sc, k) => (Math.abs(k - i) <= 1 ? (
@@ -383,6 +458,11 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
         ) : null))}
       </div>
       <Grain />
+      <Dust />
+      <AbsoluteFill style={{
+        mixBlendMode: "screen", opacity: 0.35,
+        background: `radial-gradient(700px 900px at ${200 + Math.sin(f / 70) * 260}px ${300 + Math.cos(f / 90) * 200}px, rgba(255,170,90,.55), rgba(255,170,90,0) 70%)`,
+      }} />
       <AbsoluteFill style={{ background: "radial-gradient(1000px 1400px at 540px 900px, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%)" }} />
       <Subs words={p.words} aksen={s.aksen ?? []} />
       <Cta handle={p.handle} from={ctaFrom} />
