@@ -63,6 +63,7 @@ export type KolaseProps = {
   words: Word[];
   duration: number;
   varian?: number;
+  fakta?: string;
 };
 
 const Fonts: React.FC = () => (
@@ -240,9 +241,9 @@ const NameCard: React.FC<{ nama: string; ket: string }> = ({ nama, ket }) => (
       <text x="95" y="100" textAnchor="middle" fontSize="54" fontFamily="Poppins" fontWeight="700" fill="#FFC93C">?</text>
     </svg>
     <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ fontFamily: "SpecialElite", fontSize: 28, color: "#FF6B6B", letterSpacing: 2 }}>TOKOH</div>
-      <div style={{ fontFamily: "DMSerifDisplay", fontSize: nama.length > 22 ? 50 : 62, lineHeight: 1.05, color: "#1F2A5C", margin: "6px 0 12px" }}>{nama}</div>
-      {ket && <div style={{ fontFamily: "SpecialElite", fontSize: 30, color: "#2B2522", lineHeight: 1.25 }}>{ket}</div>}
+      <div style={{ fontFamily: TYPE, fontSize: 28, color: "#FF6B6B", letterSpacing: 2 }}>TOKOH</div>
+      <div style={{ fontFamily: SERIF, fontSize: nama.length > 22 ? 50 : 62, lineHeight: 1.05, color: "#1F2A5C", margin: "6px 0 12px" }}>{nama}</div>
+      {ket && <div style={{ fontFamily: TYPE, fontSize: 30, color: "#2B2522", lineHeight: 1.25 }}>{ket}</div>}
     </div>
     <PhotoTape left />
   </div>
@@ -668,6 +669,46 @@ export const Cover: React.FC<{ p: KolaseProps }> = ({ p }) => {
       <div style={{ position: "absolute", left: 60, bottom: 200, background: NAVY, color: "#fff", fontFamily: POP, fontWeight: 800, fontSize: 46, padding: "12px 30px", borderRadius: 18, transform: "rotate(-4deg)", boxShadow: `8px 8px 0 ${YEL}` }}>
         TAHUKAH KAMU?
       </div>
+    </AbsoluteFill>
+  );
+};
+
+// 4:5 photo post for the Facebook Page: one striking fact, a different photo than the video cover, Diki explaining
+export const FaktaCard: React.FC<KolaseProps> = (p) => {
+  SEED = Math.max(0, Math.floor(p.varian ?? 0));
+  const withPic = p.scenes.filter((x) => x.foto || x.objek);
+  const sc = withPic[1] ?? withPic[0];
+  const pic = sc?.foto ?? sc?.objek ?? null;
+  const txt = p.fakta || p.title;
+  const g = pal().grads[1];
+  return (
+    <AbsoluteFill style={{ background: `linear-gradient(160deg, ${g[0]}, ${g[1]})`, overflow: "hidden" }}>
+      <Fonts />
+      <Grid />
+      <Blobs />
+      <AbsoluteFill><div style={{ position: "absolute", inset: 0 }}><Shapes n={1} /></div></AbsoluteFill>
+      <div style={{ position: "absolute", top: 70, left: 0, width: 1080, display: "flex", justifyContent: "center" }}>
+        <div style={{ background: NAVY, color: "#fff", fontFamily: POP, fontWeight: 800, fontSize: 44, padding: "10px 34px", borderRadius: 40, transform: "rotate(-2deg)", boxShadow: `6px 6px 0 ${YEL}` }}>
+          FAKTA TAU DIKIT
+        </div>
+      </div>
+      <div style={{ position: "absolute", top: 190, left: 70, width: 940, background: "#FFF8E7", borderRadius: 24, padding: "46px 50px",
+        boxShadow: `18px 18px 0 ${YEL}, 0 24px 40px rgba(0,0,0,.3)`, transform: "rotate(-1deg)" }}>
+        <div style={{ fontFamily: SERIF, fontSize: txt.length > 110 ? 56 : txt.length > 70 ? 66 : 78, lineHeight: 1.12, color: NAVY }}>{txt}</div>
+        <div style={{ marginTop: 22, fontFamily: TYPE, fontSize: 30, color: "#FF6B6B" }}>{p.title}</div>
+      </div>
+      {pic && (
+        <div style={{ position: "absolute", left: 70, bottom: 90, width: 560, transform: "rotate(-5deg)" }}>
+          <div style={{ background: "#fff", padding: 12, borderRadius: 14, boxShadow: "0 20px 36px rgba(0,0,0,.35)" }}>
+            <Img src={staticFile(pic.src)} style={{ width: 536, height: 400, objectFit: sc?.foto ? "cover" : "contain", display: "block", borderRadius: 8, background: "#fff" }} />
+          </div>
+          <PhotoTape left />
+        </div>
+      )}
+      <div style={{ position: "absolute", right: 0, bottom: 40 }}>
+        <Diki pose="menjelaskan" talk={0} height={520} since={-30} />
+      </div>
+      <div style={{ position: "absolute", right: 40, bottom: 26, fontFamily: POP, fontWeight: 700, fontSize: 30, color: "rgba(255,255,255,.9)" }}>{p.handle}</div>
     </AbsoluteFill>
   );
 };
