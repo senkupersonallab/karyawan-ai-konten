@@ -25,7 +25,7 @@ FONT_NAME = "DejaVu Sans"
 
 
 # ------------------------------------------------------------------ 1. idea + script
-def build_prompt(cfg, recent, tema, motion=False, info=False, peta=False, cerita=False, gelap=False):
+def build_prompt(cfg, recent, tema, motion=False, info=False, peta=False, cerita=False, gelap=False, kolase=False):
     prompt = f"""Kamu adalah penulis konten video pendek (TikTok/Reels) tentang pengetahuan umum.
 Tema hari ini: {tema}.
 Bahasa: {cfg['bahasa']}.
@@ -54,7 +54,10 @@ Balas HANYA JSON dengan format:
   "catatan_fakta": "ringkasan fakta utama + sumber umum yang bisa dicek (misal: NASA, National Geographic)",
   "adegan": [{{"narasi": "...", "prompt_gambar": "..."}}]
 }}"""
-    if gelap:
+    if kolase:
+        from .kolase import PROMPT_KOLASE
+        prompt += PROMPT_KOLASE
+    elif gelap:
         from .gelap import PROMPT_GELAP
         prompt += PROMPT_GELAP
     elif cerita:
@@ -216,9 +219,44 @@ def gemini_tts(text, wav_path):
         w.writeframes(pcm)
 
 
-def make_voice(text, cfg, base_path):
+def gaya_suara(cfg, gaya):
+    """True when this style should use ElevenLabs (config elevenlabs_untuk, e.g. ["kolase"]) and a key is set."""
+    want = [str(x).lower() for x in cfg.get("elevenlabs_untuk", [])]
+    return bool(env("CLASSAI_API_KEY", required=False)) and ("semua" in want or any(gaya.startswith(x) for x in want))
+
+
+def estimate_words(text, audio):
+    """Word timings for voices without timestamps: spread words by length over the spoken part of the clip."""
+    out = subprocess.run(["ffmpeg", "-i", str(audio), "-af", "silencedetect=n=-38dB:d=0.12", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    total = duration(audio)
+    starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", out)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", out)]
+    begin = ends[0] if starts and starts[0] < 0.05 and ends else 0.0
+    finish = starts[-1] if starts and (not ends or starts[-1] > ends[-1]) else total
+    tokens = text.split()
+    weights = [len(re.sub(r"\W", "", w)) + 2 + (4 if re.search(r"[.,!?;:]$", w) else 0) for w in tokens]
+    span, acc, words = max(finish - begin, 0.3), 0.0, []
+    tot = sum(weights) or 1
+    for w, k in zip(tokens, weights):
+        s = begin + span * acc / tot
+        acc += k
+        words.append((s, begin + span * acc / tot, w))
+    return words
+
+
+def make_voice(text, cfg, base_path, eleven=False):
     """Returns (audio_path, word_timings or None)."""
     mp3 = base_path.with_suffix(".mp3")
+    if eleven:
+        from .suara import eleven_tts
+
+        try:
+            eleven_tts(text, mp3, cfg.get("suara_elevenlabs", "Raka"), cfg.get("model_elevenlabs", "elevenlabs-flash"))
+            if mp3.stat().st_size > 1000:
+                return mp3, estimate_words(text, mp3)
+        except Exception as e:  # noqa: BLE001
+            print(f"ElevenLabs gagal ({str(e)[:200]}); pakai suara Ardi.")
     try:
         words = asyncio.run(_edge_tts(text, cfg["suara"], cfg["kecepatan_suara"], mp3))
         if mp3.stat().st_size > 1000:
@@ -495,9 +533,10 @@ def main():
     kartun_style = gaya.startswith("kartun") or gaya.startswith("2d")
     cerita_style = gaya.startswith("cerita") or kartun_style
     gelap_style = gaya.startswith("gelap") or gaya.startswith("ui")
-    motion_style = gaya.startswith("motion") or info_style or peta_style or cerita_style or gelap_style
+    kolase_style = gaya.startswith("kolase") or gaya.startswith("scrapbook")
+    motion_style = gaya.startswith("motion") or info_style or peta_style or cerita_style or gelap_style or kolase_style
     script = manual if manual else fake_script(cfg) if a.offline else write_script(
-        cfg, history, a.topic, motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style)
+        cfg, history, a.topic, motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style, kolase=kolase_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
 
     if motion_style:
@@ -508,9 +547,9 @@ def main():
             if a.offline:
                 voices.append(fake_voice(sc["narasi"], work / f"voice{i}"))
             else:
-                voices.append(make_voice(sc["narasi"], cfg, work / f"voice{i}"))
+                voices.append(make_voice(sc["narasi"], cfg, work / f"voice{i}", eleven=gaya_suara(cfg, gaya)))
         final = motion.render(script, voices, cfg, work, duration, offline=a.offline,
-                              template="Gelap" if gelap_style else "Cerita" if cerita_style else "Peta" if peta_style else "Info" if info_style else "Video",
+                              template="Kolase" if kolase_style else "Gelap" if gelap_style else "Cerita" if cerita_style else "Peta" if peta_style else "Info" if info_style else "Video",
                               make_image=fake_layer_image if a.offline else make_image, kartun=kartun_style)
     else:
         final = make_photo_video(script, cfg, work, a.offline)
@@ -523,6 +562,8 @@ def main():
     caption = f"{script['caption']}\n\n{' '.join(tags)}"
     if ((cerita_style and not kartun_style) or gelap_style) and os.environ.get("PIXABAY_API_KEY"):
         caption += "\n🎥 Video: Pixabay"
+    if kolase_style and script.get("_kredit"):
+        caption += "\n📷 Foto: Wikimedia Commons / " + ", ".join(script["_kredit"])[:300]
     meta = {"id": vid, "judul": script["judul"], "tema": script["tema"], "caption": caption,
             "catatan_fakta": script.get("catatan_fakta", ""), "naskah": [s["narasi"] for s in script["adegan"]],
             "durasi": round(total, 1)}

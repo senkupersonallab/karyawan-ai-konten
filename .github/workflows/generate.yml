@@ -17,7 +17,7 @@ on:
         required: false
         default: ""
       gaya:
-        description: "Gaya video: motion, info, cerita, gelap, kartun (animasi 2D gambar AI fal.ai)"
+        description: "Gaya video: kolase (scrapbook), motion, info, cerita, gelap, kartun"
         required: false
         default: ""
 
@@ -42,6 +42,12 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           pip install -q -r requirements.txt
+      - name: Pasang penghapus latar (gaya kolase)
+        run: pip install -q "rembg[cpu]" || pip install -q rembg onnxruntime
+      - uses: actions/cache@v4
+        with:
+          path: ~/.u2net
+          key: rembg-u2net-v1
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

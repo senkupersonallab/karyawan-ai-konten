@@ -7,9 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pipeline.common import ROOT, load_config  # noqa: E402
 from pipeline.generate import build_prompt  # noqa: E402
 
-FLAGS = {"motion": {"motion": True}, "info": {"info": True}, "cerita": {"cerita": True},
+FLAGS = {"scrapbook": {"kolase": True}, "motion": {"motion": True}, "info": {"info": True}, "cerita": {"cerita": True},
          "kartun": {"cerita": True}, "gelap": {"gelap": True}}
-NAMA = {"motion": "Maskot Diki + emoji animasi", "info": "Infografis kartu", "cerita": "Cerita + video stok Pixabay",
+NAMA = {"scrapbook": "Kolase / scrapbook foto arsip", "motion": "Maskot Diki + emoji animasi", "info": "Infografis kartu", "cerita": "Cerita + video stok Pixabay",
         "kartun": "Animasi 2D kartun (gambar AI, berbayar Classai)", "gelap": "UI gelap + video stok"}
 
 
@@ -20,7 +20,7 @@ def make(gaya, cfg):
     p = p.replace("Buat SATU video tentang satu fakta menarik", "Buat SATU video dari topik di atas, berisi fakta menarik")
     return f"""{p}
 ATURAN TAMBAHAN (WAJIB):
-- Tambahkan di JSON utama: "gaya": "{gaya}".
+- Tambahkan di JSON utama: "gaya": "{'kolase' if gaya == 'scrapbook' else gaya}".
 - Cek ulang semua fakta dan angka. Kalau ragu, pilih fakta lain yang pasti benar.
 - Balas HANYA dengan SATU blok kode JSON, tanpa penjelasan apa pun sebelum atau sesudahnya.
 - Tulis JSON dalam bentuk ringkas (boleh satu baris), usahakan di bawah 3.500 karakter supaya muat di 1 pesan Telegram.

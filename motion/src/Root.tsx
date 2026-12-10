@@ -6,6 +6,7 @@ import { Info, InfoProps } from "./Info";
 import { Peta, PetaProps } from "./Peta";
 import { Cerita, CeritaProps } from "./Cerita";
 import { Gelap, GelapProps } from "./Gelap";
+import { Kolase, KolaseProps } from "./Kolase";
 
 const FPS = 30;
 const defaults: Props = {
@@ -54,6 +55,16 @@ export const Root: React.FC = () => (
     fps={FPS}
     durationInFrames={90}
     defaultProps={{ ...defaults, scenes: [] } as unknown as CeritaProps}
+    calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
+  />
+  <Composition
+    id="Kolase"
+    component={Kolase}
+    width={1080}
+    height={1920}
+    fps={FPS}
+    durationInFrames={90}
+    defaultProps={{ ...defaults, scenes: [] } as unknown as KolaseProps}
     calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
   />
   <Composition

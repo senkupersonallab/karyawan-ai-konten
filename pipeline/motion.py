@@ -140,6 +140,12 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
                                      max_images=int(cfg.get("maks_gambar_ai", 8)))
         print(f"  gambar: {sum(1 for x in layers if x['subjek'])} objek, {len({x['latar'] for x in layers if x['latar']})} latar")
 
+    if template == "Kolase":
+        from . import kolase
+
+        assets, script["_kredit"] = kolase.build_assets(
+            script, PUBLIC_WORK, make_image, max_ai=int(cfg.get("maks_gambar_ai_kolase", 2)))
+
     if template == "Gelap":
         from . import gelap
 
@@ -168,6 +174,8 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
             item.update(gelap.scene_fields(sc, emoji_asset, PUBLIC_WORK, video_for))
         elif template == "Cerita":
             item.update(cerita.scene_fields(sc, layers[i]))
+        elif template == "Kolase":
+            item.update(kolase.scene_fields(sc, assets[i], i, n))
         elif template == "Peta":
             item.update(peta.scene_fields(sc, area))
         scenes.append(item)

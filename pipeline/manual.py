@@ -3,7 +3,7 @@
 import json
 import re
 
-GAYA = ("motion", "info", "cerita", "kartun", "gelap")
+GAYA = ("kolase", "scrapbook", "motion", "info", "cerita", "kartun", "gelap")
 POSES = ("menyapa", "menjelaskan", "berpikir", "terkejut", "mencari", "jempol", "lari")
 MUSIK = ("ceria", "misteri", "tenang")
 

@@ -26,5 +26,9 @@
   "handle": "@taudikit.aja",
   "fal_model": "fal-ai/flux-2/klein/4b",
   "maks_gambar_ai": 8,
-  "classai_model": "flux-2-klein"
+  "classai_model": "flux-2-klein",
+  "elevenlabs_untuk": [],
+  "suara_elevenlabs": "Raka",
+  "model_elevenlabs": "elevenlabs-flash",
+  "maks_gambar_ai_kolase": 2
 }
