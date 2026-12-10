@@ -71,8 +71,28 @@ def post_facebook(video: Path, caption: str):
     return f"https://www.facebook.com/reel/{vid}"
 
 
+def ig_ready(video: Path) -> Path:
+    """Instagram only accepts limited-range yuv420p H.264 + AAC with the moov atom first; convert if needed."""
+    import subprocess
+
+    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=pix_fmt",
+                            "-of", "csv=p=0", str(video)], capture_output=True, text=True).stdout.strip().strip(",")
+    head = video.read_bytes()[:4_000_000]
+    moov_first = 0 <= head.find(b"moov") < max(head.find(b"mdat"), 0) or (head.find(b"moov") >= 0 > head.find(b"mdat"))
+    if probe == "yuv420p" and moov_first:
+        return video
+    out = video.with_name("video_ig.mp4")
+    print(f"IG: konversi video ({probe}, moov di depan: {moov_first})")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-c:v", "libx264", "-preset", "veryfast",
+                    "-crf", "20", "-pix_fmt", "yuv420p", "-color_range", "tv", "-profile:v", "high", "-level", "4.1",
+                    "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart",
+                    str(out)], check=True)
+    return out
+
+
 def post_instagram(video: Path, caption: str):
     ig, token = env("IG_USER_ID"), env("FB_PAGE_TOKEN")
+    video = ig_ready(video)
     c = _check(requests.post(f"{GRAPH}/{ig}/media", timeout=120, data={
         "media_type": "REELS", "upload_type": "resumable", "caption": caption,
         "share_to_feed": "true", "thumb_offset": "100", "access_token": token,

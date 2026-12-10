@@ -230,6 +230,8 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
 
 
 MOODS = ("ceria", "misteri", "tenang")
+SOCIAL_V = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-color_range", "tv",
+            "-profile:v", "high", "-level", "4.1", "-r", "30", "-g", "60"]
 
 
 def pick_music(mood):
@@ -243,11 +245,12 @@ def pick_music(mood):
 
 def add_music(video, mood, cfg, work):
     """Mix a background track under the narration: loop, fade in/out, duck while voice plays."""
-    if not cfg.get("musik", True):
-        return video
-    track = pick_music(mood)
+    track = pick_music(mood) if cfg.get("musik", True) else None
     if not track:
-        return video
+        out = work / "video_final.mp4"
+        _ffmpeg("-i", str(video), *SOCIAL_V, "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
+                "-movflags", "+faststart", str(out))
+        return out
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                 str(video)], capture_output=True, text=True, check=True).stdout.strip())
     vol = cfg.get("volume_musik", 0.35)
@@ -257,8 +260,10 @@ def add_music(video, mood, cfg, work):
           "[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=80:release=600[duck];"
           "[v][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]")
     out = work / "video_musik.mp4"
+    # re-encode video as limited-range yuv420p + faststart: Instagram rejects Remotion's yuvj420p / moov-at-end files
     _ffmpeg("-i", str(video), "-stream_loop", "-1", "-i", str(track), "-filter_complex", fc,
-            "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", str(out))
+            "-map", "0:v", "-map", "[a]", *SOCIAL_V, "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
+            "-movflags", "+faststart", "-shortest", str(out))
     print(f"musik latar: {track.name} (suasana {mood or '-'})")
     return out
 
