@@ -3,6 +3,7 @@
 Rendered with Remotion (motion/ folder). No image AI needed, so it does not use the Cloudflare quota.
 """
 import json
+import random
 import os
 import shutil
 import subprocess
@@ -176,15 +177,12 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
     _ffmpeg("-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(voice))
     total = duration_fn(voice)
 
-    music = ROOT / "assets" / "music.mp3"
-    if music.exists():
-        shutil.copy(music, PUBLIC_WORK / "music.mp3")
 
     props = {
         "title": script["judul"],
         "handle": cfg.get("handle", "@taudikit.aja"),
         "audio": "work/voice.wav",
-        "music": "work/music.mp3" if music.exists() else None,
+        "music": None,  # music is mixed afterwards with ducking (add_music)
         "musicVolume": cfg.get("volume_musik", 0.12),
         "amp": amplitude(voice, int(total * FPS) + 2),
         "scenes": scenes,
@@ -210,7 +208,41 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
     if chrome:
         cmd.append(f"--browser-executable={chrome}")
     subprocess.run(cmd, cwd=MOTION, check=True)
-    return final
+    return add_music(final, script.get("musik"), cfg, work)
+
+
+MOODS = ("ceria", "misteri", "tenang")
+
+
+def pick_music(mood):
+    """Random track for the mood from assets/music/<mood>*.mp3 (falls back to any track)."""
+    folder = ROOT / "assets" / "music"
+    mood = str(mood or "").strip().lower()
+    mood = mood if mood in MOODS else "ceria"
+    tracks = sorted(folder.glob(f"{mood}*.mp3")) or sorted(folder.glob("*.mp3"))
+    return random.choice(tracks) if tracks else None
+
+
+def add_music(video, mood, cfg, work):
+    """Mix a background track under the narration: loop, fade in/out, duck while voice plays."""
+    if not cfg.get("musik", True):
+        return video
+    track = pick_music(mood)
+    if not track:
+        return video
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                str(video)], capture_output=True, text=True, check=True).stdout.strip())
+    vol = cfg.get("volume_musik", 0.35)
+    fc = (f"[1:a]volume={vol},afade=t=in:d=1.5,afade=t=out:st={max(dur - 2.5, 0):.2f}:d=2.5,"
+          f"atrim=0:{dur:.2f}[m];"
+          "[0:a]asplit=2[v][sc];"
+          "[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=80:release=600[duck];"
+          "[v][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]")
+    out = work / "video_musik.mp4"
+    _ffmpeg("-i", str(video), "-stream_loop", "-1", "-i", str(track), "-filter_complex", fc,
+            "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", str(out))
+    print(f"musik latar: {track.name} (suasana {mood or '-'})")
+    return out
 
 
 def _even_words(text, dur):

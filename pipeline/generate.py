@@ -49,6 +49,7 @@ Untuk setiap adegan buat juga prompt gambar dalam BAHASA INGGRIS yang menggambar
 Balas HANYA JSON dengan format:
 {{
   "judul": "judul singkat",
+  "musik": "ceria | misteri | tenang  (suasana musik latar yang paling cocok dengan topik)",
   "caption": "caption untuk media sosial, 1-3 kalimat, boleh pakai emoji",
   "hashtag": ["#...", "#..."],
   "catatan_fakta": "ringkasan fakta utama + sumber umum yang bisa dicek (misal: NASA, National Geographic)",
@@ -332,7 +333,7 @@ def fake_script(cfg):
     return {
         "lokasi_utama": {"nama": "Pulau Ambon", "lat": -3.68, "lon": 128.08}, "tanggal": "JULI 2013",
         "aksen_judul": "jantung",
-        "judul": "Gurita punya tiga jantung", "tema": "fakta unik hewan",
+        "judul": "Gurita punya tiga jantung", "musik": "misteri", "tema": "fakta unik hewan",
         "caption": "Gurita ternyata punya 3 jantung dan darah biru! 🐙", "hashtag": ["#gurita"],
         "catatan_fakta": "Contoh offline.",
         "adegan": [{"narasi": t, "prompt_gambar": "octopus", "emoji": e, "kata_kunci": k, **x}
@@ -394,7 +395,8 @@ def make_photo_video(script, cfg, work, offline):
     ass = work / "subs.ass"
     write_ass(subs, ass, title=script["judul"])
     final = work / "video.mp4"
-    assemble(scene_files, ass, ROOT / "assets" / "music.mp3", cfg["volume_musik"], final)
+    from .motion import pick_music
+    assemble(scene_files, ass, pick_music(script.get("musik")), cfg["volume_musik"] * 0.4, final)
     return final
 
 
