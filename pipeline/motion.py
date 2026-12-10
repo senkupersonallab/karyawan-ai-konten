@@ -106,7 +106,7 @@ def amplitude(audio: Path, frames: int):
     return out
 
 
-def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, template="Video"):
+def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, template="Video", make_image=None):
     """scene_audio: list of (audio_path, word_timings or None) per scene. Returns path of the final mp4."""
     if PUBLIC_WORK.exists():
         shutil.rmtree(PUBLIC_WORK)
@@ -131,6 +131,13 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
         area = peta.build_area(pts, PUBLIC_WORK)
         print(f"  peta: zoom {area['zoom']}, {area['size'] / 1000:.1f} km, sumber {area['source']}")
 
+    layers = None
+    if template == "Cerita":
+        from . import cerita
+
+        layers = cerita.build_layers(script, make_image, PUBLIC_WORK)
+        print(f"  gambar: {sum(1 for x in layers if x['subjek'])} objek, {len({x['latar'] for x in layers if x['latar']})} latar")
+
     # 1. one voice track with short pauses between scenes; timings for scenes + words
     parts, scenes, words, t = [], [], [], 0.0
     n = len(script["adegan"])
@@ -150,6 +157,8 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
                 "pose": str(sc.get("pose") or "").strip().lower()}
         if template == "Info":
             item.update(_info_fields(sc, script if i == 0 else None))
+        elif template == "Cerita":
+            item.update(cerita.scene_fields(sc, layers[i]))
         elif template == "Peta":
             item.update(peta.scene_fields(sc, area))
         scenes.append(item)

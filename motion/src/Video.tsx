@@ -24,7 +24,7 @@ export type Props = {
 
 const FONT = "Fredoka, 'DejaVu Sans', sans-serif";
 // background / accent pairs, cycled per scene
-const THEMES = [
+export const THEMES = [
   { bg: NAVY, blob: "#2B3A7A", accent: YEL },
   { bg: TEAL, blob: "#4FD6CA", accent: NAVY },
   { bg: "#6C4AB6", blob: "#8466C8", accent: YEL },
@@ -32,14 +32,14 @@ const THEMES = [
   { bg: "#1B8A7A", blob: "#2AA592", accent: YEL },
 ];
 
-const FontFaces: React.FC = () => (
+export const FontFaces: React.FC = () => (
   <style>{`
     @font-face { font-family: Fredoka; font-weight: 500; src: url(${staticFile("fonts/Fredoka-500.ttf")}); }
     @font-face { font-family: Fredoka; font-weight: 700; src: url(${staticFile("fonts/Fredoka-700.ttf")}); }
   `}</style>
 );
 
-const sceneAt = (scenes: Scene[], t: number) => {
+export const sceneAt = (scenes: Scene[], t: number) => {
   for (let i = scenes.length - 1; i >= 0; i--) if (t >= scenes[i].start) return i;
   return 0;
 };
@@ -98,7 +98,7 @@ const Objects: React.FC<{ scene: Scene }> = ({ scene }) => {
 };
 
 /* ---------------- kinetic keyword at the top */
-const Keyword: React.FC<{ text: string; accent: string }> = ({ text, accent }) => {
+export const Keyword: React.FC<{ text: string; accent: string }> = ({ text, accent }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const words = text.toUpperCase().split(/\s+/).filter(Boolean);
@@ -129,7 +129,7 @@ const Keyword: React.FC<{ text: string; accent: string }> = ({ text, accent }) =
 };
 
 /* ---------------- big title card for the opening seconds (also the thumbnail frame) */
-const TitleCard: React.FC<{ title: string }> = ({ title }) => {
+export const TitleCard: React.FC<{ title: string }> = ({ title }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 11 } });
@@ -151,7 +151,7 @@ const TitleCard: React.FC<{ title: string }> = ({ title }) => {
 };
 
 /* ---------------- follow call-to-action */
-const FollowCta: React.FC<{ handle: string }> = ({ handle }) => {
+export const FollowCta: React.FC<{ handle: string }> = ({ handle }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 9 } });
@@ -175,7 +175,7 @@ const FollowCta: React.FC<{ handle: string }> = ({ handle }) => {
 };
 
 /* ---------------- karaoke subtitles (3 words at a time, current word highlighted) */
-const Subtitles: React.FC<{ words: Word[] }> = ({ words }) => {
+export const Subtitles: React.FC<{ words: Word[]; top?: number }> = ({ words, top = 960 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = f / fps;
@@ -185,7 +185,7 @@ const Subtitles: React.FC<{ words: Word[] }> = ({ words }) => {
   const g0 = idx - (idx % 3);
   const group = words.slice(g0, g0 + 3);
   return (
-    <AbsoluteFill style={{ top: 960, height: 250, justifyContent: "flex-end", alignItems: "center" }}>
+    <AbsoluteFill style={{ top, height: 250, justifyContent: "flex-end", alignItems: "center" }}>
       <div style={{ display: "flex", gap: "0 34px", flexWrap: "wrap", justifyContent: "center", maxWidth: 1000 }}>
         {group.map((w, j) => {
           const on = g0 + j === idx;
@@ -208,7 +208,7 @@ const Subtitles: React.FC<{ words: Word[] }> = ({ words }) => {
 };
 
 /* ---------------- presenter mascot (Diki), bottom left, bouncing with the voice; pose follows the scene */
-const Presenter: React.FC<{ amp: number[]; ctaFrom: number; scenes: Scene[] }> = ({ amp, ctaFrom, scenes }) => {
+export const Presenter: React.FC<{ amp: number[]; ctaFrom: number; scenes: Scene[] }> = ({ amp, ctaFrom, scenes }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({ frame: f - 6, fps, config: { damping: 12 } });

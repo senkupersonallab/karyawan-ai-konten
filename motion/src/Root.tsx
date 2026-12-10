@@ -4,6 +4,7 @@ import { Props, Video } from "./Video";
 import { MascotPreview } from "./Preview";
 import { Info, InfoProps } from "./Info";
 import { Peta, PetaProps } from "./Peta";
+import { Cerita, CeritaProps } from "./Cerita";
 
 const FPS = 30;
 const defaults: Props = {
@@ -42,6 +43,16 @@ export const Root: React.FC = () => (
     fps={FPS}
     durationInFrames={90}
     defaultProps={{ ...defaults, scenes: [], areaSize: 40000, tanggal: "", attribution: "" } as unknown as PetaProps}
+    calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
+  />
+  <Composition
+    id="Cerita"
+    component={Cerita}
+    width={1080}
+    height={1920}
+    fps={FPS}
+    durationInFrames={90}
+    defaultProps={{ ...defaults, scenes: [] } as unknown as CeritaProps}
     calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
   />
   </>
