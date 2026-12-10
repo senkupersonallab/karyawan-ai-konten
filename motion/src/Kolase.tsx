@@ -18,7 +18,15 @@ const HAND = "'Permanent Marker', 'Caveat', cursive";
 const SANS = "Inter, 'DejaVu Sans', sans-serif";
 const RED = "#D7263D";
 // modern palette (brand): gradient per act
-const GRADS: [string, string][] = [["#2EC4B6", "#3A6BFF"], ["#FF6B6B", "#FF9F45"], ["#5B3FD6", "#1F2A5C"]];
+// colour themes: every video gets a "varian" so no two uploads look identical (brand colours stay recognisable)
+const PALETTES: { grads: [string, string][]; shapes: string[]; blobs: [string, string] }[] = [
+  { grads: [["#2EC4B6", "#3A6BFF"], ["#FF6B6B", "#FF9F45"], ["#5B3FD6", "#1F2A5C"]], shapes: ["#FFC93C", "#FF6B6B", "#ffffff", "#2EC4B6", "#1F2A5C"], blobs: ["#FFC93C", "#FF6B6B"] },
+  { grads: [["#FF9F45", "#FF5E7E"], ["#FFC93C", "#FF7A3C"], ["#8E3FD6", "#2B1F5C"]], shapes: ["#ffffff", "#1F2A5C", "#2EC4B6", "#FFC93C", "#8E3FD6"], blobs: ["#FFE08A", "#FF5E7E"] },
+  { grads: [["#16A085", "#2EC4B6"], ["#3A6BFF", "#5B3FD6"], ["#1F2A5C", "#0E1435"]], shapes: ["#FFC93C", "#ffffff", "#FF6B6B", "#9BF6E8", "#3A6BFF"], blobs: ["#9BF6E8", "#FFC93C"] },
+  { grads: [["#FF6B9E", "#B23FD6"], ["#3A6BFF", "#2EC4B6"], ["#FF6B6B", "#1F2A5C"]], shapes: ["#FFC93C", "#ffffff", "#2EC4B6", "#1F2A5C", "#FF9EC4"], blobs: ["#FFC93C", "#9BF6E8"] },
+];
+let SEED = 0; // set from props.varian at the start of each render
+const pal = () => PALETTES[SEED % PALETTES.length];
 const POP = "'Poppins', 'Inter', sans-serif";
 const YEL = "#FFC93C";
 const NAVY = "#1F2A5C";
@@ -54,6 +62,7 @@ export type KolaseProps = {
   scenes: KolaseScene[];
   words: Word[];
   duration: number;
+  varian?: number;
 };
 
 const Fonts: React.FC = () => (
@@ -70,11 +79,11 @@ const Fonts: React.FC = () => (
 
 // deterministic pseudo random
 const rnd = (n: number) => {
-  const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+  const x = Math.sin((n + SEED * 7.31) * 12.9898 + 78.233) * 43758.5453;
   return x - Math.floor(x);
 };
 const SIDES = [0, -1, 1, 0, 1, -1, 0, -1, 1];
-const spot = (k: number) => ({ x: 540 + SIDES[k % SIDES.length] * 150, y: 900 + k * SPOT_DY });
+const spot = (k: number) => ({ x: 540 + SIDES[(k + SEED) % SIDES.length] * 150, y: 900 + k * SPOT_DY });
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /* ---------------- board decoration */
@@ -463,12 +472,19 @@ const Dust: React.FC = () => {
 };
 
 // graph-paper grid drifting slowly
+const PATTERNS = [
+  { img: "linear-gradient(rgba(255,255,255,.9) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.9) 2px, transparent 2px)", size: "72px 72px", op: 0.18 },
+  { img: "radial-gradient(rgba(255,255,255,.95) 4px, transparent 5px)", size: "56px 56px", op: 0.22 },
+  { img: "repeating-linear-gradient(45deg, rgba(255,255,255,.9) 0 3px, transparent 3px 40px)", size: "auto", op: 0.12 },
+  { img: "linear-gradient(rgba(255,255,255,.9) 2px, transparent 2px)", size: "100% 64px", op: 0.2 },
+];
 const Grid: React.FC = () => {
   const f = useCurrentFrame();
+  const pt = PATTERNS[Math.floor(SEED / PALETTES.length) % PATTERNS.length];
   return (
     <AbsoluteFill style={{
-      opacity: 0.18, backgroundImage: "linear-gradient(rgba(255,255,255,.9) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.9) 2px, transparent 2px)",
-      backgroundSize: "72px 72px", backgroundPosition: `${f * 0.4}px ${f * 0.7}px`,
+      opacity: pt.op, backgroundImage: pt.img,
+      backgroundSize: pt.size, backgroundPosition: `${f * 0.4}px ${f * 0.7}px`,
     }} />
   );
 };
@@ -481,15 +497,14 @@ const Blobs: React.FC = () => {
   );
   return (
     <AbsoluteFill>
-      {b(200 + Math.sin(f / 60) * 120, 300 + Math.cos(f / 70) * 100, 320, "#FFC93C")}
-      {b(900 + Math.cos(f / 55) * 100, 1500 + Math.sin(f / 65) * 140, 380, "#FF6B6B")}
+      {b(200 + Math.sin(f / 60) * 120, 300 + Math.cos(f / 70) * 100, 320, pal().blobs[0])}
+      {b(900 + Math.cos(f / 55) * 100, 1500 + Math.sin(f / 65) * 140, 380, pal().blobs[1])}
       {b(800 + Math.sin(f / 80) * 80, 700 + Math.cos(f / 50) * 120, 260, "#ffffff")}
     </AbsoluteFill>
   );
 };
 
 // stickers & shapes pasted on the board (move with the camera), each one gently spinning
-const SHAPE_COLS = ["#FFC93C", "#FF6B6B", "#ffffff", "#2EC4B6", "#1F2A5C"];
 const Shapes: React.FC<{ n: number }> = ({ n }) => {
   const f = useCurrentFrame();
   return (
@@ -497,7 +512,7 @@ const Shapes: React.FC<{ n: number }> = ({ n }) => {
       {Array.from({ length: n * 7 }).map((_, i) => {
         const x = rnd(i + 700) * 1180 - 50;
         const y = rnd(i + 800) * (n * SPOT_DY + 600) - 300;
-        const c = SHAPE_COLS[i % SHAPE_COLS.length];
+        const c = pal().shapes[i % pal().shapes.length];
         const sz = 50 + rnd(i + 900) * 110;
         const kind = i % 6;
         const spin = (rnd(i + 3) - 0.5) * 2;
@@ -627,7 +642,7 @@ export const Cover: React.FC<{ p: KolaseProps }> = ({ p }) => {
   const key = norm((p.scenes[0]?.aksen?.[0] ?? "").split(/\s+/)[0] ?? "");
   const hi = Math.max(0, words.findIndex((w) => norm(w) === key));
   return (
-    <AbsoluteFill style={{ background: `linear-gradient(165deg, ${GRADS[0][0]}, ${GRADS[0][1]})`, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: `linear-gradient(165deg, ${pal().grads[0][0]}, ${pal().grads[0][1]})`, overflow: "hidden" }}>
       <Fonts />
       <Grid />
       <Blobs />
@@ -657,9 +672,13 @@ export const Cover: React.FC<{ p: KolaseProps }> = ({ p }) => {
   );
 };
 
-export const KolaseThumb: React.FC<KolaseProps> = (p) => <Cover p={p} />;
+export const KolaseThumb: React.FC<KolaseProps> = (p) => {
+  SEED = Math.max(0, Math.floor(p.varian ?? 0));
+  return <Cover p={p} />;
+};
 
 export const Kolase: React.FC<KolaseProps> = (p) => {
+  SEED = Math.max(0, Math.floor(p.varian ?? 0));
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = f / fps;
@@ -698,8 +717,8 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   // paper colour follows the act (babak)
   const prevB = p.scenes[Math.max(0, i - 1)].babak ?? 1;
   const curB = s.babak ?? 1;
-  const g0 = interpolateColors(move, [0, 1], [GRADS[(prevB - 1) % 3][0], GRADS[(curB - 1) % 3][0]]);
-  const g1 = interpolateColors(move, [0, 1], [GRADS[(prevB - 1) % 3][1], GRADS[(curB - 1) % 3][1]]);
+  const g0 = interpolateColors(move, [0, 1], [pal().grads[(prevB - 1) % 3][0], pal().grads[(curB - 1) % 3][0]]);
+  const g1 = interpolateColors(move, [0, 1], [pal().grads[(prevB - 1) % 3][1], pal().grads[(curB - 1) % 3][1]]);
   const bg = `linear-gradient(${160 + Math.sin(f / 80) * 12}deg, ${g0}, ${g1})`;
   const dark = false;
   const ctaWord = p.words.findIndex((w) => /^follow/i.test(w.text) && w.start >= p.scenes[last].start);

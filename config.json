@@ -11,7 +11,7 @@
     "fakta unik Indonesia"
   ],
   "jumlah_adegan": 8,
-  "durasi_detik": "45 sampai 60",
+  "durasi_detik": "70 sampai 80",
   "gaya_gambar": "3D animated cartoon style, cute, vibrant colors, soft cinematic lighting, highly detailed, no text, no letters, no watermark",
   "suara": "id-ID-ArdiNeural",
   "kecepatan_suara": "+8%",
@@ -22,6 +22,13 @@
   ],
   "volume_musik": 0.35,
   "ajakan_follow": "Follow Tau Dikit Aja biar makin tahu banyak hal!",
+  "ajakan_follow_variasi": [
+    "Follow Tau Dikit Aja biar makin tahu banyak hal!",
+    "Follow Tau Dikit Aja buat fakta seru berikutnya!",
+    "Follow Tau Dikit Aja, besok ada fakta yang lebih bikin kaget!",
+    "Follow Tau Dikit Aja biar nggak ketinggalan cerita kayak gini!",
+    "Follow Tau Dikit Aja, biar tiap hari tahu sedikit hal baru!"
+  ],
   "gaya_video": "kolase",
   "handle": "@taudikit.aja",
   "fal_model": "fal-ai/flux-2/klein/4b",

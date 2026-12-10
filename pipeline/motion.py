@@ -198,6 +198,7 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
         "scenes": scenes,
         "words": words,
         "duration": round(total, 3),
+        "varian": random.randrange(10000),  # colour theme / pattern / layout differ per video
         "titleSecs": 2.2,
     }
     if template == "Gelap":

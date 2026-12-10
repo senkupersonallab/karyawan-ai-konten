@@ -36,8 +36,8 @@ Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_ascii=False)}
 
 Aturan naskah:
-- Total narasi {cfg['durasi_detik']} detik jika dibacakan (sekitar 115-150 kata).
-- Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.
+- Total narasi {cfg['durasi_detik']} detik jika dibacakan (sekitar 170-195 kata, minimal 165 kata).
+- Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.{(chr(10) + "- Untuk video INI, hook WAJIB memakai pola: " + cfg["_pola_hook"]) if cfg.get("_pola_hook") else ""}
 Aturan hook & retensi:
 - Adegan 1 (HOOK) WAJIB salah satu pola: pertanyaan yang jawabannya baru muncul di akhir,
   fakta mengejutkan yang spesifik, atau hubungan tak terduga dengan Indonesia/kehidupan sehari-hari.
@@ -52,7 +52,7 @@ Aturan hook & retensi:
   (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 3-5 hashtag. Tulis nama daerah persis dan benar.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
   (boleh didahului satu kalimat penutup singkat).
-- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat.
+- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 2-3 kalimat.
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
 Untuk setiap adegan buat juga prompt gambar dalam BAHASA INGGRIS yang menggambarkan adegan itu secara visual
@@ -516,6 +516,33 @@ def make_photo_video(script, cfg, work, offline):
     return final
 
 
+POLA_HOOK = [
+    "pertanyaan yang jawabannya baru muncul di akhir video",
+    "fakta mengejutkan yang spesifik (angka, nama, atau tempat)",
+    "hubungan tak terduga dengan Indonesia atau kehidupan sehari-hari",
+]
+
+CEK_FAKTA = """Kamu pemeriksa fakta untuk video edukasi. Baca naskah ini dan cari klaim yang SALAH, meragukan, atau
+angka/tahun/nama yang kemungkinan keliru. Jangan mengomentari gaya bahasa.
+JUDUL: {judul}
+NASKAH:
+{naskah}
+Balas HANYA JSON: {{"catatan": ["kalimat pendek per klaim yang perlu dicek, beserta koreksi yang benar jika tahu"]}}
+Jika semua klaim benar, balas {{"catatan": []}}."""
+
+
+def cek_fakta(script):
+    """Free Gemini fact-check pass; returns a list of doubtful claims (empty = looks fine, None = check failed)."""
+    try:
+        d = gemini_json(CEK_FAKTA.format(judul=script["judul"], naskah="\n".join(s["narasi"] for s in script["adegan"])),
+                        temperature=0.2)
+        lst = d if isinstance(d, list) else d.get("catatan", [])
+        return [str(x)[:200] for x in lst if x][:5]
+    except Exception as e:  # noqa: BLE001
+        print(f"Cek fakta gagal: {e}")
+        return None
+
+
 # ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser()
@@ -525,6 +552,11 @@ def main():
 
     cfg = load_config()
     history = load_json(DATA / "history.json", [])
+    # variety so the uploads don't look/sound templated: closing line + hook pattern rotate per video
+    if cfg.get("ajakan_follow_variasi"):
+        cfg["ajakan_follow"] = random.choice(cfg["ajakan_follow_variasi"])
+    last_pola = next((h.get("pola_hook") for h in reversed(history) if h.get("pola_hook")), None)
+    cfg["_pola_hook"] = random.choice([p for p in POLA_HOOK if p != last_pola])
     vid = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y%m%d-%H%M")
     work = OUT / vid
     work.mkdir(parents=True, exist_ok=True)
@@ -539,7 +571,11 @@ def main():
             tg_say(f"⚠️ Naskah manual belum bisa dipakai:\n{e}\n\nPerbaiki lalu kirim lagi dengan /naskah.")
             print("Naskah manual ditolak:", e)
             sys.exit(78)
-        tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan). Video sedang dibuat, ±10-15 menit.")
+        kata = sum(len(sc["narasi"].split()) for sc in manual["adegan"])
+        pendek = (f"\n⚠️ Naskahnya {kata} kata (±{kata * 60 // 150} detik), kurang dari 61 detik untuk TikTok Creator Rewards. "
+                  "Lain kali minta Claude menulis 170-195 kata.") if kata < 155 else ""
+        tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan, {kata} kata). "
+               f"Video sedang dibuat, ±10-15 menit.{pendek}")
     gaya = ((manual or {}).get("gaya") or os.environ.get("GAYA_VIDEO") or cfg.get("gaya_video") or "foto").strip().lower()
     info_style = gaya.startswith("info")
     peta_style = gaya.startswith("peta")
@@ -596,14 +632,18 @@ def main():
     if a.offline:
         return
 
-    history.append({"id": vid, "judul": script["judul"], "tema": script["tema"], "status": "menunggu"})
+    history.append({"id": vid, "judul": script["judul"], "tema": script["tema"], "status": "menunggu",
+                    **({"pola_hook": cfg["_pola_hook"]} if not manual else {})})
+    fakta = cek_fakta(script)
+    cek = ("\n🤖 Cek fakta otomatis: " + ("tidak ada yang mencurigakan." if not fakta else "PERLU DICEK:\n- " + "\n- ".join(fakta))
+           if fakta is not None else "")
     save_json(DATA / "history.json", history)
 
     text = (
         f"🎬 Video baru siap dicek ({total:.0f} detik)\n\n"
         f"📌 {script['judul']}\n"
         + (f"▶️ Judul YouTube: {seo_out['judul_youtube']}\n" if seo_out else "")
-        + f"\n🔎 Cek fakta: {meta['catatan_fakta']}\n\n"
+        + f"\n🔎 Cek fakta: {meta['catatan_fakta']}{cek}\n\n"
         + (f"📝 Caption Instagram:\n{seo_out['captions']['instagram']}" if seo_out else f"📝 Caption:\n{caption}")
     )[:1024]
     tg(

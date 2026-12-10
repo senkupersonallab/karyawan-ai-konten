@@ -184,6 +184,20 @@ TRACKS = {
     "tenang": ([[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], 72, 1, "tenang"),
 }
 
+# extra variants so videos don't all share one loop (picked at random per mood: assets/music/<mood>*.mp3)
+TRACKS.update({
+    # D - A - Bm - G, faster and brighter
+    "ceria-2": ([[62, 66, 69, 74], [57, 61, 64, 69], [59, 62, 66, 71], [55, 59, 62, 67]], 112, 1, "ceria"),
+    # F - C - Dm - Bb, relaxed groove
+    "ceria-3": ([[53, 57, 60, 65], [48, 52, 55, 60], [50, 53, 57, 62], [46, 50, 53, 58]], 96, 1, "ceria"),
+    # G - Em - C - D, classic upbeat
+    "ceria-4": ([[55, 59, 62, 67], [52, 55, 59, 64], [48, 52, 55, 60], [50, 54, 57, 62]], 108, 1, "ceria"),
+    # Dm - Bb - Gm - A (curious)
+    "misteri-2": ([[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]], 88, 1, "misteri"),
+    # Am - G - F - G (calm, reflective)
+    "tenang-2": ([[57, 60, 64, 67], [55, 59, 62, 66], [53, 57, 60, 64], [55, 59, 62, 65]], 68, 1, "tenang"),
+})
+
 if __name__ == "__main__":
     names = sys.argv[1:] or list(TRACKS)
     for n in names:
