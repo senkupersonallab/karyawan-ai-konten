@@ -432,6 +432,8 @@ def main():
 
     tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))
     caption = f"{script['caption']}\n\n{' '.join(tags)}"
+    if cerita_style and os.environ.get("PIXABAY_API_KEY"):
+        caption += "\n🎥 Video: Pixabay"
     meta = {"id": vid, "judul": script["judul"], "tema": script["tema"], "caption": caption,
             "catatan_fakta": script.get("catatan_fakta", ""), "naskah": [s["narasi"] for s in script["adegan"]],
             "durasi": round(total, 1)}

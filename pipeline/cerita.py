@@ -14,6 +14,8 @@ Untuk setiap adegan isi:
   Isi string kosong "" jika latarnya sama dengan adegan sebelumnya (hemat gambar). Maksimal 4 latar berbeda per video.
 - "subjek": prompt BAHASA INGGRIS untuk SATU objek utama adegan (hewan, benda, orang), seluruh badan terlihat.
   Contoh: "a pink flamingo standing on one leg". Boleh string kosong jika adegan cukup dengan latar saja.
+- "video": 1-3 kata BAHASA INGGRIS untuk mencari video stok asli yang cocok dengan adegan (misal "flamingo lake",
+  "koala tree", "microscope"). Pilih kata yang umum dan mudah ditemukan di situs video stok.
 - "gerak": cara objek bergerak: "jalan", "terbang", "berenang", "melompat", atau "diam".
 - "lokasi": jika adegan menyebut tempat nyata: {"nama": "Danau Natron, Tanzania", "lat": -2.4, "lon": 36.0}, jika tidak null.
   Koordinat harus akurat. Cukup 1-3 adegan yang punya lokasi.
@@ -56,8 +58,67 @@ def cutout(src, dest):
     return True
 
 
+PIXABAY = "https://pixabay.com/api/videos/"
+
+
+def pixabay_video(query, dest, name, key, used, log=print):
+    """Download a free Pixabay stock clip for the query. Returns the public path or None."""
+    import requests
+
+    try:
+        r = requests.get(PIXABAY, params={"key": key, "q": query[:90], "per_page": 15, "safesearch": "true",
+                                          "video_type": "film", "order": "popular"}, timeout=30)
+        hits = r.json().get("hits", []) if r.status_code == 200 else []
+    except Exception as e:  # noqa: BLE001
+        log(f"  pixabay '{query}' gagal: {e}")
+        return None
+    hits = [h for h in hits if h["id"] not in used and h.get("duration", 0) >= 6]
+    if not hits:
+        return None
+    h = hits[0]
+    v = h["videos"].get("medium") or h["videos"].get("small")
+    if not v or not v.get("url"):
+        return None
+    f = dest / f"{name}.mp4"
+    try:
+        data = requests.get(v["url"], timeout=120).content
+    except Exception as e:  # noqa: BLE001
+        log(f"  unduh video gagal: {e}")
+        return None
+    f.write_bytes(data)
+    used.add(h["id"])
+    return {"file": f"work/{f.name}", "credit": h.get("user", ""), "page": h.get("pageURL", "")}
+
+
+def build_video_layers(script, dest, key, log=print):
+    """Stock-footage backgrounds (Pixabay). Same query in consecutive scenes reuses the clip."""
+    out, used, cache, last = [], set(), {}, None
+    for i, sc in enumerate(script["adegan"]):
+        q = (sc.get("video") or sc.get("subjek") or "").strip().lower()
+        clip = None
+        if q:
+            clip = cache.get(q) or pixabay_video(q, dest, f"video{i}", key, used, log)
+            if not clip and " " in q:  # try a simpler query: the first word (usually the subject)
+                clip = pixabay_video(q.split()[0], dest, f"video{i}", key, used, log)
+            if clip:
+                cache[q] = clip
+        clip = clip or last
+        last = clip
+        out.append({"latar": clip["file"] if clip else None, "subjek": None, "credit": clip["credit"] if clip else ""})
+    missing = sum(1 for x in out if not x["latar"])
+    log(f"  video stok: {len({x['latar'] for x in out if x['latar']})} klip, {missing} adegan tanpa video")
+    return out
+
+
 def build_layers(script, make_image, dest, log=print):
     """Draw backgrounds + subjects for every scene into dest. Returns per-scene dicts with file names (or None)."""
+    import os
+
+    key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
+    if key:
+        vids = build_video_layers(script, dest, key, log)
+        if any(x["latar"] for x in vids):
+            return vids
     out, last_bg, n_bg = [], None, 0
     for i, sc in enumerate(script["adegan"]):
         item = {"latar": last_bg, "subjek": None}

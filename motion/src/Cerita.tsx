@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import {
-  AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
+  AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
@@ -41,7 +41,17 @@ const Backdrop: React.FC<{ src: string | null; color: string; frames: number; fa
   const op = fadeIn ? interpolate(f, [0, 10], [0, 1], { extrapolateRight: "clamp" }) : 1;
   return (
     <AbsoluteFill style={{ backgroundColor: color, opacity: op, overflow: "hidden" }}>
-      {src && (
+      {src && src.endsWith(".mp4") && (
+        <OffthreadVideo
+          src={staticFile(src)}
+          muted
+          style={{
+            position: "absolute", height: 1920, width: 1920 * 16 / 9, top: 0, left: (1080 - 1920 * 16 / 9) / 2,
+            objectFit: "cover", transform: `translateX(${dir * interpolate(k, [0, 1], [-90, 90])}px) scale(${1.02 + k * 0.05})`,
+          }}
+        />
+      )}
+      {src && !src.endsWith(".mp4") && (
         <Img
           src={staticFile(src)}
           style={{
@@ -50,6 +60,9 @@ const Backdrop: React.FC<{ src: string | null; color: string; frames: number; fa
             transform: `translateX(${dir * interpolate(k, [0, 1], [-260, 260])}px) scale(${1 + k * 0.06})`,
           }}
         />
+      )}
+      {src && src.endsWith(".mp4") && (
+        <div style={{ position: "absolute", bottom: 40, right: 40, fontFamily: "sans-serif", fontSize: 20, color: "rgba(255,255,255,.7)" }}>Video: Pixabay</div>
       )}
       <AbsoluteFill style={{ background: "linear-gradient(rgba(10,15,40,.55), rgba(10,15,40,0) 30%, rgba(10,15,40,0) 55%, rgba(10,15,40,.55))" }} />
     </AbsoluteFill>
@@ -91,6 +104,8 @@ const Subject: React.FC<{ s: CeritaScene; side: number }> = ({ s, side }) => {
     rot = Math.sin(f / 30) * 2.5;
   }
   const pop = g === "diam" ? enter : 1;
+  // over real stock footage the clip itself shows the subject: no emoji stand-in
+  if (!s.subjek && s.latar?.endsWith(".mp4")) return null;
   return (
     <AbsoluteFill style={{ top: 470, height: 560, alignItems: "center", justifyContent: "flex-end", left: side }}>
       {shadow > 0 && (
