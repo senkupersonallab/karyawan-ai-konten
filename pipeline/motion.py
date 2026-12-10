@@ -230,7 +230,7 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
 
 
 MOODS = ("ceria", "misteri", "tenang")
-SOCIAL_V = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-color_range", "tv",
+SOCIAL_V = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-maxrate", "6M", "-bufsize", "12M", "-pix_fmt", "yuv420p", "-color_range", "tv",
             "-profile:v", "high", "-level", "4.1", "-r", "30", "-g", "60"]
 
 

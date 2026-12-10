@@ -86,9 +86,10 @@ def ig_ready(video: Path) -> Path:
     out = video.with_name("video_ig.mp4")
     print(f"IG: konversi video ({probe}, moov di depan: {moov_first})")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-c:v", "libx264", "-preset", "veryfast",
-                    "-crf", "21", "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p", "-color_range", "tv",
+                    "-crf", "24", "-maxrate", "4M", "-bufsize", "8M", "-pix_fmt", "yuv420p", "-color_range", "tv",
                     "-profile:v", "high", "-level", "4.1", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart",
                     str(out)], check=True)
+    print(f"IG: hasil konversi {out.stat().st_size / 1e6:.1f} MB")
     return out
 
 
