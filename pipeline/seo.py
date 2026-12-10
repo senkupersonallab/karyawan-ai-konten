@@ -19,14 +19,17 @@ ATURAN WAJIB:
 - Hanya pakai fakta yang ADA di naskah. Jangan menambah klaim, angka, atau tahun baru. Jangan clickbait bohong.
 - Emoji secukupnya (maksimal 3 per caption).
 - Pakai kata kunci yang dicari orang (nama tokoh/tempat/peristiwa + kata seperti "sejarah", "fakta", "asal-usul").
+- Setiap caption WAJIB diakhiri (sebelum hashtag) satu pertanyaan yang mengajak penonton berkomentar.
+- Topik tragedi/perang: nada netral dan hormat, jangan terkesan merayakan korban.
+- HASHTAG 3-5 SAJA per platform: 1-2 hashtag umum (pilih dari {umum}) dan 2-3 hashtag spesifik topik.
 - Hashtag huruf kecil tanpa spasi, ejaan BENAR (cek ulang tiap huruf), relevan dengan topik (jangan hashtag umum yang tidak nyambung).
 
 Balas HANYA JSON:
 {{
   "judul_youtube": "judul YouTube Shorts maks 70 huruf, ada kata kunci utama di depan, bikin penasaran (tanpa #Shorts)",
   "judul_alternatif": ["2 judul lain dengan sudut berbeda"],
-  "youtube": "deskripsi YouTube 2 paragraf pendek kaya kata kunci (hook dulu), lalu ajakan subscribe, lalu 3-5 hashtag",
-  "instagram": "hook 1 baris, baris kosong, 2-3 kalimat pendek isi menarik, baris kosong, ajakan simpan/bagikan/follow, baris kosong, 8-12 hashtag campuran populer dan spesifik",
+  "youtube": "deskripsi YouTube 2 paragraf pendek kaya kata kunci (hook dulu), lalu ajakan subscribe dan pertanyaan pancingan komentar, lalu 3-5 hashtag",
+  "instagram": "hook 1 baris, baris kosong, 2-3 kalimat pendek isi menarik, baris kosong, ajakan simpan/bagikan/follow + pertanyaan pancingan komentar, baris kosong, 3-5 hashtag",
   "facebook": "gaya ngobrol 2-4 kalimat, akhiri dengan pertanyaan untuk memancing komentar, lalu 2-4 hashtag",
   "tiktok": "maks 150 huruf: hook + pertanyaan pancingan komentar, lalu 3-5 hashtag"
 }}"""
@@ -38,11 +41,25 @@ def _tags(text):
     return {t.lower() for t in re.findall(r"#\w+", text)}
 
 
+def _batasi_tag(t, tetap, maks=5):
+    """Keep 3-5 hashtags: drop extras beyond 5; add a general one if fewer than 3."""
+    seen, out = [], []
+    for tok in re.split(r"(\s+)", t):
+        if tok.startswith("#") and re.fullmatch(r"#\w+", tok):
+            if tok.lower() in seen or len(seen) >= maks:
+                continue
+            seen.append(tok.lower())
+        out.append(tok)
+    t = re.sub(r"[ \t]+\n", "\n", "".join(out)).rstrip()
+    extra = [h for h in tetap if h.lower() not in seen][:max(0, 3 - len(seen))]
+    return t + (" " + " ".join(extra) if extra else "")
+
+
 def tulis(script, cfg, extra_lines=""):
     """Return {"judul_youtube", "judul_alternatif", "captions": {platform: text}} or None on failure."""
     naskah = "\n".join(s.get("narasi", "") for s in script.get("adegan", []))
     try:
-        d = gemini_json(PROMPT.format(judul=script.get("judul", ""), naskah=naskah[:4000]), temperature=0.9)
+        d = gemini_json(PROMPT.format(judul=script.get("judul", ""), naskah=naskah[:4000], umum=" ".join(cfg.get("hashtag_tetap", []))), temperature=0.9)
     except Exception as e:  # noqa: BLE001
         print(f"SEO caption gagal, pakai caption bawaan: {e}")
         return None
@@ -53,9 +70,7 @@ def tulis(script, cfg, extra_lines=""):
         if len(t) < 20:
             print(f"SEO: caption {p} kosong, pakai bawaan")
             return None
-        missing = [h for h in tetap if h.lower() not in _tags(t)]
-        if missing:
-            t += ("\n" if p != "tiktok" else " ") + " ".join(missing)
+        t = _batasi_tag(t, tetap)
         if extra_lines and p != "tiktok":
             t += "\n" + extra_lines
         caps[p] = t[:LIMIT[p]]

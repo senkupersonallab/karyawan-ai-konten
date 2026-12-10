@@ -38,6 +38,16 @@ Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_
 Aturan naskah:
 - Total narasi {cfg['durasi_detik']} detik jika dibacakan (sekitar 115-150 kata).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.
+Aturan hook & retensi:
+- Adegan 1 (HOOK) WAJIB salah satu pola: pertanyaan yang jawabannya baru muncul di akhir,
+  fakta mengejutkan yang spesifik, atau hubungan tak terduga dengan Indonesia/kehidupan sehari-hari.
+  DILARANG hook umum seperti "mengubah dunia", "tahukah kamu", "fakta menarik".
+- Jika topik punya kaitan dengan Indonesia, angkat kaitan itu ke hook.
+- Hook membuka pertanyaan; jawabannya baru dibayar di babak 3 (open loop).
+- Di tengah video (adegan 4-5) beri satu kalimat pemancing lanjut, misal "Tapi yang terjadi berikutnya lebih besar."
+- Topik tragedi/perang: nada netral dan hormat, jangan ada kalimat yang terkesan merayakan korban.
+- "caption" WAJIB diakhiri satu pertanyaan yang mengajak penonton berkomentar.
+- "hashtag": 3-5 saja, campur 1-2 hashtag umum dan 2-3 hashtag spesifik topik.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
   (boleh didahului satu kalimat penutup singkat).
 - Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat.
@@ -50,7 +60,7 @@ Balas HANYA JSON dengan format:
 {{
   "judul": "judul singkat",
   "musik": "ceria | tenang | misteri  (BAWAAN ceria untuk hampir semua topik: fakta unik, sejarah, sains, hewan, tempat. tenang HANYA untuk topik sedih/serius: bencana, tragedi, kematian, perang, korban jiwa. misteri HANYA untuk misteri yang belum terpecahkan)",
-  "caption": "caption untuk media sosial, 1-3 kalimat, boleh pakai emoji",
+  "caption": "caption untuk media sosial, 1-3 kalimat, boleh pakai emoji, diakhiri pertanyaan pancingan komentar",
   "hashtag": ["#...", "#..."],
   "catatan_fakta": "ringkasan fakta utama + sumber umum yang bisa dicek (misal: NASA, National Geographic)",
   "adegan": [{{"narasi": "...", "prompt_gambar": "..."}}]
@@ -563,7 +573,7 @@ def main():
         ffmpeg("-ss", "0.6", "-i", str(final), "-frames:v", "1", "-q:v", "3", str(work / "thumb.jpg"))
     print(f"Video jadi: {final} ({total:.1f} detik)")
 
-    tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))
+    tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))[:5]  # aturan: 3-5 hashtag
     caption = f"{script['caption']}\n\n{' '.join(tags)}"
     kredit = ""
     if ((cerita_style and not kartun_style) or gelap_style) and os.environ.get("PIXABAY_API_KEY"):
