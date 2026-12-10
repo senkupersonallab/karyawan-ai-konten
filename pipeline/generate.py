@@ -48,6 +48,8 @@ Aturan hook & retensi:
 - Topik tragedi/perang: nada netral dan hormat, jangan ada kalimat yang terkesan merayakan korban.
 - "caption" WAJIB diakhiri satu pertanyaan yang mengajak penonton berkomentar.
 - "hashtag": 3-5 saja, campur 1-2 hashtag umum dan 2-3 hashtag spesifik topik.
+- Jika topik membahas suatu daerah/tempat, salah satu hashtag spesifik WAJIB nama daerah itu atau hal yang sangat terkait
+  (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 3-5 hashtag. Tulis nama daerah persis dan benar.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
   (boleh didahului satu kalimat penutup singkat).
 - Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat.

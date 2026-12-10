@@ -22,6 +22,8 @@ ATURAN WAJIB:
 - Setiap caption WAJIB diakhiri (sebelum hashtag) satu pertanyaan yang mengajak penonton berkomentar.
 - Topik tragedi/perang: nada netral dan hormat, jangan terkesan merayakan korban.
 - HASHTAG 3-5 SAJA per platform: 1-2 hashtag umum (pilih dari {umum}) dan 2-3 hashtag spesifik topik.
+- Jika topik membahas suatu daerah/tempat, salah satu hashtag spesifik WAJIB nama daerah itu atau hal yang sangat terkait
+  (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 3-5 hashtag. Tulis nama daerah persis dan benar.
 - Hashtag huruf kecil tanpa spasi, ejaan BENAR (cek ulang tiap huruf), relevan dengan topik (jangan hashtag umum yang tidak nyambung).
 
 Balas HANYA JSON:
