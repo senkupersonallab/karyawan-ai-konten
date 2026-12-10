@@ -98,12 +98,16 @@ def _norm(t):
 
 
 def _wd(params, log):
-    try:
-        r = requests.get("https://www.wikidata.org/w/api.php", params={"format": "json", **params}, headers=UA, timeout=40)
-        return r.json()
-    except Exception as e:  # noqa: BLE001
-        log(f"  wikidata gagal: {e}")
-        return {}
+    for n in range(4):
+        try:
+            r = requests.get("https://www.wikidata.org/w/api.php", params={"format": "json", **params}, headers=UA, timeout=40)
+            if r.ok:
+                return r.json()
+            log(f"  wikidata HTTP {r.status_code}, coba lagi")
+        except Exception as e:  # noqa: BLE001
+            log(f"  wikidata gagal: {e}")
+        time.sleep(2 + 3 * n)
+    return {}
 
 
 def tokoh_photo(tokoh, dest, used, log=print):
@@ -117,6 +121,7 @@ def tokoh_photo(tokoh, dest, used, log=print):
             d = _wd({"action": "wbsearchentities", "search": nama, "language": lang, "uselang": lang, "type": "item", "limit": 7}, log)
             ids += [x["id"] for x in d.get("search", []) if x["id"] not in ids]
     if not ids:
+        log(f"  tokoh '{nama}': tidak ditemukan di Wikidata -> kartu nama")
         return None
     ents = _wd({"action": "wbgetentities", "ids": "|".join(ids[:14]), "props": "claims|labels|aliases|sitelinks"}, log).get("entities", {})
     want = _norm(nama)
@@ -130,13 +135,20 @@ def tokoh_photo(tokoh, dest, used, log=print):
         names |= {_norm(s.get("title")) for s in (e.get("sitelinks") or {}).values()}
         exact = (i == qid) or (want and want in names)
         if human and exact:
-            hits.append((i, cl.get("P18", [])))
+            wiki = {k: _norm(v.get("title")) for k, v in (e.get("sitelinks") or {}).items()}
+            hits.append((i, cl.get("P18", []), want in (wiki.get("idwiki"), wiki.get("enwiki")), len(wiki)))
     if qid and hits and hits[0][0] == qid:
         hits = hits[:1]
+    if len(hits) > 1:  # namesakes: keep the one whose Wikipedia article has exactly this title
+        hits = [h for h in hits if h[2]] or hits
+    if len(hits) > 1:  # still several: only accept a famous one when the others are obscure (<3 wikis)
+        hits.sort(key=lambda h: -h[3])
+        if hits[1][3] < 3 and hits[0][3] >= 10:
+            hits = hits[:1]
     if len(hits) != 1:
         log(f"  tokoh '{nama}': {'tidak ada di Wikidata' if not hits else 'nama ambigu (' + ', '.join(h[0] for h in hits) + ')'} -> kartu nama")
         return None
-    i, p18 = hits[0]
+    i, p18 = hits[0][0], hits[0][1]
     if not p18:
         log(f"  tokoh '{nama}' ({i}): tidak punya foto di Wikidata -> kartu nama")
         return None
