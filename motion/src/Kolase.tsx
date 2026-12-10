@@ -235,7 +235,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number }> = ({ s, k, fr
   const BR = { x: c.x + 230, y: Math.min(bottom - 20, c.y + 360) };
   const TOP = { x: c.x + 170, y: topY - (s.judul ? 120 : 70) };
   const free = [both ? null : BR, s.lokasi ? null : BL].filter(Boolean) as { x: number; y: number }[];
-  const angkaAt = s.angka ? (free.shift() ?? { x: c.x - 200, y: topY - 90 }) : null;
+  const angkaAt = s.angka ? (free.shift() ?? { x: c.x + 250, y: c.y - 30 }) : null;
   const scrAt = free.shift() ?? TOP;
   const circleOn = s.lingkari === "objek" && s.objek ? "objek" : s.lingkari ? (s.foto ? "foto" : s.objek ? "objek" : "") : "";
   return (

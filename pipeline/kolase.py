@@ -29,6 +29,9 @@ Untuk setiap adegan isi:
 - "prompt_gambar": string kosong.
 """
 
+PEOPLE = {"woman", "women", "girl", "girls", "man", "men", "boy", "model", "models", "sexy", "lingerie", "bikini", "fashion",
+          "people", "person", "lady", "female", "male", "beauty", "erotic", "body", "pose", "portrait", "adult", "heels",
+          "underwear", "swimsuit", "glamour", "hot", "kiss", "couple"}
 UA = {"User-Agent": "TauDikitVideoBot/1.0 (educational short videos; GitHub Actions)"}
 OK_LICENSE = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?( [\d.]+)?)", re.I)
 STYLE_AI = ("vintage black and white archival photograph, realistic, documentary, high contrast, film grain, "
@@ -89,7 +92,9 @@ def pixabay_photo(query, dest, key, used, log=print):
         tags = {stem(w) for w in re.split(r"\W+", h.get("tags", "").lower()) if w}
         return len(words & tags)
 
-    hits = [h for h in sorted(hits, key=score, reverse=True) if score(h) > 0]  # tag must match, no random photos
+    people = not (words & PEOPLE)  # object queries must not return photos of people (avoids model/fashion shots)
+    hits = [h for h in sorted(hits, key=score, reverse=True) if score(h) > 0  # tag must match, no random photos
+            and not (people and PEOPLE & set(re.split(r"\W+", h.get("tags", "").lower())))]
     for h in hits:
         url = h.get("largeImageURL") or h.get("webformatURL")
         if not url or url in used:
