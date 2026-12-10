@@ -17,13 +17,17 @@ lim = requests.get(f"{GRAPH}/{ig}/content_publishing_limit", params={"fields": "
 print("limit", lim.status_code, lim.text[:300])
 out = Path("/tmp/igt"); out.mkdir(exist_ok=True)
 tests = {
-    "kecil": ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=6", "-f", "lavfi", "-i", "sine=f=440:d=6:sample_rate=48000"],
+    "besar50s": ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=50", "-f", "lavfi", "-i", "sine=f=440:d=50:sample_rate=48000",
+                 "-b:v", "3M"],
 }
 for name, src in tests.items():
     f = out / f"{name}.mp4"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *src, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
+    extra = src[-2:] if src[-2] == "-b:v" else []
+    src = src[:-2] if extra else src
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *src, *extra, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
                     "-ac", "2", "-movflags", "+faststart", "-shortest", str(f)], check=True)
-    for variant in ("v24.0", "v23.0", "v22.0"):
+    print(name, f.stat().st_size / 1e6, "MB")
+    for variant in ("uri", "chunk"):
         c = requests.post(f"{GRAPH}/{ig}/media", timeout=120, data={"media_type": "REELS", "upload_type": "resumable",
                           "caption": "tes", "access_token": token})
         print(name, "container", c.status_code, c.text[:200])
@@ -31,8 +35,18 @@ for name, src in tests.items():
             break
         cid = c.json()["id"]
         data = f.read_bytes()
-        r = requests.post(f"{RUPLOAD}/ig-api-upload/{variant}/{cid}", data=data, timeout=300, headers={
-            "Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(data))})
+        uri = c.json().get("uri") or f"{RUPLOAD}/ig-api-upload/v24.0/{cid}"
+        if variant == "uri":
+            r = requests.post(uri, data=data, timeout=300, headers={
+                "Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(data))})
+        else:
+            step = 4 * 1024 * 1024
+            for off in range(0, len(data), step):
+                r = requests.post(uri, data=data[off:off + step], timeout=300, headers={
+                    "Authorization": f"OAuth {token}", "offset": str(off), "file_size": str(len(data))})
+                print("  chunk", off, r.status_code, r.text[:120])
+                if not r.ok:
+                    break
         print(name, variant, "upload", r.status_code, r.text[:300])
         if r.ok:
             break
