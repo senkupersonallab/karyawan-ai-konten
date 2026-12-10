@@ -238,7 +238,7 @@ def gaya_suara(cfg, gaya):
     return bool(env("CLASSAI_API_KEY", required=False)) and ("semua" in want or any(gaya.startswith(x) for x in want))
 
 
-def estimate_words(text, audio):
+def estimate_words(text, audio, spoken=None):
     """Word timings for voices without timestamps: spread words by length over the spoken part of the clip."""
     out = subprocess.run(["ffmpeg", "-i", str(audio), "-af", "silencedetect=n=-38dB:d=0.12", "-f", "null", "-"],
                          capture_output=True, text=True).stderr
@@ -248,7 +248,7 @@ def estimate_words(text, audio):
     begin = ends[0] if starts and starts[0] < 0.05 and ends else 0.0
     finish = starts[-1] if starts and (not ends or starts[-1] > ends[-1]) else total
     tokens = text.split()
-    weights = [len(re.sub(r"\W", "", w)) + 2 + (4 if re.search(r"[.,!?;:]$", w) else 0) for w in tokens]
+    weights = [len(re.sub(r"\W", "", spoken(w) if spoken else w)) + 2 + (4 if re.search(r"[.,!?;:]$", w) else 0) for w in tokens]
     span, acc, words = max(finish - begin, 0.3), 0.0, []
     tot = sum(weights) or 1
     for w, k in zip(tokens, weights):
@@ -262,12 +262,16 @@ def make_voice(text, cfg, base_path, eleven=False):
     """Returns (audio_path, word_timings or None)."""
     mp3 = base_path.with_suffix(".mp3")
     if eleven:
+        from .lafal import lafal
         from .suara import eleven_tts
 
         try:
-            eleven_tts(text, mp3, cfg.get("suara_elevenlabs", "Raka"), cfg.get("model_elevenlabs", "elevenlabs-flash"))
+            ucap = lafal(text, cfg)  # spoken form only (PBB -> "Pé Bé Bé"); subtitles keep the original words
+            if ucap != text:
+                print("lafal:", ", ".join(sorted(set(re.findall(r"(?<![\w-])[A-Z]{2,6}(?![a-z])", text)))))
+            eleven_tts(ucap, mp3, cfg.get("suara_elevenlabs", "Raka"), cfg.get("model_elevenlabs", "elevenlabs-flash"))
             if mp3.stat().st_size > 1000:
-                return mp3, estimate_words(text, mp3)
+                return mp3, estimate_words(text, mp3, spoken=lambda w: lafal(w, cfg))
         except Exception as e:  # noqa: BLE001
             print(f"ElevenLabs gagal ({str(e)[:200]}); pakai suara Ardi.")
     try:
