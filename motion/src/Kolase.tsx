@@ -378,7 +378,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const oh = s.objek ? Math.min(ow * (s.objek.h / s.objek.w), 820) : 0;
   const ox = both ? c.x + 190 : card ? c.x + 200 : c.x;
   const oy = both ? c.y + fh / 2 - 40 : card ? c.y + 230 : c.y;
-  const topY = s.foto ? fy - fh / 2 : s.objek ? oy - oh / 2 : c.y - 120;
+  const topY = s.foto ? fy - fh / 2 : card ? c.y - (s.objek ? 220 : 0) - 190 : s.objek ? oy - oh / 2 : c.y - 120;
   // free slots around the main item so extras never pile up on each other
   const bottom = c.y + Math.min(Math.max(fh, oh) / 2, 430);
   const BL = { x: c.x - 250, y: Math.min(bottom - 60, c.y + 300) };
@@ -422,7 +422,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {s.label && (
-        <Paste x={(s.foto ? fx + fw / 2 : c.x + 200) - 40} y={topY + (s.judul ? 110 : 20)} w={420} rot={4} delay={at(0.12)} z={4}>
+        <Paste x={(s.foto ? fx + fw / 2 : c.x + 200) - 40} y={card ? c.y - (s.objek ? 220 : 0) + 175 : topY + (s.judul ? 110 : 20)} w={420} rot={4} delay={at(0.12)} z={4}>
           <div style={{ textAlign: "right" }}><Label text={s.label} /></div>
         </Paste>
       )}
