@@ -93,6 +93,49 @@ const Clippings: React.FC<{ n: number; dark: boolean }> = ({ n, dark }) => (
   </>
 );
 
+const TINTS = ["#F2B5A0", "#9FC7C9", "#F4D58D", "#B7A8D9", "#A8D5A2"];
+const Decor: React.FC<{ n: number }> = ({ n }) => (
+  <>
+    {Array.from({ length: n * 2 }).map((_, i) => {
+      const x = rnd(i + 700) * 1000 - 200;
+      const y = rnd(i + 800) * (n * SPOT_DY + 400) - 200;
+      const w = 380 + rnd(i + 900) * 380;
+      const h = 160 + rnd(i + 950) * 220;
+      return (
+        <div key={`t${i}`} style={{
+          position: "absolute", left: x, top: y, width: w, height: h, background: TINTS[i % TINTS.length], opacity: 0.55,
+          transform: `rotate(${(rnd(i + 990) - 0.5) * 30}deg)`,
+          clipPath: "polygon(0 6%, 8% 0, 22% 5%, 37% 1%, 55% 6%, 71% 0, 86% 4%, 100% 0, 98% 30%, 100% 62%, 97% 100%, 80% 95%, 62% 100%, 44% 95%, 27% 100%, 12% 96%, 0 100%, 3% 55%)",
+        }} />
+      );
+    })}
+    {Array.from({ length: n }).map((_, i) => (
+      <svg key={`c${i}`} width={260} height={260} style={{ position: "absolute", left: rnd(i + 60) * 820, top: 400 + i * SPOT_DY + rnd(i + 61) * 500, opacity: 0.35 }}>
+        <circle cx={130} cy={130} r={100} fill="none" stroke="#8A5A2B" strokeWidth={10} strokeDasharray="520 60" />
+        <circle cx={130} cy={130} r={92} fill="none" stroke="#8A5A2B" strokeWidth={3} opacity={0.5} />
+      </svg>
+    ))}
+    {Array.from({ length: n * 2 }).map((_, i) => (
+      <div key={`d${i}`} style={{
+        position: "absolute", left: rnd(i + 30) * 980, top: rnd(i + 31) * (n * SPOT_DY), fontFamily: HAND, fontSize: 70,
+        color: "rgba(40,30,25,.22)", transform: `rotate(${(rnd(i + 32) - 0.5) * 40}deg)`,
+      }}>{["✶", "?", "!", "→", "✕", "★", "~"][i % 7]}</div>
+    ))}
+  </>
+);
+
+// soft shadow of window blinds drifting over the desk
+const Blinds: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{
+      mixBlendMode: "multiply", opacity: 0.22,
+      background: `repeating-linear-gradient(115deg, rgba(60,40,20,0) 0px, rgba(60,40,20,0) 70px, rgba(60,40,20,.9) 110px, rgba(60,40,20,0) 150px)`,
+      backgroundPosition: `${f * 0.8}px 0px`, filter: "blur(18px)",
+    }} />
+  );
+};
+
 const Grain: React.FC = () => (
   <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: 0.35, mixBlendMode: "multiply" }}>
     <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves={4} seed={7} />
@@ -113,17 +156,21 @@ const useSlap = (delay: number) => {
 
 const Paste: React.FC<{
   x: number; y: number; w: number; rot: number; delay: number; children: React.ReactNode; z?: number; idle?: number;
-}> = ({ x, y, w, rot, delay, children, z = 1, idle = 1 }) => {
+  hits?: number[]; from?: "left" | "right" | "drop";
+}> = ({ x, y, w, rot, delay, children, z = 1, idle = 1, hits = [], from = "drop" }) => {
   const f = useCurrentFrame();
-  const { on, scale, op } = useSlap(delay);
+  const { on, s: sp, scale, op } = useSlap(delay);
   if (!on) return null;
   const seed = (x * 7 + y * 3) % 100;
-  const sw = Math.sin((f + seed) / 38) * 1.3 * idle; // paper gently breathing on the board
-  const bob = Math.sin((f + seed) / 29) * 5 * idle;
+  const sw = Math.sin((f + seed) / 34) * 1.8 * idle; // paper breathing on the board
+  const bob = Math.sin((f + seed) / 26) * 7 * idle;
+  const slide = from === "drop" ? 0 : (1 - sp) * (from === "left" ? -700 : 700);
+  // a quick "thump" every time an important word is spoken
+  const bump = hits.reduce((m, h) => (f >= h && f < h + 14 ? Math.max(m, Math.sin(((f - h) / 14) * Math.PI)) : m), 0);
   return (
     <div style={{
-      position: "absolute", left: x - w / 2, top: y, width: w, zIndex: z, opacity: op,
-      transform: `translateY(calc(-50% + ${bob}px)) rotate(${rot + sw}deg) scale(${scale})`,
+      position: "absolute", left: x - w / 2, top: y, width: w, zIndex: z, opacity: from === "drop" ? op : 1,
+      transform: `translate(${slide}px, calc(-50% + ${bob}px)) rotate(${rot + sw + (from === "drop" ? 0 : (1 - sp) * 25)}deg) scale(${(from === "drop" ? scale : 1) * (1 + bump * 0.09)})`,
     }}>
       {children}
     </div>
@@ -154,6 +201,20 @@ const Photo: React.FC<{ pic: Pic; w: number; delay: number }> = ({ pic, w, delay
       </div>
       <PhotoTape left />
       <PhotoTape left={false} />
+      {t > 30 && <Lens t={t - 30} w={w} h={h} />}
+    </div>
+  );
+};
+
+// a magnifying glass slowly sliding over the photo
+const Lens: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const x = 40 + ((Math.sin(t / 45) + 1) / 2) * (w - 260);
+  const y = 40 + ((Math.cos(t / 60) + 1) / 2) * Math.max(h - 260, 0);
+  const o = Math.min(1, t / 12);
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: 170, height: 170, opacity: o, zIndex: 3 }}>
+      <div style={{ width: 150, height: 150, borderRadius: "50%", border: "12px solid #2B2522", boxShadow: "0 10px 18px rgba(0,0,0,.45), inset 0 0 30px rgba(255,255,255,.55)", background: "radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), rgba(255,255,255,.05) 60%)", backdropFilter: "contrast(1.2) saturate(1.3)" }} />
+      <div style={{ position: "absolute", left: 128, top: 128, width: 90, height: 26, borderRadius: 10, background: "#3A2C25", transform: "rotate(45deg)", transformOrigin: "0 50%" }} />
     </div>
   );
 };
@@ -225,7 +286,7 @@ const Circle: React.FC<{ w: number; h: number; delay: number }> = ({ w, h, delay
   const L = Math.PI * (w + h) * 1.1;
   return (
     <svg width={w + 80} height={h + 80} style={{ position: "absolute", left: -40, top: -40, overflow: "visible", zIndex: 5 }}>
-      <ellipse cx={(w + 80) / 2} cy={(h + 80) / 2} rx={w / 2 + 22} ry={h / 2 + 22} fill="none" stroke={RED} strokeWidth={7}
+      <ellipse cx={(w + 80) / 2} cy={(h + 80) / 2} rx={w / 2 + 22 + Math.sin(f / 7) * 5} ry={h / 2 + 22 + Math.cos(f / 8) * 5} fill="none" stroke={RED} strokeWidth={7}
         strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - p)} transform={`rotate(-8 ${(w + 80) / 2} ${(h + 80) / 2})`} />
     </svg>
   );
@@ -250,6 +311,7 @@ const PaperMap: React.FC<{ lok: NonNullable<KolaseScene["lokasi"]>; delay: numbe
         <path d={path.d} fill="#E3D2AE" stroke="#7A6A4C" strokeWidth={1.4} />
         <rect width={W} height={H} fill="rgba(120,90,40,.12)" />
         <g transform={`translate(${path.pin[0]} ${path.pin[1]}) scale(${drop})`}>
+          <circle r={16 + ((f % 36) / 36) * 34} fill="none" stroke={RED} strokeWidth={4} opacity={1 - (f % 36) / 36} />
           <circle r={16} fill="none" stroke={RED} strokeWidth={4} />
           <circle r={7} fill={RED} />
         </g>
@@ -268,8 +330,10 @@ const NumberCard: React.FC<{ text: string }> = ({ text }) => (
   }}>{text}</div>
 );
 
-const Group: React.FC<{ s: KolaseScene; k: number; from: number }> = ({ s, k, from }) => {
+const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hits: number[]; numAt: number | null }> = ({ s, k, from, dur, hits, numAt }) => {
   const c = spot(k);
+  // elements arrive one after another while the narration runs, not all at once
+  const at = (q: number) => from + Math.round(dur * q);
   const rot = (rnd(k + 5) - 0.5) * 8;
   const both = !!(s.foto && s.objek);
   const fw = both ? 600 : 700;
@@ -293,18 +357,18 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number }> = ({ s, k, fr
   return (
     <>
       {s.foto && (
-        <Paste x={fx} y={fy} w={fw} rot={rot} delay={from}>
+        <Paste x={fx} y={fy} w={fw} rot={rot} delay={from} hits={both ? [] : hits}>
           <div style={{ position: "relative" }}>
             <Photo pic={s.foto} w={fw} delay={from} />
-            {circleOn === "foto" && <Circle w={fw} h={fh} delay={from + 22} />}
+            {circleOn === "foto" && <Circle w={fw} h={fh} delay={at(0.62)} />}
           </div>
         </Paste>
       )}
       {s.objek && ow > 0 && (
-        <Paste x={ox} y={oy} w={ow} rot={-rot * 0.8} delay={from + (s.foto ? 9 : 0)} z={3} idle={0}>
+        <Paste x={ox} y={oy} w={ow} rot={-rot * 0.8} delay={s.foto ? at(0.22) : from} z={3} idle={0} hits={hits} from="right">
           <div style={{ position: "relative" }}>
             <Cutout pic={s.objek} w={ow} delay={from} gerak={s.gerak} />
-            {circleOn === "objek" && <Circle w={ow} h={oh} delay={from + 24} />}
+            {circleOn === "objek" && <Circle w={ow} h={oh} delay={at(0.62)} />}
           </div>
         </Paste>
       )}
@@ -319,25 +383,25 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number }> = ({ s, k, fr
         </Paste>
       )}
       {s.label && (
-        <Paste x={(s.foto ? fx + fw / 2 : c.x + 200) - 40} y={topY + (s.judul ? 110 : 20)} w={420} rot={4} delay={from + 12} z={4}>
+        <Paste x={(s.foto ? fx + fw / 2 : c.x + 200) - 40} y={topY + (s.judul ? 110 : 20)} w={420} rot={4} delay={at(0.12)} z={4}>
           <div style={{ textAlign: "right" }}><Label text={s.label} /></div>
         </Paste>
       )}
       {s.angka && (s.foto || s.objek) && angkaAt && (
-        <Paste x={angkaAt.x} y={angkaAt.y} w={600} rot={-4} delay={from + 16} z={4}>
+        <Paste x={angkaAt.x} y={angkaAt.y} w={600} rot={-4} delay={numAt ?? at(0.45)} z={4} hits={[(numAt ?? at(0.45)) + 12]}>
           <div style={{ textAlign: "center" }}><NumberCard text={s.angka} /></div>
         </Paste>
       )}
       {s.lokasi && (
-        <Paste x={BL.x} y={BL.y} w={400} rot={-5} delay={from + 14} z={4}>
-          <PaperMap lok={s.lokasi} delay={from + 14} />
+        <Paste x={BL.x} y={BL.y} w={400} rot={-5} delay={at(0.32)} z={4} from="left">
+          <PaperMap lok={s.lokasi} delay={at(0.32)} />
         </Paste>
       )}
       {s.coretan && (
         <div style={{ position: "absolute", left: scrAt.x - 160, top: scrAt.y - 40, width: 380, textAlign: "center", transform: "rotate(-7deg)", zIndex: 6 }}>
-          <Scribble text={s.coretan} delay={from + 26} />
+          <Scribble text={s.coretan} delay={at(0.55)} />
           <div style={{ marginLeft: scrAt.x > c.x ? 0 : 200, marginTop: -6 }}>
-            <Arrow delay={from + 38} flip={scrAt.x > c.x} />
+            <Arrow delay={at(0.55) + 12} flip={scrAt.x > c.x} />
           </div>
         </div>
       )}
@@ -429,10 +493,24 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const move = ease(interpolate(f - sFrom, [0, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
   const a = spot(Math.max(0, i - 1));
   const b = spot(i);
-  const camX = i === 0 ? b.x : a.x + (b.x - a.x) * move;
-  const camY = i === 0 ? b.y : a.y + (b.y - a.y) * move;
+  // mid-scene the camera pushes in on a detail, so the framing keeps changing
+  const sEndF = Math.round(s.end * fps);
+  const punch = ease(interpolate(f, [sFrom + (sEndF - sFrom) * 0.45, sFrom + (sEndF - sFrom) * 0.45 + 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const both = !!(s.foto && s.objek);
+  const px = (both ? 150 : 40 * (i % 2 ? 1 : -1)) * punch;
+  const py = (both ? 170 : -90) * punch;
+  const camX = (i === 0 ? b.x : a.x + (b.x - a.x) * move) + px;
+  const camY = (i === 0 ? b.y : a.y + (b.y - a.y) * move) + py;
+  const hitsFor = (sc: KolaseScene) => {
+    const keys = new Set((sc.aksen ?? []).flatMap((x) => x.split(/\s+/)).map(norm).filter(Boolean));
+    return p.words.filter((w) => w.start >= sc.start && w.start < sc.end && keys.has(norm(w.text))).map((w) => Math.round(w.start * fps));
+  };
+  const numFor = (sc: KolaseScene) => {
+    const w = p.words.find((x) => x.start >= sc.start && x.start < sc.end && /\d|ribu|juta|ratus|puluh/i.test(x.text));
+    return w ? Math.round(w.start * fps) : null;
+  };
   const sEnd = Math.round(s.end * fps);
-  const zoom = 1 + 0.045 * interpolate(f, [sFrom, sEnd], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const zoom = 1 + 0.045 * interpolate(f, [sFrom, sEnd], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) + 0.16 * punch;
   const sway = Math.sin(f / 50) * 6;
   const speed = i === 0 ? 0 : Math.abs(Math.sin(Math.PI * interpolate(f - sFrom, [0, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })));
   const tilt = speed * (i % 2 ? 2.5 : -2.5);
@@ -452,11 +530,14 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
         transform: `translate(540px, 860px) rotate(${tilt}deg) scale(${zoom * zoomBump}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
         filter: speed > 0.05 ? `blur(${speed * 5}px)` : undefined,
       }}>
+        <Decor n={n} />
         <Clippings n={n} dark={dark} />
         {p.scenes.map((sc, k) => (Math.abs(k - i) <= 1 ? (
-          <Group key={k} s={sc} k={k} from={Math.round(sc.start * fps) + (k === 0 ? 0 : 6)} />
+          <Group key={k} s={sc} k={k} from={Math.round(sc.start * fps) + (k === 0 ? 0 : 6)}
+            dur={Math.round((sc.end - sc.start) * fps)} hits={hitsFor(sc)} numAt={numFor(sc)} />
         ) : null))}
       </div>
+      <Blinds />
       <Grain />
       <Dust />
       <AbsoluteFill style={{
