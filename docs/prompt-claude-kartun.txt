@@ -6,11 +6,11 @@ Buat SATU video dari topik di atas, berisi fakta menarik yang BENAR dan sudah di
 Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 
 Aturan naskah:
-- Total narasi 35 sampai 55 detik jika dibacakan (sekitar 100-140 kata).
+- Total narasi 45 sampai 60 detik jika dibacakan (sekitar 100-140 kata).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "Follow Tau Dikit Aja biar makin tahu banyak hal!"
   (boleh didahului satu kalimat penutup singkat).
-- Tepat 7 adegan, tiap adegan 1-2 kalimat.
+- Tepat 8 adegan, tiap adegan 1-2 kalimat.
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
 Untuk setiap adegan buat juga prompt gambar dalam BAHASA INGGRIS yang menggambarkan adegan itu secara visual
