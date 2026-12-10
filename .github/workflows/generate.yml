@@ -55,6 +55,8 @@ jobs:
           TOPIC: ${{ github.event.inputs.topic }}
           GAYA_VIDEO: ${{ github.event.inputs.gaya || vars.GAYA_VIDEO }}
           REMOTION_CONCURRENCY: "2"
+          REMOTION_GL: swiftshader
+          CHROME_PATH: /usr/bin/google-chrome
         run: |
           python -m pipeline.generate
           echo "VID=$(cat out/latest_id)" >> "$GITHUB_ENV"
