@@ -28,6 +28,26 @@ Format setiap adegan: {"narasi": "...", "emoji": ["..."], "kata_kunci": "...", "
 """
 
 
+PROMPT_INFO = """
+Video ini bergaya MOTION GRAPHIC INFOGRAFIS (kartu-kartu UI yang rapi, tanpa foto). Tambahkan di JSON utama:
+- "aksen_judul": satu kata dari "judul" yang diberi warna oranye.
+Untuk setiap adegan isi:
+- "narasi": seperti biasa.
+- "label_kecil": 1-3 kata label kecil di atas judul (misal "FAKTA 1", "CARA KERJA", "TERNYATA").
+- "judul": 2-5 kata judul adegan yang menarik. Adegan pertama pakai judul video.
+- "aksen": satu kata dari "judul" adegan itu yang diberi warna oranye.
+- "tipe": pilih salah satu yang paling pas dengan isi narasi:
+   "angka" (ada angka penting), "perbandingan" (membandingkan dua hal), "daftar" (2-4 poin), "objek" (menunjukkan satu/dua benda).
+   Usahakan variasi, jangan semua "objek".
+- "emoji": daftar 1-2 emoji Unicode standar untuk objek utama adegan.
+- "angka": jika tipe "angka": {"nilai": angka (number, bukan teks), "satuan": "teks pendek", "keterangan": "3-6 kata"}.
+- "perbandingan": jika tipe "perbandingan": [{"emoji": "🐘", "label": "1-2 kata", "nilai": "teks pendek"}, {...}] (tepat 2).
+- "daftar": jika tipe "daftar": 2-4 poin, masing-masing maksimal 3 kata.
+- "stiker": opsional, 1-2 kata seru untuk stiker miring (misal "WOW!", "BENERAN!"), boleh string kosong. Pakai di 2-3 adegan saja.
+- "prompt_gambar": string kosong.
+"""
+
+
 def _ffmpeg(*args):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args], check=True)
 
@@ -83,7 +103,7 @@ def amplitude(audio: Path, frames: int):
     return out
 
 
-def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False):
+def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, template="Video"):
     """scene_audio: list of (audio_path, word_timings or None) per scene. Returns path of the final mp4."""
     if PUBLIC_WORK.exists():
         shutil.rmtree(PUBLIC_WORK)
@@ -103,8 +123,11 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False):
         for s, e, txt in wt:
             words.append({"start": round(t + s, 3), "end": round(t + e, 3), "text": txt})
         emo = [emoji_asset(e, PUBLIC_WORK, offline) for e in (sc.get("emoji") or [FALLBACK_EMOJI])[:2]]
-        scenes.append({"start": round(t, 3), "end": round(t + d + gap, 3),
-                       "keyword": sc.get("kata_kunci") or "", "emoji": [x for x in emo if x]})
+        item = {"start": round(t, 3), "end": round(t + d + gap, 3),
+                "keyword": sc.get("kata_kunci") or "", "emoji": [x for x in emo if x]}
+        if template == "Info":
+            item.update(_info_fields(sc, script if i == 0 else None))
+        scenes.append(item)
         t += d + gap
     lst = work / "voices.txt"
     lst.write_text("".join(f"file '{p}'\n" for p in parts))
@@ -132,7 +155,7 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False):
     props_path.write_text(json.dumps(props, ensure_ascii=False))
 
     final = work / "video.mp4"
-    cmd = ["npx", "remotion", "render", "src/index.ts", "Video", str(final), f"--props={props_path}",
+    cmd = ["npx", "remotion", "render", "src/index.ts", template, str(final), f"--props={props_path}",
            "--codec=h264", "--crf=20", "--concurrency=" + os.environ.get("REMOTION_CONCURRENCY", "2")]
     chrome = os.environ.get("CHROME_PATH")
     if chrome:
@@ -145,3 +168,35 @@ def _even_words(text, dur):
     tokens = text.split()
     step = dur / max(len(tokens), 1)
     return [(i * step, (i + 1) * step, tok) for i, tok in enumerate(tokens)]
+
+
+def _info_fields(sc, script=None):
+    tipe = (sc.get("tipe") or "objek").strip().lower()
+    out = {
+        "kicker": (sc.get("label_kecil") or "").strip()[:28],
+        "judul": (sc.get("judul") or sc.get("kata_kunci") or "").strip(),
+        "aksen": (sc.get("aksen") or "").strip(),
+        "tipe": tipe if tipe in ("objek", "angka", "perbandingan", "daftar") else "objek",
+        "stiker": (sc.get("stiker") or "").strip()[:18],
+    }
+    if script is not None:  # first scene shows the video title
+        out["judul"] = script["judul"]
+        out["aksen"] = script.get("aksen_judul") or out["aksen"]
+    a = sc.get("angka")
+    if isinstance(a, dict):
+        try:
+            out["angka"] = {"nilai": float(str(a.get("nilai", 0)).replace(",", ".")),
+                            "satuan": str(a.get("satuan", ""))[:14], "keterangan": str(a.get("keterangan", ""))[:48]}
+            if out["angka"]["nilai"].is_integer():
+                out["angka"]["nilai"] = int(out["angka"]["nilai"])
+        except ValueError:
+            out["tipe"] = "objek"
+    pb = sc.get("perbandingan")
+    if isinstance(pb, list) and len(pb) >= 2:
+        out["perbandingan"] = [{"emoji": emoji_asset(x.get("emoji") or FALLBACK_EMOJI, PUBLIC_WORK),
+                                "label": str(x.get("label", ""))[:20], "nilai": str(x.get("nilai", ""))[:18]}
+                               for x in pb[:2]]
+    dl = sc.get("daftar")
+    if isinstance(dl, list):
+        out["daftar"] = [str(x)[:26] for x in dl[:4]]
+    return out

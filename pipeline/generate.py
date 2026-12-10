@@ -24,7 +24,7 @@ FONT_NAME = "DejaVu Sans"
 
 
 # ------------------------------------------------------------------ 1. idea + script
-def write_script(cfg, history, topic_hint=None, motion=False):
+def write_script(cfg, history, topic_hint=None, motion=False, info=False):
     recent = [h["judul"] for h in history[-120:]]
     tema = topic_hint or random.choice(cfg["tema"])
     prompt = f"""Kamu adalah penulis konten video pendek (TikTok/Reels) tentang pengetahuan umum.
@@ -54,7 +54,10 @@ Balas HANYA JSON dengan format:
   "catatan_fakta": "ringkasan fakta utama + sumber umum yang bisa dicek (misal: NASA, National Geographic)",
   "adegan": [{{"narasi": "...", "prompt_gambar": "..."}}]
 }}"""
-    if motion:
+    if info:
+        from .motion import PROMPT_INFO
+        prompt += PROMPT_INFO
+    elif motion:
         from .motion import PROMPT_EXTRA
         prompt += PROMPT_EXTRA
     data = gemini_json(prompt)
@@ -282,12 +285,26 @@ def fake_script(cfg):
     ]
     emo = [["🐙"], ["🫀", "🌊"], ["🫀"], ["🩸", "💙"], ["🧪"], ["🏊", "🐙"], ["🧠"]]
     keys = ["3 jantung?", "insang", "seluruh tubuh", "darah biru", "hemosianin", "jantung berhenti", "follow"]
+    info = [
+        {"label_kecil": "FAKTA UNIK", "tipe": "objek", "stiker": "WOW!"},
+        {"label_kecil": "JANTUNG 1 & 2", "judul": "Khusus untuk Insang", "aksen": "Insang", "tipe": "daftar",
+         "daftar": ["Jantung kiri", "Jantung kanan", "Ke insang"]},
+        {"label_kecil": "JANTUNG 3", "judul": "Pompa Seluruh Tubuh", "aksen": "Tubuh", "tipe": "angka",
+         "angka": {"nilai": 3, "satuan": "jantung", "keterangan": "dalam satu tubuh gurita"}},
+        {"label_kecil": "TERNYATA", "judul": "Darahnya Biru", "aksen": "Biru", "tipe": "perbandingan",
+         "perbandingan": [{"emoji": "🧍", "label": "Manusia", "nilai": "Merah"}, {"emoji": "🐙", "label": "Gurita", "nilai": "Biru"}],
+         "stiker": "BENERAN!"},
+        {"label_kecil": "KENAPA?", "judul": "Ada Hemosianin", "aksen": "Hemosianin", "tipe": "objek"},
+        {"label_kecil": "UNIKNYA", "judul": "Jantung Berhenti", "aksen": "Berhenti", "tipe": "objek"},
+        {"label_kecil": "PENUTUP", "judul": "Follow Yuk", "aksen": "Follow", "tipe": "objek"},
+    ]
     return {
+        "aksen_judul": "jantung",
         "judul": "Gurita punya tiga jantung", "tema": "fakta unik hewan",
         "caption": "Gurita ternyata punya 3 jantung dan darah biru! 🐙", "hashtag": ["#gurita"],
         "catatan_fakta": "Contoh offline.",
-        "adegan": [{"narasi": t, "prompt_gambar": "octopus", "emoji": e, "kata_kunci": k}
-                   for t, e, k in zip(lines, emo, keys)],
+        "adegan": [{"narasi": t, "prompt_gambar": "octopus", "emoji": e, "kata_kunci": k, **x}
+                   for t, e, k, x in zip(lines, emo, keys, info)],
     }
 
 
@@ -345,8 +362,9 @@ def main():
     work.mkdir(parents=True, exist_ok=True)
 
     gaya = (os.environ.get("GAYA_VIDEO") or cfg.get("gaya_video") or "foto").strip().lower()
-    motion_style = gaya.startswith("motion")
-    script = fake_script(cfg) if a.offline else write_script(cfg, history, a.topic, motion=motion_style)
+    info_style = gaya.startswith("info")
+    motion_style = gaya.startswith("motion") or info_style
+    script = fake_script(cfg) if a.offline else write_script(cfg, history, a.topic, motion=motion_style, info=info_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
 
     if motion_style:
@@ -358,7 +376,8 @@ def main():
                 voices.append(fake_voice(sc["narasi"], work / f"voice{i}"))
             else:
                 voices.append(make_voice(sc["narasi"], cfg, work / f"voice{i}"))
-        final = motion.render(script, voices, cfg, work, duration, offline=a.offline)
+        final = motion.render(script, voices, cfg, work, duration, offline=a.offline,
+                              template="Info" if info_style else "Video")
     else:
         final = make_photo_video(script, cfg, work, a.offline)
     total = duration(final)

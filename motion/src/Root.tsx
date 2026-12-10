@@ -2,6 +2,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { Props, Video } from "./Video";
 import { MascotPreview } from "./Preview";
+import { Info, InfoProps } from "./Info";
 
 const FPS = 30;
 const defaults: Props = {
@@ -20,6 +21,16 @@ export const Root: React.FC = () => (
     fps={FPS}
     durationInFrames={90}
     defaultProps={defaults}
+    calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
+  />
+  <Composition
+    id="Info"
+    component={Info}
+    width={1080}
+    height={1920}
+    fps={FPS}
+    durationInFrames={90}
+    defaultProps={{ ...defaults, scenes: [] } as unknown as InfoProps}
     calculateMetadata={({ props }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
   />
   </>
