@@ -82,9 +82,17 @@ jobs:
         run: |
           git config user.name "karyawan-ai"
           git config user.email "karyawan-ai@users.noreply.github.com"
-          git add data/history.json
-          git commit -m "Video ${VID}" || exit 0
-          git pull --rebase -q && git push -q
+          # other runs may have updated the history meanwhile: re-apply our entry on top of the latest copy
+          cp data/history.json /tmp/history-mine.json
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -m pipeline.merge_history /tmp/history-mine.json data/history.json
+            git add data/history.json
+            git commit -qm "Video ${VID}" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
+          exit 1
       - name: Kabari kalau gagal
         if: failure() && github.event.inputs.pratinjau == ''
         env:
