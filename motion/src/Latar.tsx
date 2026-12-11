@@ -247,7 +247,7 @@ export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; p
     <AbsoluteFill>
       <Base src={tema} i={i} />
       {tema === "senja" && <><Clouds color="#FFC2B0" n={4} top={260} spread={700} /><Birds /></>}
-      {tema === "malam" && <><Twinkle n={46} /><ShootingStar /><Clouds color="rgba(150,120,220,.8)" n={3} top={900} spread={400} /></>}
+      {tema === "malam" && <><Twinkle n={46} /><ShootingStar /><Motes color="#FFE38A" n={14} /><Clouds color="rgba(150,120,220,.8)" n={3} top={900} spread={400} /></>}
       {tema === "sepia" && <><Clouds color="#F6E2C0" n={4} top={240} spread={700} /><Motes color="#FFF4DC" n={28} up={false} /></>}
       {tema === "hijau" && <Jungle />}
       {tema === "meja" && <Motes color="#FFE9C2" n={18} up={false} />}

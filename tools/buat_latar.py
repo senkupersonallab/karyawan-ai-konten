@@ -1,6 +1,6 @@
 """Draws the base pictures for the Kolase background themes ("latar") into motion/public/latar/.
 Remotion adds the moving parts on top (clouds, stars, leaves, butterflies, the live globe, page flips).
-Run once after changing a theme:  python tools/buat_latar.py"""
+Run once after changing a theme:  python tools/buat_latar.py [tema ...]  (needs: pip install cairosvg)"""
 import math
 import random
 from pathlib import Path
@@ -479,15 +479,401 @@ def bg_flora():
     return vignette(im, 0.45)
 
 
+
+# ---------------------------------------------------------------- v2: busier themes (like the jungle)
+PROPS = Path(__file__).resolve().parent / "data" / "latar-props"
+STK = Path(__file__).resolve().parent.parent / "motion" / "public" / "stiker"
+_cache = {}
+
+
+def emo(name, size, tint=None, alpha=255):
+    """Noto emoji SVG (Apache 2.0) as a picture. name = sticker name or codepoint file in tools/data/latar-props.
+    tint: None | "sepia" | (r,g,b) silhouette. Needs cairosvg (pip install cairosvg) - only for this tool."""
+    import io
+    import cairosvg
+    key = (name, size)
+    if key not in _cache:
+        src = STK / f"{name}.svg"
+        if not src.exists():
+            src = PROPS / f"{name}.svg"
+        png = cairosvg.svg2png(url=str(src), output_width=size, output_height=size, unsafe=True)  # Noto files declare XML entities
+        _cache[key] = Image.open(io.BytesIO(png)).convert("RGBA")
+    im = _cache[key].copy()
+    if tint == "sepia":
+        g = im.convert("L")
+        a = np.asarray(g).astype(float) / 255
+        rgb = np.stack([90 + 150 * a, 60 + 130 * a, 35 + 100 * a], -1)
+        out = Image.fromarray(rgb.astype("uint8")).convert("RGBA"); out.putalpha(im.split()[-1]); im = out
+    elif tint:
+        out = Image.new("RGBA", im.size, tuple(tint) + (255,)); out.putalpha(im.split()[-1]); im = out
+    if alpha < 255:
+        im.putalpha(im.split()[-1].point(lambda v: v * alpha // 255))
+    return im
+
+
+def put(base, im, x, y, rot=0, shadow=True, blur=0, sh=110):
+    sp = im.rotate(rot, resample=Image.BICUBIC, expand=True) if rot else im
+    if blur:
+        sp = sp.filter(ImageFilter.GaussianBlur(blur))
+    xy = (int(x - sp.width / 2), int(y - sp.height / 2))
+    if shadow:
+        shadow_paste(base, sp, xy, off=(8, 12), blur=10, alpha=sh)
+    else:
+        base.alpha_composite(sp, xy) if xy[0] >= 0 and xy[1] >= 0 else base.paste(sp, xy, sp)
+
+
+def tape_strip(w, h, color, rot, pattern=None):
+    t = Image.new("RGBA", (w, h), color)
+    if pattern:
+        d = ImageDraw.Draw(t)
+        for x in range(-h, w, 22):
+            d.line([(x, h), (x + h, 0)], fill=pattern, width=7)
+    return t.rotate(rot, resample=Image.BICUBIC, expand=True)
+
+
+def clipping(w, h, seed, title=True):
+    r = random.Random(seed)
+    c = Image.new("RGBA", (w, h), (238, 232, 214, 255))
+    d = ImageDraw.Draw(c)
+    y = 18
+    if title:
+        d.rectangle([16, y, w - 16, y + 26], fill=(50, 45, 40)); y += 44
+    while y < h - 20:
+        col_w = (w - 48) // 2
+        for cx in (16, 32 + col_w):
+            d.line([(cx, y), (cx + r.randint(col_w // 2, col_w), y)], fill=(120, 112, 100), width=5)
+        y += 14
+    c = grain(c, 6, seed).convert("RGBA")
+    return c
+
+
+def postage(w, h, seed):
+    st = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(st)
+    d.rectangle([0, 0, w - 1, h - 1], fill=(240, 228, 200))
+    for x in range(0, w, 14):
+        d.ellipse([x - 5, -5, x + 5, 5], fill=(0, 0, 0, 0)); d.ellipse([x - 5, h - 5, x + 5, h + 5], fill=(0, 0, 0, 0))
+    for y in range(0, h, 14):
+        d.ellipse([-5, y - 5, 5, y + 5], fill=(0, 0, 0, 0)); d.ellipse([w - 5, y - 5, w + 5, y + 5], fill=(0, 0, 0, 0))
+    col = [(170, 60, 50), (50, 90, 140), (60, 120, 70)][seed % 3]
+    d.rectangle([12, 12, w - 13, h - 13], fill=col)
+    put(st, emo(["perahu_layar", "1f3db", "candi"][seed % 3], int(w * 0.62), tint=(245, 235, 210)), w // 2, h // 2 - 4, shadow=False)
+    return st
+
+
+def fingerprint(size, color):
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for k in range(4, size // 2 - 4, 9):
+        d.arc([size / 2 - k * 0.8, size / 2 - k, size / 2 + k * 0.8, size / 2 + k], 200 - k % 40, 520 - k % 60, fill=color, width=4)
+    return im
+
+
+def bg_meja2():
+    im = bg_meja().convert("RGBA")
+    # pins + more route on the map
+    for (x, y) in [(360, 700), (640, 1020), (300, 1250)]:
+        put(im, emo("1f4cd", 90), x, y - 30, rot=-10)
+    # desk props around the map
+    put(im, emo("kopi", 230), 120, 330, rot=-15)
+    put(im, emo("kaca_pembesar", 260), 940, 560, rot=25)
+    put(im, emo("1f5dd", 200), 80, 980, rot=60)
+    put(im, emo("kamera", 250), 1010, 1150, rot=-20)
+    put(im, emo("gulungan", 260), 520, 1820, rot=8)
+    for k, (x, y) in enumerate([(120, 1560), (190, 1620), (90, 1670), (165, 1720)]):
+        put(im, emo("koin", 110), x, y, rot=k * 30)
+    put(im, emo("1f56f", 210), 990, 300, rot=4)
+    put(im, emo("1f4d3", 240), 930, 1680, rot=-25)
+    put(im, emo("1f58b", 190), 760, 1500, rot=-35)
+    for k, (x, y, rot) in enumerate([(70, 700, -8), (1010, 860, 9)]):
+        ph = fake_photo(k + 5).resize((200, 160))
+        pol = Image.new("RGBA", (230, 230), (250, 248, 240, 255)); pol.paste(ph, (15, 15))
+        put(im, pol, x, y, rot=rot)
+        put(im, tape_strip(110, 34, (255, 230, 150, 200), 20), x, y - 105, shadow=False)
+    return vignette(im, 0.5)
+
+
+def bg_detektif2():
+    base = np.zeros((H, W, 3)) + np.array([186, 136, 88])
+    rr = np.random.default_rng(2)
+    spk = rr.random((H, W))
+    base[spk > 0.93] *= 0.72; base[spk < 0.05] *= 1.12
+    base *= 0.9 + 0.2 * noise(W, H, 25, 9)[:, :, None]
+    im = grain(Image.fromarray(np.clip(base, 0, 255).astype("uint8")).filter(ImageFilter.GaussianBlur(0.8)), 9).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    fw = 34
+    d.rectangle([0, 0, W, fw], fill=(92, 58, 32)); d.rectangle([0, H - fw, W, H], fill=(92, 58, 32))
+    d.rectangle([0, 0, fw, H], fill=(110, 70, 38)); d.rectangle([W - fw, 0, W, H], fill=(110, 70, 38))
+    pins = []
+    def pin_at(x, y):
+        pins.append((x, y))
+    # newspaper clippings
+    for k, (x, y, w, h, rot) in enumerate([(540, 470, 420, 300, 3), (180, 1080, 300, 380, -6), (900, 1330, 300, 340, 5), (560, 1560, 380, 260, -3)]):
+        put(im, clipping(w, h, k), x, y, rot=rot); pin_at(x, y - h // 2 + 20)
+    # polaroids
+    def polaroid(seed, w, rot, x, y, cap):
+        ph = fake_photo(seed).resize((w, int(w * 0.8)))
+        pw = Image.new("RGBA", (w + 30, ph.height + 90), (250, 248, 240, 255))
+        pw.paste(ph, (15, 15))
+        ImageDraw.Draw(pw).text((25, ph.height + 28), cap, font=F(30, FBI), fill=(40, 40, 60))
+        put(im, pw, x, y, rot=rot); pin_at(x, y - pw.height // 2 + 22)
+    polaroid(1, 260, 7, 190, 420, "BUKTI #1")
+    polaroid(2, 240, -6, 900, 330, "lokasi?")
+    polaroid(3, 230, -9, 880, 900, "saksi")
+    polaroid(4, 220, 8, 150, 1500, "1923")
+    polaroid(6, 220, -5, 760, 1750, "arsip")
+    # notes and cards
+    def note(text, x, y, rot, color=(255, 234, 110), w=230, h=210):
+        n = Image.new("RGBA", (w, h), color + (255,))
+        dd = ImageDraw.Draw(n); yy = 26
+        for line in text.split("\n"):
+            dd.text((20, yy), line, font=F(36, FBI), fill=(50, 40, 80)); yy += 50
+        put(im, n, x, y, rot=rot); pin_at(x, y - h // 2 + 18)
+    note("Kenapa?\nSiapa?", 420, 820, 6)
+    note("CEK\nLAGI!", 640, 1200, -4, (160, 230, 255))
+    note("???", 980, 620, -8, (255, 170, 190), 170, 150)
+    note("jam\n03.15", 330, 1830, 5, (190, 240, 170), 190, 170)
+    card = Image.new("RGBA", (300, 190), (255, 255, 250, 255)); dc = ImageDraw.Draw(card)
+    for yy in range(50, 190, 28):
+        dc.line([(0, yy), (300, yy)], fill=(150, 180, 220), width=2)
+    dc.line([(0, 34), (300, 34)], fill=(220, 90, 90), width=3)
+    dc.text((14, 2), "RAHASIA", font=F(30), fill=(200, 40, 40))
+    put(im, card, 400, 260, rot=-4); pin_at(400, 190)
+    put(im, fingerprint(150, (60, 50, 70, 200)), 700, 330, rot=20, shadow=False)
+    put(im, emo("kaca_pembesar", 220), 560, 1040, rot=-20)
+    put(im, emo("1f5dd", 170), 1000, 1040, rot=70)
+    put(im, emo("1f526", 200), 90, 760, rot=-40)
+    put(im, emo("peta", 200), 330, 600, rot=-12)
+    d = ImageDraw.Draw(im)
+    order = list(range(len(pins))) + [0]
+    rng = random.Random(4)
+    for a, b in zip(order, order[1:]):
+        if rng.random() < 0.3:
+            continue
+        (x1, y1), (x2, y2) = pins[a], pins[b]
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2 + 40
+        pts = [((1 - t) ** 2 * x1 + 2 * (1 - t) * t * mx + t * t * x2, (1 - t) ** 2 * y1 + 2 * (1 - t) * t * my + t * t * y2) for t in np.linspace(0, 1, 40)]
+        d.line(pts, fill=(80, 10, 10), width=7); d.line(pts, fill=(205, 30, 35), width=4)
+    for k, (x, y) in enumerate(pins):
+        put(im, emo("1f4cc", 70), x + 10, y - 14, rot=(k * 17) % 40 - 20, sh=80)
+    return vignette(im, 0.5)
+
+
+def pine(d, x, base, h, color):
+    w = h * 0.42
+    for k in range(4):
+        t = k / 4
+        top = base - h + t * h * 0.75
+        ww = w * (0.45 + t * 0.55)
+        d.polygon([(x, top - h * 0.12), (x - ww / 2, top + h * 0.28), (x + ww / 2, top + h * 0.28)], fill=color)
+    d.rectangle([x - h * 0.03, base - h * 0.05, x + h * 0.03, base], fill=color)
+
+
+def bg_senja2():
+    im = grad((52, 72, 168), (255, 160, 96)).convert("RGBA")
+    a = np.asarray(im).astype(float)
+    y = np.linspace(0, 1, H)[:, None]
+    a[:, :, 0] += 40 * np.exp(-((y - 0.62) / 0.12) ** 2)  # pink band above the horizon
+    a[:, :, 2] += 30 * np.exp(-((y - 0.5) / 0.15) ** 2)
+    im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).convert("RGBA")
+    glow(im, 540, 1240, 460, (255, 225, 150, 230))
+    sun = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ds = ImageDraw.Draw(sun)
+    for k in range(18):
+        ang = k * math.pi / 9
+        ds.polygon([(540, 1240), (540 + 1100 * math.cos(ang - 0.04), 1240 + 1100 * math.sin(ang - 0.04)), (540 + 1100 * math.cos(ang + 0.04), 1240 + 1100 * math.sin(ang + 0.04))], fill=(255, 240, 200, 26))
+    im.alpha_composite(sun.filter(ImageFilter.GaussianBlur(10)))
+    ImageDraw.Draw(im).ellipse([430, 1130, 650, 1350], fill=(255, 238, 180))
+    clouds(im, (255, 200, 180, 170), 1, 8, 220, 900)
+    clouds(im, (255, 170, 150, 120), 7, 5, 800, 1150)
+    for k, (col, base, amp, seed) in enumerate([((205, 120, 140), 1330, 240, 3), ((160, 90, 130), 1430, 250, 5), ((110, 60, 110), 1540, 220, 8), ((70, 38, 80), 1660, 180, 11)]):
+        mountains(im, col, seed, base, amp)
+    d = ImageDraw.Draw(im)
+    r = random.Random(3)
+    for k in range(26):
+        x = r.choice([r.randint(-20, 330), r.randint(750, 1100)])
+        pine(d, x, 1700 + r.randint(0, 60), r.randint(160, 300), (55, 28, 62))
+    # lake with reflection
+    lake = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dl = ImageDraw.Draw(lake)
+    dl.ellipse([180, 1700, 900, 1860], fill=(255, 190, 140, 190))
+    for yy in range(1720, 1850, 16):
+        dl.line([(320 + (yy % 50), yy), (760 - (yy % 40), yy)], fill=(255, 230, 190, 160), width=3)
+    im.alpha_composite(lake.filter(ImageFilter.GaussianBlur(2)))
+    # foreground grass + flowers
+    d = ImageDraw.Draw(im)
+    for k in range(260):
+        x = r.randint(-20, W + 20)
+        hgt = r.randint(60, 190) * (1.6 if x < 250 or x > 830 else 0.8)
+        lean = r.randint(-40, 40)
+        d.polygon([(x - 6, H), (x + 6, H), (x + lean, H - hgt)], fill=(40 + r.randint(0, 30), 25, 55 + r.randint(0, 25)))
+    for k, (x, y, nm) in enumerate([(70, 1740, "1f33c"), (220, 1800, "1f337"), (980, 1730, "1f338"), (860, 1820, "1f33c"), (1040, 1610, "1f337"), (40, 1590, "1f338")]):
+        put(im, emo(nm, 120), x, y, rot=r.randint(-20, 20), sh=60)
+    # branch with leaves in the top corners
+    for (x0, sgn) in [(-20, 1), (1100, -1)]:
+        pts = [(x0 + sgn * t * 3.2, 120 + 40 * math.sin(t / 40)) for t in range(0, 140)]
+        d.line(pts, fill=(60, 30, 40), width=12)
+        for t in range(10, 140, 16):
+            put(im, emo(r.choice(["1f342", "1f341", "1f343"]), 110), x0 + sgn * t * 3.2, 150 + 40 * math.sin(t / 40) + (20 if t % 32 else -30), rot=r.randint(-60, 60), sh=60)
+    return vignette(im, 0.35)
+
+
+def bg_malam2():
+    im = grad((10, 8, 40), (70, 40, 130)).convert("RGBA")
+    # milky way band
+    band = np.zeros((H, W, 4))
+    yy, xx = np.mgrid[0:H, 0:W]
+    dist = np.abs((yy - 300) - (xx * 0.9)) / 260
+    n = noise(W, H, 30, 33)
+    al = np.clip(np.exp(-dist ** 2) * (0.4 + 0.8 * n) * 150, 0, 160)
+    band[:, :, 0] = 190; band[:, :, 1] = 160; band[:, :, 2] = 255; band[:, :, 3] = al
+    im.alpha_composite(Image.fromarray(band.astype("uint8")).filter(ImageFilter.GaussianBlur(10)))
+    stars(im, 520, 4, 1500)
+    r = random.Random(9); d = ImageDraw.Draw(im)
+    for _ in range(18):
+        x, y = r.randint(0, W), r.randint(0, 1300)
+        glow(im, x, y, 14, (255, 255, 255, 180))
+        d = ImageDraw.Draw(im); d.line([(x - 18, y), (x + 18, y)], fill=(255, 255, 255, 200), width=2); d.line([(x, y - 18), (x, y + 18)], fill=(255, 255, 255, 200), width=2)
+    glow(im, 820, 380, 220, (220, 210, 255, 150))
+    put(im, emo("1f315", 230), 820, 380, shadow=False)
+    put(im, emo("planet", 170), 900, 760, rot=-15, shadow=False)
+    put(im, emo("komet", 150), 300, 230, rot=10, shadow=False)
+    clouds(im, (140, 110, 210, 90), 2, 5, 950, 1300)
+    mountains(im, (60, 40, 110), 5, 1500, 260)
+    mountains(im, (35, 22, 72), 12, 1640, 200)
+    d = ImageDraw.Draw(im)
+    for k in range(30):
+        x = r.choice([r.randint(-20, 300), r.randint(760, 1100)])
+        pine(d, x, 1760 + r.randint(0, 80), r.randint(180, 330), (16, 10, 40))
+    d.rectangle([0, 1800, W, H], fill=(16, 10, 40))
+    glow(im, 860, 1700, 150, (255, 190, 90, 150))
+    put(im, emo("tenda", 210), 860, 1700, shadow=False)
+    put(im, emo("teleskop", 190), 650, 1740, rot=-5, shadow=False)
+    # owl on a branch, top left
+    d = ImageDraw.Draw(im)
+    d.line([(-10, 760), (240, 720), (330, 735)], fill=(25, 15, 40), width=16)
+    put(im, emo("burung_hantu", 150), 160, 660, shadow=False)
+    return vignette(im, 0.35)
+
+
+def bg_sepia2():
+    im = grad((242, 220, 178), (196, 146, 96)).convert("RGBA")
+    im = grain(im, 12, 9).convert("RGBA")
+    glow(im, 300, 500, 320, (255, 245, 210, 150))
+    clouds(im, (250, 232, 205, 130), 6, 7, 200, 900)
+    ray = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dr = ImageDraw.Draw(ray)
+    for i in range(-12, 8):
+        dr.line([(i * 140, 0), (i * 140 + 900, H)], fill=(255, 250, 230, 40), width=36)
+    im.alpha_composite(ray.filter(ImageFilter.GaussianBlur(18)))
+    # far: old city / temple silhouettes and sea with sailing ships
+    sil = (150, 105, 70)
+    put(im, emo("1f3db", 300, tint=sil), 220, 1390, shadow=False)
+    put(im, emo("candi", 330, tint=sil), 820, 1380, shadow=False)
+    put(im, emo("istana", 260, tint=(165, 120, 80)), 520, 1420, shadow=False)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 1520, W, H], fill=(160, 115, 75))
+    for yy in range(1540, 1700, 22):
+        d.line([(0, yy), (W, yy)], fill=(185, 140, 95), width=3)
+    put(im, emo("perahu_layar", 160, tint="sepia"), 380, 1560, shadow=False)
+    put(im, emo("kapal", 190, tint="sepia"), 760, 1580, shadow=False)
+    # torn paper + archive props on the edges
+    for k, (x, y, w, h, rot) in enumerate([(70, 380, 260, 340, -10), (1010, 300, 240, 300, 12), (1000, 1100, 230, 300, -8), (60, 1030, 220, 280, 9)]):
+        pg = Image.new("RGBA", (w, h), (236, 220, 186, 255)); dp = ImageDraw.Draw(pg)
+        for yy in range(40, h - 20, 26):
+            dp.line([(20, yy), (w - 30 - (yy * 7) % 40, yy)], fill=(140, 110, 80), width=3)
+        a = Image.fromarray((noise(w, h, 18, k) * 255).astype("uint8")).point(lambda v: 255 if v > 40 else 0)
+        m = Image.new("L", (w, h), 0); ImageDraw.Draw(m).rectangle([8, 8, w - 8, h - 8], fill=255)
+        pg.putalpha(ImageChops.multiply(m.filter(ImageFilter.GaussianBlur(3)), a.filter(ImageFilter.MaxFilter(3))))
+        put(im, pg, x, y, rot=rot)
+    for k, (x, y, rot) in enumerate([(870, 560, 10), (190, 1250, -12), (930, 1420, 6)]):
+        put(im, postage(150, 180, k), x, y, rot=rot)
+    put(im, emo("gulungan", 240, tint="sepia"), 170, 1700, rot=-15)
+    put(im, emo("1fab6", 230), 960, 1720, rot=30)
+    put(im, emo("jam_pasir", 170, tint="sepia"), 760, 1810, rot=-8)
+    put(im, emo("kompas", 170, tint="sepia"), 420, 1810, rot=12)
+    d = ImageDraw.Draw(im)
+    d.ellipse([560, 1730, 660, 1830], fill=(165, 35, 35)); d.ellipse([578, 1748, 642, 1812], outline=(120, 20, 20), width=5)
+    for (x, y, rr) in [(320, 260, 26), (760, 210, 14), (950, 880, 20)]:
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(90, 60, 40, 140))
+    return vignette(im, 0.45)
+
+
+def bg_jurnal2():
+    im = bg_jurnal().convert("RGBA")
+    d = ImageDraw.Draw(im)
+    pen = (80, 80, 95)
+    # pencil sketches: mountain, sun, little rocket, arrows, stars, swirls
+    d.line([(620, 560), (700, 450), (750, 510), (820, 400), (930, 560)], fill=pen, width=4)
+    d.line([(700, 450), (690, 480), (715, 470)], fill=pen, width=3)
+    d.ellipse([880, 300, 960, 380], outline=pen, width=4)
+    for k in range(8):
+        a = k * math.pi / 4
+        d.line([(920 + 52 * math.cos(a), 340 + 52 * math.sin(a)), (920 + 72 * math.cos(a), 340 + 72 * math.sin(a))], fill=pen, width=4)
+    d.polygon([(180, 1500), (200, 1440), (220, 1500)], outline=pen, width=4)
+    d.rectangle([186, 1500, 214, 1560], outline=pen, width=4)
+    d.line([(180, 1560), (170, 1585)], fill=(220, 120, 60), width=4); d.line([(220, 1560), (230, 1585)], fill=(220, 120, 60), width=4)
+    for (x, y) in [(150, 640), (480, 330), (850, 1560)]:
+        d.line([(x, y), (x + 120, y - 30)], fill=pen, width=4); d.line([(x + 120, y - 30), (x + 96, y - 44)], fill=pen, width=4); d.line([(x + 120, y - 30), (x + 100, y - 10)], fill=pen, width=4)
+    sp = [(870 + (4 + 3 * t) * math.cos(t), 870 + (4 + 3 * t) * math.sin(t)) for t in np.linspace(0, 16, 220)]
+    d.line(sp, fill=(70, 110, 190), width=4)
+    for k, wl in enumerate([260, 200, 300, 230]):
+        pts = [(600 + x, 1230 + k * 58 + 8 * math.sin(x / 9.0 + k)) for x in range(0, wl, 4)]
+        d.line(pts, fill=pen if k != 2 else (70, 110, 190), width=4)
+    # washi tape, paperclips, pressed flowers, sticky tabs, pencil, ruler
+    put(im, tape_strip(300, 70, (255, 160, 170, 190), -20, pattern=(255, 255, 255, 120)), 230, 170, shadow=False)
+    put(im, tape_strip(260, 64, (140, 200, 255, 190), 15, pattern=(255, 255, 255, 120)), 860, 140, shadow=False)
+    put(im, tape_strip(240, 60, (255, 220, 110, 200), -8), 820, 1880, shadow=False)
+    put(im, emo("1f4ce", 150), 470, 120, rot=15)
+    put(im, emo("1f4ce", 130), 1000, 980, rot=-70)
+    put(im, emo("1f338", 140), 120, 880, rot=20, sh=60)
+    put(im, emo("1f33c", 120), 980, 700, rot=-10, sh=60)
+    put(im, emo("1f343", 160), 160, 1000, rot=40, sh=60)
+    put(im, emo("270f", 260), 420, 1830, rot=-40)
+    put(im, emo("1f4cf", 260), 990, 1300, rot=80)
+    for k, col in enumerate([(255, 120, 120), (255, 205, 80), (120, 200, 160), (130, 170, 255)]):
+        tab = Image.new("RGBA", (70, 110), col + (255,))
+        im.alpha_composite(tab, (W - 70, 420 + k * 150))
+    # small taped polaroid
+    ph = fake_photo(8).resize((190, 150))
+    pol = Image.new("RGBA", (220, 220), (250, 248, 240, 255)); pol.paste(ph, (15, 15))
+    put(im, pol, 190, 1250, rot=-8)
+    put(im, tape_strip(120, 36, (200, 230, 170, 200), 15), 190, 1140, shadow=False)
+    put(im, emo("bintang", 80), 300, 470, rot=10, sh=50)
+    put(im, emo("hati", 70), 760, 1650, rot=-10, sh=50)
+    return im
+
+
+def bg_angkasa2():
+    im = grad((8, 10, 40), (36, 16, 70)).convert("RGBA")
+    for (cx, cy, rr, col, sd) in [(250, 450, 520, (130, 60, 200), 41), (900, 300, 420, (40, 140, 200), 42), (700, 900, 480, (220, 70, 140), 43)]:
+        lay = np.zeros((H, W, 4))
+        yy, xx = np.mgrid[0:H, 0:W]
+        dd = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / rr
+        n = noise(W, H, 18, sd)
+        lay[:, :, 0], lay[:, :, 1], lay[:, :, 2] = col
+        lay[:, :, 3] = np.clip(np.exp(-dd ** 2) * (0.3 + 0.9 * n) * 130, 0, 150)
+        im.alpha_composite(Image.fromarray(lay.astype("uint8")).filter(ImageFilter.GaussianBlur(14)))
+    stars(im, 600, 11)
+    r = random.Random(5)
+    for _ in range(22):
+        x, y = r.randint(0, W), r.randint(0, 1200)
+        glow(im, x, y, 12, (255, 255, 255, 200))
+        d = ImageDraw.Draw(im); d.line([(x - 16, y), (x + 16, y)], fill=(255, 255, 255, 220), width=2); d.line([(x, y - 16), (x, y + 16)], fill=(255, 255, 255, 220), width=2)
+    put(im, emo("planet", 260), 920, 470, rot=-10, shadow=False)
+    put(im, emo("bulan", 150), 140, 330, rot=-20, shadow=False)
+    put(im, emo("komet", 170), 360, 160, rot=0, shadow=False)
+    put(im, emo("roket", 160), 120, 820, rot=35, shadow=False)
+    put(im, emo("1f31f", 90), 700, 200, shadow=False)
+    put(im, emo("2728", 80), 480, 560, shadow=False)
+    put(im, emo("1f4ab", 90), 980, 820, shadow=False)
+    return im
+
 THEMES = {
-    "meja": lambda: bg_meja(),
-    "detektif": lambda: bg_detektif(),
-    "senja": lambda: bg_langit("senja"),
-    "malam": lambda: bg_langit("malam"),
-    "sepia": lambda: bg_langit("sepia"),
+    "meja": lambda: bg_meja2(),
+    "detektif": lambda: bg_detektif2(),
+    "senja": lambda: bg_senja2(),
+    "malam": lambda: bg_malam2(),
+    "sepia": lambda: bg_sepia2(),
     "hijau": lambda: bg_flora(),
-    "jurnal": lambda: bg_jurnal(),
-    "angkasa": lambda: bg_angkasa(),
+    "jurnal": lambda: bg_jurnal2(),
+    "angkasa": lambda: bg_angkasa2(),
 }
 
 if __name__ == "__main__":
