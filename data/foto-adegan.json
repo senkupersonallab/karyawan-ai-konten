@@ -1,16 +1,3 @@
 {
- "adegan": {
-  "3": {
-   "file_id": "AgACAgUAAxkBAAIBDmschRpGWF2ohp1esPSIWhkZ1krJAAKuFmsb82bgVCsbXH3NyjlEAQADAgADeQADPQQ",
-   "waktu": "2026-12-11T23:19:54.973Z"
-  },
-  "5": {
-   "file_id": "AgACAgUAAxkBAAIBEGschSIcRz48ZmcJaVketP6lyZJpAAKvFmsb82bgVFp3KwHVa_oDAQADAgADeQADPQQ",
-   "waktu": "2026-12-11T23:20:03.426Z"
-  },
-  "7": {
-   "file_id": "AgACAgUAAxkBAAIBEmschSmlwNloXIDXI7N54RnxiSaxAAKwFmsb82bgVPvKz0GZQKF4AQADAgADeQADPQQ",
-   "waktu": "2026-12-11T23:20:09.732Z"
-  }
- }
+ "adegan": {}
 }
