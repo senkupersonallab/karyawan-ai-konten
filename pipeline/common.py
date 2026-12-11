@@ -93,7 +93,13 @@ def gemini_lihat(prompt, image_path, model="gemini-flash-lite-latest"):
     if not key:
         return None
     try:
-        im = Image.open(image_path).convert("RGB")
+        im = Image.open(image_path)
+        if im.mode in ("RGBA", "LA", "P"):  # cut-out sticker: show it on a light grey card
+            im = im.convert("RGBA")
+            bg = Image.new("RGBA", im.size, (200, 200, 200, 255))
+            bg.alpha_composite(im)
+            im = bg
+        im = im.convert("RGB")
         im.thumbnail((512, 512))
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=80)

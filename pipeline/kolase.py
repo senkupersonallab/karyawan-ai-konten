@@ -267,15 +267,37 @@ cocok=false when the picture shows something else than the keyword/scene, a misl
 Otherwise cocok=true (a generic but fitting picture is fine)."""
 
 
+CEK_STIKER = """This is a cut-out sticker (background removed, shown on grey) meant to show: "{q}".
+Look closely and answer JSON:
+{{"utuh": is the WHOLE object visible, with no part chopped off, missing or transparent where it should be solid,
+  "satu_benda": is it exactly ONE object (no extra loose items, no hands or body parts),
+  "dikenali": would a viewer instantly recognize it as "{q}",
+  "bersih": are the edges clean, with no leftover background pieces,
+  "alasan": "short reason in Indonesian"}}
+Be strict: when unsure, answer false."""
+
+
 def cocok_gambar(path, sc, q, jenis, log=print):
     """Gemini (free) looks at a found picture: False = does not fit, None = could not check (then it is used)."""
     from .common import gemini_lihat
 
-    tambahan = ("or when it shows hands, fingers, people or body parts, several cluttered objects, or the object is cut off "
+    if jenis == "stiker":  # structured questions: much stricter than one yes/no
+        d = gemini_lihat(CEK_STIKER.format(q=q), path, model="gemini-flash-latest")
+        if isinstance(d, dict) and not (d.get("utuh", True) and d.get("satu_benda", True) and d.get("dikenali", True)
+                                        and d.get("bersih", True)):
+            log(f"  stiker '{q}' ditolak Gemini: {str(d.get('alasan', ''))[:120]}")
+            return False
+        return None if d is None else True
+    if jenis == "stiker_lama":
+        tambahan = ("or when the cut-out is NOT clean: parts of the object missing or chopped off, broken or odd shape, "
+                    "leftover background pieces, hands or body parts, or the object is hard to recognize.")
+    else:
+        tambahan = ("or when it shows hands, fingers, people or body parts, several cluttered objects, or the object is cut off "
                 "by the picture edge (it must become a clean cut-out sticker of ONE object)." if jenis == "objek"
-                else "or when it shows a recognizable real person.")
+                    else "or when it shows a recognizable real person.")
     prompt = CEK_GAMBAR.format(narasi=sc.get("narasi", "")[:400], label=sc.get("label") or sc.get("judul") or "", q=q,
-                               jenis="a cut-out sticker of one object" if jenis == "objek" else "a framed photo",
+                               jenis="a finished cut-out sticker (shown on grey)" if jenis == "stiker"
+                               else "a cut-out sticker of one object" if jenis == "objek" else "a framed photo",
                                tambahan=tambahan)
     d = gemini_lihat(prompt, path)
     if isinstance(d, dict) and d.get("cocok") is False:
@@ -315,6 +337,15 @@ def cutout_sticker(src, dest, log=print):
     if why:
         log(f"  potongan objek ditolak: {why}")
         return None
+    try:  # keep only the main piece: loose leftovers (pills next to a thermometer, a sand pile) are dropped
+        from scipy import ndimage
+
+        lab, n = ndimage.label(a > 0)
+        if n > 1:
+            sizes = np.bincount(lab.ravel())[1:]
+            a = np.where(lab == sizes.argmax() + 1, 255, 0).astype("uint8")
+    except ImportError:
+        pass
     ys, xs = np.nonzero(a)
     pad = 24
     box = (max(xs.min() - pad, 0), max(ys.min() - pad, 0), min(xs.max() + pad, a.shape[1]), min(ys.max() + pad, a.shape[0]))
@@ -331,7 +362,7 @@ def cutout_sticker(src, dest, log=print):
     return canvas.width, canvas.height
 
 
-def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_klip=3, log=print):
+def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_klip=3, stiker=True, log=print):
     """Fetch photos + objects for every scene. Returns (per-scene dicts, credits list)."""
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     used, credits, out, n_ai, n_klip = set(), [], [], 0, 0
@@ -403,6 +434,22 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                 item["foto"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
                 if got[3]:
                     credits.append(got[3])
+        if o and not stiker:  # automatic stickers off: stickers only from ojan's own images; the object becomes a photo
+            if not item["foto"]:
+                for _ in range(3):
+                    f = sumber_foto.cari(o, dest / f"foto{i}.jpg", used, urutan=("met", "smithsonian", "nasa", "openverse"), log=log)
+                    got = (f[0], *_size(f[0]), f[1]) if f else None
+                    if not got and key:
+                        p = pixabay_photo(o, dest / f"foto{i}.jpg", key, used, log)
+                        got = (p, *_size(p), "Pixabay") if p else None
+                    if not got or cocok_gambar(got[0], sc, o, "foto", log) is not False:
+                        break
+                    got = None
+                if got:
+                    item["foto"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
+                    if got[3]:
+                        credits.append(got[3])
+            o = ""
         if o:
             cadangan = None  # a fitting photo whose cut-out failed: can still be shown framed
             for _ in range(3):  # try up to 3 candidates: must fit the scene and cut out cleanly
@@ -417,6 +464,8 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                 if cocok_gambar(raw, sc, o, "objek", log) is False:
                     continue
                 wh = cutout_sticker(raw, dest / f"objek{i}.png", log)
+                if wh and cocok_gambar(dest / f"objek{i}.png", sc, o, "stiker", log) is False:
+                    wh = None  # the finished sticker looks broken: try the next candidate
                 if wh:
                     item["objek"] = {"src": f"work/objek{i}.png", "w": wh[0], "h": wh[1]}
                     if credit:
@@ -435,7 +484,7 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
             n_ai += 1
             try:
                 make_image(subj, STYLE_AI, raw)
-                wh = cutout_sticker(raw, dest / f"ai{i}.png", log)
+                wh = cutout_sticker(raw, dest / f"ai{i}.png", log) if stiker else None
                 if wh:
                     item["objek"] = {"src": f"work/ai{i}.png", "w": wh[0], "h": wh[1]}
                 else:

@@ -143,9 +143,15 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
     if template == "Kolase":
         from . import kolase
 
-        assets, script["_kredit"] = kolase.build_assets(
-            script, PUBLIC_WORK, make_image, max_ai=int(cfg.get("maks_gambar_ai_kolase", 2)),
-            ilustrasi=bool(cfg.get("ilustrasi_tokoh_ai", False)))
+        if script.get("_aset_siap"):  # pictures approved in the Telegram preview
+            assets, script["_kredit"], src = script["_aset_siap"]
+            for f in Path(src).iterdir():
+                if f.is_file():
+                    shutil.copy(f, PUBLIC_WORK / f.name)
+        else:
+            assets, script["_kredit"] = kolase.build_assets(
+                script, PUBLIC_WORK, make_image, max_ai=int(cfg.get("maks_gambar_ai_kolase", 2)),
+                ilustrasi=bool(cfg.get("ilustrasi_tokoh_ai", False)), stiker=bool(cfg.get("stiker_otomatis", True)))
 
     if template == "Gelap":
         from . import gelap
@@ -201,7 +207,7 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
         "varian": random.randrange(10000),  # colour theme / pattern / layout differ per video
         "titleSecs": 2.2,
     }
-    if template == "Kolase":  # animated vector Diki as host (config diki_hidup, or env DIKI_HIDUP=1 for a trial)
+    if template == "Kolase":  # animated Diki host (config diki_hidup; env DIKI_HIDUP=1/0 overrides)
         env = os.environ.get("DIKI_HIDUP", "").strip().lower()
         props["dikiHidup"] = env in ("1", "ya", "true") if env else bool(cfg.get("diki_hidup", False))
     if template == "Gelap":

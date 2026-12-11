@@ -64,10 +64,14 @@ def post_facebook(video: Path, caption: str):
                                  data={"upload_phase": "start", "access_token": token}), "Facebook start")
     vid = start["video_id"]
     _upload_bytes(f"{RUPLOAD}/video-upload/v24.0/{vid}", token, video.read_bytes())
-    _check(requests.post(f"{GRAPH}/{page}/video_reels", timeout=120, data={
-        "upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED",
-        "description": caption, "access_token": token,
-    }), "Facebook publish")
+    data = {"upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED", "description": caption,
+            "is_ai_generated": "true", "access_token": token}  # Meta "AI info" label (ojan's choice, 2026-12-11)
+    r = requests.post(f"{GRAPH}/{page}/video_reels", timeout=120, data=data)
+    if not r.ok and "is_ai_generated" in r.text:  # older API version without the field: post without the label
+        print("Facebook menolak label AI, diposting tanpa label:", r.text[:200])
+        data.pop("is_ai_generated")
+        r = requests.post(f"{GRAPH}/{page}/video_reels", timeout=120, data=data)
+    _check(r, "Facebook publish")
     return f"https://www.facebook.com/reel/{vid}"
 
 
@@ -96,10 +100,14 @@ def post_instagram(video: Path, caption: str):
     # Instagram's upload server rejects long 1080p files (ProcessingFailedError); 720p uploads fine.
     for rate in ("2M", "1200k"):
         clip = ig_ready(video, rate)
-        c = _check(requests.post(f"{GRAPH}/{ig}/media", timeout=120, data={
-            "media_type": "REELS", "upload_type": "resumable", "caption": caption,
-            "share_to_feed": "true", "thumb_offset": "300", "access_token": token,
-        }), "Instagram container")
+        data = {"media_type": "REELS", "upload_type": "resumable", "caption": caption, "share_to_feed": "true",
+                "thumb_offset": "300", "is_ai_generated": "true", "access_token": token}  # Meta "AI info" label
+        r = requests.post(f"{GRAPH}/{ig}/media", timeout=120, data=data)
+        if not r.ok and "is_ai_generated" in r.text:
+            print("Instagram menolak label AI, diposting tanpa label:", r.text[:200])
+            data.pop("is_ai_generated")
+            r = requests.post(f"{GRAPH}/{ig}/media", timeout=120, data=data)
+        c = _check(r, "Instagram container")
         cid = c["id"]
         try:
             _upload_bytes(c.get("uri") or f"{RUPLOAD}/ig-api-upload/v24.0/{cid}", token, clip.read_bytes())
@@ -205,8 +213,11 @@ def post_facebook_photo(image: Path, caption: str, delay_hours=3):
 
 def cap(meta, platform):
     """Per-platform caption from the SEO step (else the standard caption) + links to our other accounts."""
+    from .seo import MAKS_TAG, _batasi_tag
+
     platform = platform.lower()
-    return ((meta.get("captions") or {}).get(platform) or meta["caption"]) + sosmed(platform)
+    teks = (meta.get("captions") or {}).get(platform) or meta["caption"]
+    return _batasi_tag(teks, [], MAKS_TAG.get(platform, 8)) + sosmed(platform)  # Instagram: max 5 hashtags
 
 
 def post_all(vid, history, only=None):

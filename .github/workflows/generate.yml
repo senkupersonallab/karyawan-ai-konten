@@ -19,6 +19,14 @@ on:
         description: "Gaya video: kolase (scrapbook), motion, info, cerita, gelap, kartun"
         required: false
         default: ""
+      lanjut:
+        description: "(otomatis dari tombol Lanjut render) ID run pratinjau gambar"
+        required: false
+        default: ""
+      buang:
+        description: "(otomatis) nomor adegan yang gambarnya dibuang, misal 3,8"
+        required: false
+        default: ""
       sumber:
         description: "Isi 'manual' untuk tetap membuat video Gemini walau video_otomatis=false (tombol 🔁 mengisi 'ulang')"
         required: false
@@ -30,6 +38,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   generate:
@@ -56,6 +65,14 @@ jobs:
           node-version: "22"
       - name: Pasang alat animasi
         run: cd motion && npm ci --no-audit --no-fund
+      - name: Ambil gambar yang sudah disetujui
+        if: github.event.inputs.lanjut != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: bahan
+          path: out/bahan
+          run-id: ${{ github.event.inputs.lanjut }}
+          github-token: ${{ github.token }}
       - name: Buat video
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -76,13 +93,34 @@ jobs:
           NASKAH: ${{ github.event.inputs.naskah }}
           GAYA_VIDEO: ${{ github.event.inputs.gaya }}
           SUMBER: ${{ github.event.inputs.sumber }}
+          LANJUT: ${{ github.event.inputs.lanjut }}
+          BUANG: ${{ github.event.inputs.buang }}
           REMOTION_CONCURRENCY: "2"
           REMOTION_GL: swangle
         run: |
           set +e; python -m pipeline.generate; rc=$?; set -e
           if [ "$rc" = 78 ]; then echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi  # manual script rejected (user already told)
+          if [ "$rc" = 79 ]; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "BAHAN=1" >> "$GITHUB_ENV"; exit 0; fi  # picture preview sent
           [ "$rc" = 0 ] || exit "$rc"
           echo "VID=$(cat out/latest_id)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: env.BAHAN == '1'
+        with:
+          name: bahan
+          path: out/bahan
+          retention-days: 3
+      - name: Hapus gambar kiriman yang sudah dipakai di pratinjau
+        if: env.BAHAN == '1'
+        run: |
+          [ -f /tmp/foto-terpakai.json ] || exit 0
+          git config user.name "karyawan-ai"; git config user.email "karyawan-ai@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -m pipeline.foto_kiriman && git add data/foto-adegan.json
+            git commit -qm "Gambar kiriman dipakai di pratinjau" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
       - uses: actions/upload-artifact@v4
         if: env.SKIP != '1'
         with:

@@ -47,9 +47,9 @@ Aturan hook & retensi:
 - Di tengah video (adegan 4-5) beri satu kalimat pemancing lanjut, misal "Tapi yang terjadi berikutnya lebih besar."
 - Topik tragedi/perang: nada netral dan hormat, jangan ada kalimat yang terkesan merayakan korban.
 - "caption" WAJIB diakhiri satu pertanyaan yang mengajak penonton berkomentar.
-- "hashtag": 3-5 saja, campur 1-2 hashtag umum dan 2-3 hashtag spesifik topik.
+- "hashtag": 8-10 hashtag, campur 2 hashtag umum, hashtag spesifik topik, dan kata kunci pencarian yang ramai.
 - Jika topik membahas suatu daerah/tempat, salah satu hashtag spesifik WAJIB nama daerah itu atau hal yang sangat terkait
-  (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 3-5 hashtag. Tulis nama daerah persis dan benar.
+  (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 8-10 hashtag. Tulis nama daerah persis dan benar.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
   (boleh didahului satu kalimat penutup singkat).
 - Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat (sekitar 18-20 kata per adegan).
@@ -571,7 +571,16 @@ def main():
         print("Video otomatis dimatikan (config video_otomatis=false); tidak ada naskah/topik, selesai.")
         sys.exit(78)
     manual = None
-    if os.environ.get("NASKAH", "").strip() and not a.offline:
+    lanjut = os.environ.get("LANJUT", "").strip()  # stage 2 of the picture preview: reuse the approved pictures
+    aset_siap = None
+    if lanjut:
+        from . import pratinjau
+
+        buang = [int(x) for x in re.findall(r"\d+", os.environ.get("BUANG", ""))]
+        manual, items, kredit = pratinjau.tahap_dua(work / "aset", buang)
+        aset_siap = (items, kredit, work / "aset")
+        print("Lanjut render dari pratinjau", lanjut, "| dibuang:", buang or "-")
+    elif os.environ.get("NASKAH", "").strip() and not a.offline:
         from .manual import parse_naskah
 
         try:
@@ -584,9 +593,10 @@ def main():
         detik = kata // 2  # Reza (ElevenLabs Turbo) reads about 2 words per second
         pendek = (f"\n⚠️ Naskahnya {kata} kata (±{detik} detik), di luar target 75 detik. "
                   "Lain kali minta Claude menulis 145-160 kata.") if kata < 135 or kata > 170 else ""
-        if not os.environ.get("CONTOH", "").strip():
-            tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan, {kata} kata). "
-                   f"Video sedang dibuat, ±10-15 menit.{pendek}")
+        tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan, {kata} kata). "
+               + ("Gambar per adegan sedang dicari, preview-nya dikirim ±3-5 menit lagi." if cfg.get("pratinjau_gambar")
+                  and str(manual.get("gaya") or cfg.get("gaya_video") or "").startswith(("kolase", "scrapbook"))
+                  else "Video sedang dibuat, ±10-15 menit.") + pendek)
     gaya = ((manual or {}).get("gaya") or os.environ.get("GAYA_VIDEO") or cfg.get("gaya_video") or "foto").strip().lower()
     info_style = gaya.startswith("info")
     peta_style = gaya.startswith("peta")
@@ -598,8 +608,25 @@ def main():
     script = manual if manual else fake_script(cfg) if a.offline else write_script(
         cfg, history, a.topic or ide.ide_hari_ini(), motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style, kolase=kolase_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
-    contoh = bool(os.environ.get("CONTOH", "").strip())  # trial render: no Telegram, no history, scene photos untouched
-    if manual and kolase_style and not contoh:
+    if aset_siap:
+        script["_aset_siap"] = aset_siap
+    elif kolase_style and cfg.get("pratinjau_gambar", False) and not a.offline:
+        # stage 1: find the pictures, send them to Telegram for a check, stop before the (paid) voice and the render
+        from . import foto_kiriman, kolase, pratinjau
+
+        if manual:
+            ids = foto_kiriman.muat()
+            if ids:
+                script["_milik"] = foto_kiriman.unduh(ids, work)
+        pratinjau.BAHAN.mkdir(parents=True, exist_ok=True)
+        items, kredit = kolase.build_assets(
+            script, pratinjau.BAHAN, make_image, max_ai=int(cfg.get("maks_gambar_ai_kolase", 2)),
+            ilustrasi=bool(cfg.get("ilustrasi_tokoh_ai", False)), stiker=bool(cfg.get("stiker_otomatis", True)))
+        if script.get("_milik_ditolak"):
+            tg_say(f"⚠️ Gambar adegan {', '.join(map(str, script['_milik_ditolak']))} tidak dipakai: adegan tokoh nyata hanya memakai foto asli.")
+        pratinjau.tahap_satu(script, items, kredit, pratinjau.BAHAN)
+        sys.exit(79)
+    if manual and kolase_style and not aset_siap:
         from . import foto_kiriman
 
         ids = foto_kiriman.muat()
@@ -630,7 +657,7 @@ def main():
         ffmpeg("-ss", "0.6", "-i", str(final), "-frames:v", "1", "-q:v", "3", str(work / "thumb.jpg"))
     print(f"Video jadi: {final} ({total:.1f} detik)")
 
-    tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))[:5]  # aturan: 3-5 hashtag
+    tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))[:10]  # fallback caption: up to 10 (per-platform limits applied in seo.py)
     caption = f"{script['caption']}\n\n{' '.join(tags)}"
     kredit = ""
     if ((cerita_style and not kartun_style) or gelap_style) and os.environ.get("PIXABAY_API_KEY"):
@@ -658,7 +685,7 @@ def main():
     save_json(work / "meta.json", meta)
     (OUT / "latest_id").write_text(vid)
 
-    if a.offline or contoh:
+    if a.offline:
         return
 
     history.append({"id": vid, "judul": script["judul"], "tema": script["tema"], "status": "menunggu",
