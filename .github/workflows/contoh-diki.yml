@@ -65,3 +65,12 @@ jobs:
           git init -q && git checkout -q -b pratinjau-diki && git add . \
             && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Contoh Diki $VID" \
             && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-diki
+      - name: Kirim ke Telegram untuk dicek
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          T=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); C=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
+          curl -s "https://api.telegram.org/bot${T#bot}/sendVideo" -F "chat_id=${C}" -F "supports_streaming=true" \
+            -F "caption=🧪 CONTOH Diki bergerak (bukan untuk diposting, tidak ada tombol posting)" \
+            -F "video=@out/${VID}/video.mp4" > /dev/null

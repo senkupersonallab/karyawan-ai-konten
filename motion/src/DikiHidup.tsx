@@ -25,10 +25,12 @@ const FADE = 6; // frames of crossfade between two poses
 type Props = { events: DikiEvent[]; amp: number[]; height: number; shadow?: boolean };
 
 const mouthAt = (amp: number[], f: number) => {
-  // decide the mouth once per 3-frame block (animation "on threes"): no flicker, readable syllables
-  const b = Math.floor(f / 3) * 3;
-  const v = Math.max(amp[b] ?? 0, amp[b + 1] ?? 0, amp[b + 2] ?? 0);
-  return v > 0.5 ? 2 : v > 0.2 ? 1 : 0; // 0 closed, 1 half, 2 open
+  // decided per 2-frame block (animation "on twos"): lively like the first sample, without single-frame flicker
+  const b = Math.floor(f / 2);
+  const v = Math.max(amp[b * 2] ?? 0, amp[b * 2 + 1] ?? 0);
+  if (v > 0.6) return 2;
+  if (v > 0.15) return rnd(b) > 0.5 ? 2 : 1; // mid loudness: open/close like syllables (~4-5 per second)
+  return 0; // 0 closed, 1 half, 2 open
 };
 
 export const DikiHidup: React.FC<Props> = ({ events, amp, height, shadow = true }) => {
@@ -43,7 +45,7 @@ export const DikiHidup: React.FC<Props> = ({ events, amp, height, shadow = true 
   for (let k = -4; k <= 4; k++) sum += amp[f + k] ?? 0;
   const t = Math.min(1, sum / 9);
   const m = mouthAt(amp, f);
-  const mouthFor = (a: Aksi) => (m === 2 ? "buka" : m === 1 ? (SETENGAH.includes(a) ? "setengah" : (Math.floor(f / 3) % 2 ? "buka" : "tutup")) : null);
+  const mouthFor = (a: Aksi) => (m === 2 ? "buka" : m === 1 ? (SETENGAH.includes(a) ? "setengah" : "tutup") : null);
   // blink about every 3 s, only while the mouth is closed
   const period = 96;
   const ph = (f + 41) % period;
