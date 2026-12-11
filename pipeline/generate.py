@@ -275,6 +275,7 @@ def make_voice(text, cfg, base_path, eleven=False):
                 return mp3, estimate_words(text, mp3, spoken=lambda w: lafal(w, cfg))
         except Exception as e:  # noqa: BLE001
             print(f"ElevenLabs gagal ({str(e)[:200]}); pakai suara Ardi.")
+            cfg["_suara_gagal"] = str(e)[:160]  # shown in the Telegram review message, so a silent switch is noticed
     try:
         words = asyncio.run(_edge_tts(text, cfg["suara"], cfg["kecepatan_suara"], mp3))
         if mp3.stat().st_size > 1000:
@@ -704,6 +705,8 @@ def main():
            "Kalau gambarnya realistis, centang label AI saat posting manual (TikTok).\n" if script.get("_milik") else "")
         + (f"⚠️ Gambar adegan {', '.join(map(str, script['_milik_ditolak']))} tidak dipakai: adegan tokoh nyata hanya memakai foto asli.\n"
            if script.get("_milik_ditolak") else "")
+        + (f"⚠️ Suara {cfg.get('suara_elevenlabs', 'Reza')} GAGAL, video ini memakai suara cadangan Ardi "
+           f"({cfg['_suara_gagal'][:90]}). Tekan ❌ kalau mau dibuat ulang.\n" if cfg.get("_suara_gagal") else "")
         + f"\n🔎 Cek fakta: {meta['catatan_fakta']}{cek}\n\n"
         + (f"📝 Caption Instagram:\n{seo_out['captions']['instagram']}" if seo_out else f"📝 Caption:\n{caption}")
     )[:1024]
