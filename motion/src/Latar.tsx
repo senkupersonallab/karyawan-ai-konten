@@ -247,7 +247,7 @@ export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; p
       <AbsoluteFill>
         <Base src="angkasa" i={i} />
         <Twinkle n={36} ymax={900} />
-        <Globe lok={lok} prev={prevLok} from={from} />
+        <AbsoluteFill style={{ filter: "brightness(.75) saturate(.75)" }}><Globe lok={lok} prev={prevLok} from={from} /></AbsoluteFill>
         <TitleScrim />
       </AbsoluteFill>
     );
