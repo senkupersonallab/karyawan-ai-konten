@@ -26,8 +26,8 @@ const Base: React.FC<{ src: string; i: number }> = ({ src, i }) => {
   const sy = Math.cos(f / 260) * 26;
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      {/* toned down ~15-20% so the photos stay the focus */}
-      <Img src={staticFile(`latar/${src}.jpg`)} style={{ width: 1080, height: 1920, transform: `scale(1.09) translate(${sx}px, ${sy}px)`, filter: "brightness(.84) saturate(.82)" }} />
+      {/* toned down 25% (ojan) so the photos stay the focus */}
+      <Img src={staticFile(`latar/${src}.jpg`)} style={{ width: 1080, height: 1920, transform: `scale(1.09) translate(${sx}px, ${sy}px)`, filter: "brightness(.75) saturate(.75)" }} />
     </AbsoluteFill>
   );
 };
