@@ -19,6 +19,10 @@ on:
         description: "Gaya video: kolase (scrapbook), motion, info, cerita, gelap, kartun"
         required: false
         default: ""
+      sumber:
+        description: "Isi 'manual' untuk tetap membuat video Gemini walau video_otomatis=false (tombol 🔁 mengisi 'ulang')"
+        required: false
+        default: ""
 
 concurrency:
   group: pipeline
@@ -71,6 +75,7 @@ jobs:
           TOPIC: ${{ github.event.inputs.topic }}
           NASKAH: ${{ github.event.inputs.naskah }}
           GAYA_VIDEO: ${{ github.event.inputs.gaya }}
+          SUMBER: ${{ github.event.inputs.sumber }}
           REMOTION_CONCURRENCY: "2"
           REMOTION_GL: swangle
         run: |

@@ -226,6 +226,64 @@ def pixabay_photo(query, dest, key, used, log=print):
 _REMBG = None
 
 
+def potongan_jelek(a):
+    """Reasons a background-removed mask is not a clean sticker (cropped by the photo edge, ragged, scattered). a: 0/255."""
+    import numpy as np
+
+    m = a > 0
+    h, w = m.shape
+    b = max(2, int(min(h, w) * 0.01))
+    # pixels of the object lying on the photo edge: the object (or a hand holding it) continues outside the photo
+    ring = np.concatenate([m[:b].ravel(), m[-b:].ravel(), m[:, :b].ravel(), m[:, -b:].ravel()])
+    edge = max(m[:b].any(axis=0).mean(), m[-b:].any(axis=0).mean(), m[:, :b].any(axis=1).mean(), m[:, -b:].any(axis=1).mean())
+    if edge > 0.1 and ring.mean() > 0.02:
+        return f"terpotong tepi foto ({edge:.0%})"
+    try:
+        from scipy import ndimage
+        from scipy.spatial import ConvexHull
+    except ImportError:
+        return ""
+    lab, n = ndimage.label(m)
+    if n > 1:
+        sizes = np.bincount(lab.ravel())[1:]
+        if sizes.max() / sizes.sum() < 0.75 and (sizes > sizes.max() * 0.15).sum() > 3:
+            return f"berantakan ({n} potongan)"
+    ys, xs = np.nonzero(m)
+    pts = np.column_stack([xs, ys])[:: max(1, len(xs) // 4000)]
+    try:
+        solid = m.sum() / ConvexHull(pts).volume
+    except Exception:  # noqa: BLE001
+        return ""
+    if solid < 0.45:
+        return f"bentuk tidak rapi (padat {solid:.0%})"
+    return ""
+
+
+CEK_GAMBAR = """You check pictures for a short educational video. Scene narration (Indonesian): "{narasi}"
+On-screen label: "{label}". Search keyword: "{q}". The picture will be used as {jenis}.
+Answer JSON {{"cocok": true/false, "alasan": "short reason in Indonesian"}}.
+cocok=false when the picture shows something else than the keyword/scene, a misleading place, country, era or event
+(e.g. a ship patch for a Moon mission, Confederate money for colonial money), {tambahan}
+Otherwise cocok=true (a generic but fitting picture is fine)."""
+
+
+def cocok_gambar(path, sc, q, jenis, log=print):
+    """Gemini (free) looks at a found picture: False = does not fit, None = could not check (then it is used)."""
+    from .common import gemini_lihat
+
+    tambahan = ("or when it shows hands, fingers, people or body parts, several cluttered objects, or the object is cut off "
+                "by the picture edge (it must become a clean cut-out sticker of ONE object)." if jenis == "objek"
+                else "or when it shows a recognizable real person.")
+    prompt = CEK_GAMBAR.format(narasi=sc.get("narasi", "")[:400], label=sc.get("label") or sc.get("judul") or "", q=q,
+                               jenis="a cut-out sticker of one object" if jenis == "objek" else "a framed photo",
+                               tambahan=tambahan)
+    d = gemini_lihat(prompt, path)
+    if isinstance(d, dict) and d.get("cocok") is False:
+        log(f"  {jenis} '{q}' ditolak Gemini: {str(d.get('alasan', ''))[:120]}")
+        return False
+    return None if d is None else True
+
+
 def cutout_sticker(src, dest, log=print):
     """Remove the background (rembg) and add a white sticker outline. Returns (w, h) or None."""
     global _REMBG
@@ -252,6 +310,10 @@ def cutout_sticker(src, dest, log=print):
     a = np.where(a > 128, 255, 0).astype("uint8")
     if (a > 0).mean() < 0.04:
         log("  potongan objek terlalu kecil/kosong")
+        return None
+    why = potongan_jelek(a)
+    if why:
+        log(f"  potongan objek ditolak: {why}")
         return None
     ys, xs = np.nonzero(a)
     pad = 24
@@ -325,33 +387,48 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                 if k["credit"]:
                     credits.append(k["credit"])
         if q and not item["foto"]:
-            got = commons_photo(q, dest / f"foto{i}.jpg", used, log)
-            if not got:
-                f = sumber_foto.cari(q, dest / f"foto{i}.jpg", used, log=log)
-                got = (f[0], *_size(f[0]), f[1]) if f else None
-            if not got and key:
-                p = pixabay_photo(q, dest / f"foto{i}.jpg", key, used, log)
-                got = (p, *_size(p), "Pixabay") if p else None
+            got = None
+            for _ in range(3):  # a found photo must really fit the scene (checked by Gemini), else take the next one
+                got = commons_photo(q, dest / f"foto{i}.jpg", used, log)
+                if not got:
+                    f = sumber_foto.cari(q, dest / f"foto{i}.jpg", used, log=log)
+                    got = (f[0], *_size(f[0]), f[1]) if f else None
+                if not got and key:
+                    p = pixabay_photo(q, dest / f"foto{i}.jpg", key, used, log)
+                    got = (p, *_size(p), "Pixabay") if p else None
+                if not got or cocok_gambar(got[0], sc, q, "foto", log) is not False:
+                    break
+                got = None
             if got:
                 item["foto"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
                 if got[3]:
                     credits.append(got[3])
         if o:
-            raw = pixabay_photo(o, dest / f"objek{i}_raw.jpg", key, used, log) if key else None
-            credit = "Pixabay"
-            if not raw:
-                f = sumber_foto.cari(o, dest / f"objek{i}_raw.jpg", used,
-                                     urutan=("met", "smithsonian", "nasa", "openverse", "pexels"), log=log)
-                raw, credit = (f[0], f[1]) if f else (None, "")
-            if raw:
+            cadangan = None  # a fitting photo whose cut-out failed: can still be shown framed
+            for _ in range(3):  # try up to 3 candidates: must fit the scene and cut out cleanly
+                raw = pixabay_photo(o, dest / f"objek{i}_raw.jpg", key, used, log) if key else None
+                credit = "Pixabay"
+                if not raw:
+                    f = sumber_foto.cari(o, dest / f"objek{i}_raw.jpg", used,
+                                         urutan=("met", "smithsonian", "nasa", "openverse", "pexels"), log=log)
+                    raw, credit = (f[0], f[1]) if f else (None, "")
+                if not raw:
+                    break
+                if cocok_gambar(raw, sc, o, "objek", log) is False:
+                    continue
                 wh = cutout_sticker(raw, dest / f"objek{i}.png", log)
                 if wh:
                     item["objek"] = {"src": f"work/objek{i}.png", "w": wh[0], "h": wh[1]}
-                elif not item["foto"]:  # textures/landscapes (soil, waves) can't be cut out: show the photo framed instead
-                    item["foto"] = {"src": f"work/{raw.name}", "w": _size(raw)[0], "h": _size(raw)[1]}
-                    log("  -> dipakai sebagai foto berbingkai")
-                if (item["objek"] or item["foto"]) and credit:
-                    credits.append(credit)
+                    if credit:
+                        credits.append(credit)
+                    break
+                if not cadangan:
+                    cadangan = (Path(shutil.copy(raw, dest / f"objek{i}_bingkai.jpg")), credit)
+            if not item["objek"] and not item["foto"] and cadangan:  # textures (soil, waves) can't be cut out: framed photo
+                item["foto"] = {"src": f"work/{cadangan[0].name}", "w": _size(cadangan[0])[0], "h": _size(cadangan[0])[1]}
+                log("  -> dipakai sebagai foto berbingkai")
+                if cadangan[1]:
+                    credits.append(cadangan[1])
         if not item["foto"] and not item["objek"] and not item["kartu"] and make_image and n_ai < max_ai:
             subj = o or q or sc.get("kata_kunci") or script["judul"]
             raw = dest / f"ai{i}.jpg"

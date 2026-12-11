@@ -38,7 +38,7 @@ def fetch_video(vid, dest: Path):
 
 
 def rerun_generate():
-    r = gh("POST", "/actions/workflows/generate.yml/dispatches", json={"ref": "main"})
+    r = gh("POST", "/actions/workflows/generate.yml/dispatches", json={"ref": "main", "inputs": {"sumber": "ulang"}})
     if r.status_code not in (200, 204):
         raise RuntimeError(f"Gagal memulai video baru: {r.status_code} {r.text[:300]}")
 

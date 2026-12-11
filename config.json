@@ -29,6 +29,7 @@
     "Follow Tau Dikit Aja biar nggak ketinggalan cerita kayak gini!",
     "Follow Tau Dikit Aja, biar tiap hari tahu sedikit hal baru!"
   ],
+  "video_otomatis": false,
   "gaya_video": "kolase",
   "handle": "@taudikit.aja",
   "fal_model": "fal-ai/flux-2/klein/4b",

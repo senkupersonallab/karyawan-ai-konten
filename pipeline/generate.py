@@ -565,6 +565,11 @@ def main():
     work = OUT / vid
     work.mkdir(parents=True, exist_ok=True)
 
+    # daily automatic video (Cloudflare cron, no input) can be switched off: config "video_otomatis": false
+    if (not cfg.get("video_otomatis", True) and not os.environ.get("NASKAH", "").strip() and not a.topic
+            and not os.environ.get("SUMBER", "").strip() and not a.offline):
+        print("Video otomatis dimatikan (config video_otomatis=false); tidak ada naskah/topik, selesai.")
+        sys.exit(78)
     manual = None
     if os.environ.get("NASKAH", "").strip() and not a.offline:
         from .manual import parse_naskah
