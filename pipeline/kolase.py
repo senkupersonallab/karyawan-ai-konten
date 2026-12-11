@@ -267,11 +267,28 @@ cocok=false when the picture shows something else than the keyword/scene, a misl
 Otherwise cocok=true (a generic but fitting picture is fine)."""
 
 
+CEK_STIKER = """This is a cut-out sticker (background removed, shown on grey) meant to show: "{q}".
+Look closely and answer JSON:
+{{"utuh": is the WHOLE object visible, with no part chopped off, missing or transparent where it should be solid,
+  "satu_benda": is it exactly ONE object (no extra loose items, no hands or body parts),
+  "dikenali": would a viewer instantly recognize it as "{q}",
+  "bersih": are the edges clean, with no leftover background pieces,
+  "alasan": "short reason in Indonesian"}}
+Be strict: when unsure, answer false."""
+
+
 def cocok_gambar(path, sc, q, jenis, log=print):
     """Gemini (free) looks at a found picture: False = does not fit, None = could not check (then it is used)."""
     from .common import gemini_lihat
 
-    if jenis == "stiker":
+    if jenis == "stiker":  # structured questions: much stricter than one yes/no
+        d = gemini_lihat(CEK_STIKER.format(q=q), path, model="gemini-flash-latest")
+        if isinstance(d, dict) and not (d.get("utuh", True) and d.get("satu_benda", True) and d.get("dikenali", True)
+                                        and d.get("bersih", True)):
+            log(f"  stiker '{q}' ditolak Gemini: {str(d.get('alasan', ''))[:120]}")
+            return False
+        return None if d is None else True
+    if jenis == "stiker_lama":
         tambahan = ("or when the cut-out is NOT clean: parts of the object missing or chopped off, broken or odd shape, "
                     "leftover background pieces, hands or body parts, or the object is hard to recognize.")
     else:
@@ -320,6 +337,15 @@ def cutout_sticker(src, dest, log=print):
     if why:
         log(f"  potongan objek ditolak: {why}")
         return None
+    try:  # keep only the main piece: loose leftovers (pills next to a thermometer, a sand pile) are dropped
+        from scipy import ndimage
+
+        lab, n = ndimage.label(a > 0)
+        if n > 1:
+            sizes = np.bincount(lab.ravel())[1:]
+            a = np.where(lab == sizes.argmax() + 1, 255, 0).astype("uint8")
+    except ImportError:
+        pass
     ys, xs = np.nonzero(a)
     pad = 24
     box = (max(xs.min() - pad, 0), max(ys.min() - pad, 0), min(xs.max() + pad, a.shape[1]), min(ys.max() + pad, a.shape[0]))
