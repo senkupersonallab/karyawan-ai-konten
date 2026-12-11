@@ -69,7 +69,8 @@ Balas HANYA JSON dengan format:
 }}"""
     if kolase:
         from .kolase import PROMPT_KOLASE
-        prompt += PROMPT_KOLASE
+        from .latar import prompt_latar
+        prompt += PROMPT_KOLASE + prompt_latar()
     elif gelap:
         from .gelap import PROMPT_GELAP
         prompt += PROMPT_GELAP
@@ -610,7 +611,7 @@ def main():
     print("Judul:", script["judul"], "| gaya:", gaya)
     if aset_siap:
         script["_aset_siap"] = aset_siap
-    elif kolase_style and cfg.get("pratinjau_gambar", False) and not a.offline:
+    elif kolase_style and cfg.get("pratinjau_gambar", False) and not a.offline and not os.environ.get("CONTOH"):
         # stage 1: find the pictures, send them to Telegram for a check, stop before the (paid) voice and the render
         from . import foto_kiriman, kolase, pratinjau
 
@@ -685,7 +686,7 @@ def main():
     save_json(work / "meta.json", meta)
     (OUT / "latest_id").write_text(vid)
 
-    if a.offline:
+    if a.offline or os.environ.get("CONTOH"):  # trial render: no history, no Telegram
         return
 
     history.append({"id": vid, "judul": script["judul"], "tema": script["tema"], "status": "menunggu",
