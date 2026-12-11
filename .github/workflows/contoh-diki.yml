@@ -5,7 +5,7 @@ name: Contoh Diki bergerak
 on:
   push:
     branches: ["claude/project-thread-k2580z"]
-    paths: ["contoh/naskah.json", ".github/workflows/contoh-diki.yml"]
+    paths: ["contoh/**", ".github/workflows/contoh-diki.yml"]
 
 concurrency:
   group: contoh-diki

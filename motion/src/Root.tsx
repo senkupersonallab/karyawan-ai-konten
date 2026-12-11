@@ -7,7 +7,6 @@ import { Peta, PetaProps } from "./Peta";
 import { Cerita, CeritaProps } from "./Cerita";
 import { Gelap, GelapProps } from "./Gelap";
 import { FaktaCard, Kolase, KolaseProps, KolaseThumb } from "./Kolase";
-import { DikiRigSheet } from "./DikiRig";
 
 const FPS = 30;
 const defaults: Props = {
@@ -17,7 +16,6 @@ const defaults: Props = {
 
 export const Root: React.FC = () => (
   <>
-  <Composition id="DikiRigSheet" component={DikiRigSheet} width={1600} height={900} fps={FPS} durationInFrames={90} />
   <Composition id="MascotPreview" component={MascotPreview} width={1080} height={1080} fps={FPS} durationInFrames={90} />
   <Composition
     id="Video"

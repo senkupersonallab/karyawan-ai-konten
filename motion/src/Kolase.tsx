@@ -7,7 +7,7 @@ import { feature } from "topojson-client";
 import land50 from "world-atlas/land-50m.json";
 import { Word } from "./Video";
 import { Diki } from "./Diki";
-import { AKSI, Aksi, DikiEvent, DikiRig } from "./DikiRig";
+import { AKSI, Aksi, DikiEvent, DikiHidup } from "./DikiHidup";
 
 // "Kolase / scrapbook" style: textured paper board, archival B&W photos with white borders, cut-out objects
 // with sticker outline, black tape headlines, typewriter labels, red handwritten notes and circles, small paper
@@ -66,7 +66,7 @@ export type KolaseProps = {
   duration: number;
   varian?: number;
   fakta?: string;
-  /** animated vector Diki as on-screen host (bottom-left) instead of the static PNG poses */
+  /** animated Diki (frame-swapped Gemini drawings) as on-screen host (bottom-left) instead of the static PNG poses */
   dikiHidup?: boolean;
 };
 
@@ -627,9 +627,9 @@ const Subs: React.FC<{ words: Word[]; aksen: string[]; host?: boolean }> = ({ wo
   const pop = spring({ frame: f - Math.round(grp[0].start * fps), fps, config: { damping: 12, stiffness: 200 } });
   const keys = new Set(aksen.flatMap((a) => a.split(/\s+/)).map(norm).filter(Boolean));
   return (
-    <AbsoluteFill style={{ top: 1500, height: 140, alignItems: "center", justifyContent: "flex-start", ...(host ? { left: 230, width: 830 } : {}) }}>
+    <AbsoluteFill style={{ top: 1500, height: 140, alignItems: "center", justifyContent: "flex-start", ...(host ? { left: 320, width: 750 } : {}) }}>
       <div style={{
-        background: NAVY, borderRadius: 14, padding: "12px 26px 16px", maxWidth: host ? 790 : 940, textAlign: "center", fontFamily: SANS, fontWeight: 800,
+        background: NAVY, borderRadius: 14, padding: "12px 26px 16px", maxWidth: host ? 720 : 940, textAlign: "center", fontFamily: SANS, fontWeight: 800,
         fontSize: 46, lineHeight: 1.2, color: "#F7F2E8", boxShadow: "0 8px 18px rgba(0,0,0,.35)",
         transform: `scale(${0.85 + 0.15 * pop}) rotate(${(1 - pop) * -2}deg)`,
       }}>
@@ -660,7 +660,7 @@ const Cta: React.FC<{ handle: string; from: number; rig?: boolean; talk?: number
       </div>
       <div style={{ position: "absolute", right: 30, bottom: 330, transform: `translateX(${(1 - dk) * 500}px) rotate(${(1 - dk) * 30}deg)` }}>
         {rig ? (
-          <DikiRig events={[{ at: from + 6, aksi: "menyapa" }, { at: from + 45, aksi: "jempol" }]} talk={talk} height={600} />
+          <DikiHidup events={[{ at: from + 6, aksi: "menyapa" }, { at: from + 45, aksi: "jempol" }]} talk={talk} height={600} />
         ) : (
           <Diki pose={f - from < 45 ? "menyapa" : "jempol"} talk={0} height={560} since={f - from < 45 ? from + 6 : from + 45} />
         )}
@@ -670,24 +670,29 @@ const Cta: React.FC<{ handle: string; from: number; rig?: boolean; talk?: number
 };
 
 
-/* ---------------- animated host: vector Diki in the bottom-left corner reacting to the story */
-const ROTASI: Aksi[] = ["menjelaskan", "mencari", "berpikir", "menjelaskan", "jempol"];
+/* ---------------- animated host: Diki (Gemini frames) in the bottom-left corner reacting to the story */
+const ROTASI: Aksi[] = ["menjelaskan", "mencari", "berpikir", "ide", "jempol", "menjelaskan"];
 export const hostEvents = (scenes: KolaseScene[], fps: number, numAt: (sc: KolaseScene) => number | null): DikiEvent[] => {
   const ev: DikiEvent[] = [];
   const last = scenes.length - 1;
   scenes.forEach((sc, k) => {
     const at = Math.round(sc.start * fps) + (k === 0 ? 18 : 8);
     const want = String(sc.pose || "").toLowerCase();
-    let aksi: Aksi = k === 0 ? "menyapa" : (AKSI as string[]).includes(want) && want !== "diam" ? (want as Aksi) : ROTASI[(k - 1) % ROTASI.length];
+    let aksi: Aksi = k === 0 ? "menyapa" : (AKSI as string[]).includes(want) && want !== "diam" ? (want as Aksi) : want === "lari" ? "menjelaskan" : ROTASI[(k - 1) % ROTASI.length];
     if (k === last && aksi === "terkejut") aksi = "menjelaskan";
-    if (aksi === "terkejut") {
+    if (aksi === "berpikir") {
+      // hand on the chin hides the mouth: think for a moment, then keep talking
+      ev.push({ at, aksi: "berpikir" }, { at: at + 50, aksi: "diam" });
+    } else if (aksi === "terkejut") {
       // a whole scene of surprise is too much: react, then go back to explaining
       ev.push({ at, aksi: "terkejut" }, { at: at + 40, aksi: "menjelaskan" });
+    } else if (aksi === "menyapa") {
+      ev.push({ at, aksi: "menyapa" }, { at: at + 60, aksi: "menjelaskan" });
     } else ev.push({ at, aksi });
     // big number / date spoken: Diki is surprised for a moment
     const n = numAt(sc);
     if (n !== null && aksi !== "terkejut" && n > at + 12 && n < Math.round(sc.end * fps) - 30) {
-      ev.push({ at: n, aksi: "terkejut" }, { at: n + 36, aksi: k === 0 ? "menjelaskan" : aksi });
+      ev.push({ at: n, aksi: "terkejut" }, { at: n + 36, aksi: k === 0 || aksi === "menyapa" ? "menjelaskan" : aksi === "berpikir" ? "diam" : aksi });
     }
   });
   return ev.sort((a, b) => a.at - b.at);
@@ -702,7 +707,7 @@ const Host: React.FC<{ events: DikiEvent[]; talk: number; hideFrom: number }> = 
   if (f < 14 || out > 0.99) return null;
   return (
     <div style={{ position: "absolute", left: -14, bottom: 6, transform: `translateY(${y}px)` }}>
-      <DikiRig events={events} talk={talk} height={500} />
+      <DikiHidup events={events} talk={talk} height={400} />
     </div>
   );
 };
