@@ -7,6 +7,7 @@ import { feature } from "topojson-client";
 import land50 from "world-atlas/land-50m.json";
 import { Word } from "./Video";
 import { Diki } from "./Diki";
+import { AKSI, Aksi, DikiEvent, DikiRig } from "./DikiRig";
 
 // "Kolase / scrapbook" style: textured paper board, archival B&W photos with white borders, cut-out objects
 // with sticker outline, black tape headlines, typewriter labels, red handwritten notes and circles, small paper
@@ -51,6 +52,7 @@ export type KolaseScene = {
   kartu?: { nama: string; ket: string } | null;
   // AI drawing of a person (never a photo): shown with an "ILUSTRASI" tag
   ilustrasi?: boolean;
+  pose?: string;
 };
 export type KolaseProps = {
   title: string;
@@ -64,6 +66,8 @@ export type KolaseProps = {
   duration: number;
   varian?: number;
   fakta?: string;
+  /** animated vector Diki as on-screen host (bottom-left) instead of the static PNG poses */
+  dikiHidup?: boolean;
 };
 
 const Fonts: React.FC = () => (
@@ -603,7 +607,7 @@ const Header: React.FC<{ title: string; i: number; n: number }> = ({ title, i, n
 
 /* ---------------- subtitles */
 const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-const Subs: React.FC<{ words: Word[]; aksen: string[] }> = ({ words, aksen }) => {
+const Subs: React.FC<{ words: Word[]; aksen: string[]; host?: boolean }> = ({ words, aksen, host }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = f / fps;
@@ -623,9 +627,9 @@ const Subs: React.FC<{ words: Word[]; aksen: string[] }> = ({ words, aksen }) =>
   const pop = spring({ frame: f - Math.round(grp[0].start * fps), fps, config: { damping: 12, stiffness: 200 } });
   const keys = new Set(aksen.flatMap((a) => a.split(/\s+/)).map(norm).filter(Boolean));
   return (
-    <AbsoluteFill style={{ top: 1500, height: 140, alignItems: "center", justifyContent: "flex-start" }}>
+    <AbsoluteFill style={{ top: 1500, height: 140, alignItems: "center", justifyContent: "flex-start", ...(host ? { left: 230, width: 830 } : {}) }}>
       <div style={{
-        background: NAVY, borderRadius: 14, padding: "12px 26px 16px", maxWidth: 940, textAlign: "center", fontFamily: SANS, fontWeight: 800,
+        background: NAVY, borderRadius: 14, padding: "12px 26px 16px", maxWidth: host ? 790 : 940, textAlign: "center", fontFamily: SANS, fontWeight: 800,
         fontSize: 46, lineHeight: 1.2, color: "#F7F2E8", boxShadow: "0 8px 18px rgba(0,0,0,.35)",
         transform: `scale(${0.85 + 0.15 * pop}) rotate(${(1 - pop) * -2}deg)`,
       }}>
@@ -639,7 +643,7 @@ const Subs: React.FC<{ words: Word[]; aksen: string[] }> = ({ words, aksen }) =>
   );
 };
 
-const Cta: React.FC<{ handle: string; from: number }> = ({ handle, from }) => {
+const Cta: React.FC<{ handle: string; from: number; rig?: boolean; talk?: number }> = ({ handle, from, rig, talk = 0 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f - from, fps, config: { damping: 12 } });
@@ -655,9 +659,51 @@ const Cta: React.FC<{ handle: string; from: number }> = ({ handle, from }) => {
         </div>
       </div>
       <div style={{ position: "absolute", right: 30, bottom: 330, transform: `translateX(${(1 - dk) * 500}px) rotate(${(1 - dk) * 30}deg)` }}>
-        <Diki pose={f - from < 45 ? "menyapa" : "jempol"} talk={0} height={560} since={f - from < 45 ? from + 6 : from + 45} />
+        {rig ? (
+          <DikiRig events={[{ at: from + 6, aksi: "menyapa" }, { at: from + 45, aksi: "jempol" }]} talk={talk} height={600} />
+        ) : (
+          <Diki pose={f - from < 45 ? "menyapa" : "jempol"} talk={0} height={560} since={f - from < 45 ? from + 6 : from + 45} />
+        )}
       </div>
     </AbsoluteFill>
+  );
+};
+
+
+/* ---------------- animated host: vector Diki in the bottom-left corner reacting to the story */
+const ROTASI: Aksi[] = ["menjelaskan", "mencari", "berpikir", "menjelaskan", "jempol"];
+export const hostEvents = (scenes: KolaseScene[], fps: number, numAt: (sc: KolaseScene) => number | null): DikiEvent[] => {
+  const ev: DikiEvent[] = [];
+  const last = scenes.length - 1;
+  scenes.forEach((sc, k) => {
+    const at = Math.round(sc.start * fps) + (k === 0 ? 18 : 8);
+    const want = String(sc.pose || "").toLowerCase();
+    let aksi: Aksi = k === 0 ? "menyapa" : (AKSI as string[]).includes(want) && want !== "diam" ? (want as Aksi) : ROTASI[(k - 1) % ROTASI.length];
+    if (k === last && aksi === "terkejut") aksi = "menjelaskan";
+    if (aksi === "terkejut") {
+      // a whole scene of surprise is too much: react, then go back to explaining
+      ev.push({ at, aksi: "terkejut" }, { at: at + 40, aksi: "menjelaskan" });
+    } else ev.push({ at, aksi });
+    // big number / date spoken: Diki is surprised for a moment
+    const n = numAt(sc);
+    if (n !== null && aksi !== "terkejut" && n > at + 12 && n < Math.round(sc.end * fps) - 30) {
+      ev.push({ at: n, aksi: "terkejut" }, { at: n + 36, aksi: k === 0 ? "menjelaskan" : aksi });
+    }
+  });
+  return ev.sort((a, b) => a.at - b.at);
+};
+
+const Host: React.FC<{ events: DikiEvent[]; talk: number; hideFrom: number }> = ({ events, talk, hideFrom }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const inS = spring({ frame: f - 14, fps, config: { damping: 13, stiffness: 120 } });
+  const out = spring({ frame: f - hideFrom, fps, config: { damping: 14 } });
+  const y = (1 - inS) * 520 + out * 560;
+  if (f < 14 || out > 0.99) return null;
+  return (
+    <div style={{ position: "absolute", left: -14, bottom: 6, transform: `translateY(${y}px)` }}>
+      <DikiRig events={events} talk={talk} height={500} />
+    </div>
   );
 };
 
@@ -790,6 +836,8 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const dark = false;
   const ctaWord = p.words.findIndex((w) => /^follow/i.test(w.text) && w.start >= p.scenes[last].start);
   const ctaFrom = Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
+  const events = useMemo(() => (p.dikiHidup ? hostEvents(p.scenes, fps, numFor) : []), [p.dikiHidup, p.scenes, fps]);
+  const talk = p.amp?.[f] ?? 0;
   return (
     <AbsoluteFill style={{ background: bg, overflow: "hidden" }}>
       <Fonts />
@@ -810,8 +858,9 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       </AbsoluteFill>
       <Sparkles />
       <Header title={p.title} i={i} n={n} />
-      <Subs words={p.words} aksen={s.aksen ?? []} />
-      <Cta handle={p.handle} from={ctaFrom} />
+      {p.dikiHidup && <Host events={events} talk={talk} hideFrom={ctaFrom - 4} />}
+      <Subs words={p.words} aksen={s.aksen ?? []} host={!!p.dikiHidup && f < ctaFrom} />
+      <Cta handle={p.handle} from={ctaFrom} rig={!!p.dikiHidup} talk={talk} />
       <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: "rgba(255,255,255,.8)" }}>
         {p.handle}
       </div>

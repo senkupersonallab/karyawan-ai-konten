@@ -584,8 +584,9 @@ def main():
         detik = kata // 2  # Reza (ElevenLabs Turbo) reads about 2 words per second
         pendek = (f"\n⚠️ Naskahnya {kata} kata (±{detik} detik), di luar target 75 detik. "
                   "Lain kali minta Claude menulis 145-160 kata.") if kata < 135 or kata > 170 else ""
-        tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan, {kata} kata). "
-               f"Video sedang dibuat, ±10-15 menit.{pendek}")
+        if not os.environ.get("CONTOH", "").strip():
+            tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan, {kata} kata). "
+                   f"Video sedang dibuat, ±10-15 menit.{pendek}")
     gaya = ((manual or {}).get("gaya") or os.environ.get("GAYA_VIDEO") or cfg.get("gaya_video") or "foto").strip().lower()
     info_style = gaya.startswith("info")
     peta_style = gaya.startswith("peta")
@@ -597,7 +598,8 @@ def main():
     script = manual if manual else fake_script(cfg) if a.offline else write_script(
         cfg, history, a.topic or ide.ide_hari_ini(), motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style, kolase=kolase_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
-    if manual and kolase_style:
+    contoh = bool(os.environ.get("CONTOH", "").strip())  # trial render: no Telegram, no history, scene photos untouched
+    if manual and kolase_style and not contoh:
         from . import foto_kiriman
 
         ids = foto_kiriman.muat()
@@ -656,7 +658,7 @@ def main():
     save_json(work / "meta.json", meta)
     (OUT / "latest_id").write_text(vid)
 
-    if a.offline:
+    if a.offline or contoh:
         return
 
     history.append({"id": vid, "judul": script["judul"], "tema": script["tema"], "status": "menunggu",
