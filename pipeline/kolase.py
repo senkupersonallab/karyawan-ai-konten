@@ -362,7 +362,7 @@ def cutout_sticker(src, dest, log=print):
     return canvas.width, canvas.height
 
 
-def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_klip=3, log=print):
+def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_klip=3, stiker=True, log=print):
     """Fetch photos + objects for every scene. Returns (per-scene dicts, credits list)."""
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     used, credits, out, n_ai, n_klip = set(), [], [], 0, 0
@@ -434,6 +434,22 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                 item["foto"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
                 if got[3]:
                     credits.append(got[3])
+        if o and not stiker:  # automatic stickers off: stickers only from ojan's own images; the object becomes a photo
+            if not item["foto"]:
+                for _ in range(3):
+                    f = sumber_foto.cari(o, dest / f"foto{i}.jpg", used, urutan=("met", "smithsonian", "nasa", "openverse"), log=log)
+                    got = (f[0], *_size(f[0]), f[1]) if f else None
+                    if not got and key:
+                        p = pixabay_photo(o, dest / f"foto{i}.jpg", key, used, log)
+                        got = (p, *_size(p), "Pixabay") if p else None
+                    if not got or cocok_gambar(got[0], sc, o, "foto", log) is not False:
+                        break
+                    got = None
+                if got:
+                    item["foto"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
+                    if got[3]:
+                        credits.append(got[3])
+            o = ""
         if o:
             cadangan = None  # a fitting photo whose cut-out failed: can still be shown framed
             for _ in range(3):  # try up to 3 candidates: must fit the scene and cut out cleanly
@@ -468,7 +484,7 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
             n_ai += 1
             try:
                 make_image(subj, STYLE_AI, raw)
-                wh = cutout_sticker(raw, dest / f"ai{i}.png", log)
+                wh = cutout_sticker(raw, dest / f"ai{i}.png", log) if stiker else None
                 if wh:
                     item["objek"] = {"src": f"work/ai{i}.png", "w": wh[0], "h": wh[1]}
                 else:
