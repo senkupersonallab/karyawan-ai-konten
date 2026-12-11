@@ -522,6 +522,11 @@ def put(base, im, x, y, rot=0, shadow=True, blur=0, sh=110):
         base.alpha_composite(sp, xy) if xy[0] >= 0 and xy[1] >= 0 else base.paste(sp, xy, sp)
 
 
+def dim(im, amt):
+    a = np.asarray(im).astype(float); a[:, :, :3] *= (1 - amt)
+    return Image.fromarray(a.astype("uint8"))
+
+
 def tape_strip(w, h, color, rot, pattern=None):
     t = Image.new("RGBA", (w, h), color)
     if pattern:
@@ -694,12 +699,12 @@ def bg_senja2():
         lean = r.randint(-40, 40)
         d.polygon([(x - 6, H), (x + 6, H), (x + lean, H - hgt)], fill=(40 + r.randint(0, 30), 25, 55 + r.randint(0, 25)))
     for k, (x, y, nm) in enumerate([(70, 1740, "1f33c"), (220, 1800, "1f337"), (980, 1730, "1f338"), (860, 1820, "1f33c"), (1040, 1610, "1f337"), (40, 1590, "1f338")]):
-        put(im, emo(nm, 120), x, y, rot=r.randint(-20, 20), sh=60)
+        put(im, dim(emo(nm, 120), 0.35), x, y, rot=r.randint(-20, 20), sh=60)
     # branch with leaves in the top corners
     for (x0, sgn) in [(-20, 1), (1100, -1)]:
-        pts = [(x0 + sgn * t * 3.2, 120 + 40 * math.sin(t / 40)) for t in range(0, 140)]
+        pts = [(x0 + sgn * t * 3.2, 120 + 40 * math.sin(t / 40)) for t in range(0, 60)]
         d.line(pts, fill=(60, 30, 40), width=12)
-        for t in range(10, 140, 16):
+        for t in range(10, 60, 16):
             put(im, emo(r.choice(["1f342", "1f341", "1f343"]), 110), x0 + sgn * t * 3.2, 150 + 40 * math.sin(t / 40) + (20 if t % 32 else -30), rot=r.randint(-60, 60), sh=60)
     return vignette(im, 0.35)
 
@@ -723,7 +728,7 @@ def bg_malam2():
     glow(im, 820, 380, 220, (220, 210, 255, 150))
     put(im, emo("1f315", 230), 820, 380, shadow=False)
     put(im, emo("planet", 170), 900, 760, rot=-15, shadow=False)
-    put(im, emo("komet", 150), 300, 230, rot=10, shadow=False)
+    put(im, emo("komet", 150), 140, 470, rot=10, shadow=False)
     clouds(im, (140, 110, 210, 90), 2, 5, 950, 1300)
     mountains(im, (60, 40, 110), 5, 1500, 260)
     mountains(im, (35, 22, 72), 12, 1640, 200)
@@ -806,10 +811,10 @@ def bg_jurnal2():
         pts = [(600 + x, 1230 + k * 58 + 8 * math.sin(x / 9.0 + k)) for x in range(0, wl, 4)]
         d.line(pts, fill=pen if k != 2 else (70, 110, 190), width=4)
     # washi tape, paperclips, pressed flowers, sticky tabs, pencil, ruler
-    put(im, tape_strip(300, 70, (255, 160, 170, 190), -20, pattern=(255, 255, 255, 120)), 230, 170, shadow=False)
-    put(im, tape_strip(260, 64, (140, 200, 255, 190), 15, pattern=(255, 255, 255, 120)), 860, 140, shadow=False)
+    put(im, tape_strip(260, 64, (255, 160, 170, 190), -35, pattern=(255, 255, 255, 120)), 90, 90, shadow=False)
+    put(im, tape_strip(240, 60, (140, 200, 255, 190), 35, pattern=(255, 255, 255, 120)), 990, 80, shadow=False)
     put(im, tape_strip(240, 60, (255, 220, 110, 200), -8), 820, 1880, shadow=False)
-    put(im, emo("1f4ce", 150), 470, 120, rot=15)
+    put(im, emo("1f4ce", 140), 70, 560, rot=15)
     put(im, emo("1f4ce", 130), 1000, 980, rot=-70)
     put(im, emo("1f338", 140), 120, 880, rot=20, sh=60)
     put(im, emo("1f33c", 120), 980, 700, rot=-10, sh=60)
@@ -847,9 +852,9 @@ def bg_angkasa2():
         d = ImageDraw.Draw(im); d.line([(x - 16, y), (x + 16, y)], fill=(255, 255, 255, 220), width=2); d.line([(x, y - 16), (x, y + 16)], fill=(255, 255, 255, 220), width=2)
     put(im, emo("planet", 260), 920, 470, rot=-10, shadow=False)
     put(im, emo("bulan", 150), 140, 330, rot=-20, shadow=False)
-    put(im, emo("komet", 170), 360, 160, rot=0, shadow=False)
+    put(im, emo("komet", 170), 130, 600, rot=0, shadow=False)
     put(im, emo("roket", 160), 120, 820, rot=35, shadow=False)
-    put(im, emo("1f31f", 90), 700, 200, shadow=False)
+    put(im, emo("1f31f", 90), 980, 1000, shadow=False)
     put(im, emo("2728", 80), 480, 560, shadow=False)
     put(im, emo("1f4ab", 90), 980, 820, shadow=False)
     return im

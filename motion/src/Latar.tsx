@@ -26,7 +26,8 @@ const Base: React.FC<{ src: string; i: number }> = ({ src, i }) => {
   const sy = Math.cos(f / 260) * 26;
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      <Img src={staticFile(`latar/${src}.jpg`)} style={{ width: 1080, height: 1920, transform: `scale(1.09) translate(${sx}px, ${sy}px)` }} />
+      {/* toned down ~15-20% so the photos stay the focus */}
+      <Img src={staticFile(`latar/${src}.jpg`)} style={{ width: 1080, height: 1920, transform: `scale(1.09) translate(${sx}px, ${sy}px)`, filter: "brightness(.84) saturate(.82)" }} />
     </AbsoluteFill>
   );
 };
@@ -233,6 +234,13 @@ const Globe: React.FC<{ lok: Lok; prev: Lok; from: number }> = ({ lok, prev, fro
   );
 };
 
+// keeps the title readable whatever the theme draws behind it
+const TitleScrim: React.FC<{ light?: boolean }> = ({ light }) => (
+  <AbsoluteFill style={{ pointerEvents: "none", background: light
+    ? "linear-gradient(to bottom, rgba(250,244,228,.85) 0px, rgba(250,244,228,.6) 260px, rgba(250,244,228,0) 400px)"
+    : "linear-gradient(to bottom, rgba(10,8,30,.45) 0px, rgba(10,8,30,.3) 260px, rgba(10,8,30,0) 400px)" }} />
+);
+
 export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; prevLok?: Lok }> = ({ tema, i, from, lok, prevLok }) => {
   if (tema === "bola") {
     return (
@@ -240,6 +248,7 @@ export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; p
         <Base src="angkasa" i={i} />
         <Twinkle n={36} ymax={900} />
         <Globe lok={lok} prev={prevLok} from={from} />
+        <TitleScrim />
       </AbsoluteFill>
     );
   }
@@ -253,6 +262,7 @@ export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; p
       {tema === "meja" && <Motes color="#FFE9C2" n={18} up={false} />}
       {tema === "detektif" && <><Lamp /><Motes color="#FFE9C2" n={14} up={false} /></>}
       {tema === "jurnal" && i > 0 && <PageFlip from={from} />}
+      <TitleScrim light={tema === "jurnal"} />
     </AbsoluteFill>
   );
 };
