@@ -1,6 +1,6 @@
 name: Contoh latar video
 
-# Trial render of the kolase style with the background themes + vector stickers. Runs on pushes to the trial
+# Trial render (free: edge-tts voice, no Classai) of the kolase style with the background themes + vector stickers. Runs on pushes to the trial
 # branch only, never touches main, Telegram or the topic history (CONTOH=1). Result goes to branch "pratinjau-latar":
 # video.mp4 (theme from contoh-latar/tema.txt, "otomatis" = picked from the topic) and tema-semua.jpg (one frame per theme).
 on:
@@ -46,14 +46,14 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-          CLASSAI_API_KEY: ${{ secrets.CLASSAI_API_KEY }}
-          CLASSAI_MODEL: ${{ vars.CLASSAI_MODEL }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GAYA_VIDEO: kolase
           CONTOH: "1"
           REMOTION_CONCURRENCY: "2"
         run: |
           rm -f data/foto-adegan.json
+          # trial renders must cost nothing: free edge-tts voice instead of Reza, no paid AI images (Classai)
+          python -c "import json;c=json.load(open('config.json'));c.update(elevenlabs_untuk=[],maks_gambar_ai_kolase=0,ilustrasi_tokoh_ai=False);json.dump(c,open('config.json','w'),ensure_ascii=False,indent=2)"
           export LATAR="$(cat contoh-latar/tema.txt 2>/dev/null | tr -d '[:space:]')"
           [ "$LATAR" = "otomatis" ] && export LATAR=""
           export NASKAH="$(cat contoh-latar/naskah.json)"

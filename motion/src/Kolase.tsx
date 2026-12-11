@@ -477,12 +477,6 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
           <div style={{ textAlign: "center" }}><NumberCard text={s.angka} size={nSize} /></div>
         </Paste>
       )}
-      {(s.stiker ?? []).slice(0, both || s.angka ? 1 : 2).map((nm, j) => {
-        const pos = j === 0
-          ? (s.foto ? { x: Math.max(fx - fw / 2 + 40, LO + 110), y: fy - 20 } : { x: LO + 120, y: c.y - 260 })
-          : { x: HI - 100, y: (s.foto ? fy : c.y) + 90 };
-        return <StikerVektor key={nm} nama={nm} x={pos.x} y={pos.y} size={j === 0 ? 220 : 180} delay={at(j === 0 ? 0.28 : 0.5)} rot={j === 0 ? -9 : 8} />;
-      })}
       {s.lokasi && (
         <Paste x={fitX(BL.x, 460, LO, HI)} y={BL.y} w={400} rot={-5} delay={at(0.32)} z={4} from="left">
           <PaperMap lok={s.lokasi} delay={at(0.32)} />
@@ -883,6 +877,13 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       <Header title={p.title} i={i} n={n} terang={temaTerang(tema ?? "")} />
       {p.dikiHidup && <Host events={events} amp={amp} hideFrom={ctaFrom - 4} />}
       <Subs words={p.words} aksen={s.aksen ?? []} host={!!p.dikiHidup && f < ctaFrom} />
+      {f < ctaFrom - 6 && (s.stiker ?? []).slice(0, 2).map((nm, j) => {
+        // vector stickers live in the free screen areas (never over photos, cut-outs, title, subtitles or Diki):
+        // one in the top band just under the title (left/right alternating per scene), one bottom-right under the subtitles
+        const pos = j === 0 ? { x: i % 2 ? 940 : 140, y: 400 } : { x: 800, y: 1765 };
+        const dur = Math.round((s.end - s.start) * fps);
+        return <StikerVektor key={`${i}-${nm}`} nama={nm} x={pos.x} y={pos.y} size={j === 0 ? 170 : 150} delay={sFrom + Math.round(dur * (j === 0 ? 0.2 : 0.45))} rot={j === 0 ? (i % 2 ? 8 : -8) : 6} />;
+      })}
       <Cta handle={p.handle} from={ctaFrom} rig={!!p.dikiHidup} amp={amp} />
       <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: temaTerang(tema ?? "") ? "rgba(31,42,92,.75)" : "rgba(255,255,255,.8)" }}>
         {p.handle}
