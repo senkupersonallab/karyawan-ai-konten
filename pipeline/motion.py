@@ -207,6 +207,9 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
         "varian": random.randrange(10000),  # colour theme / pattern / layout differ per video
         "titleSecs": 2.2,
     }
+    if template == "Kolase":  # animated Diki host (config diki_hidup; env DIKI_HIDUP=1/0 overrides)
+        env = os.environ.get("DIKI_HIDUP", "").strip().lower()
+        props["dikiHidup"] = env in ("1", "ya", "true") if env else bool(cfg.get("diki_hidup", False))
     if template == "Gelap":
         props["totalLangkah"] = max([s.get("langkah", 0) for s in scenes] + [0])
         props["langkahLabel"] = str(script.get("label_langkah") or "fakta")[:10]
