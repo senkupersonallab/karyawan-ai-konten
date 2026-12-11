@@ -6,7 +6,7 @@ Buat SATU video dari topik di atas, berisi fakta menarik yang BENAR dan sudah di
 Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 
 Aturan naskah:
-- Total narasi 70 sampai 80 detik jika dibacakan (145-160 kata, JANGAN lebih dari 165 kata; suara Reza membaca sekitar 2 kata per detik).
+- Total narasi 70 sampai 80 detik jika dibacakan (145-160 kata, JANGAN lebih dari 165 kata; suara narator membaca sekitar 2 kata per detik).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.
 Aturan hook & retensi:
 - Adegan 1 (HOOK) WAJIB salah satu pola: pertanyaan yang jawabannya baru muncul di akhir,

@@ -36,7 +36,7 @@ Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_ascii=False)}
 
 Aturan naskah:
-- Total narasi {cfg['durasi_detik']} detik jika dibacakan (145-160 kata, JANGAN lebih dari 165 kata; suara Reza membaca sekitar 2 kata per detik).
+- Total narasi {cfg['durasi_detik']} detik jika dibacakan (145-160 kata, JANGAN lebih dari 165 kata; suara narator membaca sekitar 2 kata per detik).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.{(chr(10) + "- Untuk video INI, hook WAJIB memakai pola: " + cfg["_pola_hook"]) if cfg.get("_pola_hook") else ""}
 Aturan hook & retensi:
 - Adegan 1 (HOOK) WAJIB salah satu pola: pertanyaan yang jawabannya baru muncul di akhir,
@@ -592,7 +592,7 @@ def main():
             print("Naskah manual ditolak:", e)
             sys.exit(78)
         kata = sum(len(sc["narasi"].split()) for sc in manual["adegan"])
-        detik = kata // 2  # Reza (ElevenLabs Turbo) reads about 2 words per second
+        detik = kata // 2  # ElevenLabs Turbo voice reads about 2 words per second
         pendek = (f"\n⚠️ Naskahnya {kata} kata (±{detik} detik), di luar target 75 detik. "
                   "Lain kali minta Claude menulis 145-160 kata.") if kata < 135 or kata > 170 else ""
         tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan, {kata} kata). "
@@ -705,7 +705,7 @@ def main():
            "Kalau gambarnya realistis, centang label AI saat posting manual (TikTok).\n" if script.get("_milik") else "")
         + (f"⚠️ Gambar adegan {', '.join(map(str, script['_milik_ditolak']))} tidak dipakai: adegan tokoh nyata hanya memakai foto asli.\n"
            if script.get("_milik_ditolak") else "")
-        + (f"⚠️ Suara {cfg.get('suara_elevenlabs', 'Reza')} GAGAL, video ini memakai suara cadangan Ardi "
+        + (f"⚠️ Suara {cfg.get('suara_elevenlabs', 'Reyy')} GAGAL, video ini memakai suara cadangan Ardi "
            f"({cfg['_suara_gagal'][:90]}). Tekan ❌ kalau mau dibuat ulang.\n" if cfg.get("_suara_gagal") else "")
         + f"\n🔎 Cek fakta: {meta['catatan_fakta']}{cek}\n\n"
         + (f"📝 Caption Instagram:\n{seo_out['captions']['instagram']}" if seo_out else f"📝 Caption:\n{caption}")

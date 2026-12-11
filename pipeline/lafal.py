@@ -1,4 +1,4 @@
-"""Pronunciation fixes for the paid voice (Reza / ElevenLabs): only the TTS input changes, subtitles keep the original text.
+"""Pronunciation fixes for the paid voice (ElevenLabs, now Reyy): only the TTS input changes, subtitles keep the original text.
 Acronyms in capitals are spelled with Indonesian letter names (PBB -> "Pé Bé Bé"), except ones read as a word (ASEAN, NASA).
 config "lafal": {"KATA": "cara baca"} adds or overrides entries."""
 import re
