@@ -135,4 +135,7 @@ def tg(method, files=None, **params):
 
 
 def tg_say(text):
+    if os.environ.get("CONTOH"):  # trial renders (contoh-*.yml): nothing goes to Telegram
+        print("[telegram dilewati]", text[:200])
+        return
     tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=text[:4000])

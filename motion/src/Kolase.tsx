@@ -7,6 +7,8 @@ import { feature } from "topojson-client";
 import land50 from "world-atlas/land-50m.json";
 import { Word } from "./Video";
 import { Diki } from "./Diki";
+import { Latar, isTema, temaTerang } from "./Latar";
+import { StikerVektor } from "./Stiker";
 import { AKSI, Aksi, DikiEvent, DikiHidup } from "./DikiHidup";
 
 // "Kolase / scrapbook" style: textured paper board, archival B&W photos with white borders, cut-out objects
@@ -53,6 +55,8 @@ export type KolaseScene = {
   // AI drawing of a person (never a photo): shown with an "ILUSTRASI" tag
   ilustrasi?: boolean;
   pose?: string;
+  // vector stickers (motion/public/stiker/<nama>.svg), picked per scene by pipeline/latar.py
+  stiker?: string[];
 };
 export type KolaseProps = {
   title: string;
@@ -68,6 +72,8 @@ export type KolaseProps = {
   fakta?: string;
   /** animated Diki (frame-swapped Gemini drawings) as on-screen host (bottom-left) instead of the static PNG poses */
   dikiHidup?: boolean;
+  // background theme (see Latar.tsx); "" / "warna" = the colourful gradient board
+  latar?: string;
 };
 
 const Fonts: React.FC = () => (
@@ -471,6 +477,12 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
           <div style={{ textAlign: "center" }}><NumberCard text={s.angka} size={nSize} /></div>
         </Paste>
       )}
+      {(s.stiker ?? []).slice(0, both || s.angka ? 1 : 2).map((nm, j) => {
+        const pos = j === 0
+          ? (s.foto ? { x: Math.max(fx - fw / 2 + 40, LO + 110), y: fy - 20 } : { x: LO + 120, y: c.y - 260 })
+          : { x: HI - 100, y: (s.foto ? fy : c.y) + 90 };
+        return <StikerVektor key={nm} nama={nm} x={pos.x} y={pos.y} size={j === 0 ? 220 : 180} delay={at(j === 0 ? 0.28 : 0.5)} rot={j === 0 ? -9 : 8} />;
+      })}
       {s.lokasi && (
         <Paste x={fitX(BL.x, 460, LO, HI)} y={BL.y} w={400} rot={-5} delay={at(0.32)} z={4} from="left">
           <PaperMap lok={s.lokasi} delay={at(0.32)} />
@@ -583,7 +595,7 @@ const Sparkles: React.FC = () => {
 };
 
 // top header: brand pill + title + progress dots (fills the top of the frame)
-const Header: React.FC<{ title: string; i: number; n: number }> = ({ title, i, n }) => {
+const Header: React.FC<{ title: string; i: number; n: number; terang?: boolean }> = ({ title, i, n, terang }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f - 4, fps, config: { damping: 14 } });
@@ -593,13 +605,13 @@ const Header: React.FC<{ title: string; i: number; n: number }> = ({ title, i, n
         <div style={{ background: "#FFC93C", color: "#1F2A5C", fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: 30, padding: "6px 20px", borderRadius: 30, transform: `rotate(${Math.sin(f / 30) * 3}deg)` }}>TAU DIKIT</div>
         <div style={{ display: "flex", gap: 8 }}>
           {Array.from({ length: n }).map((_, k) => (
-            <div key={k} style={{ width: k === i ? 40 : 14, height: 14, borderRadius: 7, background: k <= i ? "#fff" : "rgba(255,255,255,.35)" }} />
+            <div key={k} style={{ width: k === i ? 40 : 14, height: 14, borderRadius: 7, background: terang ? (k <= i ? NAVY : "rgba(31,42,92,.3)") : (k <= i ? "#fff" : "rgba(255,255,255,.35)") }} />
           ))}
         </div>
       </div>
       <div style={{
         maxWidth: 940, textAlign: "center", fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: title.length > 26 ? 52 : 62,
-        lineHeight: 1.1, color: "#fff", textShadow: "4px 4px 0 rgba(31,42,92,.55)",
+        lineHeight: 1.1, color: terang ? NAVY : "#fff", textShadow: terang ? "3px 3px 0 rgba(255,201,60,.8)" : "4px 4px 0 rgba(31,42,92,.55)",
       }}>{title}</div>
     </div>
   );
@@ -722,9 +734,11 @@ export const Cover: React.FC<{ p: KolaseProps }> = ({ p }) => {
   return (
     <AbsoluteFill style={{ background: `linear-gradient(165deg, ${pal().grads[0][0]}, ${pal().grads[0][1]})`, overflow: "hidden" }}>
       <Fonts />
-      <Grid />
-      <Blobs />
-      <AbsoluteFill><div style={{ position: "absolute", inset: 0 }}><Shapes n={2} /></div></AbsoluteFill>
+      {isTema(p.latar) ? <Latar tema={p.latar} i={0} from={-100} lok={p.scenes.find((x) => x.lokasi)?.lokasi} /> : <>
+        <Grid />
+        <Blobs />
+        <AbsoluteFill><div style={{ position: "absolute", inset: 0 }}><Shapes n={2} /></div></AbsoluteFill>
+      </>}
       {pic && (
         <div style={{ position: "absolute", left: 120, top: 760, width: 840, transform: "rotate(-4deg)" }}>
           <div style={{ background: "#fff", padding: 16, borderRadius: 16, boxShadow: `26px 26px 0 ${YEL}, 0 30px 50px rgba(0,0,0,.35)` }}>
@@ -734,7 +748,7 @@ export const Cover: React.FC<{ p: KolaseProps }> = ({ p }) => {
       )}
       <div style={{ position: "absolute", top: 150, left: 0, width: 1080, display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
         <div style={{ background: YEL, color: NAVY, fontFamily: POP, fontWeight: 800, fontSize: 40, padding: "8px 28px", borderRadius: 40, transform: "rotate(-3deg)" }}>TAU DIKIT</div>
-        <div style={{ width: 980, textAlign: "center", fontFamily: POP, fontWeight: 800, fontSize: p.title.length > 30 ? 86 : 104, lineHeight: 1.05, color: "#fff", textShadow: `6px 6px 0 ${NAVY}`, textTransform: "uppercase" }}>
+        <div style={{ width: 980, textAlign: "center", fontFamily: POP, fontWeight: 800, fontSize: p.title.length > 30 ? 86 : 104, lineHeight: 1.05, color: temaTerang(p.latar) ? NAVY : "#fff", textShadow: `6px 6px 0 ${temaTerang(p.latar) ? YEL : NAVY}`, textTransform: "uppercase" }}>
           {words.map((w, k) => (
             <span key={k} style={k === hi ? { color: YEL } : undefined}>{w}{k < words.length - 1 ? " " : ""}</span>
           ))}
@@ -843,30 +857,34 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const ctaFrom = Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
   const events = useMemo(() => (p.dikiHidup ? hostEvents(p.scenes, fps, numFor) : []), [p.dikiHidup, p.scenes, fps]);
   const amp = p.amp ?? [];
+  const tema = isTema(p.latar) ? p.latar : null;
+  const lokAt = (k: number) => {
+    for (let j = k; j >= 0; j--) if (p.scenes[j].lokasi) return p.scenes[j].lokasi;
+    return null;
+  };
   return (
-    <AbsoluteFill style={{ background: bg, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: tema ? "#000" : bg, overflow: "hidden" }}>
       <Fonts />
-      <Grid />
-      <Blobs />
+      {tema ? <Latar tema={tema} i={i} from={sFrom} lok={lokAt(i)} prevLok={lokAt(i - 1)} /> : <><Grid /><Blobs /></>}
       <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)", maskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)" }}>
       <div style={{
         position: "absolute", left: 0, top: 0, width: 1080, height: n * SPOT_DY + 1400,
         transform: `translate(540px, 930px) rotate(${tilt}deg) scale(${zoom * zoomBump}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
         filter: speed > 0.05 ? `blur(${speed * 5}px)` : undefined,
       }}>
-        <Shapes n={n} />
+        {!tema && <Shapes n={n} />}
         {p.scenes.map((sc, k) => (Math.abs(k - i) <= 1 ? (
           <Group key={k} s={sc} k={k} from={Math.round(sc.start * fps) + (k === 0 ? 0 : 6)}
             dur={Math.round((sc.end - sc.start) * fps)} hits={hitsFor(sc)} numAt={numFor(sc)} />
         ) : null))}
       </div>
       </AbsoluteFill>
-      <Sparkles />
-      <Header title={p.title} i={i} n={n} />
+      {(!tema || tema === "malam" || tema === "bola") && <Sparkles />}
+      <Header title={p.title} i={i} n={n} terang={temaTerang(tema ?? "")} />
       {p.dikiHidup && <Host events={events} amp={amp} hideFrom={ctaFrom - 4} />}
       <Subs words={p.words} aksen={s.aksen ?? []} host={!!p.dikiHidup && f < ctaFrom} />
       <Cta handle={p.handle} from={ctaFrom} rig={!!p.dikiHidup} amp={amp} />
-      <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: "rgba(255,255,255,.8)" }}>
+      <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: temaTerang(tema ?? "") ? "rgba(31,42,92,.75)" : "rgba(255,255,255,.8)" }}>
         {p.handle}
       </div>
       {f < 15 && <Cover p={p} />}
