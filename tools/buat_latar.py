@@ -571,20 +571,16 @@ def fingerprint(size, color):
 def bg_meja2():
     im = bg_meja().convert("RGBA")
     # pins + more route on the map
-    for (x, y) in [(360, 700), (640, 1020), (300, 1250)]:
+    for (x, y) in [(360, 700), (300, 1250)]:
         put(im, emo("1f4cd", 90), x, y - 30, rot=-10)
     # desk props around the map
     put(im, emo("kopi", 230), 120, 330, rot=-15)
     put(im, emo("kaca_pembesar", 260), 940, 560, rot=25)
-    put(im, emo("1f5dd", 200), 80, 980, rot=60)
     put(im, emo("kamera", 250), 1010, 1150, rot=-20)
     put(im, emo("gulungan", 260), 520, 1820, rot=8)
-    for k, (x, y) in enumerate([(120, 1560), (190, 1620), (90, 1670), (165, 1720)]):
+    for k, (x, y) in enumerate([(120, 1600), (180, 1670)]):
         put(im, emo("koin", 110), x, y, rot=k * 30)
-    put(im, emo("1f56f", 210), 990, 300, rot=4)
-    put(im, emo("1f4d3", 240), 930, 1680, rot=-25)
-    put(im, emo("1f58b", 190), 760, 1500, rot=-35)
-    for k, (x, y, rot) in enumerate([(70, 700, -8), (1010, 860, 9)]):
+    for k, (x, y, rot) in enumerate([(70, 700, -8)]):
         ph = fake_photo(k + 5).resize((200, 160))
         pol = Image.new("RGBA", (230, 230), (250, 248, 240, 255)); pol.paste(ph, (15, 15))
         put(im, pol, x, y, rot=rot)
@@ -607,7 +603,7 @@ def bg_detektif2():
     def pin_at(x, y):
         pins.append((x, y))
     # newspaper clippings
-    for k, (x, y, w, h, rot) in enumerate([(540, 470, 420, 300, 3), (180, 1080, 300, 380, -6), (900, 1330, 300, 340, 5), (560, 1560, 380, 260, -3)]):
+    for k, (x, y, w, h, rot) in enumerate([(540, 470, 420, 300, 3), (900, 1330, 300, 340, 5)]):
         put(im, clipping(w, h, k), x, y, rot=rot); pin_at(x, y - h // 2 + 20)
     # polaroids
     def polaroid(seed, w, rot, x, y, cap):
@@ -619,8 +615,7 @@ def bg_detektif2():
     polaroid(1, 260, 7, 190, 420, "BUKTI #1")
     polaroid(2, 240, -6, 900, 330, "lokasi?")
     polaroid(3, 230, -9, 880, 900, "saksi")
-    polaroid(4, 220, 8, 150, 1500, "1923")
-    polaroid(6, 220, -5, 760, 1750, "arsip")
+    polaroid(4, 220, 6, 170, 1180, "1923")
     # notes and cards
     def note(text, x, y, rot, color=(255, 234, 110), w=230, h=210):
         n = Image.new("RGBA", (w, h), color + (255,))
@@ -630,24 +625,18 @@ def bg_detektif2():
         put(im, n, x, y, rot=rot); pin_at(x, y - h // 2 + 18)
     note("Kenapa?\nSiapa?", 420, 820, 6)
     note("CEK\nLAGI!", 640, 1200, -4, (160, 230, 255))
-    note("???", 980, 620, -8, (255, 170, 190), 170, 150)
-    note("jam\n03.15", 330, 1830, 5, (190, 240, 170), 190, 170)
     card = Image.new("RGBA", (300, 190), (255, 255, 250, 255)); dc = ImageDraw.Draw(card)
     for yy in range(50, 190, 28):
         dc.line([(0, yy), (300, yy)], fill=(150, 180, 220), width=2)
     dc.line([(0, 34), (300, 34)], fill=(220, 90, 90), width=3)
     dc.text((14, 2), "RAHASIA", font=F(30), fill=(200, 40, 40))
-    put(im, card, 400, 260, rot=-4); pin_at(400, 190)
-    put(im, fingerprint(150, (60, 50, 70, 200)), 700, 330, rot=20, shadow=False)
+    put(im, card, 560, 1740, rot=-4); pin_at(560, 1670)
     put(im, emo("kaca_pembesar", 220), 560, 1040, rot=-20)
-    put(im, emo("1f5dd", 170), 1000, 1040, rot=70)
-    put(im, emo("1f526", 200), 90, 760, rot=-40)
-    put(im, emo("peta", 200), 330, 600, rot=-12)
     d = ImageDraw.Draw(im)
     order = list(range(len(pins))) + [0]
     rng = random.Random(4)
     for a, b in zip(order, order[1:]):
-        if rng.random() < 0.3:
+        if rng.random() < 0.2:
             continue
         (x1, y1), (x2, y2) = pins[a], pins[b]
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2 + 40
