@@ -2,34 +2,34 @@
   "tanggal": "2026-12-11",
   "ide": [
     {
-      "tema": "Skema Ponzi Terbesar Sejarah: Bernie Madoff Ditangkap",
-      "alasan": "Memperingati penangkapan Bernie Madoff 11 Desember 2008 yang menipu hingga miliaran dolar.",
-      "sumber": "Sejarah hari ini",
-      "hook": "Bagaimana seorang pria bisa menipu para miliarder dunia selama puluhan tahun tanpa ketahuan?"
-    },
-    {
-      "tema": "Gelombang Kelvin dan Ancaman Cuaca Ekstrem di Jawa",
-      "alasan": "Mengaitkan trending BMKG Juanda tentang Gelombang Kelvin yang mengancam Jawa Timur.",
+      "tema": "Kenapa Waktu Magrib Tiap Kota Bisa Berbeda Beberapa Menit?",
+      "alasan": "Pencarian waktu magrib sedang tren tinggi; relevan menjelaskan rotasi dan kelengkungan bumi.",
       "sumber": "Google Trends",
-      "hook": "Kenapa fenomena atmosfer bernama 'Kelvin' bisa tiba-tiba bikin cuaca di Jawa jadi ekstrem?"
+      "hook": "Kota tetangga cuma berjarak setengah jam berkendara, tapi kenapa azan magribnya bisa selisih beberapa menit?"
     },
     {
-      "tema": "Sejarah Hari Gunung Internasional dan Puncak Tertinggi Indonesia",
-      "alasan": "Tepat tanggal 11 Desember diperingati sebagai Hari Gunung Internasional.",
+      "tema": "Kisah Rovio Lolos dari Bangkrut Berkat Angry Birds",
+      "alasan": "11 Desember 2009 Angry Birds dirilis setelah pengembangnya gagal membuat 51 game berturut-turut.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Game berpenghasilan triliunan rupiah ini lahir dari keputusasaan sebuah studio kecil yang sudah gagal di 51 game berturut-turut."
+    },
+    {
+      "tema": "Rahasia Skema Ponzi Terbesar Bernie Madoff",
+      "alasan": "11 Desember 2008 dalang penipuan investasi terbesar bernilai ribuan triliun rupiah ditangkap.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Bagaimana seorang pria Wall Street bisa menipu para konglomerat dunia hingga seribu triliun rupiah selama belasan tahun?"
+    },
+    {
+      "tema": "Asal-Usul Lambang Meriam di Jersey Arsenal",
+      "alasan": "11 Desember 1886 cikal bakal Arsenal memainkan laga perdana sebagai tim buruh pabrik amunisi.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Logo meriam ikonik klub raksasa Arsenal ternyata berawal dari patungan para buruh pabrik senjata perang Inggris."
+    },
+    {
+      "tema": "Kenapa Puncak Gunung Sangat Dingin Padahal Lebih Dekat Matahari?",
+      "alasan": "11 Desember adalah Hari Gunung Sedunia; mengupas fisika tekanan udara di dataran tinggi.",
       "sumber": "Hari peringatan",
-      "hook": "Salju abadi di garis khatulistiwa Indonesia kini terancam punah selamanya akibat hal ini."
-    },
-    {
-      "tema": "Perilisan Game Legendaris Angry Birds Secara Global",
-      "alasan": "Memperingati hari rilis internasional game fenomenal Angry Birds pada 11 Desember 2009.",
-      "sumber": "Sejarah hari ini",
-      "hook": "Kenapa burung-burung pemarah di game Angry Birds rela menabrakkan diri ke babi hijau?"
-    },
-    {
-      "tema": "Kenapa Tanggal 22 Desember Dipilih Sebagai Hari Ibu di Indonesia?",
-      "alasan": "Relevan dengan tren pencarian seputar Hari Ibu yang sedang naik daun di Indonesia.",
-      "sumber": "Google Trends",
-      "hook": "Bukan tanggal kematian atau kelahiran tokoh, apa peristiwa besar di balik lahirnya Hari Ibu?"
+      "hook": "Puncak gunung berada ribuan meter lebih dekat ke matahari, tapi kenapa suhunya justru jauh lebih dingin dibanding dataran bawah?"
     }
   ]
 }
