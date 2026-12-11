@@ -643,7 +643,7 @@ const Subs: React.FC<{ words: Word[]; aksen: string[]; host?: boolean }> = ({ wo
   );
 };
 
-const Cta: React.FC<{ handle: string; from: number; rig?: boolean; talk?: number }> = ({ handle, from, rig, talk = 0 }) => {
+const Cta: React.FC<{ handle: string; from: number; rig?: boolean; amp?: number[] }> = ({ handle, from, rig, amp = [] }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f - from, fps, config: { damping: 12 } });
@@ -660,7 +660,7 @@ const Cta: React.FC<{ handle: string; from: number; rig?: boolean; talk?: number
       </div>
       <div style={{ position: "absolute", right: 30, bottom: 330, transform: `translateX(${(1 - dk) * 500}px) rotate(${(1 - dk) * 30}deg)` }}>
         {rig ? (
-          <DikiHidup events={[{ at: from + 6, aksi: "menyapa" }, { at: from + 45, aksi: "jempol" }]} talk={talk} height={600} />
+          <DikiHidup events={[{ at: from + 6, aksi: "menyapa" }, { at: from + 45, aksi: "jempol" }]} amp={amp} height={600} />
         ) : (
           <Diki pose={f - from < 45 ? "menyapa" : "jempol"} talk={0} height={560} since={f - from < 45 ? from + 6 : from + 45} />
         )}
@@ -698,7 +698,7 @@ export const hostEvents = (scenes: KolaseScene[], fps: number, numAt: (sc: Kolas
   return ev.sort((a, b) => a.at - b.at);
 };
 
-const Host: React.FC<{ events: DikiEvent[]; talk: number; hideFrom: number }> = ({ events, talk, hideFrom }) => {
+const Host: React.FC<{ events: DikiEvent[]; amp: number[]; hideFrom: number }> = ({ events, amp, hideFrom }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const inS = spring({ frame: f - 14, fps, config: { damping: 13, stiffness: 120 } });
@@ -707,7 +707,7 @@ const Host: React.FC<{ events: DikiEvent[]; talk: number; hideFrom: number }> = 
   if (f < 14 || out > 0.99) return null;
   return (
     <div style={{ position: "absolute", left: -14, bottom: 6, transform: `translateY(${y}px)` }}>
-      <DikiHidup events={events} talk={talk} height={400} />
+      <DikiHidup events={events} amp={amp} height={400} />
     </div>
   );
 };
@@ -842,7 +842,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const ctaWord = p.words.findIndex((w) => /^follow/i.test(w.text) && w.start >= p.scenes[last].start);
   const ctaFrom = Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
   const events = useMemo(() => (p.dikiHidup ? hostEvents(p.scenes, fps, numFor) : []), [p.dikiHidup, p.scenes, fps]);
-  const talk = p.amp?.[f] ?? 0;
+  const amp = p.amp ?? [];
   return (
     <AbsoluteFill style={{ background: bg, overflow: "hidden" }}>
       <Fonts />
@@ -863,9 +863,9 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       </AbsoluteFill>
       <Sparkles />
       <Header title={p.title} i={i} n={n} />
-      {p.dikiHidup && <Host events={events} talk={talk} hideFrom={ctaFrom - 4} />}
+      {p.dikiHidup && <Host events={events} amp={amp} hideFrom={ctaFrom - 4} />}
       <Subs words={p.words} aksen={s.aksen ?? []} host={!!p.dikiHidup && f < ctaFrom} />
-      <Cta handle={p.handle} from={ctaFrom} rig={!!p.dikiHidup} talk={talk} />
+      <Cta handle={p.handle} from={ctaFrom} rig={!!p.dikiHidup} amp={amp} />
       <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: "rgba(255,255,255,.8)" }}>
         {p.handle}
       </div>
