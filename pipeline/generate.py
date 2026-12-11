@@ -618,6 +618,7 @@ def main():
             ids = foto_kiriman.muat()
             if ids:
                 script["_milik"] = foto_kiriman.unduh(ids, work)
+        pratinjau.BAHAN.mkdir(parents=True, exist_ok=True)
         items, kredit = kolase.build_assets(
             script, pratinjau.BAHAN, make_image, max_ai=int(cfg.get("maks_gambar_ai_kolase", 2)),
             ilustrasi=bool(cfg.get("ilustrasi_tokoh_ai", False)), stiker=bool(cfg.get("stiker_otomatis", True)))
