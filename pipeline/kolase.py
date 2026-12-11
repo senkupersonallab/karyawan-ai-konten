@@ -271,11 +271,16 @@ def cocok_gambar(path, sc, q, jenis, log=print):
     """Gemini (free) looks at a found picture: False = does not fit, None = could not check (then it is used)."""
     from .common import gemini_lihat
 
-    tambahan = ("or when it shows hands, fingers, people or body parts, several cluttered objects, or the object is cut off "
+    if jenis == "stiker":
+        tambahan = ("or when the cut-out is NOT clean: parts of the object missing or chopped off, broken or odd shape, "
+                    "leftover background pieces, hands or body parts, or the object is hard to recognize.")
+    else:
+        tambahan = ("or when it shows hands, fingers, people or body parts, several cluttered objects, or the object is cut off "
                 "by the picture edge (it must become a clean cut-out sticker of ONE object)." if jenis == "objek"
-                else "or when it shows a recognizable real person.")
+                    else "or when it shows a recognizable real person.")
     prompt = CEK_GAMBAR.format(narasi=sc.get("narasi", "")[:400], label=sc.get("label") or sc.get("judul") or "", q=q,
-                               jenis="a cut-out sticker of one object" if jenis == "objek" else "a framed photo",
+                               jenis="a finished cut-out sticker (shown on grey)" if jenis == "stiker"
+                               else "a cut-out sticker of one object" if jenis == "objek" else "a framed photo",
                                tambahan=tambahan)
     d = gemini_lihat(prompt, path)
     if isinstance(d, dict) and d.get("cocok") is False:
@@ -417,6 +422,8 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                 if cocok_gambar(raw, sc, o, "objek", log) is False:
                     continue
                 wh = cutout_sticker(raw, dest / f"objek{i}.png", log)
+                if wh and cocok_gambar(dest / f"objek{i}.png", sc, o, "stiker", log) is False:
+                    wh = None  # the finished sticker looks broken: try the next candidate
                 if wh:
                     item["objek"] = {"src": f"work/objek{i}.png", "w": wh[0], "h": wh[1]}
                     if credit:
