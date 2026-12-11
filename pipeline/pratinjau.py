@@ -1,0 +1,117 @@
+"""Scene picture preview (kolase): stage 1 finds the photos/stickers, sends a contact sheet with buttons to Telegram and
+stops (no voice, no render). Stage 2 (button "Lanjut", generate.yml input lanjut=<run id>) reuses those pictures, drops the
+scenes ojan marked 🗑, applies images ojan sent meanwhile ("adegan N"), then voices and renders."""
+import json
+import os
+import shutil
+import textwrap
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+from .common import env, tg
+
+BAHAN = Path("out/bahan")  # uploaded as artifact "bahan" by generate.yml
+
+
+def _font(size):
+    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"):
+        if os.path.exists(f):
+            return ImageFont.truetype(f, size)
+    return ImageFont.load_default()
+
+
+def lembar(script, items, dest, out):
+    """Contact sheet: one tile per scene with its photo (left) and sticker (right) and the start of the narration."""
+    tw, th, cols = 540, 470, 2
+    rows = (len(items) + cols - 1) // cols
+    sheet = Image.new("RGB", (tw * cols, th * rows), (31, 42, 92))
+    d = ImageDraw.Draw(sheet)
+    big, small = _font(34), _font(20)
+    for i, (sc, it) in enumerate(zip(script["adegan"], items)):
+        x, y = (i % cols) * tw, (i // cols) * th
+        d.rectangle([x + 6, y + 6, x + tw - 6, y + th - 6], outline=(255, 201, 60), width=2)
+        d.text((x + 18, y + 14), str(i + 1), font=big, fill=(255, 201, 60))
+        baris = textwrap.wrap(sc.get("narasi", ""), 38)
+        for k, t in enumerate(baris[:2]):
+            d.text((x + 70, y + 16 + k * 26), t + ("…" if k == 1 and len(baris) > 2 else ""), font=small, fill="white")
+        slots = [("foto", (x + 14, y + 80, 330, 370)), ("objek", (x + 350, y + 80, 176, 370))]
+        if it.get("kartu") and not it.get("foto"):
+            d.text((x + 24, y + 200), f"Kartu nama:\n{it['kartu']['nama']}", font=small, fill="white")
+        for key, (px, py, bw, bh) in slots:
+            if not it.get(key):
+                continue
+            im = Image.open(dest / Path(it[key]["src"]).name).convert("RGBA")
+            im.thumbnail((bw, bh))
+            bg = Image.new("RGBA", im.size, (200, 200, 200, 255) if key == "objek" else (0, 0, 0, 255))
+            bg.alpha_composite(im)
+            sheet.paste(bg.convert("RGB"), (px + (bw - im.width) // 2, py + (bh - im.height) // 2))
+            if it[key].get("klip"):
+                d.text((px + 8, py + 8), "▶ klip video", font=small, fill=(255, 201, 60))
+        if not it.get("foto") and not it.get("objek") and not it.get("kartu"):
+            d.text((x + 24, y + 200), "(kosong)", font=big, fill=(255, 107, 107))
+    sheet.save(out, quality=85)
+    return out
+
+
+def tahap_satu(script, items, kredit, dest, log=print):
+    """Save the pictures for stage 2 and send the preview with buttons."""
+    BAHAN.mkdir(parents=True, exist_ok=True)
+    if dest.resolve() != BAHAN.resolve():
+        for f in dest.iterdir():
+            if f.is_file():
+                shutil.copy(f, BAHAN / f.name)
+    bersih = {k: v for k, v in script.items() if not k.startswith("_")}
+    (BAHAN / "naskah.json").write_text(json.dumps(bersih, ensure_ascii=False))
+    (BAHAN / "aset.json").write_text(json.dumps({"items": items, "kredit": kredit}, ensure_ascii=False))
+    sheet = lembar(script, items, dest, BAHAN / "_lembar.jpg")
+    run = env("GITHUB_RUN_ID")
+    n = len(items)
+    kb = [[{"text": f"✓ {k}", "callback_data": f"bb:{k}"} for k in range(r, min(r + 4, n + 1))] for r in range(1, n + 1, 4)]
+    kb.append([{"text": "✅ Lanjut render", "callback_data": f"ln:{run}"}, {"text": "❌ Batal", "callback_data": f"bt:{run}"}])
+    teks = (f"🖼️ Cek gambar \"{script['judul']}\" sebelum dirender.\n"
+            "• Gambar salah? Tekan nomor adegannya sampai jadi 🗑 (gambarnya dibuang).\n"
+            "• Mau ganti? Kirim gambar Gemini dengan caption \"adegan N\".\n"
+            "Setelah itu tekan ✅ Lanjut render.")
+    with open(sheet, "rb") as f:
+        tg("sendPhoto", chat_id=env("TELEGRAM_CHAT_ID"), caption=teks, reply_markup={"inline_keyboard": kb},
+           files={"photo": ("pratinjau.jpg", f, "image/jpeg")})
+    log("pratinjau gambar terkirim ke Telegram")
+
+
+def tahap_dua(dest, buang, log=print):
+    """Load stage-1 pictures into dest. Returns (script, items, kredit)."""
+    from . import foto_kiriman, kolase
+
+    dest.mkdir(parents=True, exist_ok=True)
+    for f in BAHAN.iterdir():
+        if f.is_file() and not f.name.startswith("_") and f.suffix != ".json":
+            shutil.copy(f, dest / f.name)
+    script = json.loads((BAHAN / "naskah.json").read_text())
+    a = json.loads((BAHAN / "aset.json").read_text())
+    items, kredit = a["items"], a["kredit"]
+    for n in buang:
+        if 1 <= n <= len(items):
+            it = items[n - 1]
+            it["foto"] = None
+            it["objek"] = None
+            log(f"  adegan {n}: gambar dibuang (dari tombol 🗑)")
+    ids = foto_kiriman.muat()
+    milik = foto_kiriman.unduh(ids, dest) if ids else {}
+    for i, own in milik.items():
+        if i >= len(items):
+            continue
+        sc = script["adegan"][i]
+        if isinstance(sc.get("tokoh"), dict) and (sc["tokoh"].get("nama") or "").strip():
+            script.setdefault("_milik_ditolak", []).append(i + 1)
+            continue
+        wh = kolase.cutout_sticker(own, dest / f"kiriman{i}.png", log) if foto_kiriman.latar_putih(own) else None
+        if wh:
+            items[i]["objek"] = {"src": f"work/kiriman{i}.png", "w": wh[0], "h": wh[1]}
+        else:
+            items[i]["foto"] = {"src": f"work/{own.name}", "w": kolase._size(own)[0], "h": kolase._size(own)[1]}
+            items[i]["ilustrasi"] = False
+        log(f"  adegan {i + 1}: gambar kiriman dipakai")
+    if milik:
+        script["_milik"] = milik
+    return script, items, kredit

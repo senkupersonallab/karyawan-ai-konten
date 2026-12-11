@@ -571,7 +571,16 @@ def main():
         print("Video otomatis dimatikan (config video_otomatis=false); tidak ada naskah/topik, selesai.")
         sys.exit(78)
     manual = None
-    if os.environ.get("NASKAH", "").strip() and not a.offline:
+    lanjut = os.environ.get("LANJUT", "").strip()  # stage 2 of the picture preview: reuse the approved pictures
+    aset_siap = None
+    if lanjut:
+        from . import pratinjau
+
+        buang = [int(x) for x in re.findall(r"\d+", os.environ.get("BUANG", ""))]
+        manual, items, kredit = pratinjau.tahap_dua(work / "aset", buang)
+        aset_siap = (items, kredit, work / "aset")
+        print("Lanjut render dari pratinjau", lanjut, "| dibuang:", buang or "-")
+    elif os.environ.get("NASKAH", "").strip() and not a.offline:
         from .manual import parse_naskah
 
         try:
@@ -585,7 +594,9 @@ def main():
         pendek = (f"\n⚠️ Naskahnya {kata} kata (±{detik} detik), di luar target 75 detik. "
                   "Lain kali minta Claude menulis 145-160 kata.") if kata < 135 or kata > 170 else ""
         tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan, {kata} kata). "
-               f"Video sedang dibuat, ±10-15 menit.{pendek}")
+               + ("Gambar per adegan sedang dicari, preview-nya dikirim ±3-5 menit lagi." if cfg.get("pratinjau_gambar")
+                  and str(manual.get("gaya") or cfg.get("gaya_video") or "").startswith(("kolase", "scrapbook"))
+                  else "Video sedang dibuat, ±10-15 menit.") + pendek)
     gaya = ((manual or {}).get("gaya") or os.environ.get("GAYA_VIDEO") or cfg.get("gaya_video") or "foto").strip().lower()
     info_style = gaya.startswith("info")
     peta_style = gaya.startswith("peta")
@@ -597,7 +608,24 @@ def main():
     script = manual if manual else fake_script(cfg) if a.offline else write_script(
         cfg, history, a.topic or ide.ide_hari_ini(), motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style, kolase=kolase_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
-    if manual and kolase_style:
+    if aset_siap:
+        script["_aset_siap"] = aset_siap
+    elif kolase_style and cfg.get("pratinjau_gambar", False) and not a.offline:
+        # stage 1: find the pictures, send them to Telegram for a check, stop before the (paid) voice and the render
+        from . import foto_kiriman, kolase, pratinjau
+
+        if manual:
+            ids = foto_kiriman.muat()
+            if ids:
+                script["_milik"] = foto_kiriman.unduh(ids, work)
+        items, kredit = kolase.build_assets(
+            script, pratinjau.BAHAN, make_image, max_ai=int(cfg.get("maks_gambar_ai_kolase", 2)),
+            ilustrasi=bool(cfg.get("ilustrasi_tokoh_ai", False)), stiker=bool(cfg.get("stiker_otomatis", True)))
+        if script.get("_milik_ditolak"):
+            tg_say(f"⚠️ Gambar adegan {', '.join(map(str, script['_milik_ditolak']))} tidak dipakai: adegan tokoh nyata hanya memakai foto asli.")
+        pratinjau.tahap_satu(script, items, kredit, pratinjau.BAHAN)
+        sys.exit(79)
+    if manual and kolase_style and not aset_siap:
         from . import foto_kiriman
 
         ids = foto_kiriman.muat()

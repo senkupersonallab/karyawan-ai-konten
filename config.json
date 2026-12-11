@@ -30,6 +30,7 @@
     "Follow Tau Dikit Aja, biar tiap hari tahu sedikit hal baru!"
   ],
   "video_otomatis": false,
+  "pratinjau_gambar": true,
   "gaya_video": "kolase",
   "handle": "@taudikit.aja",
   "fal_model": "fal-ai/flux-2/klein/4b",

@@ -90,6 +90,29 @@ export default {
       for (let i = 0; i < p.length; i += 4000) await say(p.slice(i, i + 4000));
       return new Response("ok");
     }
+    // image preview before rendering: bb:N toggles "drop scene N's pictures", ln:<run> renders, bt:<run> cancels
+    if (action === "bb" || action === "ln" || action === "bt") {
+      const kb = cq.message.reply_markup?.inline_keyboard || [];
+      if (action === "bb") {
+        for (const row of kb) for (const b of row) if (b.callback_data === cq.data) b.text = b.text.startsWith("🗑") ? `✓ ${videoId}` : `🗑 ${videoId}`;
+        await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: kb } });
+        await tg("answerCallbackQuery", { callback_query_id: cq.id, text: `Adegan ${videoId} ditandai` });
+        return new Response("ok");
+      }
+      await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+      if (action === "bt") {
+        await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Dibatalkan" });
+        await tg("sendMessage", { chat_id: chat, text: "❌ Video dibatalkan. Gambar kiriman yang belum dipakai tetap tersimpan." });
+        return new Response("ok");
+      }
+      const buang = kb.flat().filter((b) => b.text.startsWith("🗑")).map((b) => b.callback_data.split(":")[1]).join(",");
+      await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Render dimulai…" });
+      const res = await generate({ lanjut: videoId, buang });
+      await tg("sendMessage", { chat_id: chat, text: res.status === 204
+        ? `🎬 Render dimulai${buang ? ` (gambar adegan ${buang} dibuang)` : ""}. Video siap ±8-10 menit.`
+        : `⚠️ Gagal menghubungi GitHub (${res.status}).` });
+      return new Response("ok");
+    }
     const label = { ok: "Memposting…", no: "Ditolak", redo: "Membuat video lain…" }[action] || "Diproses…";
 
     await tg("answerCallbackQuery", { callback_query_id: cq.id, text: label });
@@ -114,7 +137,7 @@ const BANTUAN = `Perintah bot Tau Dikit:
 /naskah {JSON} — buat video dari naskah Claude (tempel jawaban Claude setelah /naskah). Kalau terlalu panjang, kirim sebagai file .txt dengan caption /naskah
 /topik <topik> — Gemini menulis naskah dari topik kamu
 /ide — cari 5 ide tema yang sedang ramai hari ini (otomatis juga tiap pagi jam 05:30)
-Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim SEBELUM /naskah)
+Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut)
 /foto — lihat gambar adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar adegan yang tersimpan
 /bantuan — daftar perintah ini`;

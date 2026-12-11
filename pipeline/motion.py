@@ -143,9 +143,15 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
     if template == "Kolase":
         from . import kolase
 
-        assets, script["_kredit"] = kolase.build_assets(
-            script, PUBLIC_WORK, make_image, max_ai=int(cfg.get("maks_gambar_ai_kolase", 2)),
-            ilustrasi=bool(cfg.get("ilustrasi_tokoh_ai", False)), stiker=bool(cfg.get("stiker_otomatis", True)))
+        if script.get("_aset_siap"):  # pictures approved in the Telegram preview
+            assets, script["_kredit"], src = script["_aset_siap"]
+            for f in Path(src).iterdir():
+                if f.is_file():
+                    shutil.copy(f, PUBLIC_WORK / f.name)
+        else:
+            assets, script["_kredit"] = kolase.build_assets(
+                script, PUBLIC_WORK, make_image, max_ai=int(cfg.get("maks_gambar_ai_kolase", 2)),
+                ilustrasi=bool(cfg.get("ilustrasi_tokoh_ai", False)), stiker=bool(cfg.get("stiker_otomatis", True)))
 
     if template == "Gelap":
         from . import gelap
