@@ -8,12 +8,13 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pipeline.suara import B, _h  # noqa: E402
 
-for model in ("elevenlabs-v4-turbo", "elevenlabs-v4", "elevenlabs-flash", "elevenlabs-v2"):
+for model in ("elevenlabs-v4-turbo",):
     r = requests.get(f"{B}/audio/voices", params={"model": model}, headers=_h(), timeout=60)
     print("==", model, r.status_code)
     if r.ok:
         data = r.json().get("data", [])
         print(len(data), "suara")
+        print("PRIA:", ", ".join(v["name"] for v in data if v.get("gender") == "pria"))
         for v in data:
             if "reza" in (v.get("name", "") + str(v.get("id", ""))).lower() or v.get("name", "").lower().startswith("re"):
                 print("  ", v)
