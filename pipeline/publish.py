@@ -213,8 +213,11 @@ def post_facebook_photo(image: Path, caption: str, delay_hours=3):
 
 def cap(meta, platform):
     """Per-platform caption from the SEO step (else the standard caption) + links to our other accounts."""
+    from .seo import MAKS_TAG, _batasi_tag
+
     platform = platform.lower()
-    return ((meta.get("captions") or {}).get(platform) or meta["caption"]) + sosmed(platform)
+    teks = (meta.get("captions") or {}).get(platform) or meta["caption"]
+    return _batasi_tag(teks, [], MAKS_TAG.get(platform, 8)) + sosmed(platform)  # Instagram: max 5 hashtags
 
 
 def post_all(vid, history, only=None):

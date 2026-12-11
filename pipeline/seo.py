@@ -21,21 +21,22 @@ ATURAN WAJIB:
 - Pakai kata kunci yang dicari orang (nama tokoh/tempat/peristiwa + kata seperti "sejarah", "fakta", "asal-usul").
 - Setiap caption WAJIB diakhiri (sebelum hashtag) satu pertanyaan yang mengajak penonton berkomentar.
 - Topik tragedi/perang: nada netral dan hormat, jangan terkesan merayakan korban.
-- HASHTAG 3-5 SAJA per platform: 1-2 hashtag umum (pilih dari {umum}) dan 2-3 hashtag spesifik topik.
+- JUMLAH HASHTAG per platform: YouTube 8-10, Facebook 6-8, TikTok 6-8, Instagram TEPAT 5 (batas maksimal Instagram).
+  Campur 2 hashtag umum (pilih dari {umum}), hashtag spesifik topik, dan hashtag kata kunci pencarian yang ramai.
 - Jika topik membahas suatu daerah/tempat, salah satu hashtag spesifik WAJIB nama daerah itu atau hal yang sangat terkait
-  (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 3-5 hashtag. Tulis nama daerah persis dan benar.
+  (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas jumlah tiap platform. Tulis nama daerah persis dan benar.
 - Hashtag huruf kecil tanpa spasi, ejaan BENAR (cek ulang tiap huruf), relevan dengan topik (jangan hashtag umum yang tidak nyambung).
 
 Balas HANYA JSON:
 {{
   "judul_youtube": "judul YouTube Shorts maks 70 huruf, ada kata kunci utama di depan, bikin penasaran (tanpa #Shorts)",
   "judul_alternatif": ["2 judul lain dengan sudut berbeda"],
-  "youtube": "deskripsi YouTube 2 paragraf pendek kaya kata kunci (hook dulu), lalu ajakan subscribe dan pertanyaan pancingan komentar, lalu 3-5 hashtag",
-  "instagram": "hook 1 baris, baris kosong, 2-3 kalimat pendek isi menarik, baris kosong, ajakan simpan/bagikan/follow + pertanyaan pancingan komentar, baris kosong, 3-5 hashtag",
-  "facebook": "gaya ngobrol 2-4 kalimat, akhiri dengan pertanyaan untuk memancing komentar, lalu 2-4 hashtag",
-  "tiktok": "maks 150 huruf: hook + pertanyaan pancingan komentar, lalu 3-5 hashtag",
+  "youtube": "deskripsi YouTube 2 paragraf pendek kaya kata kunci (hook dulu), lalu ajakan subscribe dan pertanyaan pancingan komentar, lalu 8-10 hashtag",
+  "instagram": "hook 1 baris, baris kosong, 2-3 kalimat pendek isi menarik, baris kosong, ajakan simpan/bagikan/follow + pertanyaan pancingan komentar, baris kosong, tepat 5 hashtag",
+  "facebook": "gaya ngobrol 2-4 kalimat, akhiri dengan pertanyaan untuk memancing komentar, lalu 6-8 hashtag",
+  "tiktok": "maks 150 huruf: hook + pertanyaan pancingan komentar (hashtag tidak dihitung), lalu 6-8 hashtag",
   "fakta_kartu": "SATU fakta paling mengejutkan dari naskah, 1 kalimat utuh maks 120 huruf, untuk kartu gambar",
-  "caption_foto": "caption postingan FOTO Facebook (beda dari caption video): 1-2 kalimat menggoda tentang fakta itu, ajak nonton videonya di halaman ini, akhiri pertanyaan pancingan komentar, lalu 3-5 hashtag"
+  "caption_foto": "caption postingan FOTO Facebook (beda dari caption video): 1-2 kalimat menggoda tentang fakta itu, ajak nonton videonya di halaman ini, akhiri pertanyaan pancingan komentar, lalu 6-8 hashtag"
 }}"""
 
 LIMIT = {"youtube": 4500, "instagram": 2100, "facebook": 5000, "tiktok": 2000}
@@ -45,8 +46,11 @@ def _tags(text):
     return {t.lower() for t in re.findall(r"#\w+", text)}
 
 
+MAKS_TAG = {"youtube": 10, "instagram": 5, "facebook": 8, "tiktok": 8}  # Instagram allows at most 5 since Dec 2025
+
+
 def _batasi_tag(t, tetap, maks=5):
-    """Keep 3-5 hashtags: drop extras beyond 5; add a general one if fewer than 3."""
+    """Keep at most `maks` hashtags; add a general one if fewer than 3."""
     seen, out = [], []
     for tok in re.split(r"(\s+)", t):
         if tok.startswith("#") and re.fullmatch(r"#\w+", tok):
@@ -74,7 +78,7 @@ def tulis(script, cfg, extra_lines=""):
         if len(t) < 20:
             print(f"SEO: caption {p} kosong, pakai bawaan")
             return None
-        t = _batasi_tag(t, tetap)
+        t = _batasi_tag(t, tetap, MAKS_TAG[p])
         if extra_lines and p != "tiktok":
             t += "\n" + extra_lines
         caps[p] = t[:LIMIT[p]]
@@ -84,4 +88,4 @@ def tulis(script, cfg, extra_lines=""):
     foto = str(d.get("caption_foto") or "").strip()
     return {"judul_youtube": judul or script.get("judul", ""), "judul_alternatif": alt, "captions": caps,
             "fakta_kartu": str(d.get("fakta_kartu") or "").strip()[:160],
-            "caption_foto": _batasi_tag(foto, tetap) if len(foto) > 20 else ""}
+            "caption_foto": _batasi_tag(foto, tetap, 8) if len(foto) > 20 else ""}

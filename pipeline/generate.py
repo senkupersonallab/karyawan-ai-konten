@@ -47,9 +47,9 @@ Aturan hook & retensi:
 - Di tengah video (adegan 4-5) beri satu kalimat pemancing lanjut, misal "Tapi yang terjadi berikutnya lebih besar."
 - Topik tragedi/perang: nada netral dan hormat, jangan ada kalimat yang terkesan merayakan korban.
 - "caption" WAJIB diakhiri satu pertanyaan yang mengajak penonton berkomentar.
-- "hashtag": 3-5 saja, campur 1-2 hashtag umum dan 2-3 hashtag spesifik topik.
+- "hashtag": 8-10 hashtag, campur 2 hashtag umum, hashtag spesifik topik, dan kata kunci pencarian yang ramai.
 - Jika topik membahas suatu daerah/tempat, salah satu hashtag spesifik WAJIB nama daerah itu atau hal yang sangat terkait
-  (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 3-5 hashtag. Tulis nama daerah persis dan benar.
+  (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 8-10 hashtag. Tulis nama daerah persis dan benar.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
   (boleh didahului satu kalimat penutup singkat).
 - Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat (sekitar 18-20 kata per adegan).
@@ -657,7 +657,7 @@ def main():
         ffmpeg("-ss", "0.6", "-i", str(final), "-frames:v", "1", "-q:v", "3", str(work / "thumb.jpg"))
     print(f"Video jadi: {final} ({total:.1f} detik)")
 
-    tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))[:5]  # aturan: 3-5 hashtag
+    tags = list(dict.fromkeys(script.get("hashtag", []) + cfg["hashtag_tetap"]))[:10]  # fallback caption: up to 10 (per-platform limits applied in seo.py)
     caption = f"{script['caption']}\n\n{' '.join(tags)}"
     kredit = ""
     if ((cerita_style and not kartun_style) or gelap_style) and os.environ.get("PIXABAY_API_KEY"):
