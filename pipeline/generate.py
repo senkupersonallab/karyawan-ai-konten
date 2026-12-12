@@ -270,7 +270,7 @@ def make_voice(text, cfg, base_path, eleven=False):
             ucap = lafal(text, cfg)  # spoken form only (PBB -> "Pé Bé Bé"); subtitles keep the original words
             if ucap != text:
                 print("lafal:", ", ".join(sorted(set(re.findall(r"(?<![\w-])[A-Z]{2,6}(?![a-z])", text)))))
-            dipakai = eleven_tts(ucap, mp3, cfg.get("suara_elevenlabs", "Raka"), cfg.get("model_elevenlabs", "elevenlabs-flash"),
+            dipakai = eleven_tts(ucap, mp3, cfg.get("suara_elevenlabs", "Raka"), cfg.get("model_elevenlabs", "elevenlabs-v4-turbo"),
                                  voice_id=cfg.get("suara_elevenlabs_id"), cadangan=cfg.get("suara_elevenlabs_cadangan", []))
             if dipakai.lower() != cfg.get("suara_elevenlabs", "").lower():
                 print(f"Suara {cfg.get('suara_elevenlabs')} tidak tersedia, dipakai suara pria lain: {dipakai}")
