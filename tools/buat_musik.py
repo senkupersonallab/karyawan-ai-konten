@@ -321,6 +321,11 @@ def buat_pop(names=None):
     for n in names or POP:
         ch, mel, bpm = POP[n]
         save(n, pop_track(ch, mel, bpm, repeats=6))
+        mp3 = OUT / f"{n}.mp3"  # +4 dB with a limiter so it is as loud as the older loops
+        tmp = mp3.with_suffix(".tmp.mp3")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3), "-af", "volume=4dB,alimiter=limit=0.89",
+                        "-b:a", "128k", str(tmp)], check=True)
+        tmp.replace(mp3)
 
 if __name__ == "__main__" and sys.argv[1:2] == ["pop"]:
     buat_pop(sys.argv[2:] or None)
