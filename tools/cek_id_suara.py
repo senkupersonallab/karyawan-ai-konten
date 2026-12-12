@@ -9,7 +9,9 @@ from pipeline.suara import eleven_tts  # noqa: E402
 cfg = load_config()
 p = Path("/tmp/cek.mp3")
 try:
-    eleven_tts("Halo.", p, "__tidak_ada__", cfg.get("model_elevenlabs", "elevenlabs-v4-turbo"), voice_id=cfg["suara_elevenlabs_id"])
-    print("ID SUARA OK", p.stat().st_size, "byte")
+    m = cfg.get("model_elevenlabs", "elevenlabs-v4-turbo")
+    print("SUARA UTAMA:", eleven_tts("Halo.", p, cfg["suara_elevenlabs"], m, voice_id=cfg.get("suara_elevenlabs_id"),
+                                     cadangan=cfg.get("suara_elevenlabs_cadangan", [])))
+    print("TANPA REYY:", eleven_tts("Halo.", p, "__tidak_ada__", m, cadangan=cfg.get("suara_elevenlabs_cadangan", [])))
 except Exception as e:  # noqa: BLE001
-    print("ID SUARA GAGAL:", str(e)[:400])
+    print("SUARA GAGAL:", str(e)[:400])
