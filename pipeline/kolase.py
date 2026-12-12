@@ -362,6 +362,16 @@ def cutout_sticker(src, dest, log=print):
     return canvas.width, canvas.height
 
 
+def _bisa_dibuka(path):
+    from PIL import Image
+    try:
+        with Image.open(path) as im:
+            im.verify()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_klip=3, stiker=True, log=print):
     """Fetch photos + objects for every scene. Returns (per-scene dicts, credits list)."""
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
@@ -461,9 +471,16 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                     raw, credit = (f[0], f[1]) if f else (None, "")
                 if not raw:
                     break
+                if not _bisa_dibuka(raw):  # download cut off (connection reset): try the next candidate
+                    log(f"  objek '{o}': file gambar rusak, coba kandidat lain")
+                    continue
                 if cocok_gambar(raw, sc, o, "objek", log) is False:
                     continue
-                wh = cutout_sticker(raw, dest / f"objek{i}.png", log)
+                try:
+                    wh = cutout_sticker(raw, dest / f"objek{i}.png", log)
+                except Exception as e:  # noqa: BLE001
+                    log(f"  objek '{o}': gagal dipotong ({e})")
+                    continue
                 if wh and cocok_gambar(dest / f"objek{i}.png", sc, o, "stiker", log) is False:
                     wh = None  # the finished sticker looks broken: try the next candidate
                 if wh:

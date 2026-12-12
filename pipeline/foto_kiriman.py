@@ -37,11 +37,18 @@ def unduh(ids, dest, log=print):
     got = {}
     for i, fid in sorted(ids.items()):
         try:
-            f = tg("getFile", file_id=fid)
-            r = requests.get(f"https://api.telegram.org/file/bot{token}/{f['file_path']}", timeout=120)
-            r.raise_for_status()
             p = dest / f"kiriman{i}.jpg"
-            Image.open(__import__("io").BytesIO(r.content)).convert("RGB").save(p, quality=92)
+            for coba in range(3):  # Telegram downloads sometimes reset mid-way
+                try:
+                    f = tg("getFile", file_id=fid)
+                    r = requests.get(f"https://api.telegram.org/file/bot{token}/{f['file_path']}", timeout=120)
+                    r.raise_for_status()
+                    Image.open(__import__("io").BytesIO(r.content)).convert("RGB").save(p, quality=92)
+                    break
+                except Exception:  # noqa: BLE001
+                    if coba == 2:
+                        raise
+                    __import__("time").sleep(3 * (coba + 1))
             got[i] = p
         except Exception as e:  # noqa: BLE001
             log(f"  gambar kiriman adegan {i + 1} gagal diunduh: {e}")
