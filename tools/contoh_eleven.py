@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pipeline.common import env, load_config, tg  # noqa: E402
 from pipeline.generate import _edge_tts  # noqa: E402
-from pipeline.suara import eleven_tts, voices  # noqa: E402
+from pipeline.suara import _bicara, voices  # noqa: E402
 
 TEKS = ("Tahukah kamu? Bunga terbesar di dunia ternyata tumbuh di hutan Indonesia. "
         "Namanya Rafflesia arnoldii, dan saat mekar, baunya seperti bangkai!")
@@ -24,7 +24,10 @@ with open(p, "rb") as f:
     tg("sendAudio", chat_id=chat, title="Ardi (suara sekarang, gratis)", files={"audio": ("Ardi.mp3", f, "audio/mpeg")})
 for n in NAMA:
     try:
-        p = eleven_tts(TEKS, out / f"{n}.mp3", n, MODEL)
+        vid = voices(MODEL).get(n.lower())
+        if not vid:
+            raise RuntimeError(f"Suara {n} tidak ada")
+        p = _bicara(TEKS, out / f"{n}.mp3", MODEL, vid, None)
         with open(p, "rb") as f:
             tg("sendAudio", chat_id=chat, title=f"{n} (ElevenLabs)", files={"audio": (f"{n}.mp3", f, "audio/mpeg")})
         print("ok", n)

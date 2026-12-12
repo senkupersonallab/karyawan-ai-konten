@@ -21,6 +21,7 @@ tg("sendMessage", chat_id=chat, text="🗣️ Tes cara baca singkatan (PBB, KPK,
 for judul, v in VARIAN:
     teks = lafal(KAL.format(p="PBB", k="KPK", d="DPR", t="TNI"), cfg) if v is None else KAL.format(**v)
     print(judul, "->", teks)
-    p = eleven_tts(teks, out / f"{judul[0]}.mp3", cfg.get("suara_elevenlabs", "Reza"), cfg.get("model_elevenlabs", "elevenlabs-v4-turbo"))
+    p = out / f"{judul[0]}.mp3"
+    eleven_tts(teks, p, cfg.get("suara_elevenlabs", "Reza"), cfg.get("model_elevenlabs", "elevenlabs-v4-turbo"))
     with open(p, "rb") as f:
         tg("sendAudio", chat_id=chat, title=judul, files={"audio": (f"lafal-{judul[0]}.mp3", f, "audio/mpeg")})
