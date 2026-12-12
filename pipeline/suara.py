@@ -20,9 +20,11 @@ def voices(model):
     return _VOICES[model]
 
 
-def eleven_tts(text, path, name, model="elevenlabs-flash", speed=None):
+def eleven_tts(text, path, name, model="elevenlabs-flash", speed=None, voice_id=None):
+    """voice_id (config suara_elevenlabs_id): the saved Classai id of the voice. Classai's shared-library voices
+    disappear from the list from time to time (Reza, then Reyy), so the saved id is tried when the name is missing."""
     vs = voices(model)
-    vid = vs.get(name.lower()) or (name if name.startswith("lib:") else None)
+    vid = vs.get(name.lower()) or (name if name.startswith("lib:") else None) or voice_id
     if not vid:
         raise RuntimeError(f"Suara '{name}' tidak ada. Pilihan: {', '.join(sorted(vs))}")
     body = {"model": model, "input": text, "voice": vid, "response_format": "mp3"}

@@ -270,7 +270,8 @@ def make_voice(text, cfg, base_path, eleven=False):
             ucap = lafal(text, cfg)  # spoken form only (PBB -> "Pé Bé Bé"); subtitles keep the original words
             if ucap != text:
                 print("lafal:", ", ".join(sorted(set(re.findall(r"(?<![\w-])[A-Z]{2,6}(?![a-z])", text)))))
-            eleven_tts(ucap, mp3, cfg.get("suara_elevenlabs", "Raka"), cfg.get("model_elevenlabs", "elevenlabs-flash"))
+            eleven_tts(ucap, mp3, cfg.get("suara_elevenlabs", "Raka"), cfg.get("model_elevenlabs", "elevenlabs-flash"),
+                        voice_id=cfg.get("suara_elevenlabs_id"))
             if mp3.stat().st_size > 1000:
                 return mp3, estimate_words(text, mp3, spoken=lambda w: lafal(w, cfg))
         except Exception as e:  # noqa: BLE001
