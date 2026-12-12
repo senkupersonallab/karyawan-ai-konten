@@ -299,6 +299,12 @@ def add_music(video, mood, cfg, work):
             "-map", "0:v", "-map", "[a]", *SOCIAL_V, "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
             "-movflags", "+faststart", "-shortest", str(out))
     print(f"musik latar: {track.name} (suasana {mood or '-'})")
+    try:  # CC-BY tracks need a credit line in the caption
+        k = json.loads((track.parent / "kredit.json").read_text(encoding="utf-8")).get(track.name)
+    except (OSError, ValueError):
+        k = None
+    if k:
+        cfg["_musik_kredit"] = k
     return out
 
 

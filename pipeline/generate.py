@@ -670,6 +670,8 @@ def main():
         kredit += "\n🎥 Video: Pixabay"
     if kolase_style and script.get("_kredit"):
         kredit += "\n📷 Foto: Wikimedia Commons / " + ", ".join(script["_kredit"])[:300]
+    if cfg.get("_musik_kredit"):
+        kredit += "\n🎵 " + cfg["_musik_kredit"]
     caption += kredit
     # AI SEO copywriter (free Gemini): per-platform captions + YouTube title; falls back to `caption`
     seo_out = None if a.offline else seo.tulis(script, cfg, kredit.strip())
