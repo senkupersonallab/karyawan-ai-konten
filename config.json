@@ -20,7 +20,8 @@
     "#pengetahuanumum",
     "#tahukahkamu"
   ],
-  "volume_musik": 0.35,
+  "volume_musik": 0.28,
+  "suara_gain_db": 3,
   "ajakan_follow": "Follow Tau Dikit Aja biar makin tahu banyak hal!",
   "ajakan_follow_variasi": [
     "Follow Tau Dikit Aja biar makin tahu banyak hal!",

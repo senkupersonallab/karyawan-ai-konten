@@ -1,5 +1,10 @@
 name: Musik kandidat (Kevin MacLeod CC-BY)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      judul:
+        description: "judul dipisah koma"
+        default: "Carefree,Life of Riley,Wallpaper,Happy Alley,Fluffing a Duck"
 permissions:
   contents: write
 jobs:
@@ -17,7 +22,8 @@ jobs:
           T=$(echo -n "$TOKEN" | tr -d '\r\n '); C=$(echo -n "$CHAT" | tr -d '\r\n ')
           mkdir -p assets/music/kandidat
           n=1
-          for judul in "Carefree" "Life of Riley" "Wallpaper" "Happy Alley" "Fluffing a Duck"; do
+          IFS=',' read -ra DAFTAR <<< "${{ github.event.inputs.judul }}"
+          for judul in "${DAFTAR[@]}"; do
             f=$(echo "$judul" | tr ' ' '_' | tr 'A-Z' 'a-z')
             url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/$(echo "$judul" | sed 's/ /%20/g').mp3"
             if curl -sfL -A "Mozilla/5.0" -o "/tmp/$f.mp3" "$url"; then

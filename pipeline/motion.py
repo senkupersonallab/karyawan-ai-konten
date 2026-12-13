@@ -282,7 +282,7 @@ def add_music(video, mood, cfg, work):
     track = pick_music(mood) if cfg.get("musik", True) else None
     if not track:
         out = work / "video_final.mp4"
-        _ffmpeg("-i", str(video), *SOCIAL_V, "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
+        _ffmpeg("-i", str(video), *SOCIAL_V, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
                 "-movflags", "+faststart", str(out))
         return out
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
@@ -290,9 +290,10 @@ def add_music(video, mood, cfg, work):
     vol = cfg.get("volume_musik", 0.35)
     fc = (f"[1:a]volume={vol},afade=t=in:d=1.5,afade=t=out:st={max(dur - 2.5, 0):.2f}:d=2.5,"
           f"atrim=0:{dur:.2f}[m];"
-          "[0:a]asplit=2[v][sc];"
+          f"[0:a]volume={cfg.get('suara_gain_db', 3)}dB,asplit=2[v][sc];"
           "[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=80:release=600[duck];"
-          "[v][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]")
+          # loudnorm: -14 LUFS like most Reels/Shorts, so the narration is not quieter than other videos
+          "[v][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
     out = work / "video_musik.mp4"
     # re-encode video as limited-range yuv420p + faststart: Instagram rejects Remotion's yuvj420p / moov-at-end files
     _ffmpeg("-i", str(video), "-stream_loop", "-1", "-i", str(track), "-filter_complex", fc,
