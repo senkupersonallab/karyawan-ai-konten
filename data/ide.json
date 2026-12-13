@@ -2,34 +2,34 @@
   "tanggal": "2026-12-14",
   "ide": [
     {
-      "tema": "Alasan Kenapa Pulau Sebatik Terbagi Dua Tanpa Pagar Pembatas",
-      "alasan": "Mengikuti pola paling ramai: batas wilayah dan kedaulatan unik perbatasan Indonesia.",
+      "tema": "Kenapa Ada Rumah yang Ruang Tamunya di Indonesia tapi Dapurnya di Malaysia?",
+      "alasan": "Mengikuti pola paling ramai: fakta mencengangkan batas wilayah dan kedaulatan Indonesia.",
       "sumber": "Pola penonton",
-      "hook": "Ada satu pulau di Kalimantan di mana dapur rumah warganya masuk wilayah Indonesia, tapi ruang tamunya sudah masuk Malaysia."
+      "hook": "Ada warga perbatasan yang cuma butuh jalan tiga langkah ke dapur untuk pergi ke luar negeri!"
     },
     {
-      "tema": "Rahasia Bendungan Tiga Ngarai yang Memperlambat Rotasi Bumi",
-      "alasan": "Sains struktur raksasa dunia (14 Des 1994) yang memicu rasa heran tinggi penonton.",
+      "tema": "Kenapa Pulau Miangas Masuk Indonesia Padahal Sangat Dekat dengan Filipina?",
+      "alasan": "Pola kedaulatan wilayah Indonesia dengan rasa heran tinggi dan sejarah hukum diplomasi.",
+      "sumber": "Pola penonton",
+      "hook": "Pulau terluar ini jaraknya lima kali lebih dekat ke Filipina, tapi kenapa sah milik Indonesia?"
+    },
+    {
+      "tema": "Bendungan Tiga Ngarai: Kok Bisa Satu Bangunan Memperlambat Putaran Bumi?",
+      "alasan": "Mulai dibangun 14 Des 1994; sains megastruktur ekstrem dengan efek fisik nyata ke bumi.",
       "sumber": "Sejarah hari ini",
-      "hook": "Bendungan raksasa di Asia ini menampung begitu banyak air sampai bikin waktu bumi berputar lebih lambat dari semestinya."
+      "hook": "Satu bendungan raksasa di Asia ini terbukti bisa menambah panjang waktu satu hari di bumi!"
     },
     {
-      "tema": "Sains di Balik Jalan Aspal yang Cepat Bolong Saat Musim Hujan",
-      "alasan": "Pola sains fasilitas publik harian yang relevan dengan musim hujan Desember di Indonesia.",
-      "sumber": "Pola penonton",
-      "hook": "Kenapa jalan aspal di sekitar kita bisa langsung berlubang parah hanya dalam hitungan hari setelah diguyur hujan deras?"
-    },
-    {
-      "tema": "Bahaya Medis Mencabut Gigi Goyang Menggunakan Benang",
-      "alasan": "Adaptasi tren viral 4,6M views; bongkar sains mitos kesehatan yang dialami sehari-hari.",
-      "sumber": "Shorts viral",
-      "hook": "Kebiasaan mencabut gigi susu pakai benang yang ditarik paksa ternyata berisiko mematikan jaringan saraf dan infeksi tulang rahang."
-    },
-    {
-      "tema": "Alasan Laga Bola Spanyol Selalu Tayang Jam 3 Subuh di Indonesia",
-      "alasan": "Tren La Liga hari ini; bongkar sains zona waktu & budaya sirkadian yang bikin begadang.",
+      "tema": "Kenapa Rumput Lapangan Sepak Bola Bisa Belang Hijau Tua dan Hijau Muda?",
+      "alasan": "Tren bola hari ini; membongkar sains optik di balik tontonan yang disaksikan jutaan orang.",
       "sumber": "Google Trends",
-      "hook": "Bukan sekadar selisih zona waktu, jadwal siaran bola Spanyol jam 3 subuh di TV kita ternyata dipicu oleh kebiasaan biologis warganya yang unik."
+      "hook": "Pola belang-belang di lapangan sepak bola ternyata bukan dicat atau pakai rumput berbeda!"
+    },
+    {
+      "tema": "Kenapa Kutub Selatan Jauh Lebih Mematikan Dinginnya Dibanding Kutub Utara?",
+      "alasan": "14 Des 1911 Amundsen capai Kutub Selatan; membongkar sains geografi ekstrem yang salah dipahami.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Sama-sama tertutup es abadi, Kutub Selatan ternyata bisa tiga puluh derajat lebih beku dari utara!"
     }
   ],
   "shorts_viral": 15,
