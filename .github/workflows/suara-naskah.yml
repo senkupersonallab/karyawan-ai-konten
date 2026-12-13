@@ -1,0 +1,23 @@
+name: Suara Reyy untuk naskah (sekali pakai)
+on:
+  push:
+    branches: [suara-reyy-megathrust]
+  workflow_dispatch:
+jobs:
+  suara:
+    if: github.ref == 'refs/heads/suara-reyy-megathrust'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt && python tools/suara_naskah.py
+        env:
+          CLASSAI_API_KEY: ${{ secrets.CLASSAI_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: suara-reyy
+          path: out/
+          retention-days: 7
