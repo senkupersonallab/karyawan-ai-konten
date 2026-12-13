@@ -669,7 +669,9 @@ def main():
     if ((cerita_style and not kartun_style) or gelap_style) and os.environ.get("PIXABAY_API_KEY"):
         kredit += "\n🎥 Video: Pixabay"
     if kolase_style and script.get("_kredit"):
-        kredit += "\n📷 Foto: Wikimedia Commons / " + ", ".join(script["_kredit"])[:300]
+        pakai_pexels = any("Pexels" in k for k in script["_kredit"])  # Pexels asks for a visible credit + link
+        kredit += ("\n📷 Foto: Wikimedia Commons" + (", Pexels (pexels.com)" if pakai_pexels else "") + " / "
+                   + ", ".join(script["_kredit"])[:300])
     if cfg.get("_musik_kredit"):
         kredit += "\n🎵 " + cfg["_musik_kredit"]
     caption += kredit

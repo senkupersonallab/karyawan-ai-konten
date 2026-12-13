@@ -11,7 +11,7 @@ import subprocess
 
 import requests
 
-from .sumber_foto import UA, cocok
+from .sumber_foto import UA, cocok, kredit_pexels
 
 OK_LICENSE = re.compile(r"^(public domain|pd|cc0|cc[ -]by(-sa)?( [\d.]+)?)", re.I)
 
@@ -72,13 +72,17 @@ def pexels(q, log):
     key = (os.environ.get("PEXELS_API_KEY") or "").strip()
     if not key:
         return
-    r = requests.get("https://api.pexels.com/videos/search", params={"query": q, "per_page": 10, "size": "medium"},
-                     headers={"Authorization": key}, timeout=30)
-    for v in (r.json().get("videos", []) if r.ok else []):
+    r = requests.get("https://api.pexels.com/videos/search", params={"query": q, "per_page": 10, "size": "medium",
+                     "locale": "en-US"}, headers={"Authorization": key}, timeout=30)
+    if not r.ok:
+        log(f"  pexels video HTTP {r.status_code}: {r.text[:150]}")
+        return
+    for v in r.json().get("videos", []):
         f = sorted([x for x in v.get("video_files", []) if (x.get("width") or 0) <= 1280 and x.get("link")],
                    key=lambda x: -(x.get("width") or 0))
-        if f:
-            yield {"url": f[0]["link"], "text": v.get("url", "").replace("-", " "), "credit": "Pexels"}
+        if f and (v.get("duration") or 0) >= 5:
+            yield {"url": f[0]["link"], "text": v.get("url", "").replace("-", " "),
+                   "credit": kredit_pexels((v.get("user") or {}).get("name"))}
 
 
 SUMBER = {"pixabay": pixabay, "nasa": nasa, "commons": commons, "pexels": pexels}

@@ -112,15 +112,22 @@ def smithsonian(q, log):
                 break
 
 
+def kredit_pexels(nama):
+    """Pexels asks to credit Pexels and, where possible, the photographer: 'Nama Fotografer (Pexels)'."""
+    nama = re.sub(r"\s+", " ", str(nama or "")).strip()[:40]
+    return f"{nama} (Pexels)" if nama else "Pexels"
+
+
 def pexels(q, log):
     key = (os.environ.get("PEXELS_API_KEY") or "").strip()
     if not key:
         return
-    d = _get("https://api.pexels.com/v1/search", log, params={"query": q, "per_page": 15},
+    d = _get("https://api.pexels.com/v1/search", log, params={"query": q, "per_page": 15, "locale": "en-US"},
              headers={"Authorization": key}) or {}
     for p in d.get("photos", []):
-        yield {"url": p.get("src", {}).get("large"), "text": p.get("alt") or p.get("url", "").replace("-", " "),
-               "credit": "Pexels"}
+        src = p.get("src") or {}
+        yield {"url": src.get("large2x") or src.get("large"), "fallback": src.get("large"),
+               "text": p.get("alt") or p.get("url", "").replace("-", " "), "credit": kredit_pexels(p.get("photographer"))}
 
 
 SUMBER = {"openverse": openverse, "nasa": nasa, "met": met, "loc": loc, "smithsonian": smithsonian, "pexels": pexels}

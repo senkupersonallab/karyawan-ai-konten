@@ -124,6 +124,18 @@ laporannya ke Telegram. `/ide` (dan ide pagi) memakai pola itu saat memilih 5 id
 
 Jalankan pertama kali dari **Actions → Analisis statistik mingguan → Run workflow**.
 
+## Tambahan: foto dan klip video dari Pexels (gratis, opsional)
+Gaya kolase mencari foto di Wikimedia Commons dulu (paling lengkap untuk topik Indonesia), lalu Openverse, The Met,
+Smithsonian, NASA, **Pexels**, Library of Congress, dan Pixabay. Klip video bergerak dicari di Pixabay, NASA,
+Wikimedia Commons, lalu **Pexels**. Tanpa kunci Pexels, sumber ini dilewati dan bot berjalan seperti biasa.
+
+1. Buat akun gratis di https://www.pexels.com, lalu buka https://www.pexels.com/api dan minta API key
+   (isi alasan singkat, misalnya "video edukasi pendek Tau Dikit").
+2. Simpan kuncinya sebagai secret `PEXELS_API_KEY` di **Settings → Secrets and variables → Actions**.
+
+Batas gratis: 200 permintaan per jam dan 20.000 per bulan. Setiap foto atau klip Pexels yang dipakai otomatis
+dikredit di caption sebagai "Nama Fotografer (Pexels)", dengan tautan pexels.com, sesuai aturan API Pexels.
+
 ## Mengubah pengaturan
 Edit `config.json` langsung di GitHub (ikon pensil):
 - `tema`: daftar tema konten yang dipilih acak setiap hari

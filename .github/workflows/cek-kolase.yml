@@ -26,6 +26,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       - run: |
           git config user.name karyawan-ai; git config user.email karyawan-ai@users.noreply.github.com
           git fetch -q origin pratinjau && git checkout -q pratinjau || git checkout -q --orphan pratinjau
