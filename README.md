@@ -117,6 +117,10 @@ laporannya ke Telegram. `/ide` (dan ide pagi) memakai pola itu saat memilih 5 id
 - **Instagram:** memakai `FB_PAGE_TOKEN` dan `IG_USER_ID` yang sudah ada (like dan komentar). Jumlah views butuh izin
   tambahan `instagram_manage_insights` saat membuat token.
 - **TikTok:** belum ada API gratis, jadi tidak ikut dibaca.
+- **Shorts viral:** dengan `YT_API_KEY` yang sama, `/ide` juga mencari Shorts berbahasa Indonesia 7 hari terakhir
+  yang paling banyak ditonton (kata kunci: fakta unik, sejarah, sains, ternyata) dan memakainya sebagai bahan ide.
+  Sekali jalan memakai sekitar 404 dari 10.000 unit kuota gratis per hari. Kata kunci bisa diubah di
+  `KATA_KUNCI_SHORTS` (`pipeline/ide.py`); setiap kata kunci memakai 100 unit.
 
 Jalankan pertama kali dari **Actions → Analisis statistik mingguan → Run workflow**.
 
