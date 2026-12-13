@@ -36,7 +36,7 @@ Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_ascii=False)}
 
 Aturan naskah:
-- Total narasi {cfg['durasi_detik']} detik jika dibacakan (145-160 kata, JANGAN lebih dari 165 kata; suara narator membaca sekitar 2 kata per detik).
+- Total narasi {cfg['durasi_detik']} detik jika dibacakan (165-180 kata, JANGAN lebih dari 185 kata; suara narator membaca sekitar 2,3 kata per detik).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.{(chr(10) + "- Untuk video INI, hook WAJIB memakai pola: " + cfg["_pola_hook"]) if cfg.get("_pola_hook") else ""}
 Aturan hook & retensi:
 - Adegan 1 (HOOK) WAJIB salah satu pola: pertanyaan yang jawabannya baru muncul di akhir,
@@ -52,7 +52,7 @@ Aturan hook & retensi:
   (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 8-10 hashtag. Tulis nama daerah persis dan benar.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
   (boleh didahului satu kalimat penutup singkat).
-- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat (sekitar 18-20 kata per adegan).
+- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat (sekitar 20-23 kata per adegan).
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
 Untuk setiap adegan buat juga prompt gambar dalam BAHASA INGGRIS yang menggambarkan adegan itu secara visual
@@ -596,9 +596,9 @@ def main():
             print("Naskah manual ditolak:", e)
             sys.exit(78)
         kata = sum(len(sc["narasi"].split()) for sc in manual["adegan"])
-        detik = kata // 2  # ElevenLabs Turbo voice reads about 2 words per second
-        pendek = (f"\n⚠️ Naskahnya {kata} kata (±{detik} detik), di luar target 75 detik. "
-                  "Lain kali minta Claude menulis 145-160 kata.") if kata < 135 or kata > 170 else ""
+        detik = round(kata / 2.3)  # the Reyy voice reads about 2.3 words per second (172 words = ~74 s)
+        pendek = (f"\n⚠️ Naskahnya {kata} kata (±{detik} detik), di luar target 70-80 detik. "
+                  "Lain kali minta Claude menulis 165-180 kata.") if kata < 155 or kata > 190 else ""
         tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan, {kata} kata). "
                + ("Gambar per adegan sedang dicari, preview-nya dikirim ±3-5 menit lagi." if cfg.get("pratinjau_gambar")
                   and str(manual.get("gaya") or cfg.get("gaya_video") or "").startswith(("kolase", "scrapbook"))
