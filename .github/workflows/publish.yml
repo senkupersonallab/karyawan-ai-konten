@@ -18,6 +18,9 @@ on:
       only_platform:
         description: "Kosongkan, atau isi facebook / instagram / youtube untuk posting ulang ke satu platform saja"
         required: false
+      fb_video_id:
+        description: "Kosongkan. (ID reel Facebook: Instagram mengambil video dari sana kalau upload langsung gagal)"
+        required: false
 
 concurrency:
   group: pipeline
@@ -53,6 +56,7 @@ jobs:
           YOUTUBE_ONLY_ID: ${{ github.event.inputs.youtube_only_id }}
           PUBLISH_ID: ${{ github.event.inputs.publish_id }}
           ONLY_PLATFORM: ${{ github.event.inputs.only_platform }}
+          FB_VIDEO_ID: ${{ github.event.inputs.fb_video_id }}
           ACTION: ${{ github.event.inputs.action }}
           VIDEO_ID: ${{ github.event.inputs.video_id }}
         run: python -m pipeline.publish

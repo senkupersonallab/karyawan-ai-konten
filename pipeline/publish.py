@@ -72,7 +72,26 @@ def post_facebook(video: Path, caption: str):
         data.pop("is_ai_generated")
         r = requests.post(f"{GRAPH}/{page}/video_reels", timeout=120, data=data)
     _check(r, "Facebook publish")
+    _FB["video_id"] = vid  # Instagram can fetch this file when its own upload server refuses ours
     return f"https://www.facebook.com/reel/{vid}"
+
+
+_FB = {}
+
+
+def _fb_source(token):
+    """Public mp4 URL of the Facebook reel just posted (or FB_VIDEO_ID), for Instagram's video_url."""
+    import os
+    vid = _FB.get("video_id") or os.environ.get("FB_VIDEO_ID", "").strip()
+    if not vid:
+        return None
+    for _ in range(30):  # Facebook needs a moment to finish processing
+        j = requests.get(f"{GRAPH}/{vid}", timeout=60, params={"fields": "source,status", "access_token": token}).json()
+        if j.get("source"):
+            return j["source"]
+        time.sleep(10)
+    print("IG: sumber video Facebook belum siap:", str(j)[:200])
+    return None
 
 
 def ig_ready(video: Path, rate: str = "2M") -> Path:
@@ -115,7 +134,19 @@ def post_instagram(video: Path, caption: str):
         except Exception as e:  # noqa: BLE001
             print(f"IG: upload {rate} gagal: {e}")
             if rate == "1200k":
-                raise
+                # Instagram's upload server sometimes refuses longer videos (ProcessingFailedError):
+                # let Instagram fetch the same video from the Facebook reel instead
+                src = _fb_source(token)
+                if not src:
+                    raise
+                print("IG: coba lewat video Facebook (video_url)")
+                data.pop("upload_type", None)
+                data["video_url"] = src
+                r = requests.post(f"{GRAPH}/{ig}/media", timeout=120, data=data)
+                if not r.ok and "is_ai_generated" in r.text:
+                    data.pop("is_ai_generated")
+                    r = requests.post(f"{GRAPH}/{ig}/media", timeout=120, data=data)
+                cid = _check(r, "Instagram container (video_url)")["id"]
     for _ in range(60):  # wait up to ~10 minutes for Instagram to process
         s = _check(requests.get(f"{GRAPH}/{cid}", timeout=60,
                                 params={"fields": "status_code,status", "access_token": token}), "Instagram status")
