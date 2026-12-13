@@ -4,6 +4,9 @@ on:
     inputs:
       video_id:
         required: true
+permissions:
+  actions: read
+  contents: read
 jobs:
   tes:
     runs-on: ubuntu-latest
