@@ -1,35 +1,35 @@
 {
-  "tanggal": "2026-12-13",
+  "tanggal": "2026-12-14",
   "ide": [
     {
-      "tema": "Kenapa Natuna Masuk Indonesia Padahal Lebih Dekat ke Malaysia?",
-      "alasan": "Sesuai pola batas wilayah dan kedaulatan RI yang terbukti mendulang view tertinggi.",
+      "tema": "Alasan Kenapa Pulau Sebatik Terbagi Dua Tanpa Pagar Pembatas",
+      "alasan": "Mengikuti pola paling ramai: batas wilayah dan kedaulatan unik perbatasan Indonesia.",
       "sumber": "Pola penonton",
-      "hook": "Kalau kamu tarik garis lurus di peta, Kepulauan Natuna letaknya jauh lebih menempel ke Malaysia daripada ke Jakarta."
+      "hook": "Ada satu pulau di Kalimantan di mana dapur rumah warganya masuk wilayah Indonesia, tapi ruang tamunya sudah masuk Malaysia."
     },
     {
-      "tema": "Alasan Jepang Menjajah Indonesia Bermula dari Tragedi Nanjing 1937",
-      "alasan": "Pola sejarah dunia masif bertepatan 13 Desember yang berdampak langsung ke RI.",
+      "tema": "Rahasia Bendungan Tiga Ngarai yang Memperlambat Rotasi Bumi",
+      "alasan": "Sains struktur raksasa dunia (14 Des 1994) yang memicu rasa heran tinggi penonton.",
       "sumber": "Sejarah hari ini",
-      "hook": "Siapa sangka, tragedi perang di Tiongkok 13 Desember 1937 inilah alasan Jepang nekat merebut minyak Indonesia."
+      "hook": "Bendungan raksasa di Asia ini menampung begitu banyak air sampai bikin waktu bumi berputar lebih lambat dari semestinya."
     },
     {
-      "tema": "Kenapa Jalur Rel Kereta Api Selalu Ditimbun Batu Kerikil Tajam?",
-      "alasan": "Pola logika sains di balik rutinitas transportasi publik harian banyak orang.",
+      "tema": "Sains di Balik Jalan Aspal yang Cepat Bolong Saat Musim Hujan",
+      "alasan": "Pola sains fasilitas publik harian yang relevan dengan musim hujan Desember di Indonesia.",
+      "sumber": "Pola penonton",
+      "hook": "Kenapa jalan aspal di sekitar kita bisa langsung berlubang parah hanya dalam hitungan hari setelah diguyur hujan deras?"
+    },
+    {
+      "tema": "Bahaya Medis Mencabut Gigi Goyang Menggunakan Benang",
+      "alasan": "Adaptasi tren viral 4,6M views; bongkar sains mitos kesehatan yang dialami sehari-hari.",
       "sumber": "Shorts viral",
-      "hook": "Setiap kali naik kereta, pernah kepikiran kenapa bantalannya harus ditimbun batu kerikil pecah yang tajam?"
+      "hook": "Kebiasaan mencabut gigi susu pakai benang yang ditarik paksa ternyata berisiko mematikan jaringan saraf dan infeksi tulang rahang."
     },
     {
-      "tema": "Matematika di Balik Sistem Penilaian IRT Ujian Masuk PTN SNBT",
-      "alasan": "Relevan dengan tren SNPMB hari ini, memakai pola matematika di balik rutinitas.",
+      "tema": "Alasan Laga Bola Spanyol Selalu Tayang Jam 3 Subuh di Indonesia",
+      "alasan": "Tren La Liga hari ini; bongkar sains zona waktu & budaya sirkadian yang bikin begadang.",
       "sumber": "Google Trends",
-      "hook": "Di seleksi masuk kampus, dua orang dengan jumlah jawaban benar sama persis bisa dapat skor akhir berbeda jauh."
-    },
-    {
-      "tema": "Rahasia Desa Penglipuran Bali Diakui Sebagai Desa Terbersih Dunia",
-      "alasan": "Memanfaatkan tren 5 Desa Wisata Indonesia versi PBB dengan sudut keheranan lokal.",
-      "sumber": "Google Trends",
-      "hook": "Bukan di Swiss atau Skandinavia, desa paling bersih ketiga di muka bumi justru ada di Indonesia."
+      "hook": "Bukan sekadar selisih zona waktu, jadwal siaran bola Spanyol jam 3 subuh di TV kita ternyata dipicu oleh kebiasaan biologis warganya yang unik."
     }
   ],
   "shorts_viral": 15,
