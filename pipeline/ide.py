@@ -2,7 +2,8 @@
 
 Sources (each optional, a failing source is skipped): Google Trends Indonesia (trending today), Wikipedia
 "on this day" events + observances. Gemini picks 5 ideas that fit the channel, with a reason and a sample hook.
-Ideas are saved to data/ide.json; the Telegram buttons ("ide:N") are handled by the Cloudflare worker, which replies
+When data/pola.json exists (written weekly by pipeline/analisis.py from the account's own statistics), its
+pattern is the top rule for picking ideas. Ideas are saved to data/ide.json; the Telegram buttons ("ide:N") are handled by the Cloudflare worker, which replies
 with the /prompt template pre-filled with that theme. The daily auto video uses idea 1 when no topic is given.
 """
 import datetime as dt
@@ -60,7 +61,7 @@ HARI PERINGATAN HARI INI:
 {holidays}
 
 Topik yang SUDAH pernah dibuat (jangan diulang): {recent}
-
+{pola}
 Pilih 5 IDE VIDEO terbaik. Aturan:
 - Utamakan yang sedang ramai (Google Trends) TAPI hanya jika ada sudut fakta/sejarah/sains yang pasti benar dan awet
   (bukan gosip, skandal artis, politik praktis, kriminal, SARA, atau berita yang faktanya belum jelas).
@@ -70,11 +71,34 @@ Pilih 5 IDE VIDEO terbaik. Aturan:
 - "hook": satu kalimat pembuka video sesuai aturan: pertanyaan yang jawabannya baru muncul di akhir, fakta mengejutkan
   yang spesifik, atau hubungan tak terduga dengan Indonesia. DILARANG hook umum ("mengubah dunia", "tahukah kamu",
   "fakta menarik").
-- Urutkan dari yang paling berpotensi ramai.
+- Urutkan dari yang paling berpotensi ramai.{aturan_pola}
 
 Balas HANYA JSON:
 {{"ide": [{{"tema": "topik singkat dan spesifik, maks 80 huruf", "alasan": "kenapa cocok dibuat hari ini, maks 100 huruf",
-  "sumber": "Google Trends | Sejarah hari ini | Hari peringatan", "hook": "contoh kalimat hook"}}]}}"""
+  "sumber": "Google Trends | Sejarah hari ini | Hari peringatan{sumber_pola}", "hook": "contoh kalimat hook"}}]}}"""
+
+
+def pola_akun():
+    """Pattern from the weekly statistics analysis (data/pola.json), or {} if there is none yet."""
+    p = load_json(DATA / "pola.json", {})
+    return p if p.get("arahan_ide") else {}
+
+
+def teks_pola(p):
+    if not p:
+        return ""
+    baris = lambda xs: "\n".join(f"- {x}" for x in xs or [])  # noqa: E731
+    return (f"\nPOLA DARI STATISTIK AKUN SENDIRI (analisis {p.get('tanggal', '?')}, data: {p.get('sumber', '?')}):\n"
+            f"Yang ramai:\n{baris(p.get('laku'))}\nYang sepi:\n{baris(p.get('kurang'))}\n"
+            f"ARAHAN MEMILIH IDE:\n{baris(p.get('arahan_ide'))}\n")
+
+
+ATURAN_POLA = """
+- POLA DARI STATISTIK AKUN di atas adalah aturan PALING PENTING. Kalau bertentangan dengan aturan lain di sini,
+  ikuti pola itu. Setiap ide harus cocok dengan pola "Yang ramai" dan menjauhi pola "Yang sepi".
+- Boleh memberi ide yang tidak terkait hari ini (sumber "Pola penonton") kalau bahan hari ini tidak ada yang cocok
+  dengan pola. Lebih baik ide awet yang cocok pola daripada ide hari ini yang mirip video yang sepi.
+- Di "alasan", sebut singkat pola mana yang diikuti."""
 
 
 def cari_ide(today=None, log=print):
@@ -90,22 +114,26 @@ def cari_ide(today=None, log=print):
         log(f"Wikipedia gagal: {e}")
         otd = {}
     recent = [h.get("judul") for h in load_json(DATA / "history.json", [])][-40:]
+    pola = pola_akun()
+    log(f"pola statistik: {pola.get('tanggal') or 'belum ada'}")
     log(f"bahan: {len(tr)} trending, {len(otd.get('events', []))} peristiwa, {len(otd.get('holidays', []))} peringatan")
     d = gemini_json(PROMPT.format(
         tanggal=today.strftime("%d %B %Y"), trends="\n".join(tr) or "(tidak tersedia)",
         events="\n".join(otd.get("selected", []) + otd.get("events", []))[:5000] or "(tidak tersedia)",
         holidays="\n".join(otd.get("holidays", [])) or "(tidak tersedia)",
-        recent=json.dumps(recent, ensure_ascii=False)), temperature=0.8)
+        recent=json.dumps(recent, ensure_ascii=False), pola=teks_pola(pola),
+        aturan_pola=ATURAN_POLA if pola else "", sumber_pola=" | Pola penonton" if pola else ""), temperature=0.8)
     lst = d if isinstance(d, list) else (d.get("ide") or next((v for v in d.values() if isinstance(v, list)), []))
     ide = [i for i in lst if isinstance(i, dict) and i.get("tema")][:5]  # Gemini sometimes returns a bare list
     if not ide:
         raise RuntimeError("Gemini tidak memberi ide")
-    return {"tanggal": today.isoformat(), "ide": ide}
+    return {"tanggal": today.isoformat(), "ide": ide, **({"pola": pola["tanggal"]} if pola.get("tanggal") else {})}
 
 
 def kirim(data):
-    em = {"Google Trends": "🔥", "Sejarah hari ini": "📜", "Hari peringatan": "📅"}
-    lines = [f"💡 5 ide tema hari ini ({data['tanggal']})\n"]
+    em = {"Google Trends": "🔥", "Sejarah hari ini": "📜", "Hari peringatan": "📅", "Pola penonton": "📊"}
+    lines = [f"💡 5 ide tema hari ini ({data['tanggal']})"
+             + (f"\n📊 Mengikuti pola statistik akun ({data['pola']})" if data.get("pola") else "") + "\n"]
     for n, i in enumerate(data["ide"], 1):
         lines.append(f"{n}. {em.get(i.get('sumber'), '💡')} {i['tema']}\n   Kenapa: {i.get('alasan', '')}\n   Hook: \"{i.get('hook', '')}\"\n")
     lines.append("Pilih nomor di bawah. Bot akan mengirim template /prompt yang sudah terisi tema itu, tinggal salin ke Claude.")

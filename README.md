@@ -105,6 +105,21 @@ Tekan ✅ Posting. Kalau tidak mau menunggu jadwal per jam, buka **Actions → C
 > Ajukan audit gratis di https://support.google.com/youtube/contact/yt_api_form.
 > Pilih tujuan "upload konten sendiri ke channel sendiri".
 
+## Tambahan: analisis statistik mingguan untuk /ide (gratis, opsional)
+Tiap Minggu pagi workflow **Analisis statistik mingguan** membaca statistik YouTube dan Instagram, meminta Gemini
+merangkum topik mana yang ramai dan mana yang sepi, menyimpan hasilnya ke `data/pola.json`, lalu mengirim
+laporannya ke Telegram. `/ide` (dan ide pagi) memakai pola itu saat memilih 5 ide.
+
+- **YouTube:** di project Google Cloud yang sama dengan langkah YouTube di atas, buka **APIs & Services → Credentials →
+  Create Credentials → API key**. Batasi kuncinya ke **YouTube Data API v3**, lalu simpan sebagai secret `YT_API_KEY`.
+  (Opsional, untuk data lama tonton: buat ulang refresh token di OAuth Playground dengan 3 scope sekaligus:
+  `youtube.upload`, `youtube.readonly`, dan `yt-analytics.readonly`, lalu ganti isi `YT_REFRESH_TOKEN`.)
+- **Instagram:** memakai `FB_PAGE_TOKEN` dan `IG_USER_ID` yang sudah ada (like dan komentar). Jumlah views butuh izin
+  tambahan `instagram_manage_insights` saat membuat token.
+- **TikTok:** belum ada API gratis, jadi tidak ikut dibaca.
+
+Jalankan pertama kali dari **Actions → Analisis statistik mingguan → Run workflow**.
+
 ## Mengubah pengaturan
 Edit `config.json` langsung di GitHub (ikon pensil):
 - `tema`: daftar tema konten yang dipilih acak setiap hari

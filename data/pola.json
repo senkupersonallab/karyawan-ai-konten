@@ -1,0 +1,27 @@
+{
+  "tanggal": "2026-12-13",
+  "sumber": "dibaca manual: YouTube Studio 14 Nov-11 Des, TikTok dan Instagram 30 hari terakhir",
+  "ringkasan": "Video yang paling ramai membahas hal besar yang langsung menyangkut Indonesia dan terasa mendesak atau mengejutkan. Topik hari peringatan dan topik umum yang jauh dari penonton cenderung sepi. Sekitar separuh penonton menggeser di detik-detik awal, jadi kalimat pembuka sangat menentukan.",
+  "laku": [
+    "Ancaman atau perubahan besar yang menyangkut wilayah Indonesia (Es Abadi Papua mencair, Pulau Timor terbagi dua)",
+    "Peristiwa dunia besar dengan kaitan langsung ke Indonesia (Bom Atom dan RI)",
+    "Hal sehari-hari yang dikenal semua orang, dibedah dari sudut tak terduga (Matematika di balik jadwal pesawat)",
+    "Judul yang dibuka dengan kata kunci yang sudah dikenal penonton"
+  ],
+  "kurang": [
+    "Topik yang hanya bersandar pada hari peringatan atau tanggal (Harbolnas, Hari HAM di YouTube)",
+    "Sains umum yang jauh dari kehidupan penonton (Gelombang Kelvin)",
+    "Nama lokal atau sejarah yang kurang dikenal (Transmigrasi Bagelen)",
+    "Judul yang dibuka dengan 'Sejarah X:'"
+  ],
+  "retensi": "Di YouTube sekitar separuh penonton menggeser di awal; video yang ditonton bertahan di atas 40% tembus ratusan penonton. Di TikTok rata-rata ditonton 4-14 detik dari video ~75 detik.",
+  "arahan_ide": [
+    "Utamakan topik yang langsung menyangkut Indonesia dan terasa penting atau mendesak bagi penonton sekarang",
+    "Pilih sudut ancaman, kehilangan, atau rahasia besar yang bisa diucapkan dalam satu kalimat pendek",
+    "Hindari ide yang hanya bersandar pada hari peringatan atau tanggal, kecuali punya kaitan mendesak dengan Indonesia",
+    "Hindari topik sains atau luar negeri yang jauh dari kehidupan penonton, kecuali ada kaitan langsung ke Indonesia",
+    "Tema harus memakai nama atau kata kunci yang sudah dikenal luas, bukan istilah atau nama yang asing"
+  ],
+  "contoh_laku": ["Es Abadi Papua", "Pulau Timor Terbagi Dua", "Bom Atom dan RI", "Matematika Jadwal Pesawat"],
+  "contoh_kurang": ["Harbolnas", "Hari HAM", "Gelombang Kelvin", "Transmigrasi Bagelen"]
+}
