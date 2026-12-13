@@ -106,9 +106,14 @@ def ig_ready(video: Path, rate: str = "2M") -> Path:
     print(f"IG: video {video.name} {size_mb:.1f} MB, pix_fmt {probe}, moov di depan {moov_first}")
     out = video.with_name("video_ig.mp4")
     print(f"IG: konversi video ({probe}, moov di depan: {moov_first})")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-vf", "scale=720:1280:flags=lanczos",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", rate, "-bufsize", rate, "-pix_fmt", "yuv420p", "-color_range", "tv",
-                    "-profile:v", "high", "-level", "4.1", "-r", "30", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart",
+    if rate == "540p":  # 2026-12-13: Instagram refused every 720p version of an 86 s video; 540p went through
+        v = ["-vf", "scale=540:960:flags=lanczos", "-c:v", "libx264", "-preset", "medium", "-b:v", "550k", "-maxrate", "700k",
+             "-bufsize", "1400k", "-b:a", "96k"]
+    else:
+        v = ["-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", rate,
+             "-bufsize", rate, "-profile:v", "high", "-level", "4.1", "-b:a", "128k"]
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-map_metadata", "-1", *v, "-pix_fmt", "yuv420p",
+                    "-color_range", "tv", "-r", "30", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-movflags", "+faststart",
                     str(out)], check=True)
     print(f"IG: hasil konversi {out.stat().st_size / 1e6:.1f} MB")
     return out
@@ -117,7 +122,7 @@ def ig_ready(video: Path, rate: str = "2M") -> Path:
 def post_instagram(video: Path, caption: str):
     ig, token = env("IG_USER_ID"), env("FB_PAGE_TOKEN")
     # Instagram's upload server rejects long 1080p files (ProcessingFailedError); 720p uploads fine.
-    for rate in ("2M", "1200k"):
+    for rate in ("2M", "540p"):
         clip = ig_ready(video, rate)
         data = {"media_type": "REELS", "upload_type": "resumable", "caption": caption, "share_to_feed": "true",
                 "thumb_offset": "300", "is_ai_generated": "true", "access_token": token}  # Meta "AI info" label
@@ -133,7 +138,7 @@ def post_instagram(video: Path, caption: str):
             break
         except Exception as e:  # noqa: BLE001
             print(f"IG: upload {rate} gagal: {e}")
-            if rate == "1200k":
+            if rate == "540p":
                 # Instagram's upload server sometimes refuses longer videos (ProcessingFailedError):
                 # let Instagram fetch the same video from the Facebook reel instead
                 src = _fb_source(token)
@@ -165,6 +170,29 @@ def post_instagram(video: Path, caption: str):
 
 
 # ------------------------------------------------------------------ YouTube Shorts
+def set_youtube_thumb(tok, video_id, thumb, tries=3):
+    """Returns None on success, else a short reason. Right after upload YouTube sometimes answers 403, so retry."""
+    t = None
+    for i in range(tries):
+        t = requests.post(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}",
+                          data=thumb.read_bytes(), timeout=120,
+                          headers={"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg"})
+        if t.status_code == 200:
+            return None
+        print("thumbnail error:", t.status_code, t.text[:300])
+        time.sleep(60 * (i + 1))
+    try:
+        return t.json()["error"]["errors"][0].get("reason") or str(t.status_code)
+    except Exception:  # noqa: BLE001
+        return str(t.status_code)
+
+
+def youtube_token():
+    return _check(requests.post("https://oauth2.googleapis.com/token", timeout=60, data={
+        "client_id": env("YT_CLIENT_ID"), "client_secret": env("YT_CLIENT_SECRET"),
+        "refresh_token": env("YT_REFRESH_TOKEN"), "grant_type": "refresh_token",
+    }), "YouTube login")["access_token"]
+
 def youtube_enabled():
     import os
     return bool(os.environ.get("YT_REFRESH_TOKEN"))
@@ -195,12 +223,9 @@ def post_youtube(video: Path, caption: str, title: str):
     thumb = video.parent / "thumb.jpg"
     thumb_note = ""
     if thumb.exists():
-        t = requests.post(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={body['id']}",
-                          data=thumb.read_bytes(), timeout=120,
-                          headers={"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg"})
-        if t.status_code != 200:
-            thumb_note = " (thumbnail gagal: verifikasi channel di youtube.com/verify)"
-            print("thumbnail error:", t.status_code, t.text[:300])
+        err = set_youtube_thumb(tok, body["id"], thumb)
+        if err:
+            thumb_note = f" (thumbnail otomatis gagal: {err}; video tetap tayang)"
     note = "" if status == "public" else " (masih PRIVATE: ubah ke Publik di YouTube Studio sampai audit API disetujui)"
     return f"https://youtube.com/shorts/{body['id']}{note}{thumb_note}"
 
@@ -313,6 +338,13 @@ def handle(action, vid, history, done):
 
 def main():
     import os
+    if os.environ.get("YT_THUMB"):  # "<video id>:<youtube id>": set the thumbnail again
+        vid, yid = os.environ["YT_THUMB"].strip().split(":", 1)
+        video, _ = fetch_video(vid, ROOT / "out" / "publish" / vid)
+        err = set_youtube_thumb(youtube_token(), yid, video.parent / "thumb.jpg")
+        tg_say(f"🖼️ Thumbnail YouTube {yid}: " + ("berhasil dipasang ✅" if not err else f"masih gagal ({err})"))
+        print("thumbnail:", err or "OK")
+        return
     if os.environ.get("YOUTUBE_ONLY_ID"):
         return youtube_only(os.environ["YOUTUBE_ONLY_ID"].strip())
     history = load_json(DATA / "history.json", [])
