@@ -2,35 +2,36 @@
   "tanggal": "2026-12-13",
   "ide": [
     {
-      "tema": "Kenapa Udara Terasa Sangat Gerah Tepat Sebelum Hujan Lebat?",
-      "alasan": "Ikuti pola sains di balik pengalaman sehari-hari, relevan dengan tren BMKG cuaca hari ini.",
-      "sumber": "Google Trends",
-      "hook": "Pernah ngerasa tubuh tiba-tiba gerah dan lengket luar biasa, padahal langit sudah gelap mau hujan badai?"
-    },
-    {
-      "tema": "Pulau Nipah: Pulau Kecil yang Menjaga Ribuan Kilometer Laut RI",
-      "alasan": "Ikuti pola kedaulatan dan fakta mengejutkan seputar batas wilayah perbatasan Indonesia.",
+      "tema": "Kenapa Natuna Masuk Indonesia Padahal Lebih Dekat ke Malaysia?",
+      "alasan": "Sesuai pola batas wilayah dan kedaulatan RI yang terbukti mendulang view tertinggi.",
       "sumber": "Pola penonton",
-      "hook": "Kalau pulau kecil dekat Batam ini sampai tenggelam, Indonesia bisa langsung kehilangan ribuan kilometer wilayah laut ke negara tetangga."
+      "hook": "Kalau kamu tarik garis lurus di peta, Kepulauan Natuna letaknya jauh lebih menempel ke Malaysia daripada ke Jakarta."
     },
     {
-      "tema": "Kenapa Mobil Kebal Sambaran Petir Padahal Terbuat dari Besi?",
-      "alasan": "Sains di balik fasilitas umum/transportasi, relate dengan tren cuaca badai petir BMKG.",
-      "sumber": "Google Trends",
-      "hook": "Kalau mobilmu tersambar petir di tengah jalan tol, kamu selamat bukan karena bannya dari karet, melainkan karena jebakan fisika ini."
-    },
-    {
-      "tema": "Tragedi Nanjing 1937 dan Awal Runtuhnya Penjajahan Belanda",
-      "alasan": "Ikuti pola peristiwa dunia masif hari ini yang berdampak langsung ke kemerdekaan RI.",
+      "tema": "Alasan Jepang Menjajah Indonesia Bermula dari Tragedi Nanjing 1937",
+      "alasan": "Pola sejarah dunia masif bertepatan 13 Desember yang berdampak langsung ke RI.",
       "sumber": "Sejarah hari ini",
-      "hook": "Perang brutal Jepang di Tiongkok tanggal 13 Desember 1937 inilah rantai peristiwa rahasia yang bikin Belanda terusir dari Nusantara."
+      "hook": "Siapa sangka, tragedi perang di Tiongkok 13 Desember 1937 inilah alasan Jepang nekat merebut minyak Indonesia."
     },
     {
-      "tema": "Bahaya 'Thermal Runaway': Kenapa Baterai Kendaraan Listrik Sulit Dipadamkan?",
-      "alasan": "Membongkar sains di balik teknologi kendaraan listrik yang sedang ramai dibahas publik.",
+      "tema": "Kenapa Jalur Rel Kereta Api Selalu Ditimbun Batu Kerikil Tajam?",
+      "alasan": "Pola logika sains di balik rutinitas transportasi publik harian banyak orang.",
+      "sumber": "Shorts viral",
+      "hook": "Setiap kali naik kereta, pernah kepikiran kenapa bantalannya harus ditimbun batu kerikil pecah yang tajam?"
+    },
+    {
+      "tema": "Matematika di Balik Sistem Penilaian IRT Ujian Masuk PTN SNBT",
+      "alasan": "Relevan dengan tren SNPMB hari ini, memakai pola matematika di balik rutinitas.",
       "sumber": "Google Trends",
-      "hook": "Menyiram baterai motor listrik yang terbakar pakai air biasa justru bisa jadi kesalahan fatal karena reaksi kimia di dalamnya."
+      "hook": "Di seleksi masuk kampus, dua orang dengan jumlah jawaban benar sama persis bisa dapat skor akhir berbeda jauh."
+    },
+    {
+      "tema": "Rahasia Desa Penglipuran Bali Diakui Sebagai Desa Terbersih Dunia",
+      "alasan": "Memanfaatkan tren 5 Desa Wisata Indonesia versi PBB dengan sudut keheranan lokal.",
+      "sumber": "Google Trends",
+      "hook": "Bukan di Swiss atau Skandinavia, desa paling bersih ketiga di muka bumi justru ada di Indonesia."
     }
   ],
+  "shorts_viral": 15,
   "pola": "2026-12-13"
 }
