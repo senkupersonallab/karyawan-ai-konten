@@ -66,8 +66,7 @@ def make2(name, args):
 
 
 V = ["-vf", "scale=720:1280", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-b:v", "1500k"]
-coba("tanpa_metadata", make2("f", ["-i", str(video), "-t", "40", "-map_metadata", "-1", *V, "-c:a", "aac", "-ac", "2"]))
-coba("audio_diganti_sine", make2("g", ["-i", str(video), "-f", "lavfi", "-i", "sine=f=440:sample_rate=48000", "-t", "40",
-                                       "-map", "0:v", "-map", "1:a", *V, "-c:a", "aac", "-ac", "2"]))
-coba("video_diganti_testsrc", make2("h", ["-f", "lavfi", "-i", "testsrc2=s=720x1280:r=30", "-i", str(video), "-t", "40",
-                                          "-map", "0:v", "-map", "1:a", *V, "-c:a", "aac", "-ac", "2"]))
+coba("penuh_1500k", make2("i", ["-i", str(video), "-map_metadata", "-1", *V, "-c:a", "aac", "-ac", "2"]))
+coba("penuh_1000k", make2("j", ["-i", str(video), "-map_metadata", "-1", *V[:-1], "1000k", "-c:a", "aac", "-ac", "2"]))
+coba("penuh_crf_veryfast", make2("k", ["-i", str(video), "-map_metadata", "-1", "-vf", "scale=720:1280", "-c:v", "libx264", "-preset", "veryfast",
+                                       "-crf", "23", "-maxrate", "2M", "-bufsize", "2M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ac", "2"]))
