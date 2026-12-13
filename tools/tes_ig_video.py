@@ -59,8 +59,15 @@ def coba(name, f, chunk=None):
     print(f"HASIL {name}: {f.stat().st_size / 1e6:.1f} MB upload {r.status_code} {r.text[:120]} | {st}", flush=True)
 
 
-coba("asli_720_crf23", make("a", extra=["-crf", "23", "-maxrate", "2M", "-bufsize", "2M"]))
-coba("60detik", make("b", extra=["-crf", "23", "-maxrate", "2M", "-bufsize", "2M"], dur=60))
-coba("tanpa_label_audio_mono", make("c", extra=["-crf", "23", "-maxrate", "2M", "-bufsize", "2M"], af="pan=mono|c0=c0"))
-coba("chunk4MB", make("d", extra=["-crf", "23", "-maxrate", "2M", "-bufsize", "2M"]), chunk=4 * 1024 * 1024)
-coba("1080_crf26", make("e", vf="scale=1080:1920", extra=["-crf", "26", "-maxrate", "4M", "-bufsize", "8M"]))
+def make2(name, args):
+    out = Path(f"/tmp/igv/{name}.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args, "-movflags", "+faststart", str(out)], check=True)
+    return out
+
+
+V = ["-vf", "scale=720:1280", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-b:v", "1500k"]
+coba("tanpa_metadata", make2("f", ["-i", str(video), "-t", "40", "-map_metadata", "-1", *V, "-c:a", "aac", "-ac", "2"]))
+coba("audio_diganti_sine", make2("g", ["-i", str(video), "-f", "lavfi", "-i", "sine=f=440:sample_rate=48000", "-t", "40",
+                                       "-map", "0:v", "-map", "1:a", *V, "-c:a", "aac", "-ac", "2"]))
+coba("video_diganti_testsrc", make2("h", ["-f", "lavfi", "-i", "testsrc2=s=720x1280:r=30", "-i", str(video), "-t", "40",
+                                          "-map", "0:v", "-map", "1:a", *V, "-c:a", "aac", "-ac", "2"]))
