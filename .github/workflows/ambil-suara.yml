@@ -1,0 +1,27 @@
+name: Simpan file suara Reyy ke branch (sekali pakai)
+on:
+  push:
+    branches: [suara-reyy-megathrust]
+    paths: [.github/workflows/ambil-suara.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  simpan:
+    if: github.ref == 'refs/heads/suara-reyy-megathrust'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: suara-reyy
+          path: suara-reyy
+          run-id: 49096872304
+          github-token: ${{ github.token }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add suara-reyy
+          git commit -m "Simpan file suara Reyy dari run sebelumnya [skip ci]"
+          git push

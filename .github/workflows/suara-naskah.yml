@@ -2,6 +2,7 @@ name: Suara Reyy untuk naskah (sekali pakai)
 on:
   push:
     branches: [suara-reyy-megathrust]
+    paths: [tools/naskah_suara.json]
   workflow_dispatch:
 jobs:
   suara:
