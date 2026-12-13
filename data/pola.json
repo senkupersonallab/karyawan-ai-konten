@@ -1,27 +1,34 @@
 {
   "tanggal": "2026-12-13",
-  "sumber": "dibaca manual: YouTube Studio 14 Nov-11 Des, TikTok dan Instagram 30 hari terakhir",
-  "ringkasan": "Video yang paling ramai membahas hal besar yang langsung menyangkut Indonesia dan terasa mendesak atau mengejutkan. Topik hari peringatan dan topik umum yang jauh dari penonton cenderung sepi. Sekitar separuh penonton menggeser di detik-detik awal, jadi kalimat pembuka sangat menentukan.",
+  "sumber": "YouTube 11 video, Instagram 11 postingan",
+  "ringkasan": "Topik kedaulatan wilayah Indonesia dan sains di balik rutinitas sehari-hari terbukti paling menarik penonton dengan tembusan mendekati 1.000 hingga 1.200 views. Sebaliknya, video bertema seremoni hari peringatan dan judul berawalan 'Sejarah [X]' dengan topik lokal/asing masih sangat sepi penonton. Data di Instagram belum menunjukkan pola kontras karena sebaran likes masih merata rendah.",
   "laku": [
-    "Ancaman atau perubahan besar yang menyangkut wilayah Indonesia (Es Abadi Papua mencair, Pulau Timor terbagi dua)",
-    "Peristiwa dunia besar dengan kaitan langsung ke Indonesia (Bom Atom dan RI)",
-    "Hal sehari-hari yang dikenal semua orang, dibedah dari sudut tak terduga (Matematika di balik jadwal pesawat)",
-    "Judul yang dibuka dengan kata kunci yang sudah dikenal penonton"
+    "Kedaulatan dan fakta mengejutkan seputar batas wilayah Indonesia (contoh: 'Kenapa Pulau Timor Terbagi Dua? #Shorts' dan 'Deklarasi Djuanda: Dulu Kapal Asing Bebas Lewat Laut Jawa? #Shorts')",
+    "Peristiwa dunia masif yang punya dampak langsung ke kemerdekaan RI (contoh: 'Sejarah Bom Atom Hiroshima Nagasaki & Hubungannya dengan RI #Shorts')",
+    "Sains/matematika di balik pengalaman umum sehari-hari (contoh: 'Jadwal Pesawat Tepat Waktu: Kok Pakai Rumus Matematika? #Shorts')"
   ],
   "kurang": [
-    "Topik yang hanya bersandar pada hari peringatan atau tanggal (Harbolnas, Hari HAM di YouTube)",
-    "Sains umum yang jauh dari kehidupan penonton (Gelombang Kelvin)",
-    "Nama lokal atau sejarah yang kurang dikenal (Transmigrasi Bagelen)",
-    "Judul yang dibuka dengan 'Sejarah X:'"
+    "Peringatan hari besar seremonial tanpa urgensi personal penonton (contoh: 'Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember? #Shorts')",
+    "Fakta lokal/mikro dengan awalan judul 'Sejarah [X]' yang kurang familiar bagi publik umum (contoh: 'Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung? #Shorts' dan 'Sejarah Rovio: Gagal 51 Kali Sebelum Ciptakan Angry Birds #Shorts')",
+    "Istilah sains teknis yang terasa jauh dari kehidupan harian (contoh: 'Gelombang Kelvin: Hubungan Satuan Suhu dan Hujan di Jawa #Shorts')"
   ],
-  "retensi": "Di YouTube sekitar separuh penonton menggeser di awal; video yang ditonton bertahan di atas 40% tembus ratusan penonton. Di TikTok rata-rata ditonton 4-14 detik dari video ~75 detik.",
+  "retensi": "",
   "arahan_ide": [
-    "Utamakan topik yang langsung menyangkut Indonesia dan terasa penting atau mendesak bagi penonton sekarang",
-    "Pilih sudut ancaman, kehilangan, atau rahasia besar yang bisa diucapkan dalam satu kalimat pendek",
-    "Hindari ide yang hanya bersandar pada hari peringatan atau tanggal, kecuali punya kaitan mendesak dengan Indonesia",
-    "Hindari topik sains atau luar negeri yang jauh dari kehidupan penonton, kecuali ada kaitan langsung ke Indonesia",
-    "Tema harus memakai nama atau kata kunci yang sudah dikenal luas, bukan istilah atau nama yang asing"
+    "Pilih topik yang menyentuh batas wilayah, kedaulatan, atau alam Indonesia dengan sudut ancaman/keheranan yang kuat.",
+    "Bongkar rahasia sains atau logika di balik rutinitas modern yang dialami banyak orang (transportasi, fasilitas publik).",
+    "Hubungkan sejarah internasional hanya jika punya benang merah langsung dan krusial bagi Indonesia.",
+    "Hindari ketergantungan pada kalender hari peringatan resmi bila tidak ada konflik atau misteri tajam.",
+    "Hindari membedah sejarah perusahaan asing atau nama daerah mikro yang kurang dikenal luas di Indonesia.",
+    "Jangan gunakan formula judul kaku seperti 'Sejarah X:'; gantikan dengan kalimat tanya atau kontradiksi yang memancing rasa penasaran."
   ],
-  "contoh_laku": ["Es Abadi Papua", "Pulau Timor Terbagi Dua", "Bom Atom dan RI", "Matematika Jadwal Pesawat"],
-  "contoh_kurang": ["Harbolnas", "Hari HAM", "Gelombang Kelvin", "Transmigrasi Bagelen"]
+  "contoh_laku": [
+    "Kenapa Pulau Timor Terbagi Dua?",
+    "Jadwal Pesawat Tepat Waktu: Kok Pakai Rumus Matematika?",
+    "Deklarasi Djuanda: Dulu Kapal Asing Bebas Lewat Laut Jawa?"
+  ],
+  "contoh_kurang": [
+    "Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember?",
+    "Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung?",
+    "Sejarah Rovio: Gagal 51 Kali Sebelum Ciptakan Angry Birds"
+  ]
 }
