@@ -2,34 +2,35 @@
   "tanggal": "2026-12-13",
   "ide": [
     {
-      "tema": "Cara Monyet Salju Jepang Mewariskan Budaya Mandi Air Panas",
-      "alasan": "Topik monyet jepang sedang ramai dicari, relevan untuk fakta primatologi dan adaptasi.",
+      "tema": "Kenapa Udara Terasa Sangat Gerah Tepat Sebelum Hujan Lebat?",
+      "alasan": "Ikuti pola sains di balik pengalaman sehari-hari, relevan dengan tren BMKG cuaca hari ini.",
       "sumber": "Google Trends",
-      "hook": "Pada musim dingin 1963, seekor monyet di Nagano meniru manusia berendam di air panas, dan kebiasaan itu kini diwariskan lintas generasi layaknya budaya."
+      "hook": "Pernah ngerasa tubuh tiba-tiba gerah dan lengket luar biasa, padahal langit sudah gelap mau hujan badai?"
     },
     {
-      "tema": "Alasan Rilis Musik Dunia Dipindah Serentak ke Hari Jumat",
-      "alasan": "Album kejutan 13 Desember 2013 mengubah regulasi rilis musik internasional (IFPI).",
+      "tema": "Pulau Nipah: Pulau Kecil yang Menjaga Ribuan Kilometer Laut RI",
+      "alasan": "Ikuti pola kedaulatan dan fakta mengejutkan seputar batas wilayah perbatasan Indonesia.",
+      "sumber": "Pola penonton",
+      "hook": "Kalau pulau kecil dekat Batam ini sampai tenggelam, Indonesia bisa langsung kehilangan ribuan kilometer wilayah laut ke negara tetangga."
+    },
+    {
+      "tema": "Kenapa Mobil Kebal Sambaran Petir Padahal Terbuat dari Besi?",
+      "alasan": "Sains di balik fasilitas umum/transportasi, relate dengan tren cuaca badai petir BMKG.",
+      "sumber": "Google Trends",
+      "hook": "Kalau mobilmu tersambar petir di tengah jalan tol, kamu selamat bukan karena bannya dari karet, melainkan karena jebakan fisika ini."
+    },
+    {
+      "tema": "Tragedi Nanjing 1937 dan Awal Runtuhnya Penjajahan Belanda",
+      "alasan": "Ikuti pola peristiwa dunia masif hari ini yang berdampak langsung ke kemerdekaan RI.",
       "sumber": "Sejarah hari ini",
-      "hook": "Sebelum 2015 lagu baru selalu rilis di hari Selasa, sampai aksi nekat satu musisi ini memaksa seluruh industri musik dunia pindah serentak ke hari Jumat."
+      "hook": "Perang brutal Jepang di Tiongkok tanggal 13 Desember 1937 inilah rantai peristiwa rahasia yang bikin Belanda terusir dari Nusantara."
     },
     {
-      "tema": "Operasi Red Dawn dan Lubang Persembunyian Saddam Hussein",
-      "alasan": "Tepat 13 Desember 2003, operasi intelijen AS menangkap Saddam di lubang Tikrit.",
-      "sumber": "Sejarah hari ini",
-      "hook": "Diktator yang pernah mengomandoi ratusan ribu tentara ini akhirnya diringkus tanpa letusan senjata dari lubang sempit sedalam dua meter dekat kandang domba."
-    },
-    {
-      "tema": "Sosok Jerman yang Menyelamatkan Ratusan Ribu Jiwa di Nanjing",
-      "alasan": "Peringatan Pembantaian Nanjing 13 Desember menyimpan kisah zona aman kemanusiaan.",
-      "sumber": "Hari peringatan",
-      "hook": "Berbekal lencana partainya, pria Jerman ini nekat mendirikan zona perlindungan darurat yang berhasil meluputkan 250 ribu warga sipil Nanjing dari pembantaian."
-    },
-    {
-      "tema": "Tradisi Parade Mahkota Lilin Menyala di Skandinavia",
-      "alasan": "Perayaan Saint Lucia tiap 13 Desember adalah tradisi cahaya unik penangkal malam kutub.",
-      "sumber": "Hari peringatan",
-      "hook": "Setiap tanggal 13 Desember di Swedia, para remaja berparade mengenakan mahkota lilin asli yang menyala tepat di atas rambut mereka demi tradisi pengusir gelap."
+      "tema": "Bahaya 'Thermal Runaway': Kenapa Baterai Kendaraan Listrik Sulit Dipadamkan?",
+      "alasan": "Membongkar sains di balik teknologi kendaraan listrik yang sedang ramai dibahas publik.",
+      "sumber": "Google Trends",
+      "hook": "Menyiram baterai motor listrik yang terbakar pakai air biasa justru bisa jadi kesalahan fatal karena reaksi kimia di dalamnya."
     }
-  ]
+  ],
+  "pola": "2026-12-13"
 }
