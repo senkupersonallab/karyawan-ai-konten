@@ -66,7 +66,7 @@ def make2(name, args):
 
 
 V = ["-vf", "scale=720:1280", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-b:v", "1500k"]
-coba("penuh_1500k", make2("i", ["-i", str(video), "-map_metadata", "-1", *V, "-c:a", "aac", "-ac", "2"]))
-coba("penuh_1000k", make2("j", ["-i", str(video), "-map_metadata", "-1", *V[:-1], "1000k", "-c:a", "aac", "-ac", "2"]))
-coba("penuh_crf_veryfast", make2("k", ["-i", str(video), "-map_metadata", "-1", "-vf", "scale=720:1280", "-c:v", "libx264", "-preset", "veryfast",
-                                       "-crf", "23", "-maxrate", "2M", "-bufsize", "2M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ac", "2"]))
+coba("penuh_9MB", make2("l", ["-i", str(video), "-map_metadata", "-1", "-vf", "scale=720:1280", "-c:v", "libx264", "-preset", "medium",
+                               "-b:v", "720k", "-maxrate", "900k", "-bufsize", "1800k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-ac", "2"]))
+coba("penuh_7MB_540p", make2("m", ["-i", str(video), "-map_metadata", "-1", "-vf", "scale=540:960", "-c:v", "libx264", "-preset", "medium",
+                                    "-b:v", "550k", "-maxrate", "700k", "-bufsize", "1400k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-ac", "2"]))
