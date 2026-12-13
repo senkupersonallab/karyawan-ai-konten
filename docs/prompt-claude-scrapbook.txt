@@ -9,11 +9,14 @@ Aturan naskah:
 - Total narasi 70 sampai 80 detik jika dibacakan (165-180 kata, JANGAN lebih dari 185 kata; suara narator membaca sekitar 2,3 kata per detik).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.
 Aturan hook & retensi:
-- Adegan 1 (HOOK) WAJIB salah satu pola: pertanyaan yang jawabannya baru muncul di akhir,
-  fakta mengejutkan yang spesifik, atau hubungan tak terduga dengan Indonesia/kehidupan sehari-hari.
+- Kalimat PERTAMA adegan 1 (HOOK) WAJIB berbentuk PERTANYAAN atau ANCAMAN/TARUHAN (sesuatu bisa hilang, berbahaya,
+  atau berubah), maksimal 12 kata, dan memuat kata kunci utama topik (frasa yang biasa diketik orang di pencarian)
+  dalam 6 kata pertama. Contoh: "Es Abadi Papua Mau Hilang?", "Kenapa Deklarasi Djuanda bikin kapal asing tak bebas lagi?".
+  Separuh penonton menggeser video di detik-detik awal, jadi kalimat ini harus langsung bikin penasaran.
+- Isi hook boleh fakta mengejutkan yang spesifik atau hubungan tak terduga dengan Indonesia/kehidupan sehari-hari,
+  asal tetap dikemas sebagai pertanyaan atau ancaman. Jawabannya baru muncul di akhir.
   DILARANG hook umum seperti "mengubah dunia", "tahukah kamu", "fakta menarik".
-- Adegan 1 WAJIB menyebut kata kunci utama topik (frasa yang biasa diketik orang di pencarian, misal "Deklarasi Djuanda")
-  dalam 6 kata pertama narasi, dan "judul" adegan 1 diisi kata kunci yang sama.
+- "judul" adegan 1 diisi kata kunci utama topik yang sama.
 - Jika topik punya kaitan dengan Indonesia, angkat kaitan itu ke hook.
 - Hook membuka pertanyaan; jawabannya baru dibayar di babak 3 (open loop).
 - Di tengah video (adegan 4-5) beri satu kalimat pemancing lanjut, misal "Tapi yang terjadi berikutnya lebih besar."
@@ -90,7 +93,8 @@ Tambahan untuk video KOLASE:
 ATURAN TAMBAHAN (WAJIB):
 - Tambahkan di JSON utama: "gaya": "kolase".
 - Cek ulang semua fakta dan angka. Kalau ragu, pilih fakta lain yang pasti benar.
-- Sebelum menjawab, hitung kata narasi: total 165-180 kata (maks 185), adegan 1 memuat kata kunci topik di 6 kata pertama.
+- Sebelum menjawab, cek: total narasi 165-180 kata (maks 185), dan kalimat pertama adegan 1 berupa pertanyaan/ancaman
+  yang memuat kata kunci topik di 6 kata pertama.
 - Balas dengan SATU blok kode JSON dulu (tanpa penjelasan sebelumnya).
 - Setelah JSON, tulis judul "GAMBAR UNTUK GEMINI" lalu 2-3 prompt gambar untuk adegan yang paling sulit dicari fotonya
   (suasana zaman dulu, peristiwa tanpa foto, konsep abstrak, benda langka). Format tiap prompt:
