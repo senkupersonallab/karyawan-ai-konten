@@ -206,6 +206,7 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
         "duration": round(total, 3),
         "varian": random.randrange(10000),  # colour theme / pattern / layout differ per video
         "titleSecs": 2.2,
+        "tanpaCta": bool(cfg.get("_bumper")),  # the closing bumper asks for the follow instead
     }
     if template == "Kolase":  # animated Diki host (config diki_hidup; env DIKI_HIDUP=1/0 overrides)
         env = os.environ.get("DIKI_HIDUP", "").strip().lower()
@@ -239,6 +240,10 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
             _ffmpeg("-i", str(work / "thumb.png"), "-q:v", "3", str(work / "thumb.jpg"))
         except subprocess.CalledProcessError as e:
             print("thumbnail gagal:", e)
+    if cfg.get("_bumper") and not offline:  # before the music, so the track runs on under the bumper
+        from .bumper import sambung
+
+        final = sambung(final, cfg, work, bool(cfg.get("_bumper_eleven")), duration_fn)
     return add_music(final, script.get("musik"), cfg, work)
 
 

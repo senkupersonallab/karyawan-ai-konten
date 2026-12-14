@@ -26,6 +26,7 @@ export type CeritaScene = Scene & {
   kicker?: string;
 };
 export type CeritaProps = {
+  tanpaCta?: boolean;
   title: string;
   handle: string;
   audio: string;
@@ -208,7 +209,8 @@ export const Cerita: React.FC<CeritaProps> = (p) => {
   const { fps } = useVideoConfig();
   const last = p.scenes.length - 1;
   const ctaWord = p.words.findIndex((w) => /^follow/i.test(w.text) && w.start >= p.scenes[last].start);
-  const ctaFrom = Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
+  // tanpaCta: the talking closing bumper (pipeline/bumper.py) is appended after the render and asks for the follow itself
+  const ctaFrom = p.tanpaCta ? Math.round(p.duration * fps) + 30 : Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
   const titleFrames = Math.round(p.titleSecs * fps);
   const total = Math.round(p.duration * fps);
   let lastLok: Lokasi | null = null;

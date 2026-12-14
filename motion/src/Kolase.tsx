@@ -59,6 +59,7 @@ export type KolaseScene = {
   stiker?: string[];
 };
 export type KolaseProps = {
+  tanpaCta?: boolean;
   title: string;
   handle: string;
   audio: string;
@@ -848,7 +849,8 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const bg = `linear-gradient(${160 + Math.sin(f / 80) * 12}deg, ${g0}, ${g1})`;
   const dark = false;
   const ctaWord = p.words.findIndex((w) => /^follow/i.test(w.text) && w.start >= p.scenes[last].start);
-  const ctaFrom = Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
+  // tanpaCta: the talking closing bumper (pipeline/bumper.py) is appended after the render and asks for the follow itself
+  const ctaFrom = p.tanpaCta ? Math.round(p.duration * fps) + 30 : Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
   const events = useMemo(() => (p.dikiHidup ? hostEvents(p.scenes, fps, numFor) : []), [p.dikiHidup, p.scenes, fps]);
   const amp = p.amp ?? [];
   const tema = isTema(p.latar) ? p.latar : null;

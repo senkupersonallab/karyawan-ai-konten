@@ -1,0 +1,72 @@
+name: Contoh bumper video biasa
+
+# Trial render (free: edge-tts Ardi voice for the narration AND the bumper, no paid pictures) of a normal kolase video
+# with the talking closing bumper (pipeline/bumper.py). Runs on pushes to the bumper-video-biasa branch only, never
+# touches main, Telegram or the topic history (CONTOH=1). Result goes to branch "pratinjau-bumper": video.mp4,
+# sheet.jpg (whole video) and akhir.jpg (last 12 seconds).
+on:
+  push:
+    branches: ["bumper-video-biasa"]
+    paths: ["pipeline/**", "motion/src/**", "contoh-latar/**", "config.json", ".github/workflows/contoh-bumper.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: contoh-bumper
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q -r requirements.txt
+          pip install -q "rembg[cpu]" || pip install -q rembg onnxruntime
+      - uses: actions/cache@v4
+        with:
+          path: ~/.rembg
+          key: rembg-u2net-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pasang alat animasi
+        run: cd motion && npm ci --no-audit --no-fund
+      - name: Buat video contoh
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GAYA_VIDEO: kolase
+          CONTOH: "1"
+          REMOTION_CONCURRENCY: "2"
+        run: |
+          rm -f data/foto-adegan.json
+          # trial renders must cost nothing: free edge-tts voice instead of Reza, no paid AI images (Classai)
+          python -c "import json;c=json.load(open('config.json'));c.update(elevenlabs_untuk=[],maks_gambar_ai_kolase=0,ilustrasi_tokoh_ai=False);json.dump(c,open('config.json','w'),ensure_ascii=False,indent=2)"
+          export NASKAH="$(cat contoh-latar/naskah.json)"
+          python -m pipeline.generate
+          echo "VID=$(cat out/latest_id)" >> "$GITHUB_ENV"
+      - name: Simpan hasil ke cabang pratinjau-bumper
+        run: |
+          mkdir -p /tmp/pv && cd /tmp/pv
+          cp "$GITHUB_WORKSPACE/out/$VID/video.mp4" video.mp4
+          cp "$GITHUB_WORKSPACE/out/$VID/meta.json" . || true
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 video.mp4)
+          ffmpeg -loglevel error -y -i video.mp4 -vf "fps=8/$D,scale=360:-1,tile=8x1" -frames:v 1 sheet.jpg
+          S=$(python3 -c "print(max(0, $D - 12))")
+          ffmpeg -loglevel error -y -ss "$S" -i video.mp4 -vf "fps=1,scale=270:-1,tile=12x1" -frames:v 1 akhir.jpg
+          git init -q && git checkout -q -b pratinjau-bumper && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Contoh bumper $VID" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-bumper

@@ -35,6 +35,7 @@ export type GelapScene = {
   pose?: string;
 };
 export type GelapProps = {
+  tanpaCta?: boolean;
   title: string;
   handle: string;
   audio: string;
@@ -341,7 +342,8 @@ export const Gelap: React.FC<GelapProps> = (p) => {
   const t = f / fps;
   const last = p.scenes.length - 1;
   const ctaWord = p.words.findIndex((w) => /^follow/i.test(w.text) && w.start >= p.scenes[last].start);
-  const ctaFrom = Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
+  // tanpaCta: the talking closing bumper (pipeline/bumper.py) is appended after the render and asks for the follow itself
+  const ctaFrom = p.tanpaCta ? Math.round(p.duration * fps) + 30 : Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
   const total = Math.round(p.duration * fps);
   let i = 0;
   for (let k = last; k >= 0; k--) if (t >= p.scenes[k].start) { i = k; break; }

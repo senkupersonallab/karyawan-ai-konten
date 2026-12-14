@@ -26,6 +26,9 @@ FONT_NAME = "DejaVu Sans"
 
 
 # ------------------------------------------------------------------ 1. idea + script
+# with the talking closing bumper (pipeline/bumper.py) Diki asks for the follow, so the script must not
+PENUTUP_BUMPER = """- Adegan terakhir ditutup satu kalimat penutup singkat yang menuntaskan cerita. JANGAN menulis ajakan follow,
+  like, atau subscribe di naskah (ajakan follow sudah diucapkan maskot di klip penutup)."""
 def build_prompt(cfg, recent, tema, motion=False, info=False, peta=False, cerita=False, gelap=False, kolase=False):
     prompt = f"""Kamu adalah penulis konten video pendek (TikTok/Reels) tentang pengetahuan umum.
 Tema hari ini: {tema}.
@@ -50,8 +53,8 @@ Aturan hook & retensi:
 - "hashtag": 8-10 hashtag, campur 2 hashtag umum, hashtag spesifik topik, dan kata kunci pencarian yang ramai.
 - Jika topik membahas suatu daerah/tempat, salah satu hashtag spesifik WAJIB nama daerah itu atau hal yang sangat terkait
   (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 8-10 hashtag. Tulis nama daerah persis dan benar.
-- Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
-  (boleh didahului satu kalimat penutup singkat).
+{PENUTUP_BUMPER if cfg.get('_bumper') else f'''- Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
+  (boleh didahului satu kalimat penutup singkat).'''}
 - Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat (sekitar 12-14 kata per adegan, satu adegan kira-kira 5-6 detik).
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
@@ -565,6 +568,11 @@ def main():
     # variety so the uploads don't look/sound templated: closing line + hook pattern rotate per video
     if cfg.get("ajakan_follow_variasi"):
         cfg["ajakan_follow"] = random.choice(cfg["ajakan_follow_variasi"])
+    from . import bumper
+
+    if bumper.aktif(cfg):  # talking closing clip on every video; it says the follow call, so the script does not
+        cfg["_bumper"] = True
+        cfg["ajakan_follow"] = ""
     last_pola = next((h.get("pola_hook") for h in reversed(history) if h.get("pola_hook")), None)
     cfg["_pola_hook"] = random.choice([p for p in POLA_HOOK if p != last_pola])
     vid = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y%m%d-%H%M")
@@ -614,6 +622,9 @@ def main():
     script = manual if manual else fake_script(cfg) if a.offline else write_script(
         cfg, history, a.topic or ide.ide_hari_ini(), motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style, kolase=kolase_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
+    if cfg.get("_bumper"):
+        bumper.tanpa_ajakan(script)
+        cfg["_bumper_eleven"] = gaya_suara(cfg, gaya) and not a.offline  # bumper lines in the narration's voice
     if aset_siap:
         script["_aset_siap"] = aset_siap
     elif kolase_style and cfg.get("pratinjau_gambar", False) and not a.offline and not os.environ.get("CONTOH"):
@@ -654,6 +665,8 @@ def main():
                               make_image=fake_layer_image if a.offline else make_image, kartun=kartun_style)
     else:
         final = make_photo_video(script, cfg, work, a.offline)
+        if cfg.get("_bumper") and not a.offline:  # music is already mixed here, so it stops where the bumper starts
+            final = bumper.sambung(final, cfg, work, False, duration)
     if final != work / "video.mp4":  # the artifact/publisher take video.mp4: make it the finished (music) version
         final.replace(work / "video.mp4")
         final = work / "video.mp4"

@@ -10,6 +10,7 @@ import { CORAL, CREAM, NAVY, PINK, TEAL, YEL } from "./Mascot";
 export type Scene = { start: number; end: number; keyword: string; emoji: EmojiAsset[]; pose?: string };
 export type Word = { start: number; end: number; text: string };
 export type Props = {
+  tanpaCta?: boolean;
   title: string;
   handle: string;
   audio: string;
@@ -229,7 +230,8 @@ export const Video: React.FC<Props> = (p) => {
   const { fps } = useVideoConfig();
   const last = p.scenes.length - 1;
   const ctaWord = p.words.findIndex((w) => /^follow/i.test(w.text) && w.start >= p.scenes[last].start);
-  const ctaFrom = Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
+  // tanpaCta: the talking closing bumper (pipeline/bumper.py) is appended after the render and asks for the follow itself
+  const ctaFrom = p.tanpaCta ? Math.round(p.duration * fps) + 30 : Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
   const titleFrames = Math.round(p.titleSecs * fps);
   return (
     <AbsoluteFill style={{ backgroundColor: NAVY }}>

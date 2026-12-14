@@ -31,6 +31,7 @@
     "Follow Tau Dikit Aja, biar tiap hari tahu sedikit hal baru!"
   ],
   "video_otomatis": false,
+  "bumper_penutup": true,
   "pratinjau_gambar": true,
   "gaya_video": "kolase",
   "latar": "otomatis",
