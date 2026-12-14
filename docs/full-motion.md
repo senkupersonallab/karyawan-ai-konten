@@ -45,3 +45,10 @@ Gambar dari Gemini, gaya garis navy + warna cerah siang hari. Video yang memakai
   (atau set `UJI_NASKAH_BARU=1`) kalau ingin Gemini menulis naskah baru
 - Worker Cloudflare: tombol `fm:*`, gambar lewat reply/caption `fm N`, perintah `/fullmotion`.
   Setelah digabung ke main, **tempel ulang isi `cloudflare/worker.js` ke Cloudflare** (sekali).
+
+## Penutup (bumper Gemini)
+
+- `assets/full-motion/penutup_gemini.mp4` adalah animasi penutup buatan ojan di Gemini (720x1280, tanpa suara). Diputar mulai detik 2 setelah kata "Follow", dan menahan frame terakhir kalau narasinya lebih panjang.
+- Teks bawaan Gemini cacat (tulisan dobel, tanda + berubah jadi x), jadi kartu ajakan, tombol Follow, sumber, keterangan AI, label, dan nomor adegan ditimpa teks kita.
+- Ekor video penutup 2,4 detik supaya bumper sempat terlihat.
+- `FM_LOGO=blob|3d|lencana|neon` kembali ke logo gambar sendiri. Kalau file bumper tidak ada, otomatis pakai `blob`.

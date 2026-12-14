@@ -29,7 +29,7 @@ from .mg_core import (AMBER, CORAL, H, ICE, ICE_DEEP, ICE_MID, ICE_LIGHT, NAVY, 
                       ease_in_out_cubic, ease_in_out_sine, ease_out_back, ease_out_cubic, font, glass,
                       kinetic_chars, kinetic_words, lerp, poly_path, prog, rgba, stroke_paint, text_width)
 from .latar import jenis_latar, teks_adegan
-from .seni import (NAVY_, arrow, cover, diki, fillp, hero, img, jalan_kota, kota, lin, peta_px, pin, tint,
+from .seni import (NAVY_, ada_bumper, arrow, bumper, cover, diki, fillp, hero, img, jalan_kota, kota, lin, peta_px, pin, tint,
                    vignette)
 
 mg_core.TEXT_SHADOW = 0.45
@@ -40,6 +40,11 @@ GREEN = "#2fd08a"
 
 # ------------------------------------------------------------------ plan + timing
 class Rencana:
+    @staticmethod
+    def tail():
+        """Seconds after the last word. The Gemini closing clip gets a little longer to play out."""
+        return 2.4 if GAYA_LOGO == "gemini" and ada_bumper() else TAIL
+
     def __init__(self, data):
         self.d = data
         self.sc = data["adegan"]
@@ -47,7 +52,7 @@ class Rencana:
         self.starts, s = [], 0.0
         for i, a in enumerate(self.sc):
             self.starts.append(s)
-            s += PRE + a["durasi"] + POST + (TAIL if i == self.n - 1 else 0)
+            s += PRE + a["durasi"] + POST + (self.tail() if i == self.n - 1 else 0)
         self.durasi = s
         self.words = [a["narasi"].split() for a in self.sc]
         seen = {}
@@ -741,7 +746,8 @@ def sinar(c, x, y, t, a):
 
 
 # Closing logo style: "blob" (liquid bubble), "3d" (extruded wordmark), "lencana" (round badge), "neon".
-GAYA_LOGO = os.environ.get("FM_LOGO", "blob")
+# "gemini" = ojan's Gemini clip (assets/full-motion/penutup_gemini.mp4) with our own text over its flawed text.
+GAYA_LOGO = os.environ.get("FM_LOGO", "gemini" if ada_bumper() else "blob")
 
 
 def logo_penutup(c, t, tc, lp, a3, gaya=None):
@@ -893,6 +899,9 @@ def t_penutup(R, i, c, s, t, T, D):
         c.restore()
     if a3 <= 0.002:
         return
+    if GAYA_LOGO == "gemini" and ada_bumper():
+        penutup_bumper(R, c, s, t, tc, a3)
+        return
     # the call to follow, on the lively city (sharp, with traffic) instead of a blurred picture
     c.saveLayerAlpha(None, int(255 * a3))
     kota(c, 1.0, 1.06 + 0.06 * prog(t, tc, max(D - tc, 0.5)), t=t)
@@ -929,6 +938,41 @@ def t_penutup(R, i, c, s, t, T, D):
         draw_text(c, src, 80, 1450, fit(src, 28, 520, 600, "Inter"), 600, WHITE, fa, align="left", family="Inter")
     if R.d.get("ada_gambar_ai"):
         draw_text(c, "Ilustrasi: dibuat dengan AI (Gemini)", 80, 1494, 24, 600, WHITE, 0.85 * fa, align="left",
+                  family="Inter")
+
+
+def tutup(c, s, rect, radius):
+    """A frosted card that hides Gemini's card underneath."""
+    glass(c, s, rect, radius, 1.0, blur=34, tint=0.10, shadow=False)
+    c.drawRRect(skia.RRect.MakeRectXY(rect, radius, radius), fillp(NAVY, 0.62))
+
+
+def penutup_bumper(R, c, s, t, tc, a3):
+    """The follow call on ojan's Gemini clip. Its text is flawed, so ours goes over it.
+    Gemini spots (its 720x1280 x1.5): top label 67,60-382,128; counter 900,75-1012,112; card 138,726-966,1020;
+    Follow button 120,1260-548,1380; caption 82,1492-698,1612."""
+    c.saveLayerAlpha(None, int(255 * a3))
+    im = bumper(t - tc)
+    c.drawImageRect(im, skia.Rect.MakeWH(W, H), skia.SamplingOptions(skia.FilterMode.kLinear))
+    # Gemini's own label and "08/08" (a video can have 6 to 8 scenes): dark backs for our label and counter
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(48, 50, 394, 152), 51, 51), fillp(NAVY, 1.0))
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(886, 62, 1050, 146), 42, 42), fillp(NAVY, 1.0))
+    tutup(c, s, skia.Rect.MakeLTRB(130, 718, 974, 1028), 60)
+    tutup(c, s, skia.Rect.MakeLTRB(66, 1478, 712, 1628), 42)
+    c.restore()
+    aj = R.d.get("ajakan") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
+    m = re.match(r"(Follow Tau Dikit Aja)[,!.]?\s*(.*)", aj)
+    l1, l2 = (m.group(1), m.group(2)) if m else (aj, "")
+    kinetic_words(c, l1, 540, 885, 66, t, tc + 0.2, weight=900, highlight=["Tau", "Dikit", "Aja"], hl_color=KUNING)
+    if l2:
+        kinetic_words(c, l2, 540, 975, fit(l2, 50, 780, 600, "Inter Display"), t, tc + 0.5, weight=600)
+    # our button sits exactly over Gemini's, so it shows from the start (Gemini's + sometimes turns into an x)
+    tombol_follow(c, s, 334, 1320, t, tc + 0.9, a3)
+    if R.d.get("sumber"):
+        src = "Sumber: " + R.d["sumber"]
+        draw_text(c, src, 100, 1540, fit(src, 30, 590, 600, "Inter"), 600, WHITE, a3, align="left", family="Inter")
+    if R.d.get("ada_gambar_ai"):
+        draw_text(c, "Ilustrasi: dibuat dengan AI (Gemini)", 100, 1588, 26, 600, WHITE, 0.9 * a3, align="left",
                   family="Inter")
 
 

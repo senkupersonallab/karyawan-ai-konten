@@ -344,3 +344,33 @@ def arrow(c, x0, y0, x1, y1, color=WHITE, a=1.0, width=8):
     L = 26
     c.drawPath(poly_path([(x1 - L * math.cos(ang - 0.5), y1 - L * math.sin(ang - 0.5)), (x1, y1),
                           (x1 - L * math.cos(ang + 0.5), y1 - L * math.sin(ang + 0.5))]), ap)
+
+
+# ------------------------------------------------------------------ closing bumper (Gemini clip by ojan)
+BUMPER = os.path.join(LIB, "penutup_gemini.mp4")
+BUMPER_MULAI = 2.0   # seconds into the clip: from here Gemini's logo, card and button sit still
+BUMPER_FPS = 30
+_bumper = {}
+
+
+def ada_bumper():
+    return os.path.exists(BUMPER)
+
+
+def bumper(tt):
+    """Frame of the closing clip at tt seconds after BUMPER_MULAI, as a 1080x1920 skia image (holds the last frame)."""
+    if "f" not in _bumper:
+        import subprocess, tempfile, glob
+        d = tempfile.mkdtemp(prefix="bumper_")
+        subprocess.run(["ffmpeg", "-v", "error", "-ss", str(BUMPER_MULAI), "-i", BUMPER, "-vf",
+                        f"fps={BUMPER_FPS},scale=1080:1920:flags=lanczos", "-q:v", "3",
+                        os.path.join(d, "%04d.jpg")], check=True)
+        fs = sorted(glob.glob(os.path.join(d, "*.jpg")))
+        _bumper["f"] = [open(f, "rb").read() for f in fs]
+        subprocess.run(["rm", "-rf", d])
+        _bumper["last"] = (None, None)
+    fr = _bumper["f"]
+    k = int(min(max(tt, 0.0) * BUMPER_FPS, len(fr) - 1))
+    if _bumper["last"][0] != k:
+        _bumper["last"] = (k, skia.Image.MakeFromEncoded(skia.Data.MakeWithCopy(fr[k])))
+    return _bumper["last"][1]
