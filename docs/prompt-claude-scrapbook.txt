@@ -6,7 +6,7 @@ Buat SATU video dari topik di atas, berisi fakta menarik yang BENAR dan sudah di
 Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 
 Aturan naskah:
-- Total narasi 70 sampai 80 detik jika dibacakan (165-180 kata, JANGAN lebih dari 185 kata; suara narator membaca sekitar 2,3 kata per detik).
+- Total narasi 40 sampai 50 detik jika dibacakan (95-110 kata, JANGAN lebih dari 115 kata; suara narator membaca sekitar 2,3 kata per detik).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.
 Aturan hook & retensi:
 - Kalimat PERTAMA adegan 1 (HOOK) WAJIB berbentuk PERTANYAAN atau ANCAMAN/TARUHAN (sesuatu bisa hilang, berbahaya,
@@ -29,7 +29,7 @@ Aturan hook & retensi:
   (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 8-10 hashtag. Tulis nama daerah persis dan benar.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "Follow Tau Dikit Aja biar makin tahu banyak hal!"
   (boleh didahului satu kalimat penutup singkat).
-- Tepat 8 adegan, tiap adegan 1-2 kalimat (sekitar 20-23 kata per adegan).
+- Tepat 8 adegan, tiap adegan 1-2 kalimat (sekitar 12-14 kata per adegan, satu adegan kira-kira 5-6 detik).
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
 Balas HANYA JSON dengan format:
@@ -99,7 +99,7 @@ Tambahan untuk video KOLASE:
 ATURAN TAMBAHAN (WAJIB):
 - Tambahkan di JSON utama: "gaya": "kolase".
 - Cek ulang semua fakta dan angka. Kalau ragu, pilih fakta lain yang pasti benar.
-- Sebelum menjawab, cek: total narasi 165-180 kata (maks 185), dan kalimat pertama adegan 1 berupa pertanyaan/ancaman
+- Sebelum menjawab, cek: total narasi 95-110 kata (maks 115), dan kalimat pertama adegan 1 berupa pertanyaan/ancaman
   yang memuat kata kunci topik di 6 kata pertama.
 - Balas dengan SATU blok kode JSON dulu (tanpa penjelasan sebelumnya).
 - Setelah JSON, tulis judul "GAMBAR UNTUK GEMINI" lalu 2-3 prompt gambar untuk adegan yang paling sulit dicari fotonya
