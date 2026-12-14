@@ -1,0 +1,38 @@
+# Video full motion (Selasa & Jumat)
+
+Video animasi motion graphic 70-80 detik: tipografi kinetik, ilustrasi Gemini, peta, angka, langkah, perbandingan,
+dan maskot Diki. Dibuat 1 kali di hari full motion, selalu dengan konfirmasi dari kamu dulu.
+
+## Alurnya di Telegram
+1. **Selasa dan Jumat pagi** (atau /ide pertama hari itu) bot mengirim 1 ide full motion, sebelum 5 ide biasa:
+   - 🎬 **Buat full motion**: bot menulis naskahnya
+   - 🔁 **Ide lain**: cari ide full motion lain
+   - **Lewati**: hari ini tanpa full motion
+   /ide berikutnya di hari yang sama hanya memberi ide biasa.
+2. Setelah **Buat**, bot mengirim ringkasan naskah 8 adegan, lalu satu pesan per gambar yang perlu dibuat
+   (biasanya 2-3). Salin prompt-nya ke Gemini, lalu **balas (reply) pesan itu dengan gambarnya**.
+   Bisa juga kirim gambar dengan caption `fm 3` (untuk adegan 3).
+3. Begitu semua gambar masuk, render mulai sendiri (±10-15 menit). Tombol 🎬 **Render sekarang** memulai render
+   tanpa menunggu; adegan yang belum ada gambarnya memakai gambar koleksi.
+4. Video datang dengan tombol ✅ Posting / ❌ Tolak seperti biasa.
+
+`/fullmotion` meminta ide full motion kapan saja, `/fullmotion <topik>` langsung dengan topik kamu.
+
+## Pengaturan (config.json)
+```json
+"full_motion": {"aktif": true, "hari": ["Selasa", "Jumat"], "suara": "ardi"}
+```
+`suara`: `ardi` (edge-tts, waktu kata paling pas) atau `reyy` (ElevenLabs lewat Classai).
+
+## Koleksi gambar (assets/full-motion)
+- `kota.jpg` kota ramai (lalu lintas bergerak di atasnya), `pantai.jpg`, `ruang.jpg`, `peta.jpg`
+- `gedung/` 6 gedung (latar "gedung"), `kendaraan/` mobil, angkot, bus, motor, ojek (dua arah), `orang/` pejalan kaki
+Gambar dari Gemini, gaya garis navy + warna cerah siang hari. Video yang memakai ilustrasi AI menulis
+"Ilustrasi: dibuat dengan AI (Gemini)" di layar penutup dan caption.
+
+## Bagian teknis
+- `pipeline/fullmotion.py`: tahap `tawar`, `naskah`, `render`, `uji`; status di `data/full-motion.json`
+- `fullmotion/`: renderer (skia + ffmpeg, 1080x1920, 30 fps); template adegan di `fullmotion/adegan.py`
+- `.github/workflows/fullmotion.yml`: dijalankan Worker; push ke branch `full-motion` = uji render tanpa Telegram
+- Worker Cloudflare: tombol `fm:*`, gambar lewat reply/caption `fm N`, perintah `/fullmotion`.
+  Setelah digabung ke main, **tempel ulang isi `cloudflare/worker.js` ke Cloudflare** (sekali).
