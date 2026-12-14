@@ -1,0 +1,13 @@
+OK|ceria-carefree|Carefree|205.139625
+OK|ceria-life-of-riley|Life of Riley|235.363281
+OK|ceria-fluffing-a-duck|Fluffing a Duck|67.368000
+OK|ceria-happy-alley|Happy Alley|80.248178
+OK|ceria-pixel-peeker-polka---faster|Pixel Peeker Polka - faster|202.004900
+OK|tenang-dreamer|Dreamer|204.068594
+OK|tenang-heartbreaking|Heartbreaking|96.048000
+OK|tenang-lightless-dawn|Lightless Dawn|379.846525
+OK|tenang-healing|Healing|520.071850
+OK|misteri-investigations|Investigations|93.544500
+OK|misteri-spy-glass|Spy Glass|226.977969
+OK|misteri-sneaky-snitch|Sneaky Snitch|136.620425
+OK|misteri-darkest-child|Darkest Child|238.680825
