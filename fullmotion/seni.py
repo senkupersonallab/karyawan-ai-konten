@@ -263,8 +263,15 @@ KAVLING = [(1, 345, 1040, 430), (2, 1165, 1040, 430), (6, 190, 1610, 430), (4, 1
            (3, 360, 2130, 440), (5, 1150, 2130, 440)]
 JALUR = [("kiri", (1512, 969), (0, 1790), (-38, 34)), ("kanan", (0, 970), (1512, 1790), (-36, 36))]
 SKALA_JALAN = 0.40
-TROTOAR = [("ibu", (0, 860), (1512, 1680), 50, 0.1), ("pegawai", (1512, 1080), (0, 1900), 60, 0.4),
-           ("siswa", (0, 1085), (1512, 1905), 70, 0.7), ("bapak", (1512, 860), (0, 1680), 45, 0.85)]
+# People walk only on the pavements and across the zebra crossings, one way, fading in and out at the ends.
+# The cut-outs face down-right, so each walks down-right (as drawn) or down-left / left (mirrored): they always
+# move the way they face. (name, from, to in jalan.jpg px, speed px/s, phase 0-1)
+TROTOAR = [("ibu", (40, 915), (520, 1175), 42, 0.10),          # upper-left pavement, towards the crossing
+           ("pegawai", (1500, 932), (990, 1208), 48, 0.45),    # upper-right pavement, by the bus stop
+           ("bapak", (470, 1446), (20, 1690), 40, 0.70),       # lower-left pavement
+           ("siswa", (1040, 1430), (1500, 1679), 52, 0.30),    # lower-right pavement
+           ("siswa", (655, 1252), (855, 1252), 40, 0.60),      # top zebra crossing, left to right
+           ("ibu", (855, 1650), (655, 1650), 36, 0.85)]        # bottom zebra crossing, right to left
 
 
 def jalan_kota(c, t, zoom=1.0, focus=(756, 1500), dx=0.0, blur=0):
@@ -294,9 +301,13 @@ def jalan_kota(c, t, zoom=1.0, focus=(756, 1500), dx=0.0, blur=0):
                 items.append((y, "k", (nama, arah, x, y)))
     for j, (nama, (ax, ay), (bx, by), v, fase) in enumerate(TROTOAR):
         L = math.hypot(bx - ax, by - ay)
-        s = (t * v + fase * L) % L
+        jeda = 60.0  # a short gap (in px of walk) before the walker appears again at the start
+        s = (t * v + fase * (L + jeda)) % (L + jeda)
+        if s > L:
+            continue
         x, y = ax + (bx - ax) * s / L, ay + (by - ay) * s / L
-        items.append((y, "o", (nama, x, y, j)))
+        a = clamp(min(s, L - s) / 45.0)
+        items.append((y, "o", (nama, x, y, j, bx < ax, a)))
     for _, kind, d in sorted(items, key=lambda it: it[0]):
         if kind == "g":
             n, x, foot, w, e = d
@@ -310,9 +321,9 @@ def jalan_kota(c, t, zoom=1.0, focus=(756, 1500), dx=0.0, blur=0):
             c.drawImageRect(im, skia.Rect.MakeXYWH(x0 + x * sc - w / 2, y0 + y * sc - h * 0.72, w, h), SAMP,
                             skia.Paint(AntiAlias=True))
         else:
-            nama, x, y, j = d
+            nama, x, y, j, balik, a = d
             bob = abs(math.sin(t * 7 + j)) * 4
-            sprite(c, orang(nama), x0 + x * sc, y0 + y * sc - bob, 120 * sc, shadow=0.2)
+            sprite(c, orang(nama), x0 + x * sc, y0 + y * sc - bob, 120 * sc, flip=balik, alpha=a, shadow=0.2)
     return fr
 
 
