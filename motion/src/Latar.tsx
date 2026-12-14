@@ -19,17 +19,33 @@ const r1 = (n: number) => {
   return x - Math.floor(x);
 };
 
-// base picture with a slow drift so the background never stands still
-const Base: React.FC<{ src: string; i: number }> = ({ src, i }) => {
+// base picture that keeps moving on its own (ojan: "background agak bergerak"): a slow Ken Burns camera
+// (pan + gentle zoom breathing + a hair of tilt), continuous over the whole video, plus a soft push-in at every
+// scene change. Kept small so photos, title and subtitles on top stay steady and readable.
+const useCam = (from: number) => {
   const f = useCurrentFrame();
-  const sx = Math.sin(f / 210) * 22 + Math.sin(i * 1.7) * 10;
-  const sy = Math.cos(f / 260) * 26;
-  return (
-    <AbsoluteFill style={{ overflow: "hidden" }}>
-      {/* toned down 25% (ojan) so the photos stay the focus */}
-      <Img src={staticFile(`latar/${src}.jpg`)} style={{ width: 1080, height: 1920, transform: `scale(1.09) translate(${sx}px, ${sy}px)`, filter: "brightness(.75) saturate(.75)" }} />
-    </AbsoluteFill>
-  );
+  const sx = Math.sin(f / 130) * 30 + Math.sin(f / 61) * 5;
+  const sy = Math.cos(f / 170) * 44 + Math.cos(f / 83) * 7;
+  const breathe = 0.03 * Math.sin(f / 240);
+  const t = (f - from) / 50;
+  const push = from > 0 && t >= 0 && t <= 1 ? 0.03 * Math.sin(Math.PI * t) * (1 - t * 0.4) : 0;
+  const rot = Math.sin(f / 320) * 0.5;
+  return `scale(${1.13 + breathe + push}) translate(${sx}px, ${sy}px) rotate(${rot}deg)`;
+};
+const Base: React.FC<{ src: string; from: number }> = ({ src, from }) => (
+  <AbsoluteFill style={{ overflow: "hidden" }}>
+    {/* toned down 25% (ojan) so the photos stay the focus */}
+    <Img src={staticFile(`latar/${src}.jpg`)} style={{ width: 1080, height: 1920, transform: useCam(from), filter: "brightness(.75) saturate(.75)" }} />
+  </AbsoluteFill>
+);
+
+// a soft patch of light wandering slowly over the picture, so even a still theme never looks frozen
+const LightDrift: React.FC<{ color?: string; strength?: number }> = ({ color = "255,240,210", strength = 0.22 }) => {
+  const f = useCurrentFrame();
+  const x = 50 + Math.sin(f / 200) * 32;
+  const y = 45 + Math.cos(f / 260) * 25;
+  return <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "soft-light",
+    background: `radial-gradient(circle at ${x}% ${y}%, rgba(${color},${strength}), rgba(${color},0) 45%)` }} />;
 };
 
 const Clouds: React.FC<{ color: string; n?: number; top?: number; spread?: number }> = ({ color, n = 4, top = 250, spread = 900 }) => {
@@ -218,16 +234,19 @@ const Lamp: React.FC = () => {
 const PageFlip: React.FC<{ from: number }> = ({ from }) => {
   const f = useCurrentFrame();
   const p = interpolate(f - from, [0, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const cam = useCam(from);
   if (f < from || p >= 1) return null;
   const ang = -180 * (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
   return (
-    <AbsoluteFill style={{ perspective: 2400, pointerEvents: "none" }}>
+    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden" }}>
+    <AbsoluteFill style={{ perspective: 2400, transform: cam, filter: "brightness(.75) saturate(.75)" }}>
       <div style={{
         position: "absolute", left: 540, top: 34, width: 520, height: 1840, transformOrigin: "0 50%", transform: `rotateY(${ang}deg)`,
         backgroundImage: `url(${staticFile("latar/jurnal.jpg")})`, backgroundPosition: "-540px -34px", backgroundSize: "1080px 1920px",
         boxShadow: `${ang < -90 ? -1 : 1}px 0 40px rgba(0,0,0,${0.35 * Math.sin(p * Math.PI)})`, filter: `brightness(${1 - 0.25 * Math.sin(p * Math.PI)})`,
         borderRadius: 8,
       }} />
+    </AbsoluteFill>
     </AbsoluteFill>
   );
 };
@@ -285,6 +304,12 @@ const Globe: React.FC<{ lok: Lok; prev: Lok; from: number }> = ({ lok, prev, fro
   );
 };
 
+// colour of the wandering light per theme
+const LIGHT: Record<string, string> = {
+  meja: "255,230,180", detektif: "255,220,150", senja: "255,210,170", malam: "200,190,255", sepia: "255,240,210", hijau: "240,255,200",
+  jurnal: "255,250,235", dapur: "255,225,170", satwa: "255,215,150", tubuh: "160,230,255", laut: "190,245,255", stadion: "255,250,225", teknologi: "140,220,255",
+};
+
 // keeps the title readable whatever the theme draws behind it
 const TitleScrim: React.FC<{ light?: boolean }> = ({ light }) => (
   <AbsoluteFill style={{ pointerEvents: "none", background: light
@@ -296,7 +321,7 @@ export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; p
   if (tema === "bola") {
     return (
       <AbsoluteFill>
-        <Base src="angkasa" i={i} />
+        <Base src="angkasa" from={from} />
         <Twinkle n={36} ymax={900} />
         <AbsoluteFill style={{ filter: "brightness(.75) saturate(.75)" }}><Globe lok={lok} prev={prevLok} from={from} /></AbsoluteFill>
         <TitleScrim />
@@ -305,13 +330,15 @@ export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; p
   }
   return (
     <AbsoluteFill>
-      <Base src={tema} i={i} />
+      <Base src={tema} from={from} />
+      <LightDrift color={LIGHT[tema]} />
       {tema === "senja" && <><Clouds color="#FFC2B0" n={4} top={260} spread={700} /><Birds /></>}
       {tema === "malam" && <><Twinkle n={46} /><ShootingStar /><Motes color="#FFE38A" n={14} /><Clouds color="rgba(150,120,220,.8)" n={3} top={900} spread={400} /></>}
       {tema === "sepia" && <><Clouds color="#F6E2C0" n={4} top={240} spread={700} /><Motes color="#FFF4DC" n={28} up={false} /></>}
       {tema === "hijau" && <Jungle />}
-      {tema === "meja" && <Motes color="#FFE9C2" n={18} up={false} />}
+      {tema === "meja" && <><Motes color="#FFE9C2" n={18} up={false} /><LightDrift color="255,235,190" strength={0.3} /></>}
       {tema === "detektif" && <><Lamp /><Motes color="#FFE9C2" n={14} up={false} /></>}
+      {tema === "jurnal" && <Motes color="#FFF6E0" n={12} up={false} />}
       {tema === "jurnal" && i > 0 && <PageFlip from={from} />}
       {tema === "dapur" && <><Steam /><Motes color="#FFE9C2" n={12} up={false} /></>}
       {tema === "satwa" && <><Birds /><Motes color="#FFE2A6" n={18} up={false} /></>}

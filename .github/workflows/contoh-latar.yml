@@ -63,11 +63,11 @@ jobs:
         run: |
           cd motion
           mkdir -p /tmp/tema
-          for t in meja detektif senja malam sepia hijau jurnal bola; do
+          for t in meja detektif senja malam sepia hijau jurnal bola dapur satwa tubuh laut stadion teknologi; do
             python -c "import json,sys;p=json.load(open('../out/$VID/props.json'));p['latar']='$t';json.dump(p,open('/tmp/tema/p.json','w'))"
             npx remotion still src/index.ts Kolase /tmp/tema/$t.png --props=/tmp/tema/p.json --frame=200 --log=error || true
           done
-          cd /tmp/tema && ffmpeg -loglevel error -y -pattern_type glob -i '*.png' -vf "scale=360:-1,tile=8x1" -frames:v 1 /tmp/tema-semua.jpg || true
+          cd /tmp/tema && ffmpeg -loglevel error -y -pattern_type glob -i '*.png' -vf "scale=360:-1,tile=7x2" -frames:v 1 /tmp/tema-semua.jpg || true
       - name: Simpan hasil ke cabang pratinjau-latar
         run: |
           mkdir -p /tmp/pv && cd /tmp/pv
