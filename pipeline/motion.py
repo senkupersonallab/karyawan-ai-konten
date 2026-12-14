@@ -291,7 +291,7 @@ def add_music(video, mood, cfg, work):
     fc = (f"[1:a]volume={vol},afade=t=in:d=1.5,afade=t=out:st={max(dur - 2.5, 0):.2f}:d=2.5,"
           f"atrim=0:{dur:.2f}[m];"
           f"[0:a]volume={cfg.get('suara_gain_db', 3)}dB,asplit=2[v][sc];"
-          "[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=80:release=600[duck];"
+          f"[m][sc]sidechaincompress=threshold=0.03:ratio={cfg.get('musik_duck_ratio', 6)}:attack=80:release=600[duck];"
           # loudnorm: -14 LUFS like most Reels/Shorts, so the narration is not quieter than other videos
           "[v][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
     out = work / "video_musik.mp4"

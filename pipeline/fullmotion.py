@@ -371,9 +371,10 @@ BUMPER2_BARIS = [
 
 
 def bumper_eleven(cfg):
-    """Diki's closing lines: Ardi by default (ojan approved that bumper, 14 Dec), whatever voice the narration uses.
-    full_motion.suara_bumper = "narasi" makes them follow the narration voice instead."""
-    return str(cfg_fm(cfg).get("suara_bumper") or "ardi").lower() == "narasi" and pakai_eleven(cfg)
+    """Diki's closing lines are said in the same voice as the narration, made fresh for every video (ojan, 14 Dec:
+    "buat semua dengan suara baru tiap buat video, termasuk dengan bumper"). full_motion.suara_bumper = "ardi"
+    keeps them in Ardi's voice whatever the narration uses."""
+    return str(cfg_fm(cfg).get("suara_bumper") or "narasi").lower() != "ardi" and pakai_eleven(cfg)
 
 
 def bumper_bicara():
@@ -439,7 +440,11 @@ def pasang_musik(video, d, cfg, work, log=print):
     if not cfg.get("musik", True):
         return Path(video)
     try:
-        hasil = add_music(Path(video), suasana_musik(d), cfg, work)
+        # Louder than the normal videos and ducked more gently: with 0.28 and ratio 6 the soft tracks all but
+        # vanished under the narration (ojan, 14 Dec). full_motion.volume_musik / duck_musik override.
+        fm = cfg_fm(cfg)
+        cfg_m = dict(cfg, volume_musik=fm.get("volume_musik", 0.7), musik_duck_ratio=fm.get("duck_musik", 2))
+        hasil = add_music(Path(video), suasana_musik(d), cfg_m, work)
         Path(hasil).replace(video)
         log(f"backsong terpasang (suasana {suasana_musik(d)})")
     except Exception as e:  # noqa: BLE001
