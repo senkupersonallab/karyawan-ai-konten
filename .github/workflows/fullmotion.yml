@@ -79,6 +79,13 @@ jobs:
             out/fm-uji/naskah.json
             out/fm-uji/rencana.json
           retention-days: 3
+      - name: Simpan hasil uji ke branch fm-uji (untuk dicek tanpa unduh artifact)
+        if: env.TAHAP == 'uji'
+        run: |
+          mkdir -p /tmp/uji && cp out/fm-uji/video.mp4 out/fm-uji/naskah.json /tmp/uji/ && cd /tmp/uji
+          git init -q && git checkout -q -b fm-uji && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Uji full motion" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fm-uji
       - name: Simpan status (dan riwayat topik)
         if: env.TAHAP != 'uji' && github.ref == 'refs/heads/main'
         run: |
