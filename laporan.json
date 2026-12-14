@@ -1,0 +1,41 @@
+{
+ "teks": "Kenapa tsunami mematikan bisa muncul mendadak setelah gempa mengguncang bumi? Rahasianya ternyata tersembunyi jauh di balik patahan batu dasar laut kita.",
+ "hasil": [
+  {
+   "model": "Ardi (edge-tts, gratis)",
+   "file": "0-ardi-gratis.mp3",
+   "detik": 8.66
+  },
+  {
+   "model": "elevenlabs-flash",
+   "status": 200,
+   "header_biaya": {
+    "x-classai-cost-micro-rp": "321300000"
+   },
+   "suara": "Reyy",
+   "file": "1-elevenlabs-flash-reyy.mp3",
+   "detik": 9.71
+  },
+  {
+   "model": "elevenlabs-v4-turbo",
+   "status": 200,
+   "header_biaya": {
+    "x-classai-cost-micro-rp": "321300000"
+   },
+   "suara": "Reyy",
+   "file": "2-elevenlabs-v4-turbo-reyy.mp3",
+   "detik": 9.68
+  },
+  {
+   "model": "elevenlabs-v4",
+   "status": 200,
+   "header_biaya": {
+    "x-classai-cost-micro-rp": "642600000"
+   },
+   "suara": "Reyy",
+   "file": "3-elevenlabs-v4-reyy.mp3",
+   "detik": 9.6
+  }
+ ],
+ "daftar/models": []
+}
