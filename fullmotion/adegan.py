@@ -13,7 +13,8 @@ Templates (fields in brackets are optional):
   banding  judul_layar, kiri: {label, nilai}, kanan: {...}      two cards side by side with VS
   diki     [judul_layar], pesan: [{teks, kata}], [latar], [pose] Diki big on a background with tip chips
   penutup  [judul_layar]                                        closing line, then the follow call (CTA)
-latar: kota | gedung | pantai | ruang | peta | langit | gambar (the scene's own picture). "kata" = the narasi word at which an
+latar: kota | gedung | pantai | pantai_surut | lempeng | ruang | peta | gambar (the scene's own picture); a scene with
+no picture and no usable latar gets the library background closest to its words (fullmotion/latar.py), never a bare sky. "kata" = the narasi word at which an
 item appears; without it items are spread over the scene.
 """
 import json
@@ -25,7 +26,8 @@ import skia
 from . import mg_core
 from .mg_core import (AMBER, CORAL, H, ICE, ICE_MID, ICE_LIGHT, NAVY, W, WHITE, clamp, draw_liquid, draw_text,
                       ease_in_out_cubic, ease_in_out_sine, ease_out_back, ease_out_cubic, font, glass,
-                      kinetic_chars, kinetic_words, lerp, prog, rgba, stroke_paint, text_width)
+                      kinetic_chars, kinetic_words, lerp, poly_path, prog, rgba, stroke_paint, text_width)
+from .latar import jenis_latar, teks_adegan
 from .seni import (NAVY_, arrow, cover, deret_gedung, diki, fillp, hero, img, kota, lin, peta_px, pin, tint, vignette)
 
 mg_core.TEXT_SHADOW = 0.45
@@ -46,6 +48,14 @@ class Rencana:
             s += PRE + a["durasi"] + POST + (TAIL if i == self.n - 1 else 0)
         self.durasi = s
         self.words = [a["narasi"].split() for a in self.sc]
+        seen = {}
+        for a in self.sc:  # resolve every background once; repeated backgrounds get a different framing
+            a["_latar"] = jenis_latar(a)
+            a["_var"] = seen.get(a["_latar"], 0)
+            seen[a["_latar"]] = a["_var"] + 1
+            a["_rute"] = a["_latar"] in ("pantai", "pantai_surut") and bool(re.search(
+                r"bukit|tempat tinggi|tempat yang lebih tinggi|dataran tinggi|evakuasi|mengungsi",
+                teks_adegan(a).lower()))
         self.chunks = [_chunks(w) for w in self.words]
 
     def T(self, i):
@@ -154,14 +164,36 @@ def judul(c, s, t, T, txt, y=300, start=None, size=72, color=WHITE, out_t=None):
         kinetic_words(c, ln, 540, y + k * size * 1.12, size, t, start + k * 0.15, weight=800, out_t=out_t)
 
 
+FOKUS = {  # image px of each library picture to frame on; scenes that repeat a background take the next one
+    "pantai": [(756, 1650), (1050, 1350), (420, 1900), (800, 2200)],
+    "pantai_surut": [(700, 1750), (420, 1950), (1050, 1400)],
+    "lempeng": [(784, 1442), (600, 1250), (900, 1700)],
+    "ruang": [(756, 1500), (757, 1284), (1000, 1700)],
+    "kota": [(756, 1700), (500, 1400), (1000, 2000), (756, 1100)],
+}
+
+
+def _frame(sc, jenis, t, D, zoom=1.0):
+    f = FOKUS.get(jenis, [None])
+    v = sc.get("_var", 0)
+    focus = f[v % len(f)]
+    z = (1.10 + 0.16 * (v % 3)) * zoom * (1.0 + 0.07 * ease_in_out_sine(prog(t, 0, max(D, 0.1))))
+    drift = 40 * ((-1) ** v) * ease_in_out_sine(prog(t, 0, max(D, 0.1)))
+    return focus, z, drift
+
+
 def latar(c, s, t, D, sc, jenis=None, blur=0, reveal=1.0):
-    """Background picture of a scene. Returns True when a picture was drawn (else the sky shows)."""
-    jenis = (jenis or sc.get("latar") or "").lower()
-    z = 1.0 + 0.06 * ease_in_out_sine(prog(t, 0, max(D, 0.1)))
-    if jenis == "gambar" and sc.get("gambar"):
-        cover(c, img(sc["gambar"], blur), zoom=z)
+    """Background of a scene, with its own ambient motion. Returns the kind drawn ('' when none, the sky shows)."""
+    jenis = (jenis or sc.get("_latar") or jenis_latar(sc)).lower()
+    if jenis == "gambar" and not sc.get("gambar"):
+        jenis = jenis_latar({k: v for k, v in sc.items() if k not in ("gambar", "latar")})
+    focus, z, drift = _frame(sc, jenis, t, D)
+    if sc.get("_rute") and jenis in ("pantai", "pantai_surut"):  # keep the hill path in view
+        focus, z = (1080, 1420), 1.08 + 0.05 * ease_in_out_sine(prog(t, 0, max(D, 0.1)))
+    if jenis == "gambar":
+        cover(c, img(sc["gambar"], blur), zoom=1.0 + 0.06 * ease_in_out_sine(prog(t, 0, max(D, 0.1))))
     elif jenis == "kota":
-        kota(c, reveal, z, blur=blur, t=t)
+        kota(c, reveal, z / 1.12, blur=blur, t=t)
     elif jenis == "gedung":
         if blur:
             lp = skia.Paint()
@@ -170,13 +202,194 @@ def latar(c, s, t, D, sc, jenis=None, blur=0, reveal=1.0):
         deret_gedung(c, t, reveal)
         if blur:
             c.restore()
-    elif jenis in ("pantai", "ruang"):
-        cover(c, img(f"{jenis}.jpg", blur), zoom=z)
     elif jenis == "peta":
-        cover(c, img("peta.jpg", blur or 18), zoom=z, focus=(1400, 800))
+        cover(c, img("peta.jpg", blur or 18), zoom=1.0 + 0.06 * ease_in_out_sine(prog(t, 0, max(D, 0.1))),
+              focus=(1400, 800))
+    elif jenis in ("pantai", "pantai_surut", "lempeng", "ruang"):
+        base = "pantai" if jenis == "pantai_surut" else jenis
+        fr = cover(c, img(f"{base}.jpg", blur), zoom=z, focus=focus, dx=drift)
+        if jenis == "pantai_surut":
+            surut(c, fr, ease_in_out_cubic(prog(t, 0.2 * D, min(2.2, 0.5 * D))), blur)
+        if jenis in ("pantai", "pantai_surut"):
+            pantai_hidup(c, fr, t, 0.45 if jenis == "pantai_surut" else 1.0)
+            if sc.get("_rute"):
+                rute_bukit(c, fr, t, prog(t, 0.25 * D, 1.6))
+        elif jenis == "lempeng":
+            lempeng_hidup(c, fr, t)
     else:
-        return False
-    return True
+        return ""
+    partikel(c, t, jenis, sc.get("_var", 0))
+    return jenis
+
+
+# ------------------------------------------------------------------ ambient motion on library backgrounds
+def _P(fr, x, y):
+    x0, y0, sc = fr
+    return x0 + x * sc, y0 + y * sc
+
+
+def _acak(n, seed):
+    import random
+    r = random.Random(seed)
+    return [r.random() for _ in range(n)]
+
+
+def partikel(c, t, jenis, seed=0):
+    """Soft light particles drifting up over every background."""
+    warm = jenis in ("ruang", "lempeng")
+    col = "#fff1c9" if warm else WHITE
+    for k in range(16):
+        a, b, d, e = _acak(4, k * 7 + seed * 101)
+        x = 40 + a * 1000 + 30 * math.sin(t * (0.4 + d * 0.5) + k)
+        y = H - ((t * (25 + 45 * b) + e * H) % (H + 200)) + 100
+        r = 4 + 14 * d
+        al = (0.10 + 0.22 * e) * (0.6 + 0.4 * math.sin(t * 2 + k))
+        p = skia.Paint(AntiAlias=True, Color=rgba(col, al))
+        p.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, r * 0.6))
+        c.drawCircle(x, y, r, p)
+
+
+def _laut(x, y):
+    """Is image point (x, y) of pantai.jpg on open water?"""
+    return 1610 < y < 2300 - 0.45 * x and not (x > 600 and y < 1640)
+
+
+def pantai_hidup(c, fr, t, kuat=1.0):
+    """Sea glints and seagulls on the beach picture."""
+    n = 0
+    for k in range(60):
+        a, b, ph = _acak(3, k * 13 + 5)
+        x, y = a * 1300, 1610 + b * 700
+        if not _laut(x, y):
+            continue
+        n += 1
+        if n > 22:
+            break
+        X, Y = _P(fr, x, y)
+        tw = max(0.0, math.sin(t * (2.2 + ph * 2) + ph * 9)) ** 3
+        if tw < 0.05:
+            continue
+        L = (10 + 18 * ph) * tw
+        gp = stroke_paint(WHITE, 0.85 * tw * kuat, 3)
+        c.drawLine(X - L, Y, X + L, Y, gp)
+        c.drawLine(X, Y - L * 0.6, X, Y + L * 0.6, gp)
+    burung(c, t)
+
+
+def burung(c, t, n=4):
+    for k in range(n):
+        a, b, d = _acak(3, k * 31 + 2)
+        sp = 40 + 50 * a
+        x = ((t * sp + b * 1400) % 1400) - 160
+        y = 560 + 200 * d + 18 * math.sin(t * 0.8 + k)
+        s = 18 + 12 * a
+        f = math.sin(t * (7 + 3 * d) + k) * 0.6
+        p = stroke_paint("#1d3557", 0.75, 4)
+        path = skia.Path()
+        path.moveTo(x - s, y - s * 0.4 * f - s * 0.2)
+        path.quadTo(x - s * 0.5, y - s * 0.5 * f - s * 0.35, x, y)
+        path.quadTo(x + s * 0.5, y - s * 0.5 * f - s * 0.35, x + s, y - s * 0.4 * f - s * 0.2)
+        c.drawPath(path, p)
+
+
+def surut(c, fr, a, blur=0):
+    """Sea receding: the low-tide picture fades in below the horizon (both pictures share the hill and sky)."""
+    if a <= 0.002:
+        return
+    x0, y0, sc = fr
+    c.saveLayer(None, None)
+    im = img("pantai_surut.jpg", blur)
+    p = skia.Paint(AntiAlias=True)
+    p.setAlphaf(clamp(a))
+    c.drawImageRect(im, skia.Rect.MakeXYWH(x0, y0, im.width() * sc, im.height() * sc),
+                    skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear), p)
+    m = skia.Paint()
+    m.setBlendMode(skia.BlendMode.kDstIn)
+    _, ya = _P(fr, 0, 1440)
+    _, yb = _P(fr, 0, 1560)
+    m.setShader(skia.GradientShader.MakeLinear([skia.Point(0, ya), skia.Point(0, yb)],
+                                               [rgba(WHITE, 0), rgba(WHITE, 1)]))
+    c.drawRect(skia.Rect.MakeWH(W, H), m)
+    c.restore()
+
+
+BUKIT = [(1250, 1720), (1310, 1540), (1290, 1460), (1180, 1405), (1060, 1365), (975, 1320), (1000, 1285),
+         (1065, 1240), (1065, 1185), (1065, 1150), (1110, 1115), (1180, 1075), (1250, 1030), (1330, 990)]  # pantai.jpg px: the footpath from the sand up the hill
+
+
+def rute_bukit(c, fr, t, a):
+    """Green dashed evacuation route revealed up the hill path, with a pulsing safe-point marker on top."""
+    if a <= 0.002:
+        return
+    path = mg_core.smooth_path([_P(fr, x, y) for x, y in BUKIT])
+    meas = skia.PathMeasure(path, False)
+    L = meas.getLength()
+    seg = skia.Path()
+    meas.getSegment(0, L * clamp(a), seg, True)
+    glow = stroke_paint(GREEN, 0.35, 26)
+    glow.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 8))
+    c.drawPath(seg, glow)
+    sp = stroke_paint(GREEN, 1.0, 12)
+    sp.setPathEffect(skia.DashPathEffect.Make([26, 16], -t * 60))
+    c.drawPath(seg, sp)
+    if a > 0.97:
+        x, y = _P(fr, *BUKIT[-1])
+        for j in range(2):
+            ph = (t * 0.9 + j / 2) % 1
+            c.drawCircle(x, y, 20 + ph * 70, stroke_paint(GREEN, (1 - ph) * 0.8, 4))
+        pin(c, x, y, 1.0, GREEN)
+
+
+def lempeng_hidup(c, fr, t):
+    """Plate cross-section: arrows pushing the ocean plate toward the contact, which pulses."""
+    for k in range(3):
+        u = (t * 0.45 + k / 3) % 1
+        x, y = _P(fr, lerp(84, 532, u), lerp(1400, 1540, u))
+        al = math.sin(u * math.pi)
+        ap = stroke_paint(WHITE, al, 8)
+        c.save()
+        c.translate(x, y)
+        c.rotate(17)
+        c.drawLine(-40, 0, 30, 0, ap)
+        c.drawPath(poly_path([(12, -18), (34, 0), (12, 18)]), ap)
+        c.restore()
+    zx, zy = _P(fr, 784, 1442)
+    for j in range(3):
+        ph = (t * 0.8 + j / 3) % 1
+        c.drawCircle(zx, zy, 30 + ph * 120, stroke_paint(KUNING, (1 - ph) * 0.7, 4))
+    pulse = 1 + 0.15 * math.sin(t * 6)
+    star = []
+    for k in range(16):
+        rr = (46 if k % 2 == 0 else 20) * pulse
+        ang = k / 16 * math.tau
+        star.append((zx + rr * math.cos(ang), zy + rr * math.sin(ang)))
+    c.drawPath(poly_path(star, True), fillp(CORAL, 0.9))
+    c.drawPath(poly_path(star, True), stroke_paint(WHITE, 0.9, 3))
+
+
+def alur(c, segs, t, starts, color=WHITE):
+    """Animated dashed arrows (one per (start point, end point) segment) joining chips into a flow diagram."""
+    for k, ((x0, y0), (x1, y1)) in enumerate(segs):
+        a = ease_out_cubic(prog(t, starts[k] - 0.35, 0.45))
+        if a <= 0.002:
+            continue
+        mx = (x0 + x1) / 2 + (60 if x1 < x0 else -60)
+        path = skia.Path()
+        path.moveTo(x0, y0)
+        path.quadTo(mx, (y0 + y1) / 2, x1, y1)
+        meas = skia.PathMeasure(path, False)
+        L = meas.getLength()
+        seg = skia.Path()
+        meas.getSegment(0, L * a, seg, True)
+        sp = stroke_paint(color, 0.9, 7)
+        sp.setPathEffect(skia.DashPathEffect.Make([22, 14], -t * 60))
+        c.drawPath(seg, sp)
+        if a > 0.95:
+            pos, tan = meas.getPosTan(L)
+            ang = math.atan2(tan.y(), tan.x())
+            hd = [(pos.x() - 26 * math.cos(ang - 0.5), pos.y() - 26 * math.sin(ang - 0.5)), (pos.x(), pos.y()),
+                  (pos.x() - 26 * math.cos(ang + 0.5), pos.y() - 26 * math.sin(ang + 0.5))]
+            c.drawPath(poly_path(hd), stroke_paint(color, 0.9, 7))
 
 
 def bicara(R, i, t):
@@ -200,9 +413,7 @@ def pose_diki(sc, default):
 def t_pembuka(R, i, c, s, t, T, D):
     sc = R.sc[i]
     words = R.words[i]
-    jenis = sc.get("latar") or ("gambar" if sc.get("gambar") else "kota")
-    if not latar(c, s, t, D, sc, jenis, reveal=prog(t, 0.0, 1.8)):
-        pass
+    latar(c, s, t, D, sc, reveal=prog(t, 0.0, 1.8))
     vignette(c, 0.6, 0.45)
     besar = (sc.get("teks_besar") or "").upper().split("\n")
     besar = [b.strip() for b in besar if b.strip()]
@@ -235,17 +446,26 @@ def t_gambar(R, i, c, s, t, T, D):
     if sc.get("gambar"):
         z = 1.02 + 0.1 * ease_in_out_sine(prog(t, 0, D))
         cover(c, img(sc["gambar"]), zoom=z, dy=-20 * prog(t, 0, D))
-    else:  # no picture sent: a blurred library background with a big glass card
-        latar(c, s, t, D, sc, sc.get("latar") or "kota", blur=16)
-        tint(c, NAVY_, 0.25)
+        partikel(c, t, "gambar", i)
+    else:  # no picture sent: the closest library background, sharp and moving, never a blank
+        latar(c, s, t, D, sc)
+        tint(c, NAVY_, 0.10)
     vignette(c, 0.65, 0.5)
     judul(c, s, t, T, sc.get("judul_layar"), 300)
     items = (sc.get("label") or [])[:3]
     times = waktu_item(R, i, items, 0.25, 0.8)
+    pts = []
     for k, (it, st) in enumerate(zip(items, times)):
         a = ease_out_back(prog(t, st, 0.5), 1.6)
         x = 540 if len(items) == 1 else (380 if k % 2 == 0 else 700)
-        chip(c, s, x, 1180 + k * 140, teks(it), clamp(a), KUNING if k == len(items) - 1 else WHITE, 44, 800, 92, 0.42)
+        y = 1020 + k * 160
+        pts.append((x, y))
+        chip(c, s, x, y, teks(it), clamp(a), KUNING if k == len(items) - 1 else WHITE, 44, 800, 92, 0.42)
+    if len(pts) > 1:  # flow arrows from each label to the next
+        segs = [((x0, y0 + 98), (x1, y1 - 8)) for (x0, y0), (x1, y1) in zip(pts, pts[1:])]
+        alur(c, segs, t, times[1:])
+    hero(c, diki(pose_diki(sc, "menjelaskan"), t, bicara(R, i, t)), 850, 1715, 380, alpha=prog(t, 0.3, 0.4),
+         pop=(times[0] + 0.2) if times else None, t=t)
 
 
 def t_peta(R, i, c, s, t, T, D):
@@ -328,9 +548,8 @@ def _angka(s):
 def t_angka(R, i, c, s, t, T, D):
     sc = R.sc[i]
     words = R.words[i]
-    if not latar(c, s, t, D, sc, sc.get("latar") or ("gambar" if sc.get("gambar") else "kota"), blur=14):
-        pass
-    tint(c, NAVY_, 0.25)
+    latar(c, s, t, D, sc)
+    tint(c, NAVY_, 0.18)
     vignette(c, 0.5, 0.45)
     judul(c, s, t, T, sc.get("judul_layar"), 300)
     ka = kata_ke(words, sc.get("kata") or re.sub(r"[^\d]", "", str(sc.get("angka", ""))) or sc.get("angka"), 0)
@@ -354,6 +573,15 @@ def t_angka(R, i, c, s, t, T, D):
         txt = final = str(sc.get("angka") or "")
     size = fit(final, 230, 820, 900)
     yb = 1000 if len(ket) < 2 else 1030
+    eb = ease_out_cubic(prog(t, st + 0.2, 1.2))
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(200, 1170, 880, 1184), 7, 7), fillp(WHITE, 0.15 * b))
+    if eb > 0.01:
+        bp = skia.Paint(AntiAlias=True)
+        bp.setShader(skia.GradientShader.MakeLinear([skia.Point(200, 0), skia.Point(880, 0)],
+                                                    [rgba(KUNING), rgba(AMBER)]))
+        bp.setAlphaf(b)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(200, 1170, 200 + 680 * eb, 1184), 7, 7), bp)
+        c.drawCircle(200 + 680 * eb, 1177, 12, fillp(WHITE, b))
     draw_text(c, txt, 540, yb, size, 900, AMBER, b)
     sat = str(sc.get("satuan") or "")
     if sat:
@@ -365,30 +593,30 @@ def t_angka(R, i, c, s, t, T, D):
 
 def t_langkah(R, i, c, s, t, T, D):
     sc = R.sc[i]
-    if not latar(c, s, t, D, sc, sc.get("latar") or ("gambar" if sc.get("gambar") else "kota"), blur=14):
-        pass
-    tint(c, NAVY_, 0.22)
+    latar(c, s, t, D, sc)
+    tint(c, NAVY_, 0.16)
     vignette(c, 0.5, 0.45)
     judul(c, s, t, T, sc.get("judul_layar"), 290)
     items = (sc.get("langkah") or [])[:4]
     times = waktu_item(R, i, items, 0.12, 0.75)
     y0 = 470 if len(items) == 4 else 520
+    right = 660 if sc.get("_rute") else 1010  # leave the hill route visible on the right
     for k, (it, st) in enumerate(zip(items, times)):
         a = ease_out_cubic(prog(t, st, 0.45))
         if a <= 0:
             continue
         y = y0 + k * 185
         dx = (1 - a) * 80
-        r = skia.Rect.MakeLTRB(80 + dx, y, 1000 + dx, y + 150)
+        r = skia.Rect.MakeLTRB(60 + dx, y, right + dx, y + 150)
         panel(c, s, r, a, 40, 0.32)
-        c.drawCircle(160 + dx, y + 75, 46 * a, fillp(KUNING if k == len(items) - 1 else ICE, a))
-        draw_text(c, str(k + 1), 160 + dx, y + 75 + 22, 60, 900, NAVY, a)
-        lines = wrap(teks(it), 48, 760, 800)
+        c.drawCircle(140 + dx, y + 75, 46 * a, fillp(KUNING if k == len(items) - 1 else ICE, a))
+        draw_text(c, str(k + 1), 140 + dx, y + 75 + 22, 60, 900, NAVY, a)
+        lines = wrap(teks(it), 48, right - 250, 800)
         size = 48 if len(lines) == 1 else 40
-        lines = wrap(teks(it), size, 760, 800)[:2]
+        lines = wrap(teks(it), size, right - 250, 800)[:2]
         for j, ln in enumerate(lines):
             yy = y + 75 + size * 0.36 + (j - (len(lines) - 1) / 2) * size * 1.15
-            draw_text(c, ln, 236 + dx, yy, size, 800, WHITE, a, align="left", family="Inter")
+            draw_text(c, ln, 212 + dx, yy, size, 800, WHITE, a, align="left", family="Inter")
     last = times[-1] if times else T(0)
     hero(c, diki(pose_diki(sc, "menjelaskan"), t, bicara(R, i, t)), 860, 1715, 380, alpha=prog(t, 0.3, 0.4),
          pop=last + 0.4, t=t)
@@ -396,9 +624,8 @@ def t_langkah(R, i, c, s, t, T, D):
 
 def t_banding(R, i, c, s, t, T, D):
     sc = R.sc[i]
-    if not latar(c, s, t, D, sc, sc.get("latar") or ("gambar" if sc.get("gambar") else "kota"), blur=14):
-        pass
-    tint(c, NAVY_, 0.22)
+    latar(c, s, t, D, sc)
+    tint(c, NAVY_, 0.16)
     vignette(c, 0.5, 0.45)
     judul(c, s, t, T, sc.get("judul_layar"), 290)
     sisi = [sc.get("kiri") or {}, sc.get("kanan") or {}]
@@ -418,6 +645,8 @@ def t_banding(R, i, c, s, t, T, D):
         for j, ln in enumerate(nl):
             draw_text(c, ln, x0 + 225, 960 + j * 92 - (len(nl) - 1) * 46, fit(ln, 84, 400, 900), 900,
                       AMBER if k == 0 else ICE, clamp(a))
+    if len(times) > 1:
+        alur(c, [((300, 1215), (780, 1215))], t, [times[1] + 0.4], KUNING)
     va = ease_out_back(prog(t, times[1] - 0.1 if len(times) > 1 else 1, 0.5), 2)
     if va > 0:
         c.drawCircle(540, 870, 58 * va, fillp(CORAL, clamp(va)))
@@ -428,8 +657,7 @@ def t_banding(R, i, c, s, t, T, D):
 
 def t_diki(R, i, c, s, t, T, D):
     sc = R.sc[i]
-    jenis = sc.get("latar") or ("gambar" if sc.get("gambar") else "kota")
-    latar(c, s, t, D, sc, jenis)
+    latar(c, s, t, D, sc)
     vignette(c, 0.6, 0.45)
     judul(c, s, t, T, sc.get("judul_layar"), 290)
     items = (sc.get("pesan") or [])[:3]
@@ -451,7 +679,7 @@ def t_penutup(R, i, c, s, t, T, D):
     kota(c, 1.0, 1.0 + 0.05 * prog(t, 0, D), blur=14 if a3 > 0 else 0, t=t)
     if a3 < 1:
         c.saveLayerAlpha(None, int(255 * (1 - a3)))
-        latar(c, s, t, D, sc, sc.get("latar") or "kota")
+        latar(c, s, t, D, sc)
         vignette(c, 0.6, 0.45)
         judul(c, s, t, T, sc.get("judul_layar"), 330, out_t=tc - 0.2)
         hero(c, diki(pose_diki(sc, "ide"), t, bicara(R, i, t)), 840, 1715, 480, alpha=prog(t, 0.3, 0.4), t=t)

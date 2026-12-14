@@ -25,7 +25,12 @@ dan maskot Diki. Dibuat 1 kali di hari full motion, selalu dengan konfirmasi dar
 `suara`: `ardi` (edge-tts, waktu kata paling pas) atau `reyy` (ElevenLabs lewat Classai).
 
 ## Koleksi gambar (assets/full-motion)
-- `kota.jpg` kota ramai (lalu lintas bergerak di atasnya), `pantai.jpg`, `ruang.jpg`, `peta.jpg`
+- `kota.jpg` kota ramai (lalu lintas bergerak di atasnya), `pantai.jpg` (burung camar, kilau laut, jalur evakuasi ke bukit
+  bila adegan membahas evakuasi), `pantai_surut.jpg` (air laut surut beranimasi dari `pantai.jpg`), `lempeng.jpg`
+  (penampang lempeng dengan panah dorongan dan titik tumbukan berdenyut), `ruang.jpg`, `peta.jpg`
+- Adegan tanpa gambar Gemini otomatis memakai latar koleksi yang paling cocok dengan isinya (`fullmotion/latar.py`),
+  tampil tajam dan bergerak, dengan Diki dan panah alur, bukan latar buram kosong. Latar yang sama dipakai berulang
+  diambil dari sudut berbeda.
 - `gedung/` 6 gedung (latar "gedung"), `kendaraan/` mobil, angkot, bus, motor, ojek (dua arah), `orang/` pejalan kaki
 Gambar dari Gemini, gaya garis navy + warna cerah siang hari. Video yang memakai ilustrasi AI menulis
 "Ilustrasi: dibuat dengan AI (Gemini)" di layar penutup dan caption.

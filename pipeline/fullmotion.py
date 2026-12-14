@@ -25,6 +25,8 @@ from pathlib import Path
 
 import requests
 
+from fullmotion.latar import LATAR as LATAR_KOLEKSI, tebak_latar, teks_adegan
+
 from .common import DATA, ROOT, env, gemini_json, load_config, load_json, save_json, tg, tg_say
 
 WIB = dt.timezone(dt.timedelta(hours=7))
@@ -32,7 +34,7 @@ STATE = DATA / "full-motion.json"
 OUT = ROOT / "out"
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 TIPE = ["pembuka", "gambar", "peta", "angka", "langkah", "banding", "diki", "penutup"]
-LATAR = ["kota", "gedung", "pantai", "ruang", "peta", "langit", "gambar"]
+LATAR = ["kota", "gedung", "pantai", "pantai_surut", "lempeng", "ruang", "peta", "gambar"]
 POSE = ["diam", "menjelaskan", "jempol", "ide", "mencari", "menyapa", "terkejut", "kaget", "berpikir", "angkat_kanan"]
 STYLE = ("STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft "
          "cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to "
@@ -166,7 +168,9 @@ VIDEO DIRAKIT DARI TEMPLATE. Untuk tiap adegan pilih "tipe" yang paling cocok de
   "nilai": maks 2 kata, "kata"}}), "latar".
 - "diki": maskot Diki menjelaskan. Isi "judul_layar", "pesan" (1-3 {{"teks": maks 4 kata, "kata"}}), "latar", "pose".
 - "penutup": adegan 8 saja. Isi "judul_layar" (kesimpulan maks 6 kata).
-"latar" pilih dari: kota (kota Indonesia yang ramai), gedung (deretan gedung: kantor, apartemen, ruko, rumah, masjid, sekolah), pantai, ruang (ruang kantor), peta (peta Indonesia buram), langit (polos),
+"latar" pilih dari: kota (kota Indonesia yang ramai, ada kendaraan bergerak), gedung (deretan gedung: kantor, apartemen, ruko, rumah,
+masjid, sekolah), pantai (pantai dan bukit), pantai_surut (pantai saat air laut surut), lempeng (penampang lempeng bumi di
+bawah laut), ruang (ruangan di dalam gedung), peta (peta Indonesia buram). Usahakan latar bervariasi antar adegan,
 atau gambar (lalu isi "apa" dan "prompt_gambar" seperti tipe gambar).
 "pose" Diki pilih dari: {pose}.
 
@@ -379,28 +383,17 @@ def suara(d, cfg, work, offline=False, log=print):
     return out
 
 
-def tebak_latar(teks):
-    """Library background closest to a scene whose own picture is missing."""
-    t = teks.lower()
-    if re.search(r"laut|pantai|samudr|tsunami|ombak|pesisir|terumbu|nelayan|pulau kecil|selat", t):
-        return "pantai"
-    if re.search(r"kantor|rapat|gaji|komputer|internet|pekerja|karyawan", t):
-        return "ruang"
-    if re.search(r"provinsi|wilayah|peta|sebaran|nusantara", t):
-        return "peta"
-    return "kota"
-
-
 def buat_rencana(d, suara_adegan, gambar):
     adegan = []
     for i, (a, (path, wt, dur)) in enumerate(zip(d["adegan"], suara_adegan)):
         sc = {k: v for k, v in a.items() if k not in ("prompt_gambar", "apa")}
         sc.update({"wt": wt, "durasi": dur, "suara": path, "gambar": gambar.get(i + 1)})
-        if not sc["gambar"] and (sc.get("tipe") == "gambar" or sc.get("latar") == "gambar"):
-            sc["latar"] = tebak_latar(f"{a.get('apa', '')} {a.get('judul_layar', '')} {a['narasi']}")
+        if not sc["gambar"] and sc.get("latar") not in LATAR_KOLEKSI:
+            # no picture of its own and no library background named: the closest library background
+            sc["latar"] = tebak_latar(teks_adegan(a))
         adegan.append(sc)
     return {"judul": d["judul"], "sumber": d.get("sumber", ""), "ajakan": d.get("ajakan"),
-            "ada_gambar_ai": bool(gambar), "adegan": adegan}
+            "ada_gambar_ai": True, "adegan": adegan}  # library backgrounds are Gemini pictures too
 
 
 def tahap_render(offline=False, log=print):
@@ -441,7 +434,7 @@ def tahap_render(offline=False, log=print):
 
     script = {"judul": d["judul"], "tema": d.get("tema", ""), "adegan": d["adegan"]}
     tags = list(dict.fromkeys((d.get("hashtag") or []) + cfg["hashtag_tetap"]))[:10]
-    kredit = (f"\n📚 Sumber: {d['sumber']}" if d.get("sumber") else "") + ("\n🎨 Ilustrasi: dibuat dengan AI (Gemini)" if gambar else "")
+    kredit = (f"\n📚 Sumber: {d['sumber']}" if d.get("sumber") else "") + "\n🎨 Ilustrasi: dibuat dengan AI (Gemini)"
     caption = f"{d.get('caption', d['judul'])}\n\n{' '.join(tags)}{kredit}"
     seo_out = None
     if not offline:
