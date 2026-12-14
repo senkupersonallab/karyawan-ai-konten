@@ -20,6 +20,14 @@ on:
         description: "Topik (boleh kosong)"
         required: false
         default: ""
+      suara:
+        description: "Uji saja: ardi atau elevenlabs (kosong = ikut config)"
+        required: false
+        default: ""
+      model_eleven:
+        description: "Uji saja: model ElevenLabs (kosong = ikut config)"
+        required: false
+        default: ""
 
 concurrency:
   group: fullmotion
@@ -36,6 +44,8 @@ jobs:
     env:
       TAHAP: ${{ github.event.inputs.tahap || 'uji' }}
       TOPIK: ${{ github.event.inputs.topik }}
+      FM_SUARA: ${{ github.event.inputs.suara }}
+      FM_MODEL_ELEVEN: ${{ github.event.inputs.model_eleven }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       CLASSAI_API_KEY: ${{ secrets.CLASSAI_API_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

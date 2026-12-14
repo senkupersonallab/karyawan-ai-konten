@@ -52,3 +52,9 @@ Gambar dari Gemini, gaya garis navy + warna cerah siang hari. Video yang memakai
 - Teks bawaan Gemini cacat (tulisan dobel, tanda + berubah jadi x), jadi kartu ajakan, tombol Follow, sumber, keterangan AI, label, dan nomor adegan ditimpa teks kita.
 - Ekor video penutup 2,4 detik supaya bumper sempat terlihat.
 - `FM_LOGO=blob|3d|lencana|neon` kembali ke logo gambar sendiri. Kalau file bumper tidak ada, otomatis pakai `blob`.
+
+## Penutup bicara (bumper 2, 14 Des)
+- `assets/full-motion/penutup_gemini_v2.mp4` (klip ojan, tanpa suara Gemini) diputar utuh 10 detik setelah narasi adegan terakhir.
+- Ajakan follow dibuang dari narasi adegan terakhir; Diki mengucapkannya di klip: "Hai!" 0,05-0,45, "Follow Tau Dikit Aja!" 0,55-1,80, "Biar makin tahu banyak hal!" 2,30-3,85, "Sampai jumpa!" 5,00-5,85 (detik klip, saat mulutnya bergerak). Suara sama dengan narasi (Ardi atau ElevenLabs), dipotong diamnya dan dipercepat/diperlambat sedikit supaya pas.
+- Di atas klip hanya sumber dan kredit "Ilustrasi: dibuat dengan AI (Gemini)".
+- Uji dengan suara lain: jalankan workflow "Video full motion" dengan tahap `uji`, `suara` = `elevenlabs`, `model_eleven` = mis. `elevenlabs-flash`.

@@ -81,6 +81,10 @@ def soundtrack(video, out_wav, sr=48000):
         x = _read_audio(sc["suara"], sr)
         a = int(R.voice_at(i) * sr)
         voice[a:a + len(x)] += x[: max(0, n - a)]
+    if R.d.get("bumper_suara"):  # the closing clip's own lines, already timed to Diki's mouth
+        x = _read_audio(R.d["bumper_suara"], sr)
+        a = int(R.bumper_mulai() * sr)
+        voice[a:a + len(x)] += x[: max(0, n - a)]
     voice /= max(1e-6, np.abs(voice).max()) / 0.89
     t = np.arange(n) / sr
     rng = np.random.default_rng(5)

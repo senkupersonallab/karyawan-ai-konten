@@ -352,14 +352,75 @@ def unduh_gambar(file_id, path):
             time.sleep(3 * (coba + 1))
 
 
+def pakai_eleven(cfg):
+    """ElevenLabs (Classai) or Ardi. FM_SUARA / FM_MODEL_ELEVEN (workflow inputs) override config for a test run."""
+    pilihan = str(os.environ.get("FM_SUARA") or cfg_fm(cfg).get("suara") or "ardi").lower()
+    if os.environ.get("FM_MODEL_ELEVEN"):
+        cfg["model_elevenlabs"] = os.environ["FM_MODEL_ELEVEN"].strip()
+    return pilihan in ("reyy", "elevenlabs") and bool(os.environ.get("CLASSAI_API_KEY", "").strip())
+
+
+# ojan's talking closing clip (14 Dec): Diki's mouth moves at these clip seconds, so each line is said there.
+BUMPER2 = ROOT / "assets" / "full-motion" / "penutup_gemini_v2.mp4"
+BUMPER2_BARIS = [
+    (0.05, 0.45, "Hai!"),
+    (0.55, 1.80, "Follow Tau Dikit Aja!"),
+    (2.30, 3.85, "Biar makin tahu banyak hal!"),
+    (5.00, 5.85, "Sampai jumpa!"),
+]
+
+
+def bumper_bicara():
+    return BUMPER2.exists() and os.environ.get("FM_LOGO", "gemini") == "gemini"
+
+
+def tanpa_ajakan(d):
+    """The talking closing clip says the follow call, so the last scene's narration leaves it out."""
+    a = d["adegan"][-1]
+    a["narasi"] = re.sub(r"\s*Follow Tau Dikit Aja\b[^.!?]*[.!?]?", "", a["narasi"], flags=re.I).strip()
+    return d
+
+
+def suara_bumper(cfg, work, eleven, log=print):
+    """One wav as long as the closing clip, each line said inside its mouth window: the speech is cut from its
+    silence and sped up (up to 25%) or slowed (up to 12%) to fit, then centred in the window."""
+    from .generate import duration, ffmpeg, make_voice
+
+    ins, filt, mix = [], [], ""
+    for k, (a, b, teks) in enumerate(BUMPER2_BARIS):
+        path, words = make_voice(teks, cfg, work / f"bumper{k}", eleven=eleven)
+        bersih = work / f"bumper{k}_bersih.wav"
+        if words:
+            s0, s1 = max(0.0, words[0][0] - 0.03), words[-1][1] + 0.05
+            ffmpeg("-ss", f"{s0:.3f}", "-t", f"{s1 - s0:.3f}", "-i", str(path), "-ar", "48000", "-ac", "1", str(bersih))
+        else:
+            ffmpeg("-i", str(path), "-af", "silenceremove=start_periods=1:start_threshold=-42dB,areverse,"
+                   "silenceremove=start_periods=1:start_threshold=-42dB,areverse", "-ar", "48000", "-ac", "1", str(bersih))
+        d = duration(bersih)
+        w = b - a
+        tempo = min(d / w, 1.25) if d > w else (max(d / (0.9 * w), 0.88) if d < 0.8 * w else 1.0)
+        d2 = d / tempo
+        mulai = a + max(0.0, (w - d2) / 2)
+        ins += ["-i", str(bersih)]
+        ms = int(mulai * 1000)
+        filt.append(f"[{k}:a]atempo={tempo:.4f},afade=t=in:d=0.02,afade=t=out:st={max(0.0, d2 - 0.05):.3f}:d=0.05,"
+                    f"adelay={ms}|{ms}[b{k}]")
+        mix += f"[b{k}]"
+        log(f"bumper: \"{teks}\" {d:.2f} s, tempo {tempo:.2f}, detik {mulai:.2f}-{mulai + d2:.2f} (mulut {a}-{b})")
+    out = work / "bumper_suara.wav"
+    ffmpeg(*ins, "-filter_complex", ";".join(filt) + f";{mix}amix=inputs={len(BUMPER2_BARIS)}:normalize=0,apad",
+           "-t", "10", "-ar", "48000", "-ac", "1", str(out))
+    return str(out)
+
+
 def suara(d, cfg, work, offline=False, log=print):
     """Narration per scene: (audio path, word times per narasi word, voice seconds)."""
     from fullmotion.waktu import selaraskan
 
     from .generate import duration, make_voice
 
-    pilihan = str(cfg_fm(cfg).get("suara") or "ardi").lower()
-    eleven = pilihan in ("reyy", "elevenlabs") and bool(os.environ.get("CLASSAI_API_KEY", "").strip())
+    eleven = pakai_eleven(cfg)
+    log(f"suara: {'ElevenLabs ' + cfg.get('model_elevenlabs', '') if eleven else 'Ardi'}")
     out = []
     for i, a in enumerate(d["adegan"]):
         base = work / f"suara{i + 1}"
@@ -422,8 +483,12 @@ def tahap_render(offline=False, log=print):
     if not offline:
         tg_say(f"🎬 Render full motion \"{d['judul']}\" dimulai (±10-15 menit)."
                + (f" Adegan {', '.join(map(str, kosong))} memakai gambar koleksi." if kosong else ""))
+    if bumper_bicara():
+        tanpa_ajakan(d)
     sa = suara(d, cfg, work, offline, log)
     rencana = buat_rencana(d, sa, gambar)
+    if bumper_bicara() and not offline:
+        rencana["bumper_suara"] = suara_bumper(cfg, work, pakai_eleven(cfg), log)
     plan = work / "rencana.json"
     save_json(plan, rencana)
     final = work / "video.mp4"
@@ -493,8 +558,12 @@ def tahap_uji(topik, gambar_dir=None, log=print):
             m = re.match(r"adegan(\d+)", f.stem)
             if m:
                 gambar[int(m.group(1))] = str(f.resolve())
+    if bumper_bicara():
+        tanpa_ajakan(d)
     sa = suara(d, cfg, work, log=log)
     rencana = buat_rencana(d, sa, gambar)
+    if bumper_bicara():
+        rencana["bumper_suara"] = suara_bumper(cfg, work, pakai_eleven(cfg), log)
     save_json(work / "rencana.json", rencana)
     save_json(work / "naskah.json", d)
     render.video(str(work / "rencana.json"), str(work / "video.mp4"), log=log)

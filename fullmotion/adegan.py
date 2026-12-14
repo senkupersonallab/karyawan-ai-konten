@@ -29,7 +29,7 @@ from .mg_core import (AMBER, CORAL, H, ICE, ICE_DEEP, ICE_MID, ICE_LIGHT, NAVY, 
                       ease_in_out_cubic, ease_in_out_sine, ease_out_back, ease_out_cubic, font, glass,
                       kinetic_chars, kinetic_words, lerp, poly_path, prog, rgba, stroke_paint, text_width)
 from .latar import jenis_latar, teks_adegan
-from .seni import (NAVY_, ada_bumper, arrow, bumper, cover, diki, fillp, hero, img, jalan_kota, kota, lin, peta_px, pin, tint,
+from .seni import (NAVY_, BUMPER2_LAMA, ada_bumper, ada_bumper2, arrow, bumper, bumper2, cover, diki, fillp, hero, img, jalan_kota, kota, lin, peta_px, pin, tint,
                    vignette)
 
 mg_core.TEXT_SHADOW = 0.45
@@ -42,8 +42,15 @@ GREEN = "#2fd08a"
 class Rencana:
     @staticmethod
     def tail():
-        """Seconds after the last word. The Gemini closing clip gets a little longer to play out."""
+        """Seconds after the last word. The Gemini closing clip gets a little longer to play out; the talking clip
+        (bumper 2) plays whole after the narration, with its own lines."""
+        if bumper_bicara():
+            return BUMPER2_LAMA
         return 2.4 if GAYA_LOGO == "gemini" and ada_bumper() else TAIL
+
+    def bumper_mulai(self):
+        """Absolute second the talking closing clip starts (right after the last scene's narration)."""
+        return self.starts[-1] + PRE + self.sc[-1]["durasi"] + POST
 
     def __init__(self, data):
         self.d = data
@@ -747,7 +754,12 @@ def sinar(c, x, y, t, a):
 
 # Closing logo style: "blob" (liquid bubble), "3d" (extruded wordmark), "lencana" (round badge), "neon".
 # "gemini" = ojan's Gemini clip (assets/full-motion/penutup_gemini.mp4) with our own text over its flawed text.
-GAYA_LOGO = os.environ.get("FM_LOGO", "gemini" if ada_bumper() else "blob")
+GAYA_LOGO = os.environ.get("FM_LOGO", "gemini" if (ada_bumper() or ada_bumper2()) else "blob")
+
+
+def bumper_bicara():
+    """ojan's talking closing clip is in use: Diki says the follow call in it, so the narration leaves it out."""
+    return GAYA_LOGO == "gemini" and ada_bumper2()
 
 
 def logo_penutup(c, t, tc, lp, a3, gaya=None):
@@ -888,9 +900,13 @@ def hati_naik(c, x, y, t, start, a):
 def t_penutup(R, i, c, s, t, T, D):
     sc = R.sc[i]
     words = R.words[i]
-    kf = kata_ke(words, "Follow", 0)
-    tc = T(kf) - 0.3 if kf is not None else T(0)
-    a3 = ease_out_cubic(prog(t, tc, 0.6))
+    if bumper_bicara():
+        tc = PRE + sc["durasi"] + POST
+        a3 = ease_out_cubic(prog(t, tc - 0.1, 0.35))
+    else:
+        kf = kata_ke(words, "Follow", 0)
+        tc = T(kf) - 0.3 if kf is not None else T(0)
+        a3 = ease_out_cubic(prog(t, tc, 0.6))
     if a3 < 1:
         c.saveLayerAlpha(None, int(255 * (1 - a3)))
         latar(c, s, t, D, sc)
@@ -899,6 +915,9 @@ def t_penutup(R, i, c, s, t, T, D):
         hero(c, diki(pose_diki(sc, "ide"), t, bicara(R, i, t)), 840, 1715, 480, alpha=prog(t, 0.3, 0.4), t=t)
         c.restore()
     if a3 <= 0.002:
+        return
+    if bumper_bicara():
+        penutup_bicara(R, c, s, t, tc, a3)
         return
     if GAYA_LOGO == "gemini" and ada_bumper():
         penutup_bumper(R, c, s, t, tc, a3)
@@ -1016,6 +1035,30 @@ def _diki_diam(c, a):
                                                    [rgba(WHITE, 0.0), rgba(WHITE, 1.0)]))
         c.drawRect(skia.Rect.MakeWH(W, H), m)
     c.restore()
+
+
+def penutup_bicara(R, c, s, t, tc, a3):
+    """ojan's talking closing clip, whole, from its start: its own words and button are right, so only the sources
+    and the AI credit go on top (bottom left, clear of Diki)."""
+    c.saveLayerAlpha(None, int(255 * a3))
+    c.drawImageRect(bumper2(t - tc), skia.Rect.MakeWH(W, H), skia.SamplingOptions(skia.FilterMode.kLinear))
+    c.restore()
+    baris = []
+    if R.d.get("sumber"):
+        baris.append(("Sumber: " + R.d["sumber"], 28))
+    if R.d.get("ada_gambar_ai"):
+        baris.append(("Ilustrasi: dibuat dengan AI (Gemini)", 25))
+    if not baris:
+        return
+    ka = a3 * prog(t, tc + 0.4, 0.5)
+    lebar = max(mg_core.text_width(b, z, 600, "Inter") for b, z in baris)
+    h = 30 + 42 * len(baris)
+    kot = skia.Rect.MakeLTRB(52, 1812 - h, 52 + lebar + 56, 1812)
+    c.drawRRect(skia.RRect.MakeRectXY(kot, 28, 28), fillp(NAVY, 0.72 * ka))
+    y = kot.top() + 50
+    for b, z in baris:
+        draw_text(c, b, 80, y, z, 600, WHITE, ka, align="left", family="Inter")
+        y += 42
 
 
 def penutup_bumper(R, c, s, t, tc, a3):

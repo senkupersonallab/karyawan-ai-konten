@@ -350,27 +350,41 @@ def arrow(c, x0, y0, x1, y1, color=WHITE, a=1.0, width=8):
 BUMPER = os.path.join(LIB, "penutup_gemini.mp4")
 BUMPER_MULAI = 2.0   # seconds into the clip: from here Gemini's logo, card and button sit still
 BUMPER_FPS = 30
-_bumper = {}
+# ojan's second closing clip (14 Dec): Diki says the follow call himself, so it plays from the start with our voice
+BUMPER2 = os.path.join(LIB, "penutup_gemini_v2.mp4")
+BUMPER2_LAMA = 10.0
+_klip = {}
 
 
 def ada_bumper():
     return os.path.exists(BUMPER)
 
 
-def bumper(tt):
-    """Frame of the closing clip at tt seconds after BUMPER_MULAI, as a 1080x1920 skia image (holds the last frame)."""
-    if "f" not in _bumper:
+def ada_bumper2():
+    return os.path.exists(BUMPER2)
+
+
+def _frame(path, mulai, tt):
+    """Frame of a clip at tt seconds after `mulai`, as a 1080x1920 skia image (holds the last frame)."""
+    if path not in _klip:
         import subprocess, tempfile, glob
         d = tempfile.mkdtemp(prefix="bumper_")
-        subprocess.run(["ffmpeg", "-v", "error", "-ss", str(BUMPER_MULAI), "-i", BUMPER, "-vf",
+        subprocess.run(["ffmpeg", "-v", "error", "-ss", str(mulai), "-i", path, "-vf",
                         f"fps={BUMPER_FPS},scale=1080:1920:flags=lanczos", "-q:v", "3",
                         os.path.join(d, "%04d.jpg")], check=True)
         fs = sorted(glob.glob(os.path.join(d, "*.jpg")))
-        _bumper["f"] = [open(f, "rb").read() for f in fs]
+        _klip[path] = {"f": [open(f, "rb").read() for f in fs], "last": (None, None)}
         subprocess.run(["rm", "-rf", d])
-        _bumper["last"] = (None, None)
-    fr = _bumper["f"]
-    k = int(min(max(tt, 0.0) * BUMPER_FPS, len(fr) - 1))
-    if _bumper["last"][0] != k:
-        _bumper["last"] = (k, skia.Image.MakeFromEncoded(skia.Data.MakeWithCopy(fr[k])))
-    return _bumper["last"][1]
+    b = _klip[path]
+    k = int(min(max(tt, 0.0) * BUMPER_FPS, len(b["f"]) - 1))
+    if b["last"][0] != k:
+        b["last"] = (k, skia.Image.MakeFromEncoded(skia.Data.MakeWithCopy(b["f"][k])))
+    return b["last"][1]
+
+
+def bumper(tt):
+    return _frame(BUMPER, BUMPER_MULAI, tt)
+
+
+def bumper2(tt):
+    return _frame(BUMPER2, 0.0, tt)
