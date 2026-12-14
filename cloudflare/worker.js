@@ -104,6 +104,19 @@ async function proses(update, env, tg, token) {
     const [action, videoId] = (cq.data || "").split(":");
     const chat = cq.message.chat.id;
     if (action === "fm") { await fullMotionTombol(videoId, cq, env, tg, gh); return; }
+    if (action === "pg") {
+      // "which video is this picture for?" answered: pg:fm:3 or pg:vb:3
+      const say = (text) => tg("sendMessage", { chat_id: chat, text });
+      if (terlambat(await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Disimpan…" }))) return;
+      await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+      const foto = cq.message.reply_to_message || {};
+      const gambar = foto.photo ? foto.photo[foto.photo.length - 1] : (foto.document?.mime_type || "").startsWith("image/") ? foto.document : null;
+      const n = Number((cq.data || "").split(":")[2]);
+      if (!gambar || !n) return say("⚠️ Gambarnya tidak ketemu. Kirim ulang dengan caption \"fm 3\" untuk full motion atau \"biasa 3\" untuk video biasa.");
+      if (videoId === "fm") await fullMotionGambar(n, gambar, env, say, gh);
+      else await simpanFotoBiasa(n, gambar, gh, say);
+      return;
+    }
     if (action === "ide") {
       await tg("answerCallbackQuery", { callback_query_id: cq.id, text: `Menyiapkan template ide ${videoId}…` });
       const say = (text) => tg("sendMessage", { chat_id: chat, text });
@@ -165,7 +178,7 @@ const BANTUAN = `Perintah bot Tau Dikit:
 /ide — cari 5 ide tema yang sedang ramai hari ini (otomatis juga tiap pagi jam 05:30). Selasa & Jumat, /ide pertama hari itu juga menawarkan 1 ide video FULL MOTION
 /fullmotion [topik] — minta ide video full motion kapan saja (atau langsung dengan topik kamu)
 Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot dengan gambarnya, atau kirim dengan caption "fm 3"
-Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut)
+Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut). Kalau video full motion juga menunggu adegan itu, bot bertanya untuk video yang mana. Caption "fm 3" = full motion, "biasa 3" = video biasa
 /foto — lihat gambar adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar adegan yang tersimpan
 /bantuan — daftar perintah ini`;
@@ -213,9 +226,35 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     const balas = msg.reply_to_message?.text || "";
     const fm = (balas.startsWith("🖼️") && balas.match(/ADEGAN (\d{1,2})/)) || text.match(/^fm\s*(\d{1,2})/i);
     if (fm) return fullMotionGambar(Number(fm[1]), gambar, env, say, gh);
-    const m = text.match(/adegan\s*(\d{1,2})/i);
+    const m = text.match(/(?:adegan|biasa)\s*(\d{1,2})/i);
     if (!m) return say('Gambar diterima, tapi untuk adegan berapa? Kirim ulang dengan caption, misal: adegan 3');
     const n = Number(m[1]);
+    // a full-motion video is still waiting for this scene and the photo is not a reply to a regular video's preview card:
+    // ask which video it is for instead of guessing (the buttons read the photo back from the reply)
+    const keBiasa = balas.includes("Cek gambar") || /^biasa\s*\d/i.test(text);
+    if (!keBiasa && (await fmMenunggu(gh, n)))
+      return tg("sendMessage", {
+        chat_id: chat,
+        text: `Gambar adegan ${n} ini untuk video yang mana? Video full motion juga sedang menunggu gambar adegan ${n}.`,
+        reply_parameters: { message_id: msg.message_id },
+        reply_markup: { inline_keyboard: [[{ text: "🎞️ Full motion", callback_data: `pg:fm:${n}` }, { text: "📹 Video biasa", callback_data: `pg:vb:${n}` }]] },
+      });
+    return simpanFotoBiasa(n, gambar, gh, say);
+  }
+  return handleTeks(msg, text, chat, env, tg, gh, generate, token, say);
+}
+
+// is the full-motion job waiting for a picture for scene n?
+async function fmMenunggu(gh, n) {
+  const r = await gh(`contents/${FM}?ref=main`);
+  if (r.status !== 200) return false;
+  try {
+    const d = JSON.parse(unb64((await r.json()).content));
+    return d.status === "menunggu_gambar" && (d.butuh || []).includes(n) && !(d.gambar || {})[n];
+  } catch { return false; }
+}
+
+async function simpanFotoBiasa(n, gambar, gh, say) {
     if (n < 1 || n > 14) return say("Nomor adegan harus 1 sampai 14.");
     const res = await ubahFoto(gh, (d) => {
       d.adegan = d.adegan || {};
@@ -225,8 +264,10 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     if (res.error === 403 || res.error === 404)
       return say("⚠️ Gambar tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.");
     if (res.error) return say(`⚠️ Gambar gagal disimpan (${res.error}). Coba kirim lagi.`);
-    return say(`🖼️ Gambar adegan ${n} disimpan. Tersimpan: adegan ${daftarFoto(res.data).join(", ")}.\nSetelah semua gambar terkirim, kirim naskahnya dengan /naskah.`);
-  }
+    return say(`🖼️ Gambar adegan ${n} disimpan untuk video biasa. Tersimpan: adegan ${daftarFoto(res.data).join(", ")}.\nSetelah semua gambar terkirim, kirim naskahnya dengan /naskah, atau tekan ✅ Lanjut render di kartu Cek gambar.`);
+}
+
+async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
 
   // a .txt/.json file: read its content (caption /naskah, or a file that looks like a script)
   if (msg.document) {
