@@ -116,7 +116,7 @@ const Birds: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      {Array.from({ length: 5 }).map((_, k) => {
+      {Array.from({ length: 3 }).map((_, k) => {
         const x = ((f * 1.6 + k * 60 + 200) % 1500) - 200;
         const y = 520 + k * 34 + Math.sin(f / 30 + k) * 10 + (k % 2) * 20;
         const flap = Math.sin(f / 4 + k) * 9;
@@ -137,12 +137,11 @@ const Jungle: React.FC = () => {
   const leaves = [
     { x: -30, y: 1960, rot: 35, s: 1.25, c: "#2E8B47" }, { x: 1110, y: 1980, rot: -40, s: 1.3, c: "#1F7A4D" },
     { x: -40, y: 560, rot: 70, s: 1.0, c: "#3FA34D" }, { x: 1120, y: 520, rot: -75, s: 1.05, c: "#2A9058" },
-    { x: 220, y: 2000, rot: 12, s: 0.9, c: "#4CB05A" }, { x: 860, y: 2010, rot: -15, s: 0.95, c: "#358F4A" },
   ];
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      <Motes color="#FFF3A6" n={22} />
-      {[0, 1, 2].map((k) => {
+      <Motes color="#FFF3A6" n={10} />
+      {[0].map((k) => {
         const T = 420 + k * 90;
         const p = ((f + k * 150) % T) / T;
         const x = -120 + p * 1320;
@@ -173,7 +172,7 @@ const Jungle: React.FC = () => {
 };
 
 // sea: bubbles rising from the floor along the edges, wobbling as they go
-const Bubbles: React.FC<{ n?: number }> = ({ n = 30 }) => {
+const Bubbles: React.FC<{ n?: number }> = ({ n = 14 }) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -195,10 +194,10 @@ const Steam: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      {[560, 760, 600, 800].map((x0, k) => {
+      {[800, 850].map((x0, k) => {
         const T = 110 + k * 17;
         const p = ((f + k * 40) % T) / T;
-        return <div key={k} style={{ position: "absolute", left: x0 - 60 + Math.sin(p * 6 + k) * 30, top: 1540 - p * 420, width: 120, height: 160, borderRadius: 120,
+        return <div key={k} style={{ position: "absolute", left: x0 - 60 + Math.sin(p * 6 + k) * 30, top: 1520 - p * 380, width: 120, height: 160, borderRadius: 120,
           background: "rgba(255,255,255,.55)", filter: "blur(22px)", opacity: Math.sin(p * Math.PI) * 0.8, transform: `scale(${0.6 + p * 0.9})` }} />;
       })}
     </AbsoluteFill>
@@ -211,12 +210,12 @@ const Flashes: React.FC = () => {
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 18%, rgba(255,250,220,.35), rgba(0,0,0,0) 60%)", opacity: 0.6 + 0.2 * Math.sin(f / 40) }} />
-      {Array.from({ length: 10 }).map((_, k) => {
+      {Array.from({ length: 6 }).map((_, k) => {
         const T = 50 + Math.floor(r1(k + 700) * 70);
         const p = ((f + k * 23) % T) / T;
         if (p > 0.12) return null;
         const x = r1(k + Math.floor((f + k * 23) / T) * 13) * 1060;
-        const y = 1060 + r1(k + 720 + Math.floor((f + k * 23) / T)) * 380;
+        const y = 1240 + r1(k + 720 + Math.floor((f + k * 23) / T)) * 210;
         return <div key={k} style={{ position: "absolute", left: x, top: y, width: 18, height: 18, borderRadius: 18, background: "#fff", boxShadow: "0 0 30px 12px rgba(255,255,255,.8)", opacity: 1 - p / 0.12 }} />;
       })}
     </AbsoluteFill>
@@ -322,7 +321,7 @@ export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; p
     return (
       <AbsoluteFill>
         <Base src="angkasa" from={from} />
-        <Twinkle n={36} ymax={900} />
+        <Twinkle n={18} ymax={900} />
         <AbsoluteFill style={{ filter: "brightness(.75) saturate(.75)" }}><Globe lok={lok} prev={prevLok} from={from} /></AbsoluteFill>
         <TitleScrim />
       </AbsoluteFill>
@@ -332,20 +331,20 @@ export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; p
     <AbsoluteFill>
       <Base src={tema} from={from} />
       <LightDrift color={LIGHT[tema]} />
-      {tema === "senja" && <><Clouds color="#FFC2B0" n={4} top={260} spread={700} /><Birds /></>}
-      {tema === "malam" && <><Twinkle n={46} /><ShootingStar /><Motes color="#FFE38A" n={14} /><Clouds color="rgba(150,120,220,.8)" n={3} top={900} spread={400} /></>}
-      {tema === "sepia" && <><Clouds color="#F6E2C0" n={4} top={240} spread={700} /><Motes color="#FFF4DC" n={28} up={false} /></>}
+      {tema === "senja" && <><Clouds color="#FFC2B0" n={2} top={260} spread={500} /><Birds /></>}
+      {tema === "malam" && <><Twinkle n={20} /><ShootingStar /><Clouds color="rgba(150,120,220,.8)" n={2} top={900} spread={400} /></>}
+      {tema === "sepia" && <><Clouds color="#F6E2C0" n={2} top={240} spread={500} /><Motes color="#FFF4DC" n={10} up={false} /></>}
       {tema === "hijau" && <Jungle />}
-      {tema === "meja" && <><Motes color="#FFE9C2" n={18} up={false} /><LightDrift color="255,235,190" strength={0.3} /></>}
-      {tema === "detektif" && <><Lamp /><Motes color="#FFE9C2" n={14} up={false} /></>}
-      {tema === "jurnal" && <Motes color="#FFF6E0" n={12} up={false} />}
+      {tema === "meja" && <><Motes color="#FFE9C2" n={8} up={false} /><LightDrift color="255,235,190" strength={0.3} /></>}
+      {tema === "detektif" && <><Lamp /><Motes color="#FFE9C2" n={8} up={false} /></>}
+      {tema === "jurnal" && <Motes color="#FFF6E0" n={6} up={false} />}
       {tema === "jurnal" && i > 0 && <PageFlip from={from} />}
-      {tema === "dapur" && <><Steam /><Motes color="#FFE9C2" n={12} up={false} /></>}
-      {tema === "satwa" && <><Birds /><Motes color="#FFE2A6" n={18} up={false} /></>}
-      {tema === "tubuh" && <><Motes color="#FF8FA3" n={14} /><Motes color="#8FE3FF" n={14} up={false} /></>}
-      {tema === "laut" && <><Bubbles /><Motes color="#CFF6FF" n={16} /></>}
+      {tema === "dapur" && <><Steam /><Motes color="#FFE9C2" n={6} up={false} /></>}
+      {tema === "satwa" && <><Birds /><Motes color="#FFE2A6" n={8} up={false} /></>}
+      {tema === "tubuh" && <><Motes color="#FF8FA3" n={6} /><Motes color="#8FE3FF" n={6} up={false} /></>}
+      {tema === "laut" && <><Bubbles /><Motes color="#CFF6FF" n={6} /></>}
       {tema === "stadion" && <Flashes />}
-      {tema === "teknologi" && <><Motes color="#7FE3FF" n={20} /><Twinkle n={20} ymax={1800} /></>}
+      {tema === "teknologi" && <><Motes color="#7FE3FF" n={8} /><Twinkle n={8} ymax={1800} /></>}
       <TitleScrim light={tema === "jurnal"} />
     </AbsoluteFill>
   );

@@ -151,7 +151,6 @@ def bg_meja():
     pc = Image.new("RGBA", (420, 30), (0, 0, 0, 0)); d = ImageDraw.Draw(pc)
     d.rectangle([0, 0, 360, 29], fill=(240, 180, 40)); d.polygon([(360, 0), (419, 15), (360, 29)], fill=(230, 200, 150))
     d.polygon([(400, 10), (419, 15), (400, 20)], fill=(40, 40, 40)); d.rectangle([0, 0, 30, 29], fill=(230, 120, 140))
-    shadow_paste(im, pc.rotate(-28, expand=True, resample=Image.BICUBIC), (680, 230), off=(6, 10), blur=6)
     return vignette(im, 0.6)
 
 # ---------- 2. papan detektif ----------
@@ -297,26 +296,26 @@ def bg_jurnal():
     pg = Image.fromarray(arr.astype("uint8"))
     # coffee rings
     lay = Image.new("RGBA", pg.size, (0, 0, 0, 0)); dl = ImageDraw.Draw(lay)
-    for (cx, cy, r) in [(800, 1500, 130), (190, 470, 90)]:
+    for (cx, cy, r) in [(830, 1620, 120)]:
         dl.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(150, 95, 45, 120), width=14)
         dl.ellipse([cx - r + 10, cy - r + 6, cx + r - 4, cy + r - 2], outline=(150, 95, 45, 60), width=6)
     pg.alpha_composite(lay.filter(ImageFilter.GaussianBlur(2.5)))
     d = ImageDraw.Draw(pg)
     pen = (80, 80, 95)
-    # doodles
-    d.arc([700, 1300, 900, 1420], 200, 340, fill=pen, width=5)
-    d.line([(870, 1340), (905, 1370), (870, 1385)], fill=pen, width=5)
-    d.text((120, 1180), "catatan:", font=F(40, FBI), fill=pen)
-    for k, wl in enumerate([300, 240, 280]):
-        pts = [(130 + x, 1262 + k * 58 + 8 * math.sin(x / 9.0 + k)) for x in range(0, wl, 4)]
-        d.line(pts, fill=pen if k < 2 else (190, 60, 60), width=4)
-    for k in range(3):
-        cx, cy = 860 + k * 50, 440 - k * 20
-        d.polygon([(cx, cy - 18), (cx + 6, cy - 4), (cx + 20, cy - 4), (cx + 8, cy + 6), (cx + 12, cy + 20), (cx, cy + 10), (cx - 12, cy + 20), (cx - 8, cy + 6), (cx - 20, cy - 4), (cx - 6, cy - 4)], outline=pen, width=3)
-    for t in np.linspace(0, 12, 120):
-        pass
-    sp = [(560 + (6 + 4 * t) * math.cos(t), 1650 + (6 + 4 * t) * math.sin(t)) for t in np.linspace(0, 14, 200)]
-    d.line(sp, fill=pen, width=4)
+    if False:  # doodles (removed: too busy behind the photos)
+      d.arc([700, 1300, 900, 1420], 200, 340, fill=pen, width=5)
+      d.line([(870, 1340), (905, 1370), (870, 1385)], fill=pen, width=5)
+      d.text((120, 1180), "catatan:", font=F(40, FBI), fill=pen)
+      for k, wl in enumerate([300, 240, 280]):
+          pts = [(130 + x, 1262 + k * 58 + 8 * math.sin(x / 9.0 + k)) for x in range(0, wl, 4)]
+          d.line(pts, fill=pen if k < 2 else (190, 60, 60), width=4)
+      for k in range(3):
+          cx, cy = 860 + k * 50, 440 - k * 20
+          d.polygon([(cx, cy - 18), (cx + 6, cy - 4), (cx + 20, cy - 4), (cx + 8, cy + 6), (cx + 12, cy + 20), (cx, cy + 10), (cx - 12, cy + 20), (cx - 8, cy + 6), (cx - 20, cy - 4), (cx - 6, cy - 4)], outline=pen, width=3)
+      for t in np.linspace(0, 12, 120):
+          pass
+      sp = [(560 + (6 + 4 * t) * math.cos(t), 1650 + (6 + 4 * t) * math.sin(t)) for t in np.linspace(0, 14, 200)]
+      d.line(sp, fill=pen, width=4)
     # edge pages
     book = Image.new("RGBA", (pw + 24, ph + 18), (0, 0, 0, 0)); db = ImageDraw.Draw(book)
     for k in range(4, 0, -1):
@@ -435,8 +434,8 @@ def bg_flora():
     glow(im, 560, 120, 520, (255, 255, 210, 200))
     # far jungle silhouettes (blurred, bluish)
     far = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for k in range(55):
-        x, y = r.randint(-100, W + 100), r.randint(150, H)
+    for k in range(28):
+        x, y = r.choice([r.randint(-100, 250), r.randint(830, W + 100)]), r.randint(150, H)
         place(far, leaf_sprite(r.randint(200, 380), r.randint(60, 120), (r.randint(50, 110), r.randint(130, 175), r.randint(80, 120), r.randint(120, 200)), r.choice(["biasa", "pisang", "pakis"]), seed=k),
               x, y, r.uniform(-60, 60), shadow=False)
     im.alpha_composite(far.filter(ImageFilter.GaussianBlur(5)))
@@ -448,8 +447,7 @@ def bg_flora():
     im.alpha_composite(ray.filter(ImageFilter.GaussianBlur(26)))
     # mid layer: big leaves around the edges and bottom, slightly blurred
     mid = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    spots = [(-40, 420, 60), (1120, 380, -60), (-60, 900, 75), (1140, 860, -80), (-30, 1350, 50), (1110, 1350, -55),
-             (150, 1900, 15), (540, 2000, 0), (930, 1900, -20), (320, 1780, 30), (760, 1800, -35)]
+    spots = [(-60, 700, 70), (1140, 640, -70), (-40, 1450, 50), (1120, 1420, -55), (540, 2060, 0)]
     for k, (x, y, rot) in enumerate(spots):
         kind = ["monstera", "pisang", "biasa", "pakis"][k % 4]
         place(mid, leaf_sprite(r.randint(420, 620), r.randint(130, 200), GREENS[k % len(GREENS)] + (255,), kind, seed=k + 40),
@@ -457,8 +455,8 @@ def bg_flora():
     im.alpha_composite(mid.filter(ImageFilter.GaussianBlur(2.2)))
     # hanging vines from the top
     dv = ImageDraw.Draw(im)
-    for k, x in enumerate([90, 260, 700, 880, 1010]):
-        L = r.randint(380, 760)
+    for k, x in enumerate([90, 990]):
+        L = r.randint(320, 520)
         pts = [(x + 18 * math.sin(t / 60 + k), t) for t in range(0, L, 6)]
         dv.line(pts, fill=(40, 95, 45), width=6)
         for t in range(40, L, 55):
@@ -468,13 +466,13 @@ def bg_flora():
     for k, (x, y, rot) in enumerate([(-20, 230, 120), (1100, 200, -120), (-40, 1650, 40), (1120, 1620, -45)]):
         place(im, leaf_sprite(520, 190, GREENS[(k + 2) % len(GREENS)] + (255,), ["monstera", "biasa", "pisang", "monstera"][k], seed=k + 90), x, y, rot)
     # flowers
-    for k, (x, y, s) in enumerate([(110, 760, 70), (980, 640, 60), (60, 1250, 55), (1020, 1180, 72), (240, 1700, 64), (870, 1720, 58), (520, 1860, 50)]):
+    for k, (x, y, s) in enumerate([(90, 1180, 62), (990, 1760, 58)]):
         col = [(235, 60, 80), (255, 130, 60), (240, 90, 160), (255, 200, 60)][k % 4]
         place(im, flower(s, col + (255,), seed=k), x, y, r.uniform(0, 70))
     # small yellow blossoms
     dd = ImageDraw.Draw(im)
-    for _ in range(40):
-        x, y = r.choice([r.randint(0, 220), r.randint(860, W)]), r.randint(300, H)
+    for _ in range(10):
+        x, y = r.choice([r.randint(0, 160), r.randint(920, W)]), r.randint(300, H)
         dd.ellipse([x - 7, y - 7, x + 7, y + 7], fill=(255, 235, 120, 230))
     return vignette(im, 0.45)
 
@@ -575,21 +573,8 @@ def fingerprint(size, color):
 
 def bg_meja2():
     im = bg_meja().convert("RGBA")
-    # pins + more route on the map
-    for (x, y) in [(360, 700), (300, 1250)]:
-        put(im, emo("1f4cd", 90), x, y - 30, rot=-10)
-    # desk props around the map
-    put(im, emo("kopi", 230), 120, 330, rot=-15)
-    put(im, emo("kaca_pembesar", 260), 940, 560, rot=25)
-    put(im, emo("kamera", 250), 1010, 1150, rot=-20)
-    put(im, emo("gulungan", 260), 520, 1820, rot=8)
-    for k, (x, y) in enumerate([(120, 1600), (180, 1670)]):
-        put(im, emo("koin", 110), x, y, rot=k * 30)
-    for k, (x, y, rot) in enumerate([(70, 700, -8)]):
-        ph = fake_photo(k + 5).resize((200, 160))
-        pol = Image.new("RGBA", (230, 230), (250, 248, 240, 255)); pol.paste(ph, (15, 15))
-        put(im, pol, x, y, rot=rot)
-        put(im, tape_strip(110, 34, (255, 230, 150, 200), 20), x, y - 105, shadow=False)
+    # lega: one cup in a corner, the map stays the subject of the desk
+    put(im, emo("kopi", 210), 110, 300, rot=-15)
     return vignette(im, 0.5)
 
 
@@ -608,7 +593,7 @@ def bg_detektif2():
     def pin_at(x, y):
         pins.append((x, y))
     # newspaper clippings
-    for k, (x, y, w, h, rot) in enumerate([(540, 470, 420, 300, 3), (900, 1330, 300, 340, 5)]):
+    for k, (x, y, w, h, rot) in enumerate([(900, 1500, 280, 320, 5)]):
         put(im, clipping(w, h, k), x, y, rot=rot); pin_at(x, y - h // 2 + 20)
     # polaroids
     def polaroid(seed, w, rot, x, y, cap):
@@ -617,10 +602,8 @@ def bg_detektif2():
         pw.paste(ph, (15, 15))
         ImageDraw.Draw(pw).text((25, ph.height + 28), cap, font=F(30, FBI), fill=(40, 40, 60))
         put(im, pw, x, y, rot=rot); pin_at(x, y - pw.height // 2 + 22)
-    polaroid(1, 260, 7, 190, 420, "BUKTI #1")
-    polaroid(2, 240, -6, 900, 330, "lokasi?")
-    polaroid(3, 230, -9, 880, 900, "saksi")
-    polaroid(4, 220, 6, 170, 1180, "1923")
+    polaroid(1, 240, 7, 180, 380, "BUKTI #1")
+    polaroid(2, 220, -6, 900, 330, "lokasi?")
     # notes and cards
     def note(text, x, y, rot, color=(255, 234, 110), w=230, h=210):
         n = Image.new("RGBA", (w, h), color + (255,))
@@ -628,21 +611,11 @@ def bg_detektif2():
         for line in text.split("\n"):
             dd.text((20, yy), line, font=F(36, FBI), fill=(50, 40, 80)); yy += 50
         put(im, n, x, y, rot=rot); pin_at(x, y - h // 2 + 18)
-    note("Kenapa?\nSiapa?", 420, 820, 6)
-    note("CEK\nLAGI!", 640, 1200, -4, (160, 230, 255))
-    card = Image.new("RGBA", (300, 190), (255, 255, 250, 255)); dc = ImageDraw.Draw(card)
-    for yy in range(50, 190, 28):
-        dc.line([(0, yy), (300, yy)], fill=(150, 180, 220), width=2)
-    dc.line([(0, 34), (300, 34)], fill=(220, 90, 90), width=3)
-    dc.text((14, 2), "RAHASIA", font=F(30), fill=(200, 40, 40))
-    put(im, card, 560, 1740, rot=-4); pin_at(560, 1670)
-    put(im, emo("kaca_pembesar", 220), 560, 1040, rot=-20)
+    note("Kenapa?\nSiapa?", 180, 1550, 6)
     d = ImageDraw.Draw(im)
-    order = list(range(len(pins))) + [0]
+    order = [1, 2, 0, 3]  # lega: string runs along the edges only, never across the middle
     rng = random.Random(4)
     for a, b in zip(order, order[1:]):
-        if rng.random() < 0.2:
-            continue
         (x1, y1), (x2, y2) = pins[a], pins[b]
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2 + 40
         pts = [((1 - t) ** 2 * x1 + 2 * (1 - t) * t * mx + t * t * x2, (1 - t) ** 2 * y1 + 2 * (1 - t) * t * my + t * t * y2) for t in np.linspace(0, 1, 40)]
@@ -676,15 +649,14 @@ def bg_senja2():
         ds.polygon([(540, 1240), (540 + 1100 * math.cos(ang - 0.04), 1240 + 1100 * math.sin(ang - 0.04)), (540 + 1100 * math.cos(ang + 0.04), 1240 + 1100 * math.sin(ang + 0.04))], fill=(255, 240, 200, 26))
     im.alpha_composite(sun.filter(ImageFilter.GaussianBlur(10)))
     ImageDraw.Draw(im).ellipse([430, 1130, 650, 1350], fill=(255, 238, 180))
-    clouds(im, (255, 200, 180, 170), 1, 8, 220, 900)
-    clouds(im, (255, 170, 150, 120), 7, 5, 800, 1150)
+    clouds(im, (255, 200, 180, 120), 1, 4, 220, 700)
     for k, (col, base, amp, seed) in enumerate([((205, 120, 140), 1330, 240, 3), ((160, 90, 130), 1430, 250, 5), ((110, 60, 110), 1540, 220, 8), ((70, 38, 80), 1660, 180, 11)]):
         mountains(im, col, seed, base, amp)
     d = ImageDraw.Draw(im)
     r = random.Random(3)
-    for k in range(26):
-        x = r.choice([r.randint(-20, 330), r.randint(750, 1100)])
-        pine(d, x, 1700 + r.randint(0, 60), r.randint(160, 300), (55, 28, 62))
+    for k in range(12):
+        x = r.choice([r.randint(-20, 260), r.randint(820, 1100)])
+        pine(d, x, 1720 + r.randint(0, 60), r.randint(150, 260), (55, 28, 62))
     # lake with reflection
     lake = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dl = ImageDraw.Draw(lake)
     dl.ellipse([180, 1700, 900, 1860], fill=(255, 190, 140, 190))
@@ -693,19 +665,11 @@ def bg_senja2():
     im.alpha_composite(lake.filter(ImageFilter.GaussianBlur(2)))
     # foreground grass + flowers
     d = ImageDraw.Draw(im)
-    for k in range(260):
+    for k in range(110):
         x = r.randint(-20, W + 20)
-        hgt = r.randint(60, 190) * (1.6 if x < 250 or x > 830 else 0.8)
+        hgt = r.randint(40, 130) * (1.4 if x < 250 or x > 830 else 0.7)
         lean = r.randint(-40, 40)
         d.polygon([(x - 6, H), (x + 6, H), (x + lean, H - hgt)], fill=(40 + r.randint(0, 30), 25, 55 + r.randint(0, 25)))
-    for k, (x, y, nm) in enumerate([(70, 1740, "1f33c"), (220, 1800, "1f337"), (980, 1730, "1f338"), (860, 1820, "1f33c"), (1040, 1610, "1f337"), (40, 1590, "1f338")]):
-        put(im, dim(emo(nm, 120), 0.35), x, y, rot=r.randint(-20, 20), sh=60)
-    # branch with leaves in the top corners
-    for (x0, sgn) in [(-20, 1), (1100, -1)]:
-        pts = [(x0 + sgn * t * 3.2, 120 + 40 * math.sin(t / 40)) for t in range(0, 60)]
-        d.line(pts, fill=(60, 30, 40), width=12)
-        for t in range(10, 60, 16):
-            put(im, emo(r.choice(["1f342", "1f341", "1f343"]), 110), x0 + sgn * t * 3.2, 150 + 40 * math.sin(t / 40) + (20 if t % 32 else -30), rot=r.randint(-60, 60), sh=60)
     return vignette(im, 0.35)
 
 
@@ -719,31 +683,24 @@ def bg_malam2():
     al = np.clip(np.exp(-dist ** 2) * (0.4 + 0.8 * n) * 150, 0, 160)
     band[:, :, 0] = 190; band[:, :, 1] = 160; band[:, :, 2] = 255; band[:, :, 3] = al
     im.alpha_composite(Image.fromarray(band.astype("uint8")).filter(ImageFilter.GaussianBlur(10)))
-    stars(im, 520, 4, 1500)
+    stars(im, 300, 4, 1500)
     r = random.Random(9); d = ImageDraw.Draw(im)
-    for _ in range(18):
+    for _ in range(6):
         x, y = r.randint(0, W), r.randint(0, 1300)
         glow(im, x, y, 14, (255, 255, 255, 180))
         d = ImageDraw.Draw(im); d.line([(x - 18, y), (x + 18, y)], fill=(255, 255, 255, 200), width=2); d.line([(x, y - 18), (x, y + 18)], fill=(255, 255, 255, 200), width=2)
     glow(im, 820, 380, 220, (220, 210, 255, 150))
     put(im, emo("1f315", 230), 820, 380, shadow=False)
-    put(im, emo("planet", 170), 900, 760, rot=-15, shadow=False)
-    put(im, emo("komet", 150), 140, 470, rot=10, shadow=False)
     clouds(im, (140, 110, 210, 90), 2, 5, 950, 1300)
     mountains(im, (60, 40, 110), 5, 1500, 260)
     mountains(im, (35, 22, 72), 12, 1640, 200)
     d = ImageDraw.Draw(im)
-    for k in range(30):
-        x = r.choice([r.randint(-20, 300), r.randint(760, 1100)])
+    for k in range(14):
+        x = r.choice([r.randint(-20, 260), r.randint(820, 1100)])
         pine(d, x, 1760 + r.randint(0, 80), r.randint(180, 330), (16, 10, 40))
     d.rectangle([0, 1800, W, H], fill=(16, 10, 40))
     glow(im, 860, 1700, 150, (255, 190, 90, 150))
     put(im, emo("tenda", 210), 860, 1700, shadow=False)
-    put(im, emo("teleskop", 190), 650, 1740, rot=-5, shadow=False)
-    # owl on a branch, top left
-    d = ImageDraw.Draw(im)
-    d.line([(-10, 760), (240, 720), (330, 735)], fill=(25, 15, 40), width=16)
-    put(im, emo("burung_hantu", 150), 160, 660, shadow=False)
     return vignette(im, 0.35)
 
 
@@ -751,7 +708,7 @@ def bg_sepia2():
     im = grad((242, 220, 178), (196, 146, 96)).convert("RGBA")
     im = grain(im, 12, 9).convert("RGBA")
     glow(im, 300, 500, 320, (255, 245, 210, 150))
-    clouds(im, (250, 232, 205, 130), 6, 7, 200, 900)
+    clouds(im, (250, 232, 205, 100), 6, 4, 200, 700)
     ray = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dr = ImageDraw.Draw(ray)
     for i in range(-12, 8):
         dr.line([(i * 140, 0), (i * 140 + 900, H)], fill=(255, 250, 230, 40), width=36)
@@ -760,15 +717,13 @@ def bg_sepia2():
     sil = (150, 105, 70)
     put(im, emo("1f3db", 300, tint=sil), 220, 1390, shadow=False)
     put(im, emo("candi", 330, tint=sil), 820, 1380, shadow=False)
-    put(im, emo("istana", 260, tint=(165, 120, 80)), 520, 1420, shadow=False)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 1520, W, H], fill=(160, 115, 75))
     for yy in range(1540, 1700, 22):
         d.line([(0, yy), (W, yy)], fill=(185, 140, 95), width=3)
     put(im, emo("perahu_layar", 160, tint="sepia"), 380, 1560, shadow=False)
-    put(im, emo("kapal", 190, tint="sepia"), 760, 1580, shadow=False)
     # torn paper + archive props on the edges
-    for k, (x, y, w, h, rot) in enumerate([(70, 380, 260, 340, -10), (1010, 300, 240, 300, 12), (1000, 1100, 230, 300, -8), (60, 1030, 220, 280, 9)]):
+    for k, (x, y, w, h, rot) in enumerate([(70, 380, 250, 320, -10), (1010, 1150, 230, 300, -8)]):
         pg = Image.new("RGBA", (w, h), (236, 220, 186, 255)); dp = ImageDraw.Draw(pg)
         for yy in range(40, h - 20, 26):
             dp.line([(20, yy), (w - 30 - (yy * 7) % 40, yy)], fill=(140, 110, 80), width=3)
@@ -776,61 +731,21 @@ def bg_sepia2():
         m = Image.new("L", (w, h), 0); ImageDraw.Draw(m).rectangle([8, 8, w - 8, h - 8], fill=255)
         pg.putalpha(ImageChops.multiply(m.filter(ImageFilter.GaussianBlur(3)), a.filter(ImageFilter.MaxFilter(3))))
         put(im, pg, x, y, rot=rot)
-    for k, (x, y, rot) in enumerate([(870, 560, 10), (190, 1250, -12), (930, 1420, 6)]):
-        put(im, postage(150, 180, k), x, y, rot=rot)
-    put(im, emo("gulungan", 240, tint="sepia"), 170, 1700, rot=-15)
-    put(im, emo("1fab6", 230), 960, 1720, rot=30)
-    put(im, emo("jam_pasir", 170, tint="sepia"), 760, 1810, rot=-8)
-    put(im, emo("kompas", 170, tint="sepia"), 420, 1810, rot=12)
-    d = ImageDraw.Draw(im)
-    d.ellipse([560, 1730, 660, 1830], fill=(165, 35, 35)); d.ellipse([578, 1748, 642, 1812], outline=(120, 20, 20), width=5)
-    for (x, y, rr) in [(320, 260, 26), (760, 210, 14), (950, 880, 20)]:
-        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(90, 60, 40, 140))
+    put(im, postage(150, 180, 0), 930, 420, rot=10)
+    put(im, emo("kompas", 170, tint="sepia"), 150, 1760, rot=12)
     return vignette(im, 0.45)
 
 
 def bg_jurnal2():
     im = bg_jurnal().convert("RGBA")
-    d = ImageDraw.Draw(im)
-    pen = (80, 80, 95)
-    # pencil sketches: mountain, sun, little rocket, arrows, stars, swirls
-    d.line([(620, 560), (700, 450), (750, 510), (820, 400), (930, 560)], fill=pen, width=4)
-    d.line([(700, 450), (690, 480), (715, 470)], fill=pen, width=3)
-    d.ellipse([880, 300, 960, 380], outline=pen, width=4)
-    for k in range(8):
-        a = k * math.pi / 4
-        d.line([(920 + 52 * math.cos(a), 340 + 52 * math.sin(a)), (920 + 72 * math.cos(a), 340 + 72 * math.sin(a))], fill=pen, width=4)
-    d.polygon([(180, 1500), (200, 1440), (220, 1500)], outline=pen, width=4)
-    d.rectangle([186, 1500, 214, 1560], outline=pen, width=4)
-    d.line([(180, 1560), (170, 1585)], fill=(220, 120, 60), width=4); d.line([(220, 1560), (230, 1585)], fill=(220, 120, 60), width=4)
-    for (x, y) in [(150, 640), (480, 330), (850, 1560)]:
-        d.line([(x, y), (x + 120, y - 30)], fill=pen, width=4); d.line([(x + 120, y - 30), (x + 96, y - 44)], fill=pen, width=4); d.line([(x + 120, y - 30), (x + 100, y - 10)], fill=pen, width=4)
-    sp = [(870 + (4 + 3 * t) * math.cos(t), 870 + (4 + 3 * t) * math.sin(t)) for t in np.linspace(0, 16, 220)]
-    d.line(sp, fill=(70, 110, 190), width=4)
-    for k, wl in enumerate([260, 200, 300, 230]):
-        pts = [(600 + x, 1230 + k * 58 + 8 * math.sin(x / 9.0 + k)) for x in range(0, wl, 4)]
-        d.line(pts, fill=pen if k != 2 else (70, 110, 190), width=4)
-    # washi tape, paperclips, pressed flowers, sticky tabs, pencil, ruler
-    put(im, tape_strip(260, 64, (255, 160, 170, 190), -35, pattern=(255, 255, 255, 120)), 90, 90, shadow=False)
-    put(im, tape_strip(240, 60, (140, 200, 255, 190), 35, pattern=(255, 255, 255, 120)), 990, 80, shadow=False)
-    put(im, tape_strip(240, 60, (255, 220, 110, 200), -8), 820, 1880, shadow=False)
-    put(im, emo("1f4ce", 140), 70, 560, rot=15)
-    put(im, emo("1f4ce", 130), 1000, 980, rot=-70)
-    put(im, emo("1f338", 140), 120, 880, rot=20, sh=60)
-    put(im, emo("1f33c", 120), 980, 700, rot=-10, sh=60)
-    put(im, emo("1f343", 160), 160, 1000, rot=40, sh=60)
-    put(im, emo("270f", 260), 420, 1830, rot=-40)
-    put(im, emo("1f4cf", 260), 990, 1300, rot=80)
+    # lega: tape at the top corners, one paperclip, the index tabs and a pencil at the bottom
+    put(im, tape_strip(240, 60, (255, 160, 170, 190), -35, pattern=(255, 255, 255, 120)), 90, 90, shadow=False)
+    put(im, tape_strip(220, 56, (140, 200, 255, 190), 35, pattern=(255, 255, 255, 120)), 990, 80, shadow=False)
+    put(im, emo("1f4ce", 130), 70, 560, rot=15)
     for k, col in enumerate([(255, 120, 120), (255, 205, 80), (120, 200, 160), (130, 170, 255)]):
-        tab = Image.new("RGBA", (70, 110), col + (255,))
-        im.alpha_composite(tab, (W - 70, 420 + k * 150))
-    # small taped polaroid
-    ph = fake_photo(8).resize((190, 150))
-    pol = Image.new("RGBA", (220, 220), (250, 248, 240, 255)); pol.paste(ph, (15, 15))
-    put(im, pol, 190, 1250, rot=-8)
-    put(im, tape_strip(120, 36, (200, 230, 170, 200), 15), 190, 1140, shadow=False)
-    put(im, emo("bintang", 80), 300, 470, rot=10, sh=50)
-    put(im, emo("hati", 70), 760, 1650, rot=-10, sh=50)
+        tab = Image.new("RGBA", (60, 100), col + (255,))
+        im.alpha_composite(tab, (W - 60, 420 + k * 150))
+    put(im, emo("270f", 240), 260, 1830, rot=-40)
     return im
 
 
@@ -844,19 +759,14 @@ def bg_angkasa2():
         lay[:, :, 0], lay[:, :, 1], lay[:, :, 2] = col
         lay[:, :, 3] = np.clip(np.exp(-dd ** 2) * (0.3 + 0.9 * n) * 130, 0, 150)
         im.alpha_composite(Image.fromarray(lay.astype("uint8")).filter(ImageFilter.GaussianBlur(14)))
-    stars(im, 600, 11)
+    stars(im, 380, 11)
     r = random.Random(5)
-    for _ in range(22):
+    for _ in range(7):
         x, y = r.randint(0, W), r.randint(0, 1200)
         glow(im, x, y, 12, (255, 255, 255, 200))
         d = ImageDraw.Draw(im); d.line([(x - 16, y), (x + 16, y)], fill=(255, 255, 255, 220), width=2); d.line([(x, y - 16), (x, y + 16)], fill=(255, 255, 255, 220), width=2)
     put(im, emo("planet", 260), 920, 470, rot=-10, shadow=False)
     put(im, emo("bulan", 150), 140, 330, rot=-20, shadow=False)
-    put(im, emo("komet", 170), 130, 600, rot=0, shadow=False)
-    put(im, emo("roket", 160), 120, 820, rot=35, shadow=False)
-    put(im, emo("1f31f", 90), 980, 1000, shadow=False)
-    put(im, emo("2728", 80), 480, 560, shadow=False)
-    put(im, emo("1f4ab", 90), 980, 820, shadow=False)
     return im
 
 
@@ -899,20 +809,21 @@ def bg_dapur():
     glow(im, 540, 700, 520, (255, 220, 160, 70))
     d = ImageDraw.Draw(im)
     # hanging rail with utensils, top left and right
-    d.rectangle([40, 470, 300, 486], fill=(170, 130, 70)); d.rectangle([780, 470, 1040, 486], fill=(170, 130, 70))
-    for x, ln, kind in [(80, 230, "sendok"), (150, 260, "spatula"), (225, 210, "sendok"), (820, 220, "spatula"), (895, 250, "sendok"), (970, 200, "spatula")]:
-        d.line([(x, 478), (x, 478 + 30)], fill=(90, 80, 70), width=4)
-        d.rounded_rectangle([x - 7, 505, x + 7, 505 + ln], 6, fill=(120, 80, 45))
+    d.rectangle([40, 300, 240, 316], fill=(170, 130, 70))
+    for x, ln, kind in [(90, 200, "sendok"), (180, 230, "spatula")]:
+        o = -170
+        d.line([(x, 478 + o), (x, 478 + 30 + o)], fill=(90, 80, 70), width=4)
+        d.rounded_rectangle([x - 7, 505 + o, x + 7, 505 + ln + o], 6, fill=(120, 80, 45))
         if kind == "sendok":
-            d.ellipse([x - 30, 495 + ln, x + 30, 575 + ln], fill=(190, 195, 205)); d.ellipse([x - 20, 505 + ln, x + 20, 560 + ln], fill=(150, 158, 170))
+            d.ellipse([x - 30, 495 + ln + o, x + 30, 575 + ln + o], fill=(190, 195, 205)); d.ellipse([x - 20, 505 + ln + o, x + 20, 560 + ln + o], fill=(150, 158, 170))
         else:
-            d.rounded_rectangle([x - 32, 495 + ln, x + 32, 590 + ln], 10, fill=(60, 60, 66))
+            d.rounded_rectangle([x - 32, 495 + ln + o, x + 32, 590 + ln + o], 10, fill=(60, 60, 66))
             for k in range(3):
-                d.line([(x - 18 + k * 18, 510 + ln), (x - 18 + k * 18, 575 + ln)], fill=(30, 30, 34), width=6)
+                d.line([(x - 18 + k * 18, 510 + ln + o), (x - 18 + k * 18, 575 + ln + o)], fill=(30, 30, 34), width=6)
     # spice shelves on both edges
-    for sx in (0, W - 190):
-        d.rectangle([sx, 960, sx + 190, 980], fill=(150, 105, 60)); d.rectangle([sx, 1200, sx + 190, 1220], fill=(150, 105, 60))
-        for k, sy in enumerate((960, 1200)):
+    for sx in (W - 190,):
+        d.rectangle([sx, 400, sx + 190, 420], fill=(150, 105, 60))
+        for k, sy in enumerate((400,)):
             for j in range(3):
                 jx = sx + 20 + j * 56
                 col = [(200, 60, 40), (230, 170, 40), (120, 70, 40), (90, 140, 60), (220, 120, 50), (240, 220, 180)][(j + k * 3 + sx) % 6]
@@ -938,17 +849,9 @@ def bg_dapur():
     board = Image.new("RGBA", (420, 230), (0, 0, 0, 0))
     ImageDraw.Draw(board).rounded_rectangle([0, 0, 419, 229], 40, fill=(214, 168, 108))
     ImageDraw.Draw(board).ellipse([360, 95, 395, 130], fill=(150, 105, 60))
-    put(im, board, 300, 1640, rot=-6)
-    put(im, emo("cabai", 130), 230, 1610, rot=-30)
-    put(im, emo("cabai", 110), 330, 1660, rot=20)
-    put(im, ramen_bowl(300), 760, 1580)
-    put(im, emo("nasi", 220), 560, 1700, rot=4)
-    put(im, emo("kelapa", 170), 980, 1700, rot=-10)
-    put(im, emo("pisang", 170), 110, 1760, rot=25)
-    put(im, emo("padi", 150), 990, 1470, rot=8, sh=70)
-    put(im, emo("kopi", 140), 70, 1420, rot=-6)
-    put(im, emo("1f33f", 150), 960, 860, rot=-15, sh=60)
-    put(im, emo("1f33f", 140), 110, 880, rot=15, sh=60)
+    put(im, board, 260, 1660, rot=-6)
+    put(im, emo("cabai", 120), 260, 1630, rot=-30)
+    put(im, ramen_bowl(280), 820, 1600)
     return vignette(im, 0.45)
 
 
@@ -973,7 +876,7 @@ def bg_satwa():
     d.rectangle([0, 1440, W, H], fill=(178, 108, 52))
     sil = (70, 38, 40)
     # animal silhouettes on the horizon
-    for name, x, yb, s in [("jerapah", 220, 1450, 260), ("gajah", 880, 1455, 230), ("badak", 560, 1460, 130), ("kanguru", 370, 1462, 110), ("jerapah", 700, 1458, 170)]:
+    for name, x, yb, s in [("jerapah", 260, 1450, 240), ("gajah", 860, 1455, 210)]:
         put(im, emo(name, s, tint=sil), x, yb - s // 2 + 10, shadow=False)
     acacia(d, 90, 1460, 520, (60, 32, 36))
     acacia(d, 1010, 1470, 420, (60, 32, 36))
@@ -983,19 +886,15 @@ def bg_satwa():
         d.polygon(pts, fill=col)
     # tall grass in front (darker at the edges)
     r = random.Random(17)
-    for k in range(340):
+    for k in range(140):
         x = r.randint(-20, W + 20)
         edge = x < 260 or x > 820
-        hgt = r.randint(70, 220) * (1.7 if edge else 0.7)
+        hgt = r.randint(50, 150) * (1.5 if edge else 0.6)
         lean = r.randint(-50, 50)
         c = (90 + r.randint(0, 40), 50 + r.randint(0, 20), 30)
         d.polygon([(x - 7, H), (x + 7, H), (x + lean, H - hgt)], fill=c)
     # close animals peeking in from the edges, coloured
-    put(im, emo("komodo", 300), 170, 1720, rot=4)
-    put(im, emo("merak", 230), 940, 1690, rot=-4)
-    put(im, emo("elang", 150), 860, 560, rot=-12, shadow=False)
-    put(im, emo("burung", 110), 220, 640, rot=10, shadow=False)
-    put(im, emo("orangutan", 200), 120, 1150, rot=8)
+    put(im, emo("komodo", 280), 180, 1740, rot=4)
     return vignette(im, 0.45)
 
 
@@ -1038,8 +937,8 @@ def bg_tubuh():
     # neurons: thin branching lines with glowing ends
     r = random.Random(12)
     nl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dn = ImageDraw.Draw(nl)
-    for k in range(9):
-        x, y = r.choice([r.randint(0, 260), r.randint(820, W)]), r.randint(450, 1500)
+    for k in range(4):
+        x, y = r.choice([r.randint(0, 200), r.randint(880, W)]), r.randint(450, 1500)
         for _ in range(4):
             ang = r.uniform(0, 2 * math.pi); L = r.randint(80, 200)
             x2, y2 = x + L * math.cos(ang), y + L * math.sin(ang)
@@ -1047,23 +946,16 @@ def bg_tubuh():
             dn.ellipse([x2 - 6, y2 - 6, x2 + 6, y2 + 6], fill=(170, 240, 255, 180))
         dn.ellipse([x - 16, y - 16, x + 16, y + 16], fill=(120, 220, 255, 160))
     im.alpha_composite(nl.filter(ImageFilter.GaussianBlur(1.2)))
-    helix(im, 70, 420, 1500, 46, (255, 110, 140), (110, 210, 255))
-    helix(im, W - 70, 520, 1580, 46, (255, 210, 90), (140, 255, 190), 1.4)
+    helix(im, W - 70, 520, 1400, 40, (255, 110, 140), (110, 210, 255), 1.4)
     # blood cells drifting near the edges, a few out of focus
-    for k in range(16):
-        s = r.randint(60, 150)
-        x = r.choice([r.randint(150, 300), r.randint(780, 930)]); y = r.randint(380, 1800)
+    for k in range(5):
+        s = r.randint(60, 130)
+        x = r.choice([r.randint(40, 200), r.randint(860, 980)]); y = r.choice([r.randint(300, 600), r.randint(1500, 1850)])
         cell = blood_cell(s)
         put(im, cell, x, y, rot=r.randint(0, 180), shadow=False, blur=0 if k % 3 else 4)
     # organs and lab tools around the edges
-    put(im, emo("otak", 190), 900, 600, rot=10)
-    put(im, emo("jantung", 190), 160, 1330, rot=-8)
-    put(im, emo("mata", 150), 180, 700, rot=-6)
-    put(im, emo("tulang", 200), 930, 1110, rot=30)
-    put(im, emo("mikroskop", 230), 170, 1720, rot=4)
-    put(im, emo("dna", 190), 900, 1680, rot=-10)
-    put(im, emo("virus", 110), 560, 1820, rot=0, sh=60)
-    put(im, emo("obat", 120), 420, 1760, rot=-25, sh=70)
+    put(im, emo("otak", 170), 150, 330, rot=10)
+    put(im, emo("mikroskop", 210), 170, 1730, rot=4)
     return vignette(im, 0.4)
 
 
@@ -1086,22 +978,21 @@ def bg_laut():
     deep = (16, 62, 100)
     put(im, emo("paus", 380, tint=deep), 770, 640, shadow=False, blur=2)
     r = random.Random(31)
-    for k in range(22):
+    for k in range(8):
         put(im, emo("ikan", 46, tint=(30, 90, 130)), 150 + r.randint(0, 300), 1000 + r.randint(0, 160), rot=r.randint(-8, 8), shadow=False)
-    put(im, emo("kapal", 380, tint=(14, 44, 76)), 760, 1430, rot=-18, shadow=False, blur=1.5)
     # sea floor
     d = ImageDraw.Draw(im)
     pts = [(0, H)] + [(x, 1640 + 40 * math.sin(x / 130) + 20 * math.sin(x / 47)) for x in range(0, W + 30, 30)] + [(W, H)]
     d.polygon(pts, fill=(196, 170, 120))
     # seaweed along the edges
-    for k, (x, h, col) in enumerate([(40, 900, (40, 130, 80)), (110, 700, (60, 160, 90)), (180, 520, (30, 110, 70)), (900, 640, (40, 140, 80)), (980, 880, (60, 160, 90)), (1050, 560, (30, 110, 70))]):
+    for k, (x, h, col) in enumerate([(50, 640, (40, 130, 80)), (1030, 560, (40, 140, 80))]):
         pts = [(x + 26 * math.sin(t / 70 + k), H - t) for t in range(0, h, 10)]
         d.line(pts, fill=col, width=22)
         for t in range(60, h, 80):
             lx, ly = x + 26 * math.sin(t / 70 + k), H - t
             d.ellipse([lx - 34, ly - 14, lx + 6, ly + 8], fill=col); d.ellipse([lx - 6, ly - 30, lx + 34, ly - 8], fill=col)
     # coral reef (drawn) on the floor
-    for k, (x, col) in enumerate([(300, (255, 110, 120)), (470, (255, 170, 80)), (640, (200, 110, 220)), (800, (255, 120, 150))]):
+    for k, (x, col) in enumerate([(220, (255, 110, 120)), (860, (255, 170, 80))]):
         base = 1760 + (k % 2) * 30
         for j in range(5):
             ang = -math.pi / 2 + (j - 2) * 0.38
@@ -1109,19 +1000,11 @@ def bg_laut():
             x2, y2 = x + L * math.cos(ang), base + L * math.sin(ang)
             d.line([(x, base), (x2, y2)], fill=col, width=18)
             d.ellipse([x2 - 16, y2 - 16, x2 + 16, y2 + 16], fill=col)
-    put(im, emo("kerang", 130), 380, 1860, rot=-10)
-    put(im, emo("kepiting", 150), 700, 1850, rot=6)
-    put(im, emo("jangkar", 160, tint=(40, 70, 90)), 940, 1800, rot=-30)
-    # colourful fish near the edges
-    put(im, emo("ikan_tropis", 170), 920, 1180, rot=-6)
-    put(im, emo("ikan_tropis", 130), 150, 1340, rot=8)
-    put(im, emo("gurita", 190), 170, 1600, rot=-4)
-    put(im, emo("lumba", 200), 180, 600, rot=-12, shadow=False)
-    put(im, emo("hiu", 190), 920, 960, rot=4, shadow=False, blur=1)
-    put(im, emo("udang", 100), 560, 1800, rot=20)
+    put(im, emo("kerang", 120), 560, 1850, rot=-10)
+    put(im, emo("ikan_tropis", 150), 160, 1420, rot=8)
     # bubbles
     dd = ImageDraw.Draw(im)
-    for k in range(70):
+    for k in range(14):
         x, y, s = r.choice([r.randint(20, 300), r.randint(780, W - 20)]), r.randint(300, 1700), r.randint(6, 26)
         dd.ellipse([x - s, y - s, x + s, y + s], outline=(220, 250, 255, 170), width=3)
         dd.ellipse([x - s * .5, y - s * .6, x - s * .1, y - s * .2], fill=(255, 255, 255, 170))
@@ -1161,17 +1044,17 @@ def bg_stadion():
     d = ImageDraw.Draw(im)
     # stands: tiers of crowd dots
     r = random.Random(41)
-    for tier in range(9):
-        y = 1050 + tier * 46
+    for tier in range(5):
+        y = 1050 + tier * 46 + 184
         d.rectangle([0, y, W, y + 46], fill=(40 + tier * 4, 44 + tier * 4, 80 + tier * 3))
         for x in range(8, W, 22):
-            c = r.choice([(230, 60, 60), (255, 255, 255), (250, 200, 60), (80, 150, 240), (240, 130, 60), (60, 60, 70)])
+            c = tuple(int(v * .55) for v in r.choice([(230, 60, 60), (255, 255, 255), (250, 200, 60), (80, 150, 240), (240, 130, 60), (60, 60, 70)]))
             d.ellipse([x - 8 + r.randint(-3, 3), y + 6, x + 8, y + 22], fill=c)
             d.rectangle([x - 9, y + 22, x + 9, y + 44], fill=tuple(int(v * .6) for v in c))
     # flags and a banner over the stands
-    for x, c in [(160, (220, 40, 50)), (420, (255, 255, 255)), (680, (220, 40, 50)), (930, (255, 255, 255))]:
-        d.line([(x, 1050), (x, 960)], fill=(200, 200, 210), width=5)
-        d.polygon([(x, 960), (x + 70, 975), (x, 1000)], fill=c)
+    for x, c in [(160, (220, 40, 50)), (930, (255, 255, 255))]:
+        d.line([(x, 1234), (x, 1144)], fill=(200, 200, 210), width=5)
+        d.polygon([(x, 1144), (x + 70, 1159), (x, 1184)], fill=c)
     d.rectangle([0, 1462, W, 1500], fill=(20, 24, 50))
     for x in range(0, W, 160):
         d.rectangle([x + 10, 1468, x + 150, 1494], fill=[(220, 40, 50), (255, 200, 40), (40, 120, 220)][(x // 160) % 3])
@@ -1183,13 +1066,10 @@ def bg_stadion():
     d.arc([300, 1720, 780, 2100], 180, 360, fill=(235, 245, 235), width=6)
     d.line([(540, 1580), (540, H)], fill=(235, 245, 235), width=6)
     # props in the corners
-    put(im, emo("piala", 230), 170, 1700, rot=-6)
-    put(im, emo("bola", 170), 920, 1760, rot=0)
-    put(im, emo("medali", 170), 930, 620, rot=10)
-    put(im, shuttle(170), 150, 640, rot=-25)
-    put(im, emo("bendera_finish", 150), 560, 1830, rot=-8)
+    put(im, emo("piala", 210), 170, 1720, rot=-6)
+    put(im, shuttle(160), 920, 1740, rot=-25)
     # confetti
-    for k in range(110):
+    for k in range(18):
         x, y = r.randint(0, W), r.randint(380, 1000)
         c = r.choice([(255, 80, 90), (255, 210, 60), (90, 200, 255), (130, 240, 140), (255, 255, 255)])
         a = r.uniform(0, math.pi); L = r.randint(8, 18)
@@ -1202,19 +1082,19 @@ def bg_teknologi():
     im = grad((8, 30, 78), (4, 16, 44)).convert("RGBA")
     d = ImageDraw.Draw(im)
     for x in range(0, W, 30):
-        d.line([(x, 0), (x, H)], fill=(60, 110, 190, 40 if x % 150 else 90), width=1 if x % 150 else 2)
+        if x % 150 == 0: d.line([(x, 0), (x, H)], fill=(60, 110, 190, 60), width=2)
     for y in range(0, H, 30):
-        d.line([(0, y), (W, y)], fill=(60, 110, 190, 40 if y % 150 else 90), width=1 if y % 150 else 2)
+        if y % 150 == 0: d.line([(0, y), (W, y)], fill=(60, 110, 190, 60), width=2)
     # circuit traces (orthogonal paths with pads), glowing
     r = random.Random(77)
     tr = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dt = ImageDraw.Draw(tr)
-    for k in range(34):
-        x = r.choice([r.randint(0, 300), r.randint(780, W)]) // 30 * 30
+    for k in range(10):
+        x = r.choice([r.randint(0, 220), r.randint(860, W)]) // 30 * 30
         y = r.randint(300, 1880) // 30 * 30
         pts = [(x, y)]
         for _ in range(r.randint(2, 5)):
             if r.random() < .5:
-                x += r.choice([-1, 1]) * r.randint(2, 7) * 30
+                x += (1 if x < W / 2 else -1) * -r.randint(1, 3) * 30
             else:
                 y += r.choice([-1, 1]) * r.randint(2, 7) * 30
             x = max(0, min(W, x)); pts.append((x, y))
@@ -1226,7 +1106,7 @@ def bg_teknologi():
     im.alpha_composite(glowl); im.alpha_composite(glowl); im.alpha_composite(tr)
     # chips
     d = ImageDraw.Draw(im)
-    for (cx, cy, s) in [(160, 1010, 150), (930, 1420, 170)]:
+    for (cx, cy, s) in [(930, 1560, 150)]:
         for j in range(6):
             o = -s / 2 + 15 + j * (s - 30) / 5
             for (a, b) in [((cx + o, cy - s / 2 - 24), (cx + o, cy - s / 2)), ((cx + o, cy + s / 2), (cx + o, cy + s / 2 + 24)),
@@ -1234,18 +1114,9 @@ def bg_teknologi():
                 d.line([a, b], fill=(200, 210, 220), width=6)
         d.rounded_rectangle([cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2], 14, fill=(30, 36, 48), outline=(90, 200, 255), width=4)
         d.rounded_rectangle([cx - s / 4, cy - s / 4, cx + s / 4, cy + s / 4], 8, outline=(90, 200, 255), width=3)
-    # blueprint sketch of a satellite dish, top left
-    d.arc([60, 450, 300, 650], 200, 340, fill=(170, 210, 255), width=4)
-    d.line([(180, 560), (180, 700)], fill=(170, 210, 255), width=4); d.line([(130, 700), (230, 700)], fill=(170, 210, 255), width=4)
-    d.line([(180, 560), (250, 480)], fill=(170, 210, 255), width=3)
     # devices on the edges
-    put(im, emo("satelit", 220), 900, 560, rot=-15, shadow=False)
-    put(im, emo("komputer", 220), 180, 1720, rot=-4)
-    put(im, emo("ponsel", 160), 950, 1740, rot=12)
-    put(im, emo("robot", 170), 930, 1060, rot=6)
-    put(im, emo("radio", 150), 160, 1330, rot=-8)
-    put(im, emo("baterai", 120), 560, 1830, rot=80, sh=70)
-    put(im, emo("lampu", 120), 140, 780, rot=-10, sh=60)
+    put(im, emo("satelit", 200), 900, 360, rot=-15, shadow=False)
+    put(im, emo("komputer", 200), 180, 1740, rot=-4)
     return vignette(im, 0.35)
 
 
