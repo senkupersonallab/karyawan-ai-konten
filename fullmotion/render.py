@@ -50,7 +50,7 @@ def _chunk(args):
     f0, f1, path = args
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}",
-         "-r", str(FPS), "-i", "-", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+         "-r", str(FPS), "-i", "-", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "4500k", "-bufsize", "9000k",
          "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
     for f in range(f0, f1):
         ff.stdin.write(frame_rgba(f / FPS).tobytes())

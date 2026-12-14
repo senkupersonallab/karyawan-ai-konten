@@ -379,13 +379,25 @@ def suara(d, cfg, work, offline=False, log=print):
     return out
 
 
+def tebak_latar(teks):
+    """Library background closest to a scene whose own picture is missing."""
+    t = teks.lower()
+    if re.search(r"laut|pantai|samudr|tsunami|ombak|pesisir|terumbu|nelayan|pulau kecil|selat", t):
+        return "pantai"
+    if re.search(r"kantor|rapat|gaji|komputer|internet|pekerja|karyawan", t):
+        return "ruang"
+    if re.search(r"provinsi|wilayah|peta|sebaran|nusantara", t):
+        return "peta"
+    return "kota"
+
+
 def buat_rencana(d, suara_adegan, gambar):
     adegan = []
     for i, (a, (path, wt, dur)) in enumerate(zip(d["adegan"], suara_adegan)):
         sc = {k: v for k, v in a.items() if k not in ("prompt_gambar", "apa")}
         sc.update({"wt": wt, "durasi": dur, "suara": path, "gambar": gambar.get(i + 1)})
-        if sc.get("latar") == "gambar" and not sc["gambar"]:
-            sc["latar"] = "kota"
+        if not sc["gambar"] and (sc.get("tipe") == "gambar" or sc.get("latar") == "gambar"):
+            sc["latar"] = tebak_latar(f"{a.get('apa', '')} {a.get('judul_layar', '')} {a['narasi']}")
         adegan.append(sc)
     return {"judul": d["judul"], "sumber": d.get("sumber", ""), "ajakan": d.get("ajakan"),
             "ada_gambar_ai": bool(gambar), "adegan": adegan}
