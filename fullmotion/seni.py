@@ -255,6 +255,67 @@ def deret_gedung(c, t, reveal=1.0):
         sprite(c, o, x, y - bob, h, shadow=0.0)
 
 
+# ------------------------------------------------------------------ crossroads (jalan.jpg, 1512x2688) with buildings
+# Lots in jalan.jpg px: (building, centre x, foot y at the lot's front corner, drawn width). Roads: "/" from upper
+# right to lower left and "\\" from upper left to lower right cross at (756, 1380); the vertical road has no traffic
+# because the vehicle sprites only face down-left or down-right.
+KAVLING = [(1, 345, 1040, 430), (2, 1165, 1040, 430), (6, 190, 1610, 430), (4, 1320, 1610, 380),
+           (3, 360, 2130, 440), (5, 1150, 2130, 440)]
+JALUR = [("kiri", (1512, 969), (0, 1790), (-38, 34)), ("kanan", (0, 970), (1512, 1790), (-36, 36))]
+SKALA_JALAN = 0.40
+TROTOAR = [("ibu", (0, 860), (1512, 1680), 50, 0.1), ("pegawai", (1512, 1080), (0, 1900), 60, 0.4),
+           ("siswa", (0, 1085), (1512, 1905), 70, 0.7), ("bapak", (1512, 860), (0, 1680), 45, 0.85)]
+
+
+def jalan_kota(c, t, zoom=1.0, focus=(756, 1500), dx=0.0, blur=0):
+    """Crossroads with the six buildings popping up on their lots, vehicles driving and people walking."""
+    from .mg_core import ease_out_back, prog
+
+    fr = cover(c, img("jalan.jpg", blur), zoom=zoom, focus=focus, dx=dx)
+    x0, y0, sc = fr
+    items = []  # (foot y in image px, kind, data)
+    for k, (n, x, foot, w) in enumerate(KAVLING):
+        e = ease_out_back(prog(t, 0.15 + k * 0.18, 0.55), 1.4)
+        if e > 0.002:
+            items.append((foot, "g", (n, x, foot, w, e)))
+    k = 0
+    for li, (arah, (ax, ay), (bx, by), offs) in enumerate(JALUR):
+        L = math.hypot(bx - ax, by - ay)
+        for oi, off in enumerate(offs):
+            for j in range(2):
+                nama, _, v = KENDARAAN[(k + li * 3) % len(KENDARAAN)]
+                k += 1
+                total = L + 400
+                s = (t * v * 1.3 + (li * 0.31 + oi * 0.23 + j * 0.5) * total) % total - 200
+                if s < -80 or s > L + 80:
+                    continue
+                f = s / L
+                x, y = ax + (bx - ax) * f, ay + (by - ay) * f + off
+                items.append((y, "k", (nama, arah, x, y)))
+    for j, (nama, (ax, ay), (bx, by), v, fase) in enumerate(TROTOAR):
+        L = math.hypot(bx - ax, by - ay)
+        s = (t * v + fase * L) % L
+        x, y = ax + (bx - ax) * s / L, ay + (by - ay) * s / L
+        items.append((y, "o", (nama, x, y, j)))
+    for _, kind, d in sorted(items, key=lambda it: it[0]):
+        if kind == "g":
+            n, x, foot, w, e = d
+            g = gedung(n)
+            sprite(c, g, x0 + x * sc, y0 + foot * sc, w * sc * g.height() / g.width(), alpha=clamp(e * 1.5),
+                   sy=clamp(e, 0, 1.2), shadow=0.0)
+        elif kind == "k":
+            nama, arah, x, y = d
+            im = kendaraan(nama, arah)
+            w, h = im.width() * SKALA_JALAN * sc, im.height() * SKALA_JALAN * sc
+            c.drawImageRect(im, skia.Rect.MakeXYWH(x0 + x * sc - w / 2, y0 + y * sc - h * 0.72, w, h), SAMP,
+                            skia.Paint(AntiAlias=True))
+        else:
+            nama, x, y, j = d
+            bob = abs(math.sin(t * 7 + j)) * 4
+            sprite(c, orang(nama), x0 + x * sc, y0 + y * sc - bob, 120 * sc, shadow=0.2)
+    return fr
+
+
 # ------------------------------------------------------------------ map of Indonesia (peta.jpg, 2688x1512)
 def peta_px(lon, lat):
     return 120 + (lon - 95.3) * 54.5, 349 + (5.6 - lat) * 57

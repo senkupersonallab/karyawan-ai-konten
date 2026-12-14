@@ -28,7 +28,8 @@ from .mg_core import (AMBER, CORAL, H, ICE, ICE_MID, ICE_LIGHT, NAVY, W, WHITE, 
                       ease_in_out_cubic, ease_in_out_sine, ease_out_back, ease_out_cubic, font, glass,
                       kinetic_chars, kinetic_words, lerp, poly_path, prog, rgba, stroke_paint, text_width)
 from .latar import jenis_latar, teks_adegan
-from .seni import (NAVY_, arrow, cover, deret_gedung, diki, fillp, hero, img, kota, lin, peta_px, pin, tint, vignette)
+from .seni import (NAVY_, arrow, cover, diki, fillp, hero, img, jalan_kota, kota, lin, peta_px, pin, tint,
+                   vignette)
 
 mg_core.TEXT_SHADOW = 0.45
 PRE, POST, TAIL, XF = 0.15, 0.25, 1.3, 0.7
@@ -170,6 +171,7 @@ FOKUS = {  # image px of each library picture to frame on; scenes that repeat a 
     "lempeng": [(784, 1442), (600, 1250), (900, 1700)],
     "ruang": [(756, 1500), (757, 1284), (1000, 1700)],
     "kota": [(756, 1700), (500, 1400), (1000, 2000), (756, 1100)],
+    "gedung": [(756, 1500), (600, 1400), (900, 1650)],
 }
 
 
@@ -195,13 +197,7 @@ def latar(c, s, t, D, sc, jenis=None, blur=0, reveal=1.0):
     elif jenis == "kota":
         kota(c, reveal, z / 1.12, blur=blur, t=t)
     elif jenis == "gedung":
-        if blur:
-            lp = skia.Paint()
-            lp.setImageFilter(skia.ImageFilters.Blur(blur * 0.6, blur * 0.6))
-            c.saveLayer(None, lp)
-        deret_gedung(c, t, reveal)
-        if blur:
-            c.restore()
+        jalan_kota(c, t, zoom=z / 1.1, focus=focus, dx=drift, blur=blur)
     elif jenis == "peta":
         cover(c, img("peta.jpg", blur or 5), zoom=1.25 + 0.08 * ease_in_out_sine(prog(t, 0, max(D, 0.1))),
               focus=(1400, 800))

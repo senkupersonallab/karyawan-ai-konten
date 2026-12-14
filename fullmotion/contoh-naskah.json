@@ -1,0 +1,131 @@
+{
+  "judul": "Kenapa Gempa Bisa Memicu Tsunami Dahsyat?",
+  "tema": "kenapa tsunami bisa datang setelah gempa",
+  "caption": "Pernah kepikiran kenapa guncangan gempa bumi bisa bikin gelombang tsunami raksasa di lautan? Ternyata ada syarat khususnya! Menurutmu, tanda tsunami apa yang paling jelas terlihat?",
+  "hashtag": [
+    "#taudikit",
+    "#tsunami",
+    "#gempa",
+    "#edukasisains",
+    "#geologi"
+  ],
+  "sumber": "BMKG · USGS · NOAA",
+  "catatan_fakta": "Tsunami umumnya dipicu oleh gempa megathrust dangkal dengan pergeseran vertikal, sedangkan sesar mendatar jarang memicu tsunami besar.",
+  "adegan": [
+    {
+      "tipe": "pembuka",
+      "narasi": "Kenapa tsunami mematikan bisa muncul mendadak setelah gempa mengguncang bumi? Rahasianya ternyata tersembunyi jauh di balik patahan batu dasar laut kita.",
+      "teks_besar": "Misteri Tsunami",
+      "teks_kecil": "Kenapa Tsunami Muncul Pasca Gempa?",
+      "kata_kejut": "mematikan",
+      "latar": "pantai"
+    },
+    {
+      "tipe": "gambar",
+      "narasi": "Faktanya, tidak semua gempa memicu gelombang dahsyat. Syarat utamanya adalah gempa bawah laut dangkal dengan patahan lempeng bergerak vertikal naik turun.",
+      "judul_layar": "Pergeseran Vertikal Lempeng",
+      "label": [
+        {
+          "teks": "Patahan Lempeng",
+          "kata": "lempeng"
+        },
+        {
+          "teks": "Gerak Vertikal",
+          "kata": "vertikal"
+        }
+      ],
+      "apa": "Penampang melintang lempeng bumi di dasar laut yang patah dan terdorong naik secara vertikal.",
+      "prompt_gambar": "Educational cross-section illustration of tectonic plates underwater on the seabed, one plate slipping under another and snapping upward causing a vertical seabed displacement, clean scientific 2D infographic style, vibrant ocean blues and earth layers, vertical 9:16 composition, generous empty copy space at top, no text, no numbers.",
+      "latar": null
+    },
+    {
+      "tipe": "diki",
+      "narasi": "Saat dasar samudra mendadak terangkat ke atas, miliaran ton volume air laut ikut terdorong hebat dan kehilangan keseimbangan alami gravitasinya.",
+      "judul_layar": "Air Laut Terangkat",
+      "pesan": [
+        {
+          "teks": "Miliaran Ton Air",
+          "kata": "miliaran"
+        },
+        {
+          "teks": "Keseimbangan Alami",
+          "kata": "keseimbangan"
+        }
+      ],
+      "latar": "lempeng",
+      "pose": "menjelaskan"
+    },
+    {
+      "tipe": "angka",
+      "narasi": "Di tengah samudra dalam, gelombang energi ini melesat luar biasa kencang hingga delapan ratus kilometer per jam layaknya pesawat jet komersial.",
+      "angka": "800",
+      "satuan": "km/jam",
+      "keterangan": "Kecepatan tsunami di laut dalam",
+      "kata": "delapan",
+      "judul_layar": "Kecepatan Setara Jet",
+      "latar": "peta"
+    },
+    {
+      "tipe": "gambar",
+      "narasi": "Begitu mencapai wilayah pantai yang dangkal, laju gelombang melambat drastis sehingga energinya menumpuk menjadi dinding air raksasa setinggi puluhan meter.",
+      "judul_layar": "Efek Pendangkalan Pantai",
+      "label": [
+        {
+          "teks": "Pantai Dangkal",
+          "kata": "dangkal"
+        },
+        {
+          "teks": "Dinding Air",
+          "kata": "dinding"
+        }
+      ],
+      "apa": "Diagram gelombang tsunami yang melambat dan meninggi menjadi dinding air raksasa saat mendekati pesisir yang dangkal.",
+      "prompt_gambar": "Side-view infographic diagram showing tsunami shoaling effect, a flat wide wave in deep ocean dramatically compressing and swelling into a tall wall of water as it reaches shallow coastal waters, clean vector art style, vertical 9:16 orientation, negative space at the upper third for title placement, no text, no characters.",
+      "latar": null
+    },
+    {
+      "tipe": "diki",
+      "narasi": "Tepat sebelum gelombang raksasa menerjang pesisir, palung gelombang kerap menyedot air pantai hingga garis laut surut sangat jauh secara mendadak.",
+      "judul_layar": "Air Pantai Tersedot",
+      "pesan": [
+        {
+          "teks": "Palung Gelombang",
+          "kata": "palung"
+        },
+        {
+          "teks": "Laut Surut",
+          "kata": "surut"
+        }
+      ],
+      "latar": "pantai_surut",
+      "pose": "terkejut"
+    },
+    {
+      "tipe": "langkah",
+      "narasi": "Jika kalian merasakan guncangan hebat di tepi pantai serta air surut, segeralah lari menjauh menuju bukit atau tempat paling tinggi.",
+      "judul_layar": "Penyelamatan Diri Mandiri",
+      "langkah": [
+        {
+          "teks": "Guncangan Hebat Pantai",
+          "kata": "guncangan"
+        },
+        {
+          "teks": "Air Laut Surut",
+          "kata": "surut"
+        },
+        {
+          "teks": "Lari ke Bukit",
+          "kata": "bukit"
+        }
+      ],
+      "latar": "gedung"
+    },
+    {
+      "tipe": "penutup",
+      "narasi": "Pergeseran lempeng bawah lautlah pemicu utamanya. Kenali selalu tanda bahaya alam pesisir. Follow Tau Dikit Aja biar makin tahu banyak hal!",
+      "judul_layar": "Kenali Tanda Selamatkan Diri",
+      "latar": null
+    }
+  ],
+  "ajakan": "Follow Tau Dikit Aja biar makin tahu banyak hal!"
+}

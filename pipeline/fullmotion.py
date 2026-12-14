@@ -479,7 +479,12 @@ def tahap_uji(topik, gambar_dir=None, log=print):
     from .generate import duration
 
     cfg = load_config()
-    d = tulis_naskah(topik, "", cfg)
+    contoh = ROOT / "fullmotion" / "contoh-naskah.json"
+    if contoh.exists() and not os.environ.get("UJI_NASKAH_BARU"):
+        d = load_json(contoh, {})  # the same sample script every test, so renders can be compared side by side
+        log(f"uji memakai naskah contoh: {d.get('judul')}")
+    else:
+        d = tulis_naskah(topik, "", cfg)
     work = OUT / "fm-uji"
     work.mkdir(parents=True, exist_ok=True)
     gambar = {}

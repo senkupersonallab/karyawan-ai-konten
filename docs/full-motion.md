@@ -31,13 +31,17 @@ dan maskot Diki. Dibuat 1 kali di hari full motion, selalu dengan konfirmasi dar
 - Adegan tanpa gambar Gemini otomatis memakai latar koleksi yang paling cocok dengan isinya (`fullmotion/latar.py`),
   tampil tajam dan bergerak, dengan Diki dan panah alur, bukan latar buram kosong. Latar yang sama dipakai berulang
   diambil dari sudut berbeda.
-- `gedung/` 6 gedung (latar "gedung"), `kendaraan/` mobil, angkot, bus, motor, ojek (dua arah), `orang/` pejalan kaki
+- `jalan.jpg` perempatan jalan aspal isometrik (latar "gedung": 6 gedung muncul di kavlingnya, kendaraan melaju di
+  jalan diagonal, orang berjalan di trotoar)
+- `gedung/` 6 gedung, `kendaraan/` mobil, angkot, bus, motor, ojek (dua arah), `orang/` pejalan kaki
 Gambar dari Gemini, gaya garis navy + warna cerah siang hari. Video yang memakai ilustrasi AI menulis
 "Ilustrasi: dibuat dengan AI (Gemini)" di layar penutup dan caption.
 
 ## Bagian teknis
 - `pipeline/fullmotion.py`: tahap `tawar`, `naskah`, `render`, `uji`; status di `data/full-motion.json`
 - `fullmotion/`: renderer (skia + ffmpeg, 1080x1920, 30 fps); template adegan di `fullmotion/adegan.py`
-- `.github/workflows/fullmotion.yml`: dijalankan Worker; push ke branch `full-motion` = uji render tanpa Telegram
+- `.github/workflows/fullmotion.yml`: dijalankan Worker; push ke branch `full-motion` = uji render tanpa Telegram.
+  Uji memakai naskah tetap `fullmotion/contoh-naskah.json` supaya hasilnya bisa dibandingkan; hapus file itu
+  (atau set `UJI_NASKAH_BARU=1`) kalau ingin Gemini menulis naskah baru
 - Worker Cloudflare: tombol `fm:*`, gambar lewat reply/caption `fm N`, perintah `/fullmotion`.
   Setelah digabung ke main, **tempel ulang isi `cloudflare/worker.js` ke Cloudflare** (sekali).
