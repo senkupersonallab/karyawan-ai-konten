@@ -18,13 +18,14 @@ no picture and no usable latar gets the library background closest to its words 
 item appears; without it items are spread over the scene.
 """
 import json
+import os
 import math
 import re
 
 import skia
 
 from . import mg_core
-from .mg_core import (AMBER, CORAL, H, ICE, ICE_MID, ICE_LIGHT, NAVY, W, WHITE, clamp, draw_liquid, draw_text,
+from .mg_core import (AMBER, CORAL, H, ICE, ICE_DEEP, ICE_MID, ICE_LIGHT, NAVY, W, WHITE, clamp, draw_liquid, draw_text,
                       ease_in_out_cubic, ease_in_out_sine, ease_out_back, ease_out_cubic, font, glass,
                       kinetic_chars, kinetic_words, lerp, poly_path, prog, rgba, stroke_paint, text_width)
 from .latar import jenis_latar, teks_adegan
@@ -739,6 +740,105 @@ def sinar(c, x, y, t, a):
     c.restore()
 
 
+# Closing logo style: "blob" (liquid bubble), "3d" (extruded wordmark), "lencana" (round badge), "neon".
+GAYA_LOGO = os.environ.get("FM_LOGO", "blob")
+
+
+def logo_penutup(c, t, tc, lp, a3, gaya=None):
+    gaya = gaya or GAYA_LOGO
+    if gaya == "blob":
+        balls = []
+        for k in range(5):
+            ang = k / 5 * math.tau + t * 0.9
+            balls.append((540 + 150 * math.cos(ang) * lp, 640 + 70 * math.sin(ang) * lp, 95 * clamp(lp)))
+        draw_liquid(c, balls, alpha=a3, glow=0.5)
+        draw_text(c, "TAU DIKIT", 540, 680, 110 * clamp(lp), 900, NAVY, a3)
+        return
+    if a3 <= 0.002 or lp <= 0.01:
+        return
+    c.save()
+    c.translate(540, 650)
+    c.scale(lp, lp)
+    c.translate(-540, -650)
+    if gaya == "3d":
+        c.rotate(-4, 540, 650)
+        lines = [("TAU", 590, 150), ("DIKIT", 770, 200)]
+        for s_, y, sz in lines:  # soft drop shadow
+            draw_text(c, s_, 560, y + 40, sz, 900, NAVY, 0.55 * a3, blur=18)
+        for s_, y, sz in lines:  # extruded depth, dark blue
+            for k in range(22, 0, -1):
+                draw_text(c, s_, 540 + k * 0.7, y + k, sz, 900, ICE_DEEP if k < 18 else NAVY, a3, stroke=18)
+                draw_text(c, s_, 540 + k * 0.7, y + k, sz, 900, ICE_DEEP if k < 18 else NAVY, a3)
+        for s_, y, sz in lines:  # outline
+            draw_text(c, s_, 540, y, sz, 900, WHITE, a3, stroke=18)
+        shine = (t - tc) % 3.0 / 3.0
+        for s_, y, sz in lines:
+            if s_ == "DIKIT":
+                cols = [rgba("#fff6cf"), rgba(KUNING), rgba("#ffb43d")]
+            else:
+                cols = [rgba(WHITE), rgba(ICE_LIGHT), rgba(ICE)]
+            sh = skia.GradientShader.MakeLinear([skia.Point(0, y - sz * 0.75), skia.Point(0, y)],
+                                                cols, [0.0, 0.4, 1.0])
+            draw_text(c, s_, 540, y, sz, 900, WHITE, a3, shader=sh)
+            # a sweep of light running across the letters
+            gx = -300 + 1700 * shine
+            hl = skia.GradientShader.MakeLinear([skia.Point(gx - 50, 0), skia.Point(gx + 50, 0)],
+                                                [rgba(WHITE, 0.0), rgba(WHITE, 0.5), rgba(WHITE, 0.0)])
+            ts, mg_core.TEXT_SHADOW = mg_core.TEXT_SHADOW, 0.0  # no second shadow over the face
+            draw_text(c, s_, 540, y, sz, 900, WHITE, a3, shader=hl)
+            mg_core.TEXT_SHADOW = ts
+        ab = skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(700, 790, 880, 856), 33, 33)
+        c.drawRRect(ab, fillp(CORAL, a3))
+        c.drawRRect(ab, stroke_paint(WHITE, a3, 6))
+        draw_text(c, "AJA", 790, 841, 48, 900, WHITE, a3)
+    elif gaya == "lencana":
+        cx, cy, R0 = 540, 610, 235
+        c.save()
+        c.rotate(t * 20, cx, cy)
+        for k in range(24):  # scalloped yellow edge, slowly turning
+            ang = k / 24 * math.tau
+            c.drawCircle(cx + R0 * math.cos(ang), cy + R0 * math.sin(ang), 38, fillp(KUNING, a3))
+        c.restore()
+        c.drawCircle(cx, cy, R0, fillp(KUNING, a3))
+        rg = skia.Paint(AntiAlias=True)
+        rg.setShader(skia.GradientShader.MakeRadial(skia.Point(cx - 60, cy - 80), R0,
+                                                    [rgba(ICE_MID), rgba(ICE_DEEP), rgba(NAVY)], [0.0, 0.6, 1.0]))
+        c.drawCircle(cx, cy, R0 - 22, rg)
+        dash = skia.Paint(AntiAlias=True, Color=rgba(WHITE, 0.7 * a3), Style=skia.Paint.kStroke_Style,
+                          StrokeWidth=5)
+        dash.setPathEffect(skia.DashPathEffect.Make([18, 14], (t * 40) % 32))
+        c.drawCircle(cx, cy, R0 - 44, dash)
+        draw_text(c, "TAU", cx, cy - 20, 120, 900, WHITE, a3)
+        draw_text(c, "DIKIT", cx, cy + 105, 140, 900, KUNING, a3)
+        # ribbon across the bottom
+        rb = [(cx - 300, cy + 150), (cx + 300, cy + 150), (cx + 270, cy + 195), (cx + 300, cy + 240),
+              (cx - 300, cy + 240), (cx - 270, cy + 195)]
+        c.drawPath(poly_path([(x, y + 10) for x, y in rb], True), fillp(NAVY, 0.5 * a3))
+        c.drawPath(poly_path(rb, True), fillp(CORAL, a3))
+        draw_text(c, "AJA", cx, cy + 215, 64, 900, WHITE, a3, tracking=0.25)
+        for k, (dx, dy) in enumerate([(-170, -150), (170, -150)]):
+            tw = 0.6 + 0.4 * math.sin(t * 4 + k)
+            kilau(c, cx + dx, cy + dy, 22 * tw, a3, KUNING)
+    elif gaya == "neon":
+        flick = 1.0 if (t - tc) > 0.9 or int((t - tc) * 14) % 3 else 0.35  # tubes flicker on
+        pulse = 0.85 + 0.15 * math.sin(t * 5)
+        rr = skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(170, 460, 910, 850), 60, 60)
+        bg = skia.Paint(AntiAlias=True, Color=rgba(NAVY, 0.55 * a3))
+        c.drawRRect(rr, bg)
+        for w_, al in [(34, 0.25), (16, 0.45), (5, 1.0)]:
+            p = skia.Paint(AntiAlias=True, Color=rgba(CORAL if w_ == 5 else "#ff9a8a", al * a3 * flick * pulse),
+                           Style=skia.Paint.kStroke_Style, StrokeWidth=w_)
+            if w_ > 5:
+                p.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, w_ * 0.8))
+            c.drawRRect(rr, p)
+        for s_, y, sz, col in [("TAU", 620, 150, ICE), ("DIKIT", 800, 170, KUNING)]:
+            for bl, al in [(40, 0.55), (18, 0.8), (6, 0.9)]:
+                draw_text(c, s_, 540, y, sz, 900, col, al * a3 * flick * pulse, blur=bl)
+            draw_text(c, s_, 540, y, sz, 900, col, a3 * flick, stroke=14)
+            draw_text(c, s_, 540, y, sz, 900, "#fffdf2", a3 * (0.55 + 0.45 * flick))
+    c.restore()
+
+
 def tombol_follow(c, s, x, y, t, start, a):
     """A Follow button that gets tapped again and again, with hearts floating up from it."""
     if a <= 0.002:
@@ -802,12 +902,7 @@ def t_penutup(R, i, c, s, t, T, D):
     c.restore()
     sinar(c, 540, 660, t, a3)
     lp = ease_out_back(prog(t, tc + 0.05, 0.6), 1.8)
-    balls = []
-    for k in range(5):
-        ang = k / 5 * math.tau + t * 0.9
-        balls.append((540 + 150 * math.cos(ang) * lp, 640 + 70 * math.sin(ang) * lp, 95 * clamp(lp)))
-    draw_liquid(c, balls, alpha=a3, glow=0.5)
-    draw_text(c, "TAU DIKIT", 540, 680, 110 * clamp(lp), 900, NAVY, a3)
+    logo_penutup(c, t, tc, lp, a3)
     for k in range(7):  # sparkles around the logo
         ang = k / 7 * math.tau + 0.4
         tw = max(0.0, math.sin(t * 3 + k * 1.7))
