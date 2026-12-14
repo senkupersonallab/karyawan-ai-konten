@@ -370,6 +370,12 @@ BUMPER2_BARIS = [
 ]
 
 
+def bumper_eleven(cfg):
+    """Diki's closing lines: Ardi by default (ojan approved that bumper, 14 Dec), whatever voice the narration uses.
+    full_motion.suara_bumper = "narasi" makes them follow the narration voice instead."""
+    return str(cfg_fm(cfg).get("suara_bumper") or "ardi").lower() == "narasi" and pakai_eleven(cfg)
+
+
 def bumper_bicara():
     return BUMPER2.exists() and os.environ.get("FM_LOGO", "gemini") == "gemini"
 
@@ -413,6 +419,34 @@ def suara_bumper(cfg, work, eleven, log=print):
     return str(out)
 
 
+BENCANA = re.compile(r"tsunami|gempa|banjir|longsor|letusan|erupsi|bencana|tragedi|korban|perang|kematian|wabah|kecelakaan", re.I)
+
+
+def suasana_musik(d):
+    """Mood of the background track, as in the normal videos: tenang for disasters and sad topics, else ceria."""
+    m = str(d.get("musik") or "").lower()
+    if m in ("ceria", "tenang", "misteri"):
+        return m
+    teks = " ".join([d.get("judul", ""), d.get("tema", "")] + [a.get("narasi", "") for a in d.get("adegan", [])])
+    return "tenang" if BENCANA.search(teks) else "ceria"
+
+
+def pasang_musik(video, d, cfg, work, log=print):
+    """Background song under the finished video, the same way as the normal videos (pipeline.motion.add_music):
+    looped, faded, ducked under the voice, loudness -14 LUFS. Returns the new path (or the old one on failure)."""
+    from .motion import add_music
+
+    if not cfg.get("musik", True):
+        return Path(video)
+    try:
+        hasil = add_music(Path(video), suasana_musik(d), cfg, work)
+        Path(hasil).replace(video)
+        log(f"backsong terpasang (suasana {suasana_musik(d)})")
+    except Exception as e:  # noqa: BLE001
+        log(f"backsong gagal dipasang: {e}")
+    return Path(video)
+
+
 def suara(d, cfg, work, offline=False, log=print):
     """Narration per scene: (audio path, word times per narasi word, voice seconds)."""
     from fullmotion.waktu import selaraskan
@@ -454,6 +488,7 @@ def buat_rencana(d, suara_adegan, gambar):
             sc["latar"] = tebak_latar(teks_adegan(a))
         adegan.append(sc)
     return {"judul": d["judul"], "sumber": d.get("sumber", ""), "ajakan": d.get("ajakan"),
+            "musik_luar": True,  # a real background song is mixed in afterwards (pasang_musik)
             "ada_gambar_ai": True, "adegan": adegan}  # library backgrounds are Gemini pictures too
 
 
@@ -488,18 +523,20 @@ def tahap_render(offline=False, log=print):
     sa = suara(d, cfg, work, offline, log)
     rencana = buat_rencana(d, sa, gambar)
     if bumper_bicara() and not offline:
-        rencana["bumper_suara"] = suara_bumper(cfg, work, pakai_eleven(cfg), log)
+        rencana["bumper_suara"] = suara_bumper(cfg, work, bumper_eleven(cfg), log)
     plan = work / "rencana.json"
     save_json(plan, rencana)
     final = work / "video.mp4"
     render.video(str(plan), str(final), log=log)
+    pasang_musik(final, d, cfg, work, log)
     total = duration(final)
     ffmpeg("-ss", "1.2", "-i", str(final), "-frames:v", "1", "-q:v", "3", str(work / "thumb.jpg"))
     log(f"video full motion jadi: {total:.1f} detik")
 
     script = {"judul": d["judul"], "tema": d.get("tema", ""), "adegan": d["adegan"]}
     tags = list(dict.fromkeys((d.get("hashtag") or []) + cfg["hashtag_tetap"]))[:10]
-    kredit = (f"\n📚 Sumber: {d['sumber']}" if d.get("sumber") else "") + "\n🎨 Ilustrasi: dibuat dengan AI (Gemini)"
+    kredit = ((f"\n📚 Sumber: {d['sumber']}" if d.get("sumber") else "") + "\n🎨 Ilustrasi: dibuat dengan AI (Gemini)"
+              + (f"\n🎵 {cfg['_musik_kredit']}" if cfg.get("_musik_kredit") else ""))
     caption = f"{d.get('caption', d['judul'])}\n\n{' '.join(tags)}{kredit}"
     seo_out = None
     if not offline:
@@ -563,10 +600,11 @@ def tahap_uji(topik, gambar_dir=None, log=print):
     sa = suara(d, cfg, work, log=log)
     rencana = buat_rencana(d, sa, gambar)
     if bumper_bicara():
-        rencana["bumper_suara"] = suara_bumper(cfg, work, pakai_eleven(cfg), log)
+        rencana["bumper_suara"] = suara_bumper(cfg, work, bumper_eleven(cfg), log)
     save_json(work / "rencana.json", rencana)
     save_json(work / "naskah.json", d)
     render.video(str(work / "rencana.json"), str(work / "video.mp4"), log=log)
+    pasang_musik(work / "video.mp4", d, cfg, work, log)
     log(f"uji selesai: {duration(work / 'video.mp4'):.1f} detik, butuh gambar adegan "
         f"{[n for n, a in enumerate(d['adegan'], 1) if butuh_gambar(a)]}")
 
