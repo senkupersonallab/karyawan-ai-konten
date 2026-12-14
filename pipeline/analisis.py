@@ -137,7 +137,7 @@ def instagram(log=print):
 
 
 PROMPT = """Kamu analis konten untuk akun video pendek edukasi "Tau Dikit" (fakta unik, sejarah, sains; penonton
-Indonesia; video ~75 detik, diposting ke YouTube Shorts, Instagram Reels, TikTok). Hari ini {tanggal}.
+Indonesia; video ~45 detik (sebelum Desember 2026 ~75 detik), diposting ke YouTube Shorts, Instagram Reels, TikTok). Hari ini {tanggal}.
 
 STATISTIK YOUTUBE SHORTS (semua video publik, umur_hari = sejak terbit; rata_persen_ditonton = retensi bila ada):
 {youtube}
