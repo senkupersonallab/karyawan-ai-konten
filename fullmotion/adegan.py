@@ -845,7 +845,7 @@ def logo_penutup(c, t, tc, lp, a3, gaya=None):
     c.restore()
 
 
-def tombol_follow(c, s, x, y, t, start, a):
+def tombol_follow(c, s, x, y, t, start, a, w0=400, h0=104):
     """A Follow button that gets tapped again and again, with hearts floating up from it."""
     if a <= 0.002:
         return
@@ -853,7 +853,8 @@ def tombol_follow(c, s, x, y, t, start, a):
     k = ((t - start) % per) / per if t > start else 0.0
     press = math.sin(min(1.0, k / 0.18) * math.pi) if t > start else 0.0
     sc = 1.0 - 0.08 * press + 0.05 * math.sin(t * 3) * (1 - press)
-    w, h = 400 * sc * a, 104 * sc * a
+    w, h = w0 * sc * a, h0 * sc * a
+    k0 = h0 / 104.0
     r = skia.Rect.MakeLTRB(x - w / 2, y - h / 2, x + w / 2, y + h / 2)
     glow = fillp(CORAL, 0.45 * a)
     glow.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 22))
@@ -864,10 +865,10 @@ def tombol_follow(c, s, x, y, t, start, a):
     bp.setAlphaf(a)
     c.drawRRect(skia.RRect.MakeRectXY(r, h / 2, h / 2), bp)
     c.drawRRect(skia.RRect.MakeRectXY(r, h / 2, h / 2), stroke_paint(WHITE, a, 4))
-    px = x - 108 * sc
-    c.drawLine(px - 18 * sc, y, px + 18 * sc, y, stroke_paint(WHITE, a, 8))
-    c.drawLine(px, y - 18 * sc, px, y + 18 * sc, stroke_paint(WHITE, a, 8))
-    draw_text(c, "Follow", x + 26 * sc, y + 19 * sc, 54 * sc, 900, WHITE, a, family="Inter")
+    px = x - 108 * sc * k0
+    c.drawLine(px - 18 * sc * k0, y, px + 18 * sc * k0, y, stroke_paint(WHITE, a, 8 * k0))
+    c.drawLine(px, y - 18 * sc * k0, px, y + 18 * sc * k0, stroke_paint(WHITE, a, 8 * k0))
+    draw_text(c, "Follow", x + 26 * sc * k0, y + 19 * sc * k0, 54 * sc * k0, 900, WHITE, a, family="Inter")
     if t > start:  # the tap: a finger-press ripple
         c.drawCircle(x + 120, y + 20, 20 + 90 * k, stroke_paint(WHITE, (1 - k) * 0.9 * a, 5))
         c.drawCircle(x + 120, y + 20, 22 * (1 - 0.3 * press), fillp(WHITE, 0.55 * a * (1 - k)))
@@ -941,33 +942,120 @@ def t_penutup(R, i, c, s, t, T, D):
                   family="Inter")
 
 
+_LILITA = {}
+
+
+def lilita(size):
+    """Lilita One (OFL, assets/fonts/lilita): a chunky rounded display face for the follow call."""
+    if "tf" not in _LILITA:
+        _LILITA["tf"] = skia.Typeface.MakeFromFile(str(mg_core.__file__).rsplit("/", 2)[0] +
+                                                   "/assets/fonts/lilita/LilitaOne-Regular.ttf")
+    f = skia.Font(_LILITA["tf"], size)
+    f.setSubpixel(True)
+    f.setEdging(skia.Font.Edging.kAntiAlias)
+    return f
+
+
+def teks_stiker(c, parts, x, y, size, t, start, stagger=0.09, outline=12, shade=CORAL):
+    """Sticker-style lettering: each word pops in with a bounce, thick navy outline, coloured drop and a slight wobble.
+    parts = [(word, fill colour or (top, bottom) gradient), ...]"""
+    f = lilita(size)
+    sp = f.measureText(" ")
+    ws = [f.measureText(w) for w, _ in parts]
+    cx = x - (sum(ws) + sp * (len(parts) - 1)) / 2
+    for i, ((w, col), ww) in enumerate(zip(parts, ws)):
+        p = ease_out_back(prog(t, start + i * stagger, 0.45), 2.2)
+        a = prog(t, start + i * stagger, 0.2)
+        if a > 0.002 and p > 0.01:
+            mx = cx + ww / 2
+            c.save()
+            c.translate(mx, y - size * 0.35)
+            c.rotate(2.2 * math.sin(t * 2.4 + i * 1.3))
+            c.scale(p, p)
+            c.translate(-mx, -(y - size * 0.35))
+            sh = skia.Paint(AntiAlias=True, Color=rgba(shade, a))
+            c.drawString(w, cx, y + size * 0.09, f, sh)
+            st = skia.Paint(AntiAlias=True, Color=rgba(NAVY, a), Style=skia.Paint.kStroke_Style,
+                            StrokeWidth=outline, StrokeJoin=skia.Paint.kRound_Join)
+            c.drawString(w, cx, y + size * 0.09, f, st)
+            c.drawString(w, cx, y, f, st)
+            fp = skia.Paint(AntiAlias=True, Color=rgba(WHITE, a))
+            if isinstance(col, tuple):
+                fp.setShader(skia.GradientShader.MakeLinear([skia.Point(0, y - size * 0.72), skia.Point(0, y)],
+                                                            [rgba(col[0]), rgba(col[1])]))
+                fp.setAlphaf(clamp(a))
+            else:
+                fp.setColor(rgba(col, a))
+            c.drawString(w, cx, y, f, fp)
+            c.restore()
+        cx += ww + sp
+
+
 def tutup(c, s, rect, radius):
     """A frosted card that hides Gemini's card underneath."""
     glass(c, s, rect, radius, 1.0, blur=34, tint=0.10, shadow=False)
     c.drawRRect(skia.RRect.MakeRectXY(rect, radius, radius), fillp(NAVY, 0.62))
 
 
+# Gemini's Diki talks the whole clip. Once our voice has stopped, his patch is frozen on a frame where he smiles
+# with his mouth shut (4.0 s into the clip), so he no longer seems to speak.
+BUMPER_DIAM = 4.0
+
+
+def _diki_diam(c, a):
+    """Draw the quiet Diki patch (bottom right) over the live clip, faded in by a, with soft left and top edges."""
+    if a <= 0.002:
+        return
+    from .seni import BUMPER_MULAI
+    im = bumper(BUMPER_DIAM - BUMPER_MULAI)
+    c.saveLayerAlpha(None, int(255 * a))
+    c.drawImageRect(im, skia.Rect.MakeWH(W, H), skia.SamplingOptions(skia.FilterMode.kLinear))
+    for p0, p1 in (((360, 0), (470, 0)), ((0, 880), (0, 990))):
+        m = skia.Paint(BlendMode=skia.BlendMode.kDstIn)
+        m.setShader(skia.GradientShader.MakeLinear([skia.Point(*p0), skia.Point(*p1)],
+                                                   [rgba(WHITE, 0.0), rgba(WHITE, 1.0)]))
+        c.drawRect(skia.Rect.MakeWH(W, H), m)
+    c.restore()
+
+
 def penutup_bumper(R, c, s, t, tc, a3):
     """The follow call on ojan's Gemini clip. Its text is flawed, so ours goes over it.
     Gemini spots (its 720x1280 x1.5): top label 67,60-382,128; counter 900,75-1012,112; card 138,726-966,1020;
-    Follow button 120,1260-548,1380; caption 82,1492-698,1612."""
+    Follow button 120,1262-550,1380; caption 82,1492-698,1612; Diki from about x 560, y 1000 down to the corner."""
+    sc = R.sc[-1]
+    t_diam = PRE + sc["durasi"] + 0.15  # the voice has finished
     c.saveLayerAlpha(None, int(255 * a3))
     im = bumper(t - tc)
     c.drawImageRect(im, skia.Rect.MakeWH(W, H), skia.SamplingOptions(skia.FilterMode.kLinear))
+    _diki_diam(c, ease_in_out_sine(prog(t, t_diam, 0.3)))
     # Gemini's own label and "08/08" (a video can have 6 to 8 scenes): dark backs for our label and counter
     c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(48, 50, 394, 152), 51, 51), fillp(NAVY, 1.0))
     c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(886, 62, 1050, 146), 42, 42), fillp(NAVY, 1.0))
-    tutup(c, s, skia.Rect.MakeLTRB(130, 718, 974, 1028), 60)
+    card = skia.Rect.MakeLTRB(118, 706, 986, 1040)
+    tutup(c, s, card, 62)
+    bp = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=6)
+    bp.setShader(skia.GradientShader.MakeLinear([skia.Point(118, 706), skia.Point(986, 1040)],
+                                                [rgba(KUNING), rgba(CORAL), rgba(ICE)]))
+    c.drawRRect(skia.RRect.MakeRectXY(card, 62, 62), bp)
     tutup(c, s, skia.Rect.MakeLTRB(66, 1478, 712, 1628), 42)
+    # a solid pill over Gemini's button, so nothing of its old label shows when ours squeezes on a tap
+    cov = skia.Paint(AntiAlias=True)
+    cov.setShader(skia.GradientShader.MakeLinear([skia.Point(0, 1254), skia.Point(0, 1388)],
+                                                 [rgba("#ff9a8a"), rgba(CORAL)]))
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(110, 1254, 560, 1388), 67, 67), cov)
     c.restore()
     aj = R.d.get("ajakan") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
     m = re.match(r"(Follow Tau Dikit Aja)[,!.]?\s*(.*)", aj)
-    l1, l2 = (m.group(1), m.group(2)) if m else (aj, "")
-    kinetic_words(c, l1, 540, 885, 66, t, tc + 0.2, weight=900, highlight=["Tau", "Dikit", "Aja"], hl_color=KUNING)
+    l2 = m.group(2) if m else ""
+    gold = (KUNING, "#ffb43d")
+    teks_stiker(c, [("Follow", WHITE), ("Tau", gold), ("Dikit", gold), ("Aja", gold)], 552, 860, 92, t, tc + 0.2)
     if l2:
-        kinetic_words(c, l2, 540, 975, fit(l2, 50, 780, 600, "Inter Display"), t, tc + 0.5, weight=600)
-    # our button sits exactly over Gemini's, so it shows from the start (Gemini's + sometimes turns into an x)
-    tombol_follow(c, s, 334, 1320, t, tc + 0.9, a3)
+        size2 = 58
+        while lilita(size2).measureText(l2) > 760 and size2 > 36:
+            size2 -= 2
+        teks_stiker(c, [(w, ICE_LIGHT) for w in l2.split()], 552, 968, size2, t, tc + 0.55, stagger=0.06,
+                    outline=9, shade=ICE_DEEP)
+    tombol_follow(c, s, 335, 1321, t, tc + 0.9, a3, w0=450, h0=128)
     if R.d.get("sumber"):
         src = "Sumber: " + R.d["sumber"]
         draw_text(c, src, 100, 1540, fit(src, 30, 590, 600, "Inter"), 600, WHITE, a3, align="left", family="Inter")
