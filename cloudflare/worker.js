@@ -86,6 +86,9 @@ function sudahDiproses(id) {
   return false;
 }
 
+// Telegram refuses to answer a button press after a short while; a resent old press is skipped, not acted on again.
+const terlambat = (ans) => ans && ans.ok === false && /too old|invalid/i.test(ans.description || "");
+
 async function proses(update, env, tg, token) {
     const gh = ghApi(env);
     const generate = (inputs) =>
@@ -140,7 +143,7 @@ async function proses(update, env, tg, token) {
     }
     const label = { ok: "Memposting…", no: "Ditolak", redo: "Membuat video lain…" }[action] || "Diproses…";
 
-    await tg("answerCallbackQuery", { callback_query_id: cq.id, text: label });
+    if (terlambat(await tg("answerCallbackQuery", { callback_query_id: cq.id, text: label }))) return;
     // Remove the buttons so the same video cannot be pressed twice.
     await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
 
@@ -289,7 +292,8 @@ async function fullMotionTombol(aksi, cq, env, tg, gh) {
   const say = (text) => tg("sendMessage", { chat_id: chat, text });
   await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
   const jawab = { buat: "Menulis naskah…", ganti: "Mencari ide lain…", lewat: "Dilewati", render: "Render dimulai…", batal: "Dibatalkan" };
-  await tg("answerCallbackQuery", { callback_query_id: cq.id, text: jawab[aksi] || "Diproses…" });
+  const ans = await tg("answerCallbackQuery", { callback_query_id: cq.id, text: jawab[aksi] || "Diproses…" });
+  if (terlambat(ans)) return; // a press Telegram resent long after it happened: it was handled the first time
   if (aksi === "buat" || aksi === "ganti" || aksi === "render") {
     if (aksi === "render") await ubahFoto(gh, (d) => ({ ...d, status: "render" }), FM, "Full motion: render");
     const res = await fmDispatch(gh, { buat: "naskah", ganti: "tawar", render: "render" }[aksi]);
