@@ -283,12 +283,18 @@ def make_voice(text, cfg, base_path, eleven=False):
         except Exception as e:  # noqa: BLE001
             print(f"ElevenLabs gagal ({str(e)[:200]}); pakai suara Ardi.")
             cfg["_suara_gagal"] = str(e)[:160]  # shown in the Telegram review message, so a silent switch is noticed
-    try:
-        words = asyncio.run(_edge_tts(text, cfg["suara"], cfg["kecepatan_suara"], mp3))
-        if mp3.stat().st_size > 1000:
-            return mp3, words
-    except Exception as e:  # noqa: BLE001
-        print(f"edge-tts gagal ({e}); pakai suara cadangan Gemini.")
+    # edge-tts sometimes drops one request; retry before falling back, or one scene ends up in another voice
+    # (ojan, 14 Dec: "kenapa voice overnya campur2?")
+    for coba in range(4):
+        try:
+            words = asyncio.run(_edge_tts(text, cfg["suara"], cfg["kecepatan_suara"], mp3))
+            if mp3.stat().st_size > 1000:
+                return mp3, words
+        except Exception as e:  # noqa: BLE001
+            print(f"edge-tts gagal (percobaan {coba + 1}): {str(e)[:120]}")
+        import time
+        time.sleep(4 * (coba + 1))
+    print("edge-tts tetap gagal; pakai suara cadangan Gemini.")
     wav = base_path.with_suffix(".wav")
     gemini_tts(text, wav)
     return wav, None
