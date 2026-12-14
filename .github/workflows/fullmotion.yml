@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       tahap:
-        description: "tawar, naskah, render, atau uji"
+        description: "tawar, naskah, render, uji, atau kirim_uji (kirim video uji terakhir ke Telegram dengan tombol Posting)"
         required: true
         default: "tawar"
       topik:
@@ -59,20 +59,24 @@ jobs:
       - name: Pasang alat
         run: |
           pip install -q -r requirements.txt
-          if [ "$TAHAP" = "render" ] || [ "$TAHAP" = "uji" ]; then
+          if [ "$TAHAP" = "render" ] || [ "$TAHAP" = "uji" ] || [ "$TAHAP" = "kirim_uji" ]; then
             sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fontconfig libegl1 libgl1
             pip install -q skia-python
             mkdir -p ~/.local/share/fonts && cp assets/fonts/inter/*.otf ~/.local/share/fonts/ && fc-cache -f > /dev/null
           fi
       - name: Jalankan tahap
         run: |
+          if [ "$TAHAP" = "kirim_uji" ]; then
+            mkdir -p out/fm-uji && git fetch -q --depth 1 origin fm-uji
+            git show FETCH_HEAD:video.mp4 > out/fm-uji/video.mp4 && git show FETCH_HEAD:naskah.json > out/fm-uji/naskah.json
+          fi
           case "$TAHAP" in
-            tawar|naskah|render|uji) python -m pipeline.fullmotion "$TAHAP" ;;
+            tawar|naskah|render|uji|kirim_uji) python -m pipeline.fullmotion "$TAHAP" ;;
             *) echo "tahap tidak dikenal: $TAHAP"; exit 1 ;;
           esac
           if [ -f out/latest_id ]; then echo "VID=$(cat out/latest_id)" >> "$GITHUB_ENV"; fi
       - uses: actions/upload-artifact@v4
-        if: env.TAHAP == 'render' && env.VID != ''
+        if: (env.TAHAP == 'render' || env.TAHAP == 'kirim_uji') && env.VID != ''
         with:
           name: video-${{ env.VID }}
           path: |

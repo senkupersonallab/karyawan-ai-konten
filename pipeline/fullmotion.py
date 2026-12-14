@@ -441,10 +441,12 @@ def pasang_musik(video, d, cfg, work, log=print):
         return Path(video)
     try:
         # Louder than the normal videos and ducked more gently: with 0.28 and ratio 6 the soft tracks all but
-        # vanished under the narration (ojan, 14 Dec). full_motion.volume_musik / duck_musik override.
+        # vanished under the narration, and 0.7 / ratio 2 was still "lirih sekali" (ojan, 14 Dec). full_motion.volume_musik / duck_musik override.
         fm = cfg_fm(cfg)
-        cfg_m = dict(cfg, volume_musik=fm.get("volume_musik", 0.7), musik_duck_ratio=fm.get("duck_musik", 2))
+        cfg_m = dict(cfg, volume_musik=fm.get("volume_musik", 1.0), musik_duck_ratio=fm.get("duck_musik", 1.6))
         hasil = add_music(Path(video), suasana_musik(d), cfg_m, work)
+        if cfg_m.get("_musik_kredit"):
+            cfg["_musik_kredit"] = cfg_m["_musik_kredit"]
         Path(hasil).replace(video)
         log(f"backsong terpasang (suasana {suasana_musik(d)})")
     except Exception as e:  # noqa: BLE001
@@ -497,6 +499,76 @@ def buat_rencana(d, suara_adegan, gambar):
             "ada_gambar_ai": True, "adegan": adegan}  # library backgrounds are Gemini pictures too
 
 
+def kirim_video(d, final, work, vid, cfg, total, gambar, offline=False):
+    """meta.json (read by the Posting button through the video-<vid> artifact) and the Telegram message with the
+    video, caption and the Posting / Tolak buttons. Returns None when offline (nothing sent)."""
+    from .generate import cek_fakta
+
+    script = {"judul": d["judul"], "tema": d.get("tema", ""), "adegan": d["adegan"]}
+    tags = list(dict.fromkeys((d.get("hashtag") or []) + cfg["hashtag_tetap"]))[:10]
+    kredit = ((f"\n📚 Sumber: {d['sumber']}" if d.get("sumber") else "") + "\n🎨 Ilustrasi: dibuat dengan AI (Gemini)"
+              + (f"\n🎵 {cfg['_musik_kredit']}" if cfg.get("_musik_kredit") else ""))
+    caption = f"{d.get('caption', d['judul'])}\n\n{' '.join(tags)}{kredit}"
+    seo_out = None
+    if not offline:
+        from . import seo
+
+        seo_out = seo.tulis(script, cfg, kredit.strip())
+    meta = {"id": vid, "judul": d["judul"], "tema": d.get("tema", ""), "caption": caption, "gaya": "full_motion",
+            **({"captions": seo_out["captions"], "judul_youtube": seo_out["judul_youtube"],
+                "judul_alternatif": seo_out["judul_alternatif"]} if seo_out else {}),
+            "catatan_fakta": d.get("catatan_fakta", ""), "naskah": [a["narasi"] for a in d["adegan"]],
+            "durasi": round(total, 1)}
+    save_json(work / "meta.json", meta)
+    (OUT / "latest_id").write_text(vid)
+    if offline:
+        return None
+    history = load_json(DATA / "history.json", [])
+    history.append({"id": vid, "judul": d["judul"], "tema": d.get("tema", ""), "status": "menunggu", "gaya": "full_motion"})
+    save_json(DATA / "history.json", history)
+    fakta = cek_fakta(script)
+    cek = ("\n🤖 Cek fakta otomatis: " + ("tidak ada yang mencurigakan." if not fakta else "PERLU DICEK:\n- " + "\n- ".join(fakta))
+           if fakta is not None else "")
+    text = (f"🎬 Video FULL MOTION siap dicek ({total:.0f} detik)\n\n📌 {d['judul']}\n"
+            + (f"▶️ Judul YouTube: {seo_out['judul_youtube']}\n" if seo_out else "")
+            + ("🖼️ Ilustrasi dari Gemini dipakai di video ini. Nyalakan label konten AI saat posting manual (TikTok).\n" if gambar else "")
+            + f"\n🔎 Cek fakta: {meta['catatan_fakta']}{cek}\n\n"
+            + (f"📝 Caption Instagram:\n{seo_out['captions']['instagram']}" if seo_out else f"📝 Caption:\n{caption}"))[:1024]
+    tg("sendVideo", files={"video": ("video.mp4", final.read_bytes(), "video/mp4")}, chat_id=env("TELEGRAM_CHAT_ID"),
+       caption=text, supports_streaming="true", width=1080, height=1920, duration=int(total),
+       reply_markup={"inline_keyboard": [[{"text": "✅ Posting", "callback_data": f"ok:{vid}"},
+                                          {"text": "❌ Tolak", "callback_data": f"no:{vid}"}]]})
+    return vid
+
+
+def tahap_kirim_uji(log=print):
+    """Send the last test video (out/fm-uji, fetched from the fm-uji branch by the workflow) to Telegram like a
+    normal full-motion video: caption plus Posting / Tolak. Asked by ojan on 14 Dec for the tsunami sample."""
+    from .generate import duration, ffmpeg
+
+    cfg = load_config()
+    src = OUT / "fm-uji"
+    d = load_json(src / "naskah.json", {})
+    vid = "fm-" + dt.datetime.now(WIB).strftime("%Y%m%d-%H%M")
+    work = OUT / vid
+    work.mkdir(parents=True, exist_ok=True)
+    final = work / "video.mp4"
+    final.write_bytes((src / "video.mp4").read_bytes())
+    try:
+        track = f"{suasana_musik(d)}-"
+        kredit = load_json(ROOT / "assets" / "music" / "kredit.json", {})
+        k = [v for n, v in kredit.items() if n.startswith(track)]
+        if len(k) == 1:
+            cfg["_musik_kredit"] = k[0]
+    except Exception:  # noqa: BLE001
+        pass
+    total = duration(final)
+    ffmpeg("-ss", "1.2", "-i", str(final), "-frames:v", "1", "-q:v", "3", str(work / "thumb.jpg"))
+    kirim_video(d, final, work, vid, cfg, total, True)  # the library pictures are Gemini illustrations too
+    log(f"video uji dikirim ke Telegram sebagai {vid}")
+    return vid
+
+
 def tahap_render(offline=False, log=print):
     from fullmotion import render
 
@@ -538,40 +610,8 @@ def tahap_render(offline=False, log=print):
     ffmpeg("-ss", "1.2", "-i", str(final), "-frames:v", "1", "-q:v", "3", str(work / "thumb.jpg"))
     log(f"video full motion jadi: {total:.1f} detik")
 
-    script = {"judul": d["judul"], "tema": d.get("tema", ""), "adegan": d["adegan"]}
-    tags = list(dict.fromkeys((d.get("hashtag") or []) + cfg["hashtag_tetap"]))[:10]
-    kredit = ((f"\n📚 Sumber: {d['sumber']}" if d.get("sumber") else "") + "\n🎨 Ilustrasi: dibuat dengan AI (Gemini)"
-              + (f"\n🎵 {cfg['_musik_kredit']}" if cfg.get("_musik_kredit") else ""))
-    caption = f"{d.get('caption', d['judul'])}\n\n{' '.join(tags)}{kredit}"
-    seo_out = None
-    if not offline:
-        from . import seo
-
-        seo_out = seo.tulis(script, cfg, kredit.strip())
-    meta = {"id": vid, "judul": d["judul"], "tema": d.get("tema", ""), "caption": caption, "gaya": "full_motion",
-            **({"captions": seo_out["captions"], "judul_youtube": seo_out["judul_youtube"],
-                "judul_alternatif": seo_out["judul_alternatif"]} if seo_out else {}),
-            "catatan_fakta": d.get("catatan_fakta", ""), "naskah": [a["narasi"] for a in d["adegan"]],
-            "durasi": round(total, 1)}
-    save_json(work / "meta.json", meta)
-    (OUT / "latest_id").write_text(vid)
-    if offline:
+    if kirim_video(d, final, work, vid, cfg, total, bool(gambar), offline) is None:
         return final
-    history = load_json(DATA / "history.json", [])
-    history.append({"id": vid, "judul": d["judul"], "tema": d.get("tema", ""), "status": "menunggu", "gaya": "full_motion"})
-    save_json(DATA / "history.json", history)
-    fakta = cek_fakta(script)
-    cek = ("\n🤖 Cek fakta otomatis: " + ("tidak ada yang mencurigakan." if not fakta else "PERLU DICEK:\n- " + "\n- ".join(fakta))
-           if fakta is not None else "")
-    text = (f"🎬 Video FULL MOTION siap dicek ({total:.0f} detik)\n\n📌 {d['judul']}\n"
-            + (f"▶️ Judul YouTube: {seo_out['judul_youtube']}\n" if seo_out else "")
-            + ("🖼️ Ilustrasi dari Gemini dipakai di video ini. Nyalakan label konten AI saat posting manual (TikTok).\n" if gambar else "")
-            + f"\n🔎 Cek fakta: {meta['catatan_fakta']}{cek}\n\n"
-            + (f"📝 Caption Instagram:\n{seo_out['captions']['instagram']}" if seo_out else f"📝 Caption:\n{caption}"))[:1024]
-    tg("sendVideo", files={"video": ("video.mp4", final.read_bytes(), "video/mp4")}, chat_id=env("TELEGRAM_CHAT_ID"),
-       caption=text, supports_streaming="true", width=1080, height=1920, duration=int(total),
-       reply_markup={"inline_keyboard": [[{"text": "✅ Posting", "callback_data": f"ok:{vid}"},
-                                          {"text": "❌ Tolak", "callback_data": f"no:{vid}"}]]})
     st["status"] = "selesai"
     st["video"] = vid
     save_json(STATE, st)
@@ -628,7 +668,7 @@ def gabung(punyaku):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("tahap", choices=["tawar", "naskah", "render", "uji", "gabung"])
+    ap.add_argument("tahap", choices=["tawar", "naskah", "render", "uji", "kirim_uji", "gabung"])
     ap.add_argument("--topik", default=os.environ.get("TOPIK") or None)
     ap.add_argument("--gambar", default=None, help="uji: folder with adegan<N>.jpg pictures")
     ap.add_argument("--file", default=None, help="gabung: my copy of full-motion.json")
@@ -641,6 +681,8 @@ def main():
         tahap_naskah(a.topik)
     elif a.tahap == "render":
         tahap_render(a.offline)
+    elif a.tahap == "kirim_uji":
+        tahap_kirim_uji()
     elif a.tahap == "uji":
         tahap_uji(a.topik or "kenapa tsunami bisa datang setelah gempa", a.gambar)
     else:

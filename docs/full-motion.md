@@ -58,6 +58,10 @@ Gambar dari Gemini, gaya garis navy + warna cerah siang hari. Video yang memakai
 - Ajakan follow dibuang dari narasi adegan terakhir; Diki mengucapkannya di klip: "Hai!" 0,05-0,45, "Follow Tau Dikit Aja!" 0,55-1,80, "Biar makin tahu banyak hal!" 2,30-3,85, "Sampai jumpa!" 5,00-5,85 (detik klip, saat mulutnya bergerak). Suara sama dengan narasi (Ardi atau ElevenLabs), dipotong diamnya dan dipercepat/diperlambat sedikit supaya pas.
 - Di atas klip hanya sumber dan kredit "Ilustrasi: dibuat dengan AI (Gemini)".
 - Kalimat Diki di bumper selalu memakai suara yang sama dengan narasi dan dibuat baru di tiap video (permintaan ojan, 14 Des); `full_motion.suara_bumper` = `ardi` memaksanya tetap suara Ardi.
-- Backsong full motion lebih keras dari video biasa supaya tetap terdengar di bawah narasi: volume 0,7 dan peredaman (ducking) rasio 2, sekitar 14 dB di bawah suara. Bisa diubah lewat `full_motion.volume_musik` dan `full_motion.duck_musik`.
+- Backsong full motion lebih keras dari video biasa supaya tetap terdengar di bawah narasi: volume 1,0 dan peredaman (ducking) rasio 1,6, sekitar 9 dB di bawah suara (0,7 masih terlalu lirih kata ojan, video biasa tetap 0,28). Bisa diubah lewat `full_motion.volume_musik` dan `full_motion.duck_musik`.
 - Backsong: setelah render, lagu dari assets/music dipasang seperti video biasa (tenang untuk bencana, selain itu ceria), kredit lagu masuk caption.
 - Uji dengan suara lain: jalankan workflow "Video full motion" dengan tahap `uji`, `suara` = `elevenlabs`, `model_eleven` = mis. `elevenlabs-v4-turbo`.
+
+### Kirim video uji ke Telegram
+
+Tahap `kirim_uji` (jalankan fullmotion.yml di cabang `full-motion` dengan `tahap=kirim_uji`) mengirim video uji terakhir dari cabang `fm-uji` ke Telegram seperti video full motion biasa: caption, cek fakta, dan tombol Posting / Tolak. Videonya juga disimpan sebagai artifact `video-<id>` supaya tombol Posting bisa mengambilnya.
