@@ -4,6 +4,7 @@ Rendered with Remotion (motion/ folder). No image AI needed, so it does not use 
 """
 import json
 import random
+import re
 import os
 import shutil
 import subprocess
@@ -282,6 +283,19 @@ def pick_music(mood):
     return random.choice(tracks) if tracks else None
 
 
+def _ke_lufs(path, target):
+    """dB to bring a file's integrated loudness to target LUFS (0 when target is None or it can't be measured),
+    limited to -12..+12 dB so a near-silent file is not blown up."""
+    if target is None:
+        return 0.0
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-vn", "-af", "ebur128", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
+    if not m or float(m[-1]) < -60:
+        return 0.0
+    return max(-12.0, min(12.0, float(target) - float(m[-1])))
+
+
 def add_music(video, mood, cfg, work):
     """Mix a background track under the narration: loop, fade in/out, duck while voice plays."""
     track = pick_music(mood) if cfg.get("musik", True) else None
@@ -293,9 +307,15 @@ def add_music(video, mood, cfg, work):
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                 str(video)], capture_output=True, text=True, check=True).stdout.strip())
     vol = cfg.get("volume_musik", 0.35)
-    fc = (f"[1:a]volume={vol},afade=t=in:d=1.5,afade=t=out:st={max(dur - 2.5, 0):.2f}:d=2.5,"
+    # Even out the levels before mixing (ojan, 14 Dec: "Backsong terllau keras divideo bensin trakhir"): the
+    # ElevenLabs narration comes out quieter than Ardi, so at the same volume_musik the song sat several dB higher
+    # under it, and the tracks differ too (ceria-wallpaper is 5 LU hotter). suara_lufs / musik_lufs bring the
+    # narration and the song to fixed loudness first, so every video gets the balance of the Ardi samples.
+    gain_suara = cfg.get("suara_gain_db", 3) + _ke_lufs(video, cfg.get("suara_lufs"))
+    vol = vol * 10 ** (_ke_lufs(track, cfg.get("musik_lufs")) / 20)
+    fc = (f"[1:a]volume={vol:.4f},afade=t=in:d=1.5,afade=t=out:st={max(dur - 2.5, 0):.2f}:d=2.5,"
           f"atrim=0:{dur:.2f}[m];"
-          f"[0:a]volume={cfg.get('suara_gain_db', 3)}dB,asplit=2[v][sc];"
+          f"[0:a]volume={gain_suara:.2f}dB,asplit=2[v][sc];"
           f"[m][sc]sidechaincompress=threshold=0.03:ratio={cfg.get('musik_duck_ratio', 6)}:attack=80:release=600[duck];"
           # loudnorm: -14 LUFS like most Reels/Shorts, so the narration is not quieter than other videos
           "[v][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
@@ -304,7 +324,7 @@ def add_music(video, mood, cfg, work):
     _ffmpeg("-i", str(video), "-stream_loop", "-1", "-i", str(track), "-filter_complex", fc,
             "-map", "0:v", "-map", "[a]", *SOCIAL_V, "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
             "-movflags", "+faststart", "-shortest", str(out))
-    print(f"musik latar: {track.name} (suasana {mood or '-'})")
+    print(f"musik latar: {track.name} (suasana {mood or '-'}), volume {vol:.2f}, suara {gain_suara:+.1f} dB")
     try:  # CC-BY tracks need a credit line in the caption
         k = json.loads((track.parent / "kredit.json").read_text(encoding="utf-8")).get(track.name)
     except (OSError, ValueError):

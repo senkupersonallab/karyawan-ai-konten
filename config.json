@@ -22,6 +22,8 @@
   ],
   "volume_musik": 1.0,
   "musik_duck_ratio": 1.6,
+  "suara_lufs": -17,
+  "musik_lufs": -16,
   "suara_gain_db": 3,
   "ajakan_follow": "Follow Tau Dikit Aja biar makin tahu banyak hal!",
   "ajakan_follow_variasi": [
