@@ -1,0 +1,124 @@
+name: Video full motion
+
+# Dijalankan tombol Telegram (lewat Cloudflare Worker) atau perintah /fullmotion.
+#   tawar  = kirim 1 ide full motion (tombol 🎬 Buat / 🔁 Ide lain / Lewati)
+#   naskah = Gemini menulis naskah 8 adegan + prompt gambar Gemini untuk adegan yang butuh gambar baru
+#   render = suara + animasi, lalu video dikirim ke Telegram dengan tombol ✅ Posting / ❌ Tolak
+#   uji    = render contoh tanpa Telegram (hasil hanya di artifact "fm-uji"), untuk pengujian
+on:
+  # push ke branch full-motion = uji render saja (tanpa Telegram), untuk mengecek perubahan sebelum digabung ke main
+  push:
+    branches: [full-motion]
+    paths: ["fullmotion/**", "pipeline/fullmotion.py", "assets/full-motion/**", ".github/workflows/fullmotion.yml"]
+  workflow_dispatch:
+    inputs:
+      tahap:
+        description: "tawar, naskah, render, uji, atau kirim_uji (kirim video uji terakhir ke Telegram dengan tombol Posting)"
+        required: true
+        default: "tawar"
+      topik:
+        description: "Topik (boleh kosong)"
+        required: false
+        default: ""
+      suara:
+        description: "Uji saja: ardi atau elevenlabs (kosong = ikut config)"
+        required: false
+        default: ""
+      model_eleven:
+        description: "Uji saja: model ElevenLabs (kosong = ikut config)"
+        required: false
+        default: ""
+
+concurrency:
+  group: fullmotion
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  fullmotion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TAHAP: ${{ github.event.inputs.tahap || 'uji' }}
+      TOPIK: ${{ github.event.inputs.topik }}
+      FM_SUARA: ${{ github.event.inputs.suara }}
+      FM_MODEL_ELEVEN: ${{ github.event.inputs.model_eleven }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CLASSAI_API_KEY: ${{ secrets.CLASSAI_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          pip install -q -r requirements.txt
+          if [ "$TAHAP" = "render" ] || [ "$TAHAP" = "uji" ] || [ "$TAHAP" = "kirim_uji" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fontconfig libegl1 libgl1
+            pip install -q skia-python
+            mkdir -p ~/.local/share/fonts && cp assets/fonts/inter/*.otf ~/.local/share/fonts/ && fc-cache -f > /dev/null
+          fi
+      - name: Jalankan tahap
+        run: |
+          if [ "$TAHAP" = "kirim_uji" ]; then
+            mkdir -p out/fm-uji && git fetch -q --depth 1 origin fm-uji
+            git show FETCH_HEAD:video.mp4 > out/fm-uji/video.mp4 && git show FETCH_HEAD:naskah.json > out/fm-uji/naskah.json
+          fi
+          case "$TAHAP" in
+            tawar|naskah|render|uji|kirim_uji) python -m pipeline.fullmotion "$TAHAP" ;;
+            *) echo "tahap tidak dikenal: $TAHAP"; exit 1 ;;
+          esac
+          if [ -f out/latest_id ]; then echo "VID=$(cat out/latest_id)" >> "$GITHUB_ENV"; fi
+      - uses: actions/upload-artifact@v4
+        if: (env.TAHAP == 'render' || env.TAHAP == 'kirim_uji') && env.VID != ''
+        with:
+          name: video-${{ env.VID }}
+          path: |
+            out/${{ env.VID }}/video.mp4
+            out/${{ env.VID }}/meta.json
+            out/${{ env.VID }}/thumb.jpg
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: env.TAHAP == 'uji'
+        with:
+          name: fm-uji
+          path: |
+            out/fm-uji/video.mp4
+            out/fm-uji/naskah.json
+            out/fm-uji/rencana.json
+          retention-days: 3
+      - name: Simpan hasil uji ke branch fm-uji (untuk dicek tanpa unduh artifact)
+        if: env.TAHAP == 'uji'
+        run: |
+          mkdir -p /tmp/uji && cp out/fm-uji/video.mp4 out/fm-uji/naskah.json /tmp/uji/ && cd /tmp/uji
+          git init -q && git checkout -q -b fm-uji && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Uji full motion" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fm-uji
+      - name: Simpan status (dan riwayat topik)
+        if: env.TAHAP != 'uji' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "karyawan-ai"
+          git config user.email "karyawan-ai@users.noreply.github.com"
+          [ -f data/full-motion.json ] && cp data/full-motion.json /tmp/full-motion.json || true
+          cp data/history.json /tmp/history-mine.json
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            if [ -f /tmp/full-motion.json ]; then python -m pipeline.fullmotion gabung --file /tmp/full-motion.json && git add data/full-motion.json; fi
+            if [ "$TAHAP" = "render" ]; then python -m pipeline.merge_history /tmp/history-mine.json data/history.json && git add data/history.json; fi
+            git commit -qm "Full motion: $TAHAP" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Kabari kalau gagal
+        if: failure() && env.TAHAP != 'uji'
+        run: |
+          T=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); C=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
+          curl -s "https://api.telegram.org/bot${T#bot}/sendMessage" --data-urlencode "chat_id=${C}" \
+            --data-urlencode "text=⚠️ Video full motion (tahap ${TAHAP}) gagal. Lihat: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null

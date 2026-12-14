@@ -1,0 +1,33 @@
+name: Uji suara bumper penutup
+
+# Uji saja: suara Ardi di bumper penutup baru, hasil ke branch fm-uji-bumper. Tidak menyentuh Telegram.
+on:
+  push:
+    branches: [full-motion]
+    paths: ["tools/bumper_suara.py", ".github/workflows/bumper-suara.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bumper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          pip install -q -r requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Buat bumper dengan suara Ardi
+        run: python -m tools.bumper_suara
+      - name: Simpan hasil ke branch fm-uji-bumper
+        run: |
+          mkdir -p /tmp/uji && cp out/bumper-uji/bumper.mp4 out/bumper-uji/waktu.json /tmp/uji/ && cd /tmp/uji
+          git init -q && git checkout -q -b fm-uji-bumper && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Uji bumper" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fm-uji-bumper

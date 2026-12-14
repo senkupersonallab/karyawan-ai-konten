@@ -1,8 +1,10 @@
 // Penerima tombol & perintah Telegram -> menjalankan GitHub Actions.
 // Perintah: /naskah <JSON dari Claude> (atau kirim file .txt dengan caption /naskah), /topik <topik>,
-//           /prompt [gaya], /ide, /foto, /hapusfoto, /bantuan
+//           /prompt [gaya], /ide, /fullmotion [topik], /foto, /hapusfoto, /bantuan
 //           Foto/gambar dengan caption "adegan 3" = dipakai di adegan 3 video /naskah berikutnya
 //           (disimpan di data/foto-adegan.json, jadi GITHUB_TOKEN butuh Contents: Read and write).
+//           Video full motion (Selasa & Jumat, lihat config.json "full_motion"): tombol fm:* di Telegram, dan gambar
+//           Gemini dikirim sebagai BALASAN (reply) ke pesan prompt gambar, atau dengan caption "fm 3".
 // Jadwal (Settings -> Triggers -> Cron Triggers): "30 22 * * *" = kirim 5 ide tema jam 05:30 WIB,
 //                                                "15 0 * * *"  = buat video harian jam 07:15 WIB
 // Tempel seluruh isi file ini di Cloudflare Workers (Edit code), lalu Deploy.
@@ -76,6 +78,7 @@ export default {
 
     const [action, videoId] = (cq.data || "").split(":");
     const chat = cq.message.chat.id;
+    if (action === "fm") return fullMotionTombol(videoId, cq, env, tg, gh);
     if (action === "ide") {
       await tg("answerCallbackQuery", { callback_query_id: cq.id, text: `Menyiapkan template ide ${videoId}…` });
       const say = (text) => tg("sendMessage", { chat_id: chat, text });
@@ -136,7 +139,9 @@ const BANTUAN = `Perintah bot Tau Dikit:
 /prompt — kirim template untuk chat Claude (tambahkan nama gaya, misal /prompt kartun)
 /naskah {JSON} — buat video dari naskah Claude (tempel jawaban Claude setelah /naskah). Kalau terlalu panjang, kirim sebagai file .txt dengan caption /naskah
 /topik <topik> — Gemini menulis naskah dari topik kamu
-/ide — cari 5 ide tema yang sedang ramai hari ini (otomatis juga tiap pagi jam 05:30)
+/ide — cari 5 ide tema yang sedang ramai hari ini (otomatis juga tiap pagi jam 05:30). Selasa & Jumat, /ide pertama hari itu juga menawarkan 1 ide video FULL MOTION
+/fullmotion [topik] — minta ide video full motion kapan saja (atau langsung dengan topik kamu)
+Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot dengan gambarnya, atau kirim dengan caption "fm 3"
 Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut)
 /foto — lihat gambar adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar adegan yang tersimpan
@@ -149,8 +154,8 @@ const FOTO = "data/foto-adegan.json";
 const b64 = (t) => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
 const unb64 = (t) => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
 
-// read-modify-write of data/foto-adegan.json in the repo (retries when two photos arrive at once)
-async function ubahFoto(gh, fn) {
+// read-modify-write of a JSON file in the repo (retries when two photos arrive at once)
+async function ubahFoto(gh, fn, FOTO = "data/foto-adegan.json", pesan = "Foto adegan dari Telegram") {
   for (let i = 0; i < 5; i++) {
     const r = await gh(`contents/${FOTO}?ref=main`);
     let data = {}, sha;
@@ -162,7 +167,7 @@ async function ubahFoto(gh, fn) {
     const baru = fn(data);
     const w = await gh(`contents/${FOTO}`, {
       method: "PUT",
-      body: JSON.stringify({ message: "Foto adegan dari Telegram", content: b64(JSON.stringify(baru, null, 1) + "\n"), branch: "main", ...(sha ? { sha } : {}) }),
+      body: JSON.stringify({ message: pesan, content: b64(JSON.stringify(baru, null, 1) + "\n"), branch: "main", ...(sha ? { sha } : {}) }),
     });
     if (w.status === 200 || w.status === 201) return { data: baru };
     if (w.status !== 409 && w.status !== 422) return { error: w.status };
@@ -181,6 +186,10 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
   // an image for a scene: photo (or image sent as file) with caption "adegan 3"
   const gambar = msg.photo ? msg.photo[msg.photo.length - 1] : (msg.document?.mime_type || "").startsWith("image/") ? msg.document : null;
   if (gambar) {
+    // full motion: a reply to the bot's picture prompt ("... untuk ADEGAN 3 ..."), or caption "fm 3"
+    const balas = msg.reply_to_message?.text || "";
+    const fm = (balas.startsWith("🖼️") && balas.match(/ADEGAN (\d{1,2})/)) || text.match(/^fm\s*(\d{1,2})/i);
+    if (fm) return fullMotionGambar(Number(fm[1]), gambar, env, say, gh);
     const m = text.match(/adegan\s*(\d{1,2})/i);
     if (!m) return say('Gambar diterima, tapi untuk adegan berapa? Kirim ulang dengan caption, misal: adegan 3');
     const n = Number(m[1]);
@@ -224,6 +233,10 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     const res = await gh("actions/workflows/ide.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: {} }) });
     return say(res.status === 204 ? "🔎 Sedang mencari 5 ide tema yang ramai hari ini (±1-2 menit)…" : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
   }
+  if (cmd === "fullmotion") {
+    const res = await gh("actions/workflows/fullmotion.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { tahap: "tawar", topik: arg.slice(0, 200) } }) });
+    return say(res.status === 204 ? (arg ? `🎬 Menyiapkan ide full motion "${arg}"…` : "🎬 Mencari 1 ide video full motion (±1 menit)…") : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+  }
   if (cmd === "prompt") {
     const gaya = (arg || "scrapbook").toLowerCase().replace(/[^a-z]/g, "");
     const r = await gh(`contents/docs/prompt-claude-${gaya}.txt`, { headers: { Accept: "application/vnd.github.raw" } });
@@ -244,4 +257,53 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     return say(res.error ? `⚠️ Gagal menghapus (${res.error}).` : "🗑️ Semua gambar adegan dihapus.");
   }
   if (cmd === "bantuan" || cmd === "help" || cmd === "start") return say(BANTUAN);
+}
+
+// ------------------------------------------------------------------ full motion (state in data/full-motion.json)
+const FM = "data/full-motion.json";
+const fmDispatch = (gh, tahap) =>
+  gh("actions/workflows/fullmotion.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { tahap } }) });
+
+async function fullMotionTombol(aksi, cq, env, tg, gh) {
+  const chat = cq.message.chat.id;
+  const say = (text) => tg("sendMessage", { chat_id: chat, text });
+  await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+  const jawab = { buat: "Menulis naskah…", ganti: "Mencari ide lain…", lewat: "Dilewati", render: "Render dimulai…", batal: "Dibatalkan" };
+  await tg("answerCallbackQuery", { callback_query_id: cq.id, text: jawab[aksi] || "Diproses…" });
+  if (aksi === "buat" || aksi === "ganti" || aksi === "render") {
+    if (aksi === "render") await ubahFoto(gh, (d) => ({ ...d, status: "render" }), FM, "Full motion: render");
+    const res = await fmDispatch(gh, { buat: "naskah", ganti: "tawar", render: "render" }[aksi]);
+    if (res.status !== 204) return say(`⚠️ Gagal menghubungi GitHub (${res.status}).`);
+    if (aksi === "buat") return say("✍️ Menulis naskah full motion (±1-2 menit). Setelah itu bot mengirim prompt gambar Gemini untuk adegan yang butuh gambar baru.");
+    if (aksi === "render") return say("🎬 Render full motion dimulai (±10-15 menit).");
+    return;
+  }
+  const status = aksi === "lewat" ? "dilewati" : "batal";
+  const res = await ubahFoto(gh, (d) => ({ ...d, status }), FM, `Full motion: ${status}`);
+  if (res.error) return say(`⚠️ Gagal menyimpan (${res.error}).`);
+  return say(aksi === "lewat" ? "Oke, hari ini tanpa video full motion. /ide berikutnya memberi ide biasa." : "❌ Video full motion dibatalkan.");
+}
+
+async function fullMotionGambar(n, gambar, env, say, gh) {
+  if (n < 1 || n > 8) return say("Nomor adegan full motion harus 1 sampai 8.");
+  let mulai = false;
+  const res = await ubahFoto(gh, (d) => {
+    d.gambar = d.gambar || {};
+    d.gambar[n] = { file_id: gambar.file_id, waktu: new Date().toISOString() };
+    const butuh = d.butuh || [];
+    mulai = d.status === "menunggu_gambar" && butuh.length > 0 && butuh.every((k) => d.gambar[k]);
+    if (mulai) d.status = "render";
+    return d;
+  }, FM, `Full motion: gambar adegan ${n}`);
+  if (res.error === 403 || res.error === 404)
+    return say("⚠️ Gambar tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.");
+  if (res.error) return say(`⚠️ Gambar gagal disimpan (${res.error}). Coba kirim lagi.`);
+  const d = res.data;
+  if (!d.naskah) return say(`🖼️ Gambar adegan ${n} disimpan, tapi belum ada naskah full motion. Ketik /fullmotion untuk mulai.`);
+  const kurang = (d.butuh || []).filter((k) => !d.gambar[k]);
+  if (mulai) {
+    const r = await fmDispatch(gh, "render");
+    return say(r.status === 204 ? `🖼️ Gambar adegan ${n} masuk. Semua gambar lengkap, render dimulai (±10-15 menit).` : `⚠️ Gambar tersimpan, tapi render gagal dimulai (${r.status}). Tekan 🎬 Render sekarang.`);
+  }
+  return say(`🖼️ Gambar adegan ${n} masuk.` + (kurang.length ? ` Masih kurang: adegan ${kurang.join(", ")}.` : ""));
 }
