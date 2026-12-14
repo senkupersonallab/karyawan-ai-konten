@@ -2,8 +2,8 @@
 
 ojan, 14 Dec: the closing bumper goes on every kind of video, and its voice is always made fresh in the same voice as
 the narration of that video. The clip is ojan's Gemini animation (assets/full-motion/penutup_gemini_v2.mp4, 10 s,
-no sound); Diki says "Hai!", "Follow Tau Dikit Aja!", "Biar makin tahu banyak hal!", "Sampai jumpa!" at the moments
-his mouth moves (the lines and timing are shared with full motion: pipeline.fullmotion.BUMPER2_BARIS).
+no sound); Diki says "Follow Tau Dikit Aja!", "Biar makin tahu banyak hal!", "Mulai dari sejarah, sampai sains,"
+"semua ada di sini!" at the moments his mouth moves (the lines and timing are shared with full motion: pipeline.fullmotion.BUMPER2_BARIS).
 
 Because the bumper asks for the follow, the script's own follow call is dropped and the templates hide their follow
 card (props.tanpaCta). Config "bumper_penutup": false turns it off; env BUMPER_PENUTUP=0/1 overrides for a test run.

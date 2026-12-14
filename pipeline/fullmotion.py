@@ -360,13 +360,16 @@ def pakai_eleven(cfg):
     return pilihan in ("reyy", "elevenlabs") and bool(os.environ.get("CLASSAI_API_KEY", "").strip())
 
 
-# ojan's talking closing clip (14 Dec): Diki's mouth moves at these clip seconds, so each line is said there.
+# ojan's talking closing clip (new clip 14 Dec, replaces the "Hai! ... Sampai jumpa!" one): Diki's mouth moves at these
+# clip seconds (measured frame by frame and checked against the clip's own Gemini voice), so each line is said there.
+# ojan's words for the clip: "follow tau dikit aja, biar makin tahu banyak hal. Mulai dari sejarah sampai sains, semua
+# ada disini". His mouth nearly closes at 5.5-5.8 s, which the comma in the third line follows.
 BUMPER2 = ROOT / "assets" / "full-motion" / "penutup_gemini_v2.mp4"
 BUMPER2_BARIS = [
-    (0.05, 0.45, "Hai!"),
-    (0.55, 1.80, "Follow Tau Dikit Aja!"),
-    (2.30, 3.85, "Biar makin tahu banyak hal!"),
-    (5.00, 5.85, "Sampai jumpa!"),
+    (0.55, 1.98, "Follow Tau Dikit Aja!"),
+    (2.42, 3.95, "Biar makin tahu banyak hal!"),
+    (4.72, 6.45, "Mulai dari sejarah, sampai sains,"),
+    (6.75, 7.75, "semua ada di sini!"),
 ]
 
 

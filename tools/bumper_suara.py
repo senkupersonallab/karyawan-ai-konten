@@ -14,13 +14,8 @@ from pipeline.generate import _edge_tts
 KLIP = "assets/full-motion/penutup_gemini_v2.mp4"
 SUARA = "id-ID-ArdiNeural"
 KECEPATAN = "+8%"
-# (mulai, selesai) gerak mulut, kalimat
-BARIS = [
-    (0.05, 0.45, "Hai!"),
-    (0.55, 1.80, "Follow Tau Dikit Aja!"),
-    (2.30, 3.85, "Biar makin tahu banyak hal!"),
-    (5.00, 5.85, "Sampai jumpa!"),
-]
+# (mulai, selesai) gerak mulut, kalimat: sama dengan bot
+from pipeline.fullmotion import BUMPER2_BARIS as BARIS  # noqa: E402
 OUT = Path("out/bumper-uji")
 
 
