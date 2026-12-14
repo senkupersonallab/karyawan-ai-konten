@@ -16,9 +16,10 @@ SUARA = "id-ID-ArdiNeural"
 KECEPATAN = "+8%"
 # (mulai, selesai) gerak mulut, kalimat
 BARIS = [
-    (0.15, 1.80, "Hai! Follow Tau Dikit Aja, ya!"),
+    (0.05, 0.45, "Hai!"),
+    (0.55, 1.80, "Follow Tau Dikit Aja!"),
     (2.30, 3.85, "Biar makin tahu banyak hal!"),
-    (5.00, 5.80, "Sampai jumpa!"),
+    (5.00, 5.85, "Sampai jumpa!"),
 ]
 OUT = Path("out/bumper-uji")
 
@@ -40,7 +41,7 @@ def main():
         kata = asyncio.run(_edge_tts(teks, SUARA, KECEPATAN, mp3))
         s0, s1 = (kata[0][0], kata[-1][1]) if kata else (0.0, lama(mp3))
         s0 = max(0.0, s0 - 0.03)
-        s1 = s1 + 0.08
+        s1 = s1 + 0.05
         d = s1 - s0
         w = b - a
         tempo = 1.0
