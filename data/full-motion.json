@@ -1,9 +1,146 @@
 {
   "tanggal": "2026-12-15",
-  "status": "ditawarkan",
+  "status": "menunggu_gambar",
   "ide": {
     "tema": "Kenapa Pulau Christmas Dekat Jawa Tapi Milik Australia?",
     "alasan": "Sangat visual dengan peta perbandingan jarak Jawa-Australia, grafis sejarah, dan angka wilayah.",
     "hook": "Kenapa pulau sedekat 350 km dari Jawa ini justru milik Australia?"
-  }
+  },
+  "naskah": {
+    "judul": "Kenapa Pulau Christmas Milik Australia Meski Dekat Jawa?",
+    "tema": "Kenapa Pulau Christmas Dekat Jawa Tapi Milik Australia?",
+    "caption": "Meskipun jaraknya cuma sekitar 350 km dari Jawa, Pulau Christmas sah milik Australia! Simak sejarah uniknya yuk. Kamu pernah dengar pulau ini sebelumnya?",
+    "hashtag": [
+      "#taudikit",
+      "#pulauchristmas",
+      "#sejarahdunia",
+      "#geografi",
+      "#edukasi"
+    ],
+    "sumber": "National Archives of Australia · Christmas Island Act 1958 · Parlemen Australia",
+    "catatan_fakta": "Peralihan kedaulatan Pulau Christmas dari Inggris (Singapura) ke Australia resmi berlaku pada 1 Oktober 1958 dengan kompensasi sekitar 20 juta dolar Malaya/2,9 juta poundsterling.",
+    "adegan": [
+      {
+        "tipe": "pembuka",
+        "narasi": "Kenapa Pulau Christmas dekat Jawa justru milik Australia? Padahal letak pulau ini terhitung sangat dekat dari pesisir selatan kepulauan kita.",
+        "teks_besar": "Pulau Christmas",
+        "teks_kecil": "Dekat Jawa Milik Australia?",
+        "kata_kejut": "Australia",
+        "latar": "pantai"
+      },
+      {
+        "tipe": "banding",
+        "narasi": "Secara geografis, pulau ini cuma berjarak tiga ratus lima puluh kilometer dari Jawa, tapi seribu lima ratus kilometer dari daratan Australia.",
+        "judul_layar": "Perbandingan Jarak Tempuh",
+        "kiri": {
+          "label": "Jarak ke Jawa",
+          "nilai": "350 km",
+          "kata": "Jawa"
+        },
+        "kanan": {
+          "label": "Jarak ke Australia",
+          "nilai": "1.500 km",
+          "kata": "Australia"
+        },
+        "latar": "peta"
+      },
+      {
+        "tipe": "gambar",
+        "narasi": "Semua bermula saat pelaut Inggris menemukannya pada hari Natal tahun 1643, lalu dianeksasi kerajaan Inggris karena memiliki cadangan tambang fosfat berharga.",
+        "judul_layar": "Ditemukan Hari Natal",
+        "label": [
+          {
+            "teks": "Kapal Inggris",
+            "kata": "Inggris"
+          },
+          {
+            "teks": "Tambang Fosfat",
+            "kata": "fosfat"
+          }
+        ],
+        "apa": "Sebuah kapal layar penjelajah abad ketujuh belas berbendera Inggris mendekati pulau tropis bertebing karang.",
+        "prompt_gambar": "A 17th-century vintage British exploration sailing ship sailing near a dramatic tropical island with lush green forests and rocky cliffs in the Indian Ocean, sunny daylight, vertical 9:16 composition, negative empty space at the top for overlay text, cinematic, soft realistic digital painting, no text, no letters.",
+        "latar": null
+      },
+      {
+        "tipe": "diki",
+        "narasi": "Pemerintah kolonial Belanda tidak pernah menguasai pulau ini. Jadi saat merdeka, Indonesia hanya mewarisi wilayah bekas jajahan Hindia Belanda secara sah.",
+        "judul_layar": "Bukan Warisan Belanda",
+        "pesan": [
+          {
+            "teks": "Bukan Wilayah Belanda",
+            "kata": "Belanda"
+          },
+          {
+            "teks": "Warisan Hindia Belanda",
+            "kata": "Hindia"
+          }
+        ],
+        "latar": "gedung",
+        "pose": "menjelaskan"
+      },
+      {
+        "tipe": "gambar",
+        "narasi": "Awalnya Inggris mengelola pulau lewat Singapura. Namun pada tahun 1958, Inggris resmi menyerahkan kedaulatan pulau ini kepada pihak pemerintah Australia.",
+        "judul_layar": "Penyerahan Kedaulatan 1958",
+        "label": [
+          {
+            "teks": "Kedaulatan Pulau",
+            "kata": "kedaulatan"
+          },
+          {
+            "teks": "Pemerintah Australia",
+            "kata": "Australia"
+          }
+        ],
+        "apa": "Dokumen resmi perjanjian diplomatik pengalihan wilayah pulau di atas meja kayu dengan peta kepulauan di sampingnya.",
+        "prompt_gambar": "Diplomatic historical treaty document on a classic wooden desk, vintage fountain pen, vintage world map showing the Indian Ocean, dramatic ambient lighting, elegant historical atmosphere, vertical 9:16 aspect ratio, wide empty space at the top for title text, no readable letters, no words.",
+        "latar": null
+      },
+      {
+        "tipe": "angka",
+        "narasi": "Australia bahkan membayar kompensasi sekitar dua puluh juta dolar kepada Singapura untuk mengganti potensi hilangnya pendapatan dari tambang fosfat berlimpah.",
+        "angka": "20",
+        "satuan": "juta dolar",
+        "keterangan": "Kompensasi Australia kepada Singapura",
+        "kata": "Singapura",
+        "judul_layar": "Kompensasi Tambang Fosfat",
+        "latar": "ruang"
+      },
+      {
+        "tipe": "diki",
+        "narasi": "Karena proses peralihan ini diakui hukum internasional tanpa sengketa, pulau tersebut sah menjadi wilayah terluar milik Australia sampai hari ini.",
+        "judul_layar": "Sah Milik Australia",
+        "pesan": [
+          {
+            "teks": "Hukum Internasional",
+            "kata": "internasional"
+          },
+          {
+            "teks": "Wilayah Terluar",
+            "kata": "terluar"
+          }
+        ],
+        "latar": "kota",
+        "pose": "jempol"
+      },
+      {
+        "tipe": "penutup",
+        "narasi": "Jarak geografis yang dekat tak selalu menentukan kedaulatan suatu negara. Follow Tau Dikit Aja biar makin tahu banyak hal!",
+        "judul_layar": "Batas Wilayah Mengikuti Sejarah",
+        "latar": null
+      }
+    ],
+    "ajakan": "Follow Tau Dikit Aja biar makin tahu banyak hal!"
+  },
+  "butuh": [
+    3,
+    5
+  ],
+  "pesan": {
+    "519": 3,
+    "520": 5
+  },
+  "gambar": {},
+  "dibuat": "2026-12-14T23:12:49.730643+00:00"
 }
