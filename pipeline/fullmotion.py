@@ -302,6 +302,17 @@ def kirim_rencana(d):
     return pesan, [n for n, _ in adegan]
 
 
+def baru_saja(st, status, menit):
+    """True when the saved state is `status` and was written less than `menit` minutes ago (a repeated run)."""
+    if st.get("status") != status or not st.get("dibuat"):
+        return False
+    try:
+        t = dt.datetime.fromisoformat(st["dibuat"])
+    except ValueError:
+        return False
+    return dt.datetime.now(dt.timezone.utc) - t < dt.timedelta(minutes=menit)
+
+
 def tahap_naskah(topik=None, log=print):
     cfg = load_config()
     st = muat_state()
@@ -309,6 +320,9 @@ def tahap_naskah(topik=None, log=print):
     tema = (topik or ide.get("tema") or "").strip()
     if not tema:
         tg_say("⚠️ Belum ada ide full motion. Ketik /fullmotion atau /fullmotion <topik>.")
+        return
+    if baru_saja(st, "menunggu_gambar", menit=20) and (st.get("ide") or {}).get("tema") == tema:
+        log("naskah untuk ide ini baru saja ditulis; run ganda dilewati")  # one press must give one script
         return
     d = tulis_naskah(tema, ide.get("hook", ""), cfg)
     pesan, butuh = kirim_rencana(d)

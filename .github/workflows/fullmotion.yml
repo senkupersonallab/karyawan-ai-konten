@@ -66,6 +66,11 @@ jobs:
           fi
       - name: Jalankan tahap
         run: |
+          # Use the newest saved state, not the one from when this run was queued (a run that waited behind another
+          # would otherwise redo its work).
+          if [ "$TAHAP" != "uji" ] && [ "$TAHAP" != "kirim_uji" ]; then
+            git fetch -q --depth 1 origin "$GITHUB_REF_NAME" && git checkout -q FETCH_HEAD -- data/full-motion.json 2>/dev/null || true
+          fi
           if [ "$TAHAP" = "kirim_uji" ]; then
             mkdir -p out/fm-uji && git fetch -q --depth 1 origin fm-uji
             git show FETCH_HEAD:video.mp4 > out/fm-uji/video.mp4 && git show FETCH_HEAD:naskah.json > out/fm-uji/naskah.json
