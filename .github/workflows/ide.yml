@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
-      - name: Cari 5 ide dan kirim ke Telegram
+      - name: Cari 5 ide dan kirim ke Telegram (Selasa/Jumat juga 1 ide full motion)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
@@ -32,9 +32,12 @@ jobs:
           git config user.name "karyawan-ai"
           git config user.email "karyawan-ai@users.noreply.github.com"
           cp data/ide.json /tmp/ide.json
+          # only when this run offered a full-motion idea (the file changed); the worker also writes this file
+          if [ -n "$(git status --porcelain data/full-motion.json)" ]; then cp data/full-motion.json /tmp/full-motion.json; fi
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
             cp /tmp/ide.json data/ide.json && git add data/ide.json
+            if [ -f /tmp/full-motion.json ]; then python -m pipeline.fullmotion gabung --file /tmp/full-motion.json && git add data/full-motion.json; fi
             git commit -qm "Ide tema $(date +%F)" || exit 0
             git push -q && exit 0
             sleep 5

@@ -1,0 +1,648 @@
+"""Scene templates for the full-motion videos, driven by a plan (rencana.json) instead of hand-written code.
+
+rencana = {"judul": ..., "sumber": "BMKG · ...", "ajakan": "Follow Tau Dikit Aja ...",
+           "adegan": [{"tipe": ..., "narasi": ..., "wt": [time of each narasi word, s from voice start],
+                       "durasi": voice seconds, "gambar": path or null, ...template fields}]}
+
+Templates (fields in brackets are optional):
+  pembuka  teks_besar, [teks_kecil], [latar], [pose]          big kinetic title over a background, Diki surprised
+  gambar   judul_layar, [label: [{teks, kata}]]                 the topic picture ojan made in Gemini, Ken Burns + chips
+  peta     judul_layar, titik: [{nama, lon, lat}]               map of Indonesia in a glass panel, pulsing pins
+  angka    angka, satuan, keterangan, [judul_layar], [latar]    big counting number in a glass card
+  langkah  judul_layar, langkah: [{teks, kata}]                 3-4 numbered steps appearing one by one
+  banding  judul_layar, kiri: {label, nilai}, kanan: {...}      two cards side by side with VS
+  diki     [judul_layar], pesan: [{teks, kata}], [latar], [pose] Diki big on a background with tip chips
+  penutup  [judul_layar]                                        closing line, then the follow call (CTA)
+latar: kota | gedung | pantai | ruang | peta | langit | gambar (the scene's own picture). "kata" = the narasi word at which an
+item appears; without it items are spread over the scene.
+"""
+import json
+import math
+import re
+
+import skia
+
+from . import mg_core
+from .mg_core import (AMBER, CORAL, H, ICE, ICE_MID, ICE_LIGHT, NAVY, W, WHITE, clamp, draw_liquid, draw_text,
+                      ease_in_out_cubic, ease_in_out_sine, ease_out_back, ease_out_cubic, font, glass,
+                      kinetic_chars, kinetic_words, lerp, prog, rgba, stroke_paint, text_width)
+from .seni import (NAVY_, arrow, cover, deret_gedung, diki, fillp, hero, img, kota, lin, peta_px, pin, tint, vignette)
+
+mg_core.TEXT_SHADOW = 0.45
+PRE, POST, TAIL, XF = 0.15, 0.25, 1.3, 0.7
+KUNING = "#ffe08a"
+GREEN = "#2fd08a"
+
+
+# ------------------------------------------------------------------ plan + timing
+class Rencana:
+    def __init__(self, data):
+        self.d = data
+        self.sc = data["adegan"]
+        self.n = len(self.sc)
+        self.starts, s = [], 0.0
+        for i, a in enumerate(self.sc):
+            self.starts.append(s)
+            s += PRE + a["durasi"] + POST + (TAIL if i == self.n - 1 else 0)
+        self.durasi = s
+        self.words = [a["narasi"].split() for a in self.sc]
+        self.chunks = [_chunks(w) for w in self.words]
+
+    def T(self, i):
+        wt = self.sc[i]["wt"]
+
+        def T(k):
+            if not wt:
+                return PRE
+            return PRE + wt[max(0, min(int(k), len(wt) - 1))]
+        return T
+
+    def voice_at(self, i):
+        return self.starts[i] + PRE
+
+
+def _norm(w):
+    return re.sub(r"[^0-9a-z]", "", w.lower())
+
+
+def kata_ke(words, kata, mulai=0):
+    """Index of the narasi word matching `kata` (first word of it), from `mulai`; None if not found."""
+    if not kata:
+        return None
+    target = [_norm(x) for x in str(kata).split() if _norm(x)]
+    if not target:
+        return None
+    for k in range(mulai, len(words)):
+        if _norm(words[k]).startswith(target[0][:max(3, len(target[0]) - 2)]):
+            return k
+    return None
+
+
+def waktu_item(R, i, items, mulai_frac=0.15, akhir_frac=0.75):
+    """Appearance time (scene-local) for each item: at its "kata", else spread over the scene."""
+    T = R.T(i)
+    words = R.words[i]
+    n = max(1, len(items))
+    out, pos = [], 0
+    for k, it in enumerate(items):
+        idx = kata_ke(words, (it or {}).get("kata") if isinstance(it, dict) else None, pos)
+        if idx is not None:
+            out.append(T(idx) - 0.25)
+            pos = idx
+        else:
+            frac = mulai_frac + (akhir_frac - mulai_frac) * (k / max(1, n - 1) if n > 1 else 0)
+            out.append(T(int(frac * max(0, len(words) - 1))) - 0.2)
+    return out
+
+
+def teks(it):
+    return (it.get("teks") if isinstance(it, dict) else str(it or "")).strip()
+
+
+# ------------------------------------------------------------------ shared drawing
+def chip(c, s, cx, y, label, a, color=WHITE, size=40, weight=800, h=84, dark=0.3):
+    if a <= 0.002 or not label:
+        return
+    size = fit(label, size, 940, weight, "Inter")
+    w = text_width(label, size, weight, "Inter") + 76
+    r = skia.Rect.MakeXYWH(cx - w / 2, y, w, h)
+    glass(c, s, r, h / 2, clamp(a), blur=20, scale=0.85 + 0.15 * clamp(a))
+    c.drawRRect(skia.RRect.MakeRectXY(r, h / 2, h / 2), fillp(NAVY_, dark * clamp(a)))
+    draw_text(c, label, cx, y + h / 2 + size * 0.36, size, weight, color, clamp(a), family="Inter")
+
+
+def panel(c, s, rect, a, radius=44, dark=0.22):
+    if a <= 0.002:
+        return
+    glass(c, s, rect, radius, a, scale=0.94 + 0.06 * a)
+    sc = 0.94 + 0.06 * a
+    cx, cy = rect.centerX(), rect.centerY()
+    r = skia.Rect.MakeLTRB(cx - rect.width() * sc / 2, cy - rect.height() * sc / 2, cx + rect.width() * sc / 2,
+                           cy + rect.height() * sc / 2)
+    c.drawRRect(skia.RRect.MakeRectXY(r, radius, radius), fillp(NAVY_, dark * a))
+
+
+def fit(s, size, maxw, weight=800, family="Inter Display"):
+    w = text_width(s, size, weight, family)
+    return size if w <= maxw else max(24, size * maxw / w)
+
+
+def wrap(s, size, maxw, weight=700, family="Inter"):
+    f = font(size, weight, family)
+    lines, cur = [], ""
+    for w in s.split():
+        t = (cur + " " + w).strip()
+        if f.measureText(t) <= maxw or not cur:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def judul(c, s, t, T, txt, y=300, start=None, size=72, color=WHITE, out_t=None):
+    if not txt:
+        return
+    start = T(0) - 0.15 if start is None else start
+    lines = wrap(txt, size, 940, 800, "Inter Display")
+    if len(lines) > 2:
+        size = size * 0.8
+        lines = wrap(txt, size, 960, 800, "Inter Display")[:3]
+    for k, ln in enumerate(lines):
+        kinetic_words(c, ln, 540, y + k * size * 1.12, size, t, start + k * 0.15, weight=800, out_t=out_t)
+
+
+def latar(c, s, t, D, sc, jenis=None, blur=0, reveal=1.0):
+    """Background picture of a scene. Returns True when a picture was drawn (else the sky shows)."""
+    jenis = (jenis or sc.get("latar") or "").lower()
+    z = 1.0 + 0.06 * ease_in_out_sine(prog(t, 0, max(D, 0.1)))
+    if jenis == "gambar" and sc.get("gambar"):
+        cover(c, img(sc["gambar"], blur), zoom=z)
+    elif jenis == "kota":
+        kota(c, reveal, z, blur=blur, t=t)
+    elif jenis == "gedung":
+        if blur:
+            lp = skia.Paint()
+            lp.setImageFilter(skia.ImageFilters.Blur(blur * 0.6, blur * 0.6))
+            c.saveLayer(None, lp)
+        deret_gedung(c, t, reveal)
+        if blur:
+            c.restore()
+    elif jenis in ("pantai", "ruang"):
+        cover(c, img(f"{jenis}.jpg", blur), zoom=z)
+    elif jenis == "peta":
+        cover(c, img("peta.jpg", blur or 18), zoom=z, focus=(1400, 800))
+    else:
+        return False
+    return True
+
+
+def bicara(R, i, t):
+    """Is the narrator speaking at scene-local time t (between words of a sentence)?"""
+    wt = R.sc[i]["wt"]
+    lt = t - PRE
+    if not wt or lt < 0 or lt > R.sc[i]["durasi"]:
+        return False
+    for k in range(len(wt) - 1):
+        if wt[k] <= lt < wt[k + 1]:
+            return (wt[k + 1] - wt[k]) < 0.7 or lt - wt[k] < 0.45
+    return lt - wt[-1] < 0.45
+
+
+def pose_diki(sc, default):
+    p = (sc.get("pose") or default or "diam").lower().replace(" ", "_")
+    return p
+
+
+# ------------------------------------------------------------------ templates
+def t_pembuka(R, i, c, s, t, T, D):
+    sc = R.sc[i]
+    words = R.words[i]
+    jenis = sc.get("latar") or ("gambar" if sc.get("gambar") else "kota")
+    if not latar(c, s, t, D, sc, jenis, reveal=prog(t, 0.0, 1.8)):
+        pass
+    vignette(c, 0.6, 0.45)
+    besar = (sc.get("teks_besar") or "").upper().split("\n")
+    besar = [b.strip() for b in besar if b.strip()]
+    if len(besar) == 1 and text_width(besar[0], 150, 900) > 960 and " " in besar[0]:
+        ws = besar[0].split()
+        h = math.ceil(len(ws) / 2)
+        besar = [" ".join(ws[:h]), " ".join(ws[h:])]
+    y = 340
+    for k, b in enumerate(besar[:2]):
+        size = fit(b, 160 if k == 0 else 140, 980, 900)
+        kinetic_chars(c, b, 540, y, size, t, T(k) - 0.15, weight=900, stagger=min(0.05, 0.5 / max(1, len(b))),
+                      color=WHITE if k == 0 else AMBER)
+        y += size * 1.0 + 10
+    if sc.get("teks_kecil"):
+        kk = kata_ke(words, sc["teks_kecil"].split()[0], 2) or min(len(words) - 1, 4)
+        lines = wrap(sc["teks_kecil"], 60, 960, 800, "Inter Display")
+        for k, ln in enumerate(lines[:2]):
+            kinetic_words(c, ln, 540, y + 40 + k * 70, 60, t, T(kk) - 0.2 + k * 0.12, weight=800,
+                          highlight=[w for w in ln.split() if w.endswith("?")], hl_color=KUNING)
+    kejut = kata_ke(words, sc.get("kata_kejut"), 0)
+    tk = T(kejut if kejut is not None else max(1, len(words) // 3)) - 0.05
+    kaget = t >= tk
+    p = pose_diki(sc, "terkejut") if kaget else "diam"
+    hero(c, diki(p, t, bicara(R, i, t) and not kaget), 840, 1715, 500, alpha=prog(t, 0.4, 0.4),
+         pop=tk if kaget else None, t=t)
+
+
+def t_gambar(R, i, c, s, t, T, D):
+    sc = R.sc[i]
+    if sc.get("gambar"):
+        z = 1.02 + 0.1 * ease_in_out_sine(prog(t, 0, D))
+        cover(c, img(sc["gambar"]), zoom=z, dy=-20 * prog(t, 0, D))
+    else:  # no picture sent: a blurred library background with a big glass card
+        latar(c, s, t, D, sc, sc.get("latar") or "kota", blur=16)
+        tint(c, NAVY_, 0.25)
+    vignette(c, 0.65, 0.5)
+    judul(c, s, t, T, sc.get("judul_layar"), 300)
+    items = (sc.get("label") or [])[:3]
+    times = waktu_item(R, i, items, 0.25, 0.8)
+    for k, (it, st) in enumerate(zip(items, times)):
+        a = ease_out_back(prog(t, st, 0.5), 1.6)
+        x = 540 if len(items) == 1 else (380 if k % 2 == 0 else 700)
+        chip(c, s, x, 1180 + k * 140, teks(it), clamp(a), KUNING if k == len(items) - 1 else WHITE, 44, 800, 92, 0.42)
+
+
+def t_peta(R, i, c, s, t, T, D):
+    sc = R.sc[i]
+    cover(c, img("peta.jpg", 18), zoom=1.0, focus=(1400, 800))
+    tint(c, NAVY_, 0.35)
+    vignette(c, 0.45, 0.4)
+    judul(c, s, t, T, sc.get("judul_layar"), 300)
+    titik = [p for p in (sc.get("titik") or []) if isinstance(p, dict) and _num(p.get("lon")) and _num(p.get("lat"))][:4]
+    a = ease_out_cubic(prog(t, 0.0, 0.6))
+    rect = skia.Rect.MakeLTRB(50, 470, 1030, 1340)
+    panel(c, s, rect, a, 44, 0.05)
+    if a <= 0:
+        return
+    pts = [peta_px(float(p["lon"]), float(p["lat"])) for p in titik] or [peta_px(118, -2.5)]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    cxm, cym = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    span = max(max(xs) - min(xs) + 500, (max(ys) - min(ys) + 420) * 980 / 870)
+    base_sc = max(0.575, min(1.3, 980 / span))
+    z = 1.0 + 0.07 * ease_in_out_sine(prog(t, 0, D))
+    scl = base_sc * z
+    # keep the panel covered by the map
+    vw, vh = 980 / scl, 870 / scl
+    cxm = min(max(cxm, vw / 2), 2688 - vw / 2)
+    cym = min(max(cym, vh / 2), 1512 - vh / 2)
+    ox, oy = 540 - cxm * scl, 905 - cym * scl
+
+    def S(mx, my):
+        return ox + mx * scl, oy + my * scl
+    c.save()
+    rr = skia.RRect.MakeRectXY(rect, 44, 44)
+    c.clipRRect(rr, True)
+    im = img("peta.jpg")
+    p = skia.Paint(AntiAlias=True)
+    p.setAlphaf(a)
+    c.drawImageRect(im, skia.Rect.MakeXYWH(ox, oy, im.width() * scl, im.height() * scl),
+                    skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear), p)
+    c.drawRRect(rr, fillp(NAVY_, 0.10 * a))
+    c.restore()
+    times = waktu_item(R, i, titik, 0.15, 0.7)
+    for k, (pt, st) in enumerate(zip(titik, times)):
+        ha = ease_out_back(prog(t, st, 0.5), 2)
+        if ha <= 0:
+            continue
+        x, y = S(*peta_px(float(pt["lon"]), float(pt["lat"])))
+        x, y = min(max(x, 90), 990), min(max(y, 560), 1300)
+        for j in range(3):
+            ph = (t * 0.7 + j / 3) % 1
+            c.drawCircle(x, y, 20 + ph * 90, stroke_paint(CORAL, (1 - ph) * 0.8 * clamp(ha), 4))
+        pin(c, x, y, clamp(ha))
+        ly = y + 26 if y < 1200 else y - 190
+        chip(c, s, min(max(x, 220), 860), ly, str(pt.get("nama", ""))[:28], clamp(ha), WHITE, 32, 800, 64, 0.5)
+    hero(c, diki("menjelaskan", t, bicara(R, i, t)), 190, 1700, 330, alpha=prog(t, 0.3, 0.4), t=t)
+
+
+def _num(v):
+    try:
+        float(v)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def _angka(s):
+    """'14' -> (14, 0, ''), '1.757' -> (1757, 0), '9,2' -> (9.2, 1), '±30' -> (30, 0, '±'). None if not a number."""
+    m = re.fullmatch(r"\s*([^\d]*)([\d.]+(?:,\d+)?)\s*(.*)", str(s or ""))
+    if not m:
+        return None
+    pre, num, post = m.groups()
+    dec = 0
+    if "," in num:
+        a, b = num.split(",")
+        dec = len(b)
+        val = float(a.replace(".", "") + "." + b)
+    else:
+        val = float(num.replace(".", ""))
+    return val, dec, pre.strip(), post.strip()
+
+
+def t_angka(R, i, c, s, t, T, D):
+    sc = R.sc[i]
+    words = R.words[i]
+    if not latar(c, s, t, D, sc, sc.get("latar") or ("gambar" if sc.get("gambar") else "kota"), blur=14):
+        pass
+    tint(c, NAVY_, 0.25)
+    vignette(c, 0.5, 0.45)
+    judul(c, s, t, T, sc.get("judul_layar"), 300)
+    ka = kata_ke(words, sc.get("kata") or re.sub(r"[^\d]", "", str(sc.get("angka", ""))) or sc.get("angka"), 0)
+    st = T(ka if ka is not None else 1) - 0.4
+    b = ease_out_cubic(prog(t, st, 0.5))
+    if b <= 0:
+        return
+    r = skia.Rect.MakeLTRB(90, 640, 990, 1220)
+    panel(c, s, r, b, 48, 0.35)
+    ket = wrap(str(sc.get("keterangan") or ""), 44, 780, 600)[:2]
+    for k, ln in enumerate(ket):
+        draw_text(c, ln, 540, 730 + k * 56, 44, 600, WHITE, b, family="Inter")
+    parsed = _angka(sc.get("angka"))
+    if parsed:
+        val, dec, pre, post = parsed
+        e = ease_out_cubic(prog(t, st + 0.2, 1.2))
+        shown = mg_core.fmt_id(val * e, dec)
+        txt = f"{pre}{shown}{post}"
+        final = f"{pre}{mg_core.fmt_id(val, dec)}{post}"
+    else:
+        txt = final = str(sc.get("angka") or "")
+    size = fit(final, 230, 820, 900)
+    yb = 1000 if len(ket) < 2 else 1030
+    draw_text(c, txt, 540, yb, size, 900, AMBER, b)
+    sat = str(sc.get("satuan") or "")
+    if sat:
+        draw_text(c, sat, 540, yb + 110, fit(sat, 64, 800, 800, "Inter"), 800, WHITE, b * prog(t, st + 0.9, 0.4),
+                  family="Inter")
+    hero(c, diki(pose_diki(sc, "jempol"), t, bicara(R, i, t)), 860, 1715, 400, alpha=prog(t, 0.3, 0.4),
+         pop=st + 1.3, t=t)
+
+
+def t_langkah(R, i, c, s, t, T, D):
+    sc = R.sc[i]
+    if not latar(c, s, t, D, sc, sc.get("latar") or ("gambar" if sc.get("gambar") else "kota"), blur=14):
+        pass
+    tint(c, NAVY_, 0.22)
+    vignette(c, 0.5, 0.45)
+    judul(c, s, t, T, sc.get("judul_layar"), 290)
+    items = (sc.get("langkah") or [])[:4]
+    times = waktu_item(R, i, items, 0.12, 0.75)
+    y0 = 470 if len(items) == 4 else 520
+    for k, (it, st) in enumerate(zip(items, times)):
+        a = ease_out_cubic(prog(t, st, 0.45))
+        if a <= 0:
+            continue
+        y = y0 + k * 185
+        dx = (1 - a) * 80
+        r = skia.Rect.MakeLTRB(80 + dx, y, 1000 + dx, y + 150)
+        panel(c, s, r, a, 40, 0.32)
+        c.drawCircle(160 + dx, y + 75, 46 * a, fillp(KUNING if k == len(items) - 1 else ICE, a))
+        draw_text(c, str(k + 1), 160 + dx, y + 75 + 22, 60, 900, NAVY, a)
+        lines = wrap(teks(it), 48, 760, 800)
+        size = 48 if len(lines) == 1 else 40
+        lines = wrap(teks(it), size, 760, 800)[:2]
+        for j, ln in enumerate(lines):
+            yy = y + 75 + size * 0.36 + (j - (len(lines) - 1) / 2) * size * 1.15
+            draw_text(c, ln, 236 + dx, yy, size, 800, WHITE, a, align="left", family="Inter")
+    last = times[-1] if times else T(0)
+    hero(c, diki(pose_diki(sc, "menjelaskan"), t, bicara(R, i, t)), 860, 1715, 380, alpha=prog(t, 0.3, 0.4),
+         pop=last + 0.4, t=t)
+
+
+def t_banding(R, i, c, s, t, T, D):
+    sc = R.sc[i]
+    if not latar(c, s, t, D, sc, sc.get("latar") or ("gambar" if sc.get("gambar") else "kota"), blur=14):
+        pass
+    tint(c, NAVY_, 0.22)
+    vignette(c, 0.5, 0.45)
+    judul(c, s, t, T, sc.get("judul_layar"), 290)
+    sisi = [sc.get("kiri") or {}, sc.get("kanan") or {}]
+    times = waktu_item(R, i, [{"kata": x.get("kata")} for x in sisi], 0.15, 0.55)
+    for k, (d, st) in enumerate(zip(sisi, times)):
+        a = ease_out_back(prog(t, st, 0.55), 1.4)
+        if a <= 0:
+            continue
+        x0 = 70 if k == 0 else 560
+        r = skia.Rect.MakeLTRB(x0, 560, x0 + 450, 1180)
+        panel(c, s, r, clamp(a), 44, 0.34)
+        lab = wrap(str(d.get("label") or ""), 44, 380, 700)[:3]
+        for j, ln in enumerate(lab):
+            draw_text(c, ln, x0 + 225, 660 + j * 54, 44, 700, WHITE, clamp(a), family="Inter")
+        nil = str(d.get("nilai") or "")
+        nl = wrap(nil, 84, 400, 900, "Inter Display")[:2]
+        for j, ln in enumerate(nl):
+            draw_text(c, ln, x0 + 225, 960 + j * 92 - (len(nl) - 1) * 46, fit(ln, 84, 400, 900), 900,
+                      AMBER if k == 0 else ICE, clamp(a))
+    va = ease_out_back(prog(t, times[1] - 0.1 if len(times) > 1 else 1, 0.5), 2)
+    if va > 0:
+        c.drawCircle(540, 870, 58 * va, fillp(CORAL, clamp(va)))
+        c.drawCircle(540, 870, 58 * va, stroke_paint(WHITE, clamp(va), 5))
+        draw_text(c, "VS", 540, 870 + 20, 54 * clamp(va), 900, WHITE, clamp(va))
+    hero(c, diki(pose_diki(sc, "berpikir"), t, bicara(R, i, t)), 540, 1715, 380, alpha=prog(t, 0.3, 0.4), t=t)
+
+
+def t_diki(R, i, c, s, t, T, D):
+    sc = R.sc[i]
+    jenis = sc.get("latar") or ("gambar" if sc.get("gambar") else "kota")
+    latar(c, s, t, D, sc, jenis)
+    vignette(c, 0.6, 0.45)
+    judul(c, s, t, T, sc.get("judul_layar"), 290)
+    items = (sc.get("pesan") or [])[:3]
+    times = waktu_item(R, i, items, 0.2, 0.75)
+    y0 = 420 if sc.get("judul_layar") else 330
+    for k, (it, st) in enumerate(zip(items, times)):
+        a = ease_out_back(prog(t, st, 0.5), 1.6)
+        chip(c, s, 540, y0 + k * 125, teks(it), clamp(a), KUNING if k == 0 else WHITE, 44, 800, 96, 0.42)
+    p = pose_diki(sc, "menjelaskan")
+    hero(c, diki(p, t, bicara(R, i, t)), 640, 1700, 720, alpha=prog(t, 0.3, 0.4), pop=0.3, t=t)
+
+
+def t_penutup(R, i, c, s, t, T, D):
+    sc = R.sc[i]
+    words = R.words[i]
+    kf = kata_ke(words, "Follow", 0)
+    tc = T(kf) - 0.3 if kf is not None else T(0)
+    a3 = ease_out_cubic(prog(t, tc, 0.6))
+    kota(c, 1.0, 1.0 + 0.05 * prog(t, 0, D), blur=14 if a3 > 0 else 0, t=t)
+    if a3 < 1:
+        c.saveLayerAlpha(None, int(255 * (1 - a3)))
+        latar(c, s, t, D, sc, sc.get("latar") or "kota")
+        vignette(c, 0.6, 0.45)
+        judul(c, s, t, T, sc.get("judul_layar"), 330, out_t=tc - 0.2)
+        hero(c, diki(pose_diki(sc, "ide"), t, bicara(R, i, t)), 840, 1715, 480, alpha=prog(t, 0.3, 0.4), t=t)
+        c.restore()
+    if a3 <= 0.002:
+        return
+    tint(c, NAVY_, 0.25 * a3)
+    balls = []
+    for k in range(5):
+        ang = k / 5 * math.tau + t * 0.7
+        balls.append((540 + 150 * math.cos(ang), 640 + 70 * math.sin(ang), 95))
+    draw_liquid(c, balls, alpha=a3, glow=0.45)
+    draw_text(c, "TAU DIKIT", 540, 680, 110, 900, NAVY, a3)
+    ga = ease_out_cubic(prog(t, tc + 0.2, 0.6))
+    panel(c, s, skia.Rect.MakeLTRB(110, 880, 970, 1180), ga, 46, 0.3)
+    aj = R.d.get("ajakan") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
+    m = re.match(r"(Follow Tau Dikit Aja)[,!.]?\s*(.*)", aj)
+    l1, l2 = (m.group(1), m.group(2)) if m else (aj, "")
+    kinetic_words(c, l1, 540, 995, 64, t, tc + 0.3, weight=900, highlight=["Tau", "Dikit", "Aja"], hl_color=KUNING)
+    if l2:
+        kinetic_words(c, l2, 540, 1090, fit(l2, 50, 800, 600, "Inter Display"), t, tc + 0.7, weight=600)
+    hero(c, diki("sapa_tinggi", t, bicara(R, i, t)), 540, 1660, 340, alpha=a3, pop=tc + 0.4, t=t)
+    fa = 0.85 * prog(t, tc + 1.0, 0.6)
+    if R.d.get("sumber"):
+        draw_text(c, "Sumber: " + R.d["sumber"], 540, 1250, fit("Sumber: " + R.d["sumber"], 26, 940, 600, "Inter"),
+                  600, WHITE, fa, family="Inter")
+    if R.d.get("ada_gambar_ai"):
+        draw_text(c, "Ilustrasi: dibuat dengan AI (Gemini)", 540, 1296, 24, 600, WHITE, 0.8 * fa, family="Inter")
+
+
+TEMPLATE = {"pembuka": t_pembuka, "gambar": t_gambar, "peta": t_peta, "angka": t_angka, "langkah": t_langkah,
+            "banding": t_banding, "diki": t_diki, "penutup": t_penutup}
+
+
+# ------------------------------------------------------------------ subtitles, chrome, transitions, frame
+def _chunks(words):
+    out, cur = [], []
+    for k, w in enumerate(words):
+        cur.append(k)
+        if w[-1] in ".?!," or len(cur) >= 5:
+            out.append(cur)
+            cur = []
+    if cur:
+        out.append(cur)
+    return out
+
+
+def subtitles(R, c, s, idx, lt):
+    T = R.T(idx)
+    words = R.words[idx]
+    if not words or lt < PRE - 0.05 or lt > PRE + R.sc[idx]["durasi"] + 0.25:
+        return
+    cur = None
+    for ch in R.chunks[idx]:
+        if lt >= T(ch[0]) - 0.05:
+            cur = ch
+    if cur is None:
+        return
+    text = [words[k] for k in cur]
+    size = 44
+    f = font(size, 700, "Inter")
+    sp = f.measureText(" ")
+    total = sum(f.measureText(w) for w in text) + sp * (len(text) - 1)
+    if total > 960:
+        size = 44 * 960 / total
+        f = font(size, 700, "Inter")
+        sp = f.measureText(" ")
+        total = sum(f.measureText(w) for w in text) + sp * (len(text) - 1)
+    y = 1790
+    a = prog(lt, T(cur[0]) - 0.05, 0.12)
+    r = skia.Rect.MakeLTRB(540 - total / 2 - 34, y - 54, 540 + total / 2 + 34, y + 22)
+    glass(c, s, r, 38, a, blur=18, shadow=False, tint=0.14)
+    c.drawRRect(skia.RRect.MakeRectXY(r, 38, 38), fillp(NAVY_, 0.42 * a))
+    x = 540 - total / 2
+    for k, w in zip(cur, text):
+        spoken = lt >= T(k)
+        col = KUNING if (spoken and (k + 1 >= len(words) or lt < T(k + 1))) else WHITE
+        draw_text(c, w, x, y, size, 700, col, a * (1.0 if spoken else 0.55), align="left", family="Inter")
+        x += f.measureText(w) + sp
+
+
+def draw_band(c, t, phase, seed):
+    import numpy as np
+
+    e = ease_in_out_cubic(phase)
+    centre = lerp(H + 520, -520, e)
+    half = 190
+    gx, gy = mg_core._gx, mg_core._gy
+    wob1 = 40 * np.sin(gx / 90 + t * 7 + seed) + 22 * np.sin(gx / 37 - t * 5 + seed)
+    wob2 = 40 * np.sin(gx / 110 - t * 6 + seed * 2) + 22 * np.sin(gx / 45 + t * 4)
+    d = np.minimum(gy - (centre - half + wob1), (centre + half + wob2) - gy)
+    f = np.clip(1.0 + d / 30.0, 0, 6).astype(np.float32)
+    arr = mg_core._colorize(f, 0.5)
+    im = skia.Image.fromarray(arr, colorType=skia.kRGBA_8888_ColorType, alphaType=skia.kUnpremul_AlphaType)
+    dst = skia.Rect.MakeWH(W, H)
+    samp = skia.SamplingOptions(skia.FilterMode.kLinear)
+    gp = skia.Paint()
+    gp.setImageFilter(skia.ImageFilters.Blur(22, 22))
+    gp.setAlphaf(0.45)
+    c.drawImageRect(im, dst, samp, gp)
+    c.drawImageRect(im, dst, samp, skia.Paint(AntiAlias=True))
+
+
+def chrome(R, c, s, t, idx):
+    pill = skia.Rect.MakeXYWH(56, 70, 270, 74)
+    glass(c, s, pill, 37, 1.0, blur=20, shadow=False)
+    c.drawRRect(skia.RRect.MakeRectXY(pill, 37, 37), fillp(NAVY_, 0.25))
+    c.drawCircle(98, 107, 12, skia.Paint(AntiAlias=True, Color=rgba(ICE)))
+    c.drawCircle(98, 107, 12 + 6 * (0.5 + 0.5 * math.sin(t * 3)), stroke_paint(ICE, 0.4, 2))
+    draw_text(c, "TAU DIKIT AJA", 124, 118, 30, 800, WHITE, 0.95, align="left", family="Inter")
+    draw_text(c, f"{idx + 1:02d}/{R.n:02d}", 1024, 118, 30, 700, WHITE, 0.55, align="right", family="Inter",
+              tracking=0.08)
+    y = 1862
+    c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(60, y - 4, 1020, y + 4), 4, 4),
+                skia.Paint(AntiAlias=True, Color=rgba(WHITE, 0.12)))
+    pw = 960 * clamp(t / R.durasi)
+    if pw > 1:
+        bp = skia.Paint(AntiAlias=True)
+        bp.setShader(skia.GradientShader.MakeLinear([skia.Point(60, 0), skia.Point(1020, 0)],
+                                                    [rgba(ICE_LIGHT), rgba(ICE_MID)]))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(60, y - 4, pw, 8), 4, 4), bp)
+        c.drawCircle(60 + pw, y, 7, skia.Paint(AntiAlias=True, Color=rgba(WHITE)))
+
+
+def langit(c, t):
+    """Daylight sky behind every scene (shows where a scene has no picture)."""
+    p = skia.Paint()
+    p.setShader(lin(0, 0, 0, H, ["#7fd0fb", "#4aa0ec", "#2c6ccc"], [0, 0.5, 1]))
+    c.drawRect(skia.Rect.MakeWH(W, H), p)
+    sx, sy = 880 + 30 * math.sin(t * 0.2), 260
+    g = skia.Paint()
+    g.setShader(skia.GradientShader.MakeRadial(skia.Point(sx, sy), 700,
+                                               [rgba(WHITE, 0.55), rgba("#fff4d6", 0.18), rgba(WHITE, 0.0)],
+                                               [0, 0.35, 1]))
+    c.drawRect(skia.Rect.MakeWH(W, H), g)
+    for k, (bx, by, br, col) in enumerate([(150, 500, 420, "#a8ecff"), (900, 1300, 520, "#7f9bff"),
+                                           (200, 1650, 460, "#5fd6ff")]):
+        bp = skia.Paint()
+        x = bx + 40 * math.sin(t * 0.3 + k)
+        y = by + 30 * math.cos(t * 0.25 + k)
+        bp.setShader(skia.GradientShader.MakeRadial(skia.Point(x, y), br, [rgba(col, 0.28), rgba(col, 0.0)]))
+        c.drawRect(skia.Rect.MakeWH(W, H), bp)
+
+
+class Video:
+    def __init__(self, data):
+        self.R = Rencana(data)
+        self.durasi = self.R.durasi
+
+    def scene_index(self, t):
+        return max(i for i in range(self.R.n) if t >= self.R.starts[i])
+
+    def draw_scene(self, c, s, i, t):
+        R = self.R
+        lt = t - R.starts[i]
+        D = (R.starts[i + 1] if i + 1 < R.n else R.durasi) - R.starts[i]
+        fn = TEMPLATE.get(R.sc[i].get("tipe"), t_diki)
+        fn(R, i, c, s, lt, R.T(i), D)
+
+    def render_frame(self, surface, t):
+        R = self.R
+        c = surface.getCanvas()
+        langit(c, t)
+        idx = self.scene_index(t)
+        lt = t - R.starts[idx]
+        layers = [(idx, 1.0)]
+        if idx > 0 and lt < XF / 2:
+            k = ease_in_out_cubic(0.5 + lt / XF)
+            layers = [(idx - 1, 1 - k), (idx, k)]
+        elif idx < R.n - 1 and (R.starts[idx + 1] - t) < XF / 2:
+            k = ease_in_out_cubic(0.5 - (R.starts[idx + 1] - t) / XF)
+            layers = [(idx, 1 - k), (idx + 1, k)]
+        for j, a in layers:
+            if a >= 0.999:
+                self.draw_scene(c, surface, j, t)
+            elif a > 0.002:
+                c.saveLayerAlpha(None, int(255 * a))
+                self.draw_scene(c, surface, j, t)
+                c.restore()
+        subtitles(R, c, surface, idx, lt)
+        for bi in range(1, R.n):
+            b = R.starts[bi]
+            if abs(t - b) < 0.55:
+                draw_band(c, t, (t - b + 0.55) / 1.1, bi * 1.3)
+        if t < 0.6:
+            draw_band(c, t, 0.5 + t / 1.2, 0.0)
+        chrome(R, c, surface, t, idx)
+        end = prog(t, R.durasi - 0.5, 0.5)
+        if end > 0:
+            c.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=rgba(NAVY_, end)))
+
+
+def muat(path):
+    return Video(json.load(open(path, encoding="utf-8")))

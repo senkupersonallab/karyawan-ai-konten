@@ -227,6 +227,14 @@ def main():
     data = cari_ide()
     save_json(DATA / "ide.json", data)
     print(json.dumps(data, ensure_ascii=False, indent=1))
+    # full-motion days (config full_motion.hari, default Tuesday and Friday): the day's first idea run also offers
+    # ONE full-motion idea, sent before the 5 regular ideas; later /ide runs that day give regular ideas only
+    try:
+        from .fullmotion import tawarkan
+
+        tawarkan(data.get("ide"))
+    except Exception as e:  # noqa: BLE001
+        print(f"tawaran full motion dilewati: {e}")
     kirim(data)
 
 

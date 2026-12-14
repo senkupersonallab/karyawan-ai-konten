@@ -54,5 +54,11 @@
     "instagram": {"nama": "Instagram", "emoji": "📸", "handle": "@taudikit.aja", "link": "https://instagram.com/taudikit.aja"},
     "tiktok": {"nama": "TikTok", "emoji": "🎵", "handle": "@taudikit.aja", "link": "https://tiktok.com/@taudikit.aja"},
     "facebook": {"nama": "Facebook", "emoji": "📘", "handle": "Tau Dikit", "link": "https://www.facebook.com/profile.php?id=61597421607147"}
+  },
+  "full_motion": {
+    "aktif": true,
+    "hari": ["Selasa", "Jumat"],
+    "suara": "ardi",
+    "catatan": "Hari video full motion (1 per hari itu, dikonfirmasi dulu lewat tombol). suara: ardi atau reyy"
   }
 }

@@ -1,0 +1,529 @@
+"""Full-motion video (Tau Dikit motion graphic), 1-2 times a week, with ojan's confirmation first.
+
+Flow (all through Telegram):
+  1. tawarkan: on a full-motion day (config "full_motion.hari", default Tuesday and Friday WIB) the first idea
+     run of the day (05:30 cron or /ide) also offers ONE full-motion idea with buttons 🎬 Buat / 🔁 Ide lain /
+     Lewati. Later /ide runs that day give regular ideas only. /fullmotion [topik] offers one on any day.
+  2. naskah (button 🎬 Buat): Gemini writes an 8-scene script built from the scene templates in fullmotion/adegan.py
+     and marks the 2-4 scenes that need a new picture. Each picture prompt is sent as its own message: ojan makes the
+     picture in Gemini and replies to that message with it (or sends it with caption "fm 3").
+  3. render: starts by itself once every picture is in (the Cloudflare worker checks), or with 🎬 Render sekarang
+     (scenes without a picture use the reusable library). Voice: Ardi (edge-tts, exact word times) or Reyy
+     (config "full_motion.suara"). The video comes back with the usual ✅ Posting / ❌ Tolak buttons.
+State lives in data/full-motion.json (read and written by this module and the worker).
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import random
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+from .common import DATA, ROOT, env, gemini_json, load_config, load_json, save_json, tg, tg_say
+
+WIB = dt.timezone(dt.timedelta(hours=7))
+STATE = DATA / "full-motion.json"
+OUT = ROOT / "out"
+HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+TIPE = ["pembuka", "gambar", "peta", "angka", "langkah", "banding", "diki", "penutup"]
+LATAR = ["kota", "gedung", "pantai", "ruang", "peta", "langit", "gambar"]
+POSE = ["diam", "menjelaskan", "jempol", "ide", "mencari", "menyapa", "terkejut", "kaget", "berpikir", "angkat_kanan"]
+STYLE = ("STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft "
+         "cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to "
+         "#2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean "
+         "edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video "
+         "style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.")
+
+
+def hari_ini():
+    return dt.datetime.now(WIB).date()
+
+
+def cfg_fm(cfg):
+    d = {"aktif": True, "hari": ["Selasa", "Jumat"], "suara": "ardi"}
+    d.update(cfg.get("full_motion") or {})
+    return d
+
+
+def hari_full_motion(cfg, today=None):
+    today = today or hari_ini()
+    c = cfg_fm(cfg)
+    return bool(c["aktif"]) and HARI[today.weekday()] in [str(h).strip().capitalize() for h in c["hari"]]
+
+
+def muat_state():
+    return load_json(STATE, {})
+
+
+# ------------------------------------------------------------------ 1. the offer
+IDE_PROMPT = """Kamu tim riset tema akun video pendek edukasi "Tau Dikit" (penonton Indonesia). Hari ini {tanggal}.
+Cari SATU ide untuk video FULL MOTION GRAPHIC (animasi infografis 70-80 detik dengan ilustrasi, peta, angka besar,
+langkah-langkah, perbandingan, dan maskot Diki).
+
+Ide yang cocok untuk full motion punya salah satu dari ini:
+- PROSES atau cara kerja (bagaimana sesuatu terjadi, langkah demi langkah)
+- SEBAB-AKIBAT (kenapa sesuatu terjadi dan dampaknya)
+- LOKASI/PETA di Indonesia (wilayah, sebaran, jalur, titik-titik penting)
+Contoh yang bagus: kenapa gempa megathrust berbahaya dan apa yang harus dilakukan, bagaimana tsunami terbentuk,
+kenapa Jakarta tenggelam, bagaimana hujan asam terjadi, jalur rempah Nusantara.
+
+Aturan:
+- Fakta harus pasti benar dan awet (bukan gosip, politik praktis, kriminal, SARA, atau berita yang belum jelas).
+- Ada kaitan dengan Indonesia atau kehidupan sehari-hari.
+- Boleh memakai bahan yang sedang ramai di bawah kalau ada sudut proses/sebab-akibat/peta yang kuat.
+- Jangan mengulang topik yang sudah pernah dibuat: {recent}
+{bahan}
+Balas HANYA JSON:
+{{"tema": "topik singkat dan spesifik, maks 80 huruf", "alasan": "kenapa cocok dibuat full motion, maks 120 huruf",
+  "hook": "contoh kalimat pembuka berupa pertanyaan atau ancaman, maks 12 kata"}}"""
+
+
+def cari_ide_full(bahan_ide=None, cfg=None):
+    recent = [h.get("judul") for h in load_json(DATA / "history.json", [])][-60:]
+    bahan = ""
+    if bahan_ide:
+        bahan = "\nIde video biasa hari ini (boleh dipakai kalau cocok untuk full motion):\n" + "\n".join(
+            f"- {i.get('tema')}" for i in bahan_ide[:5])
+    d = gemini_json(IDE_PROMPT.format(tanggal=hari_ini().strftime("%d %B %Y"), recent=json.dumps(recent, ensure_ascii=False),
+                                      bahan=bahan), temperature=0.9)
+    if isinstance(d, list):
+        d = d[0] if d else {}
+    if not d.get("tema"):
+        raise RuntimeError(f"Gemini tidak memberi ide full motion: {d}")
+    return {k: str(d.get(k, ""))[:200] for k in ("tema", "alasan", "hook")}
+
+
+def kirim_tawaran(ide, alasan_hari=True):
+    t = hari_ini()
+    teks = ((f"🎬 Hari ini {HARI[t.weekday()]}, jadwal video FULL MOTION.\n\n" if alasan_hari else "🎬 Ide video FULL MOTION\n\n")
+            + f"💡 {ide['tema']}\n   Kenapa: {ide.get('alasan', '')}\n   Hook: \"{ide.get('hook', '')}\"\n\n"
+            "Tekan 🎬 Buat kalau mau. Bot menulis naskahnya dan mengirim prompt gambar Gemini untuk adegan yang butuh "
+            "gambar baru. Belum ada yang dibuat sebelum kamu menekan tombol.")
+    tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=teks, reply_markup={"inline_keyboard": [
+        [{"text": "🎬 Buat full motion", "callback_data": "fm:buat"}],
+        [{"text": "🔁 Ide lain", "callback_data": "fm:ganti"}, {"text": "Lewati", "callback_data": "fm:lewat"}]]})
+
+
+def tawarkan(bahan_ide=None, paksa=False, topik=None, log=print):
+    """Offer one full-motion idea when today is a full-motion day and none was offered yet (or when forced).
+    Returns True when an offer was sent. Never raises: the regular ideas must still go out."""
+    cfg = load_config()
+    st = muat_state()
+    today = hari_ini().isoformat()
+    if not paksa:
+        if not hari_full_motion(cfg):
+            return False
+        if st.get("tanggal") == today:
+            log(f"full motion hari ini sudah ditawarkan (status {st.get('status')}), /ide memberi ide biasa")
+            return False
+        lama = (hari_ini() - dt.date.fromisoformat(st["tanggal"])).days if st.get("tanggal") else 99
+        if st.get("status") in ("menunggu_gambar", "render") and lama <= 2:
+            log("full motion sebelumnya masih menunggu gambar/render; tidak menawarkan yang baru")
+            return False
+    try:
+        ide = {"tema": topik[:200], "alasan": "topik dari kamu", "hook": ""} if topik else cari_ide_full(bahan_ide, cfg)
+        kirim_tawaran(ide, alasan_hari=not paksa)
+    except Exception as e:  # noqa: BLE001
+        log(f"tawaran full motion gagal: {e}")
+        return False
+    save_json(STATE, {"tanggal": today, "status": "ditawarkan", "ide": ide})
+    return True
+
+
+# ------------------------------------------------------------------ 2. the script
+NASKAH_PROMPT = """Kamu penulis naskah video pendek edukasi "Tau Dikit" (TikTok/Reels/Shorts, penonton Indonesia).
+Tulis naskah VIDEO FULL MOTION GRAPHIC tentang: {tema}
+{hook}
+Bahasa Indonesia santai tapi sopan, untuk semua umur. Fakta harus BENAR dan diterima luas; jangan memakai angka yang
+tidak pasti. Narator membaca ±2,3 kata per detik.
+
+ATURAN NASKAH
+- Tepat 8 adegan, total narasi 165-180 kata (jangan lebih dari 185). Tiap adegan 18-26 kata.
+- Kalimat pertama adegan 1 adalah HOOK: pertanyaan atau ancaman, maks 12 kata, kata kunci topik di 6 kata pertama.
+  Jawabannya baru lengkap di akhir. Dilarang hook umum ("tahukah kamu", "fakta menarik", "mengubah dunia").
+- Tulis angka dengan HURUF di narasi kecuali tahun (contoh: "lima belas menit", "tahun 1883").
+- Adegan 8 menutup dengan kesimpulan singkat lalu persis: "{ajakan}"
+
+VIDEO DIRAKIT DARI TEMPLATE. Untuk tiap adegan pilih "tipe" yang paling cocok dengan isinya:
+- "pembuka": judul besar. Isi "teks_besar" (1-3 kata, kata kunci topik), "teks_kecil" (pertanyaan hook, maks 6 kata),
+  "kata_kejut" (satu kata di narasi saat maskot kaget), "latar".
+- "gambar": ilustrasi KHUSUS topik ini yang dibuat di Gemini (penampang, proses, benda, peristiwa). Isi
+  "judul_layar" (maks 5 kata), "label" (1-3 objek {{"teks": maks 3 kata, "kata": kata di narasi saat label muncul}}),
+  "apa" (1 kalimat bahasa Indonesia: isi gambarnya), "prompt_gambar" (bahasa Inggris, rinci: apa yang digambar,
+  sudut pandang, komposisi vertikal 9:16, ruang kosong di atas untuk judul; TANPA tulisan/angka di gambar).
+- "peta": lokasi di Indonesia. Isi "judul_layar", "titik" (1-4 {{"nama", "lon", "lat", "kata"}}, koordinat benar,
+  sebaiknya dalam satu wilayah).
+- "angka": satu angka penting. Isi "angka" (digit, contoh "15", "1.757", "9,2"), "satuan" (contoh "menit"),
+  "keterangan" (maks 8 kata), "kata" (kata di narasi saat angka disebut), "judul_layar", "latar".
+- "langkah": proses atau tips berurutan. Isi "judul_layar", "langkah" (3-4 {{"teks": maks 5 kata, "kata"}}), "latar".
+- "banding": dua hal dibandingkan. Isi "judul_layar", "kiri" dan "kanan" ({{"label": maks 4 kata,
+  "nilai": maks 2 kata, "kata"}}), "latar".
+- "diki": maskot Diki menjelaskan. Isi "judul_layar", "pesan" (1-3 {{"teks": maks 4 kata, "kata"}}), "latar", "pose".
+- "penutup": adegan 8 saja. Isi "judul_layar" (kesimpulan maks 6 kata).
+"latar" pilih dari: kota (kota Indonesia yang ramai), gedung (deretan gedung: kantor, apartemen, ruko, rumah, masjid, sekolah), pantai, ruang (ruang kantor), peta (peta Indonesia buram), langit (polos),
+atau gambar (lalu isi "apa" dan "prompt_gambar" seperti tipe gambar).
+"pose" Diki pilih dari: {pose}.
+
+Aturan tipe:
+- Adegan 1 "pembuka", adegan 8 "penutup". Pakai minimal 4 tipe berbeda. Jangan dua adegan berurutan bertipe sama.
+- Adegan yang butuh gambar baru (tipe "gambar" atau latar "gambar") HANYA 2 sampai 3. Sisanya pakai latar koleksi.
+- Semua "kata" harus kata yang benar-benar ada di narasi adegan itu.
+
+Topik yang sudah pernah dibuat (jangan mirip): {recent}
+
+Balas HANYA JSON:
+{{"judul": "judul video maks 60 huruf", "tema": "{tema_raw}", "caption": "caption 1-2 kalimat + ajakan komentar",
+  "hashtag": ["#..."], "sumber": "lembaga/sumber fakta, dipisah ' · ', maks 4", "catatan_fakta": "fakta mana yang
+  perlu dicek manusia", "adegan": [{{"tipe": "...", "narasi": "...", ...isian tipe}}]}}"""
+
+
+def _kata_ada(narasi, kata):
+    if not kata:
+        return False
+    n = re.sub(r"[^0-9a-z ]", "", narasi.lower()).split()
+    k = re.sub(r"[^0-9a-z]", "", str(kata).lower().split()[0]) if str(kata).split() else ""
+    return bool(k) and any(w.startswith(k[:max(3, len(k) - 2)]) for w in n)
+
+
+def butuh_gambar(sc):
+    return sc.get("tipe") == "gambar" or sc.get("latar") == "gambar"
+
+
+def rapikan(d, cfg):
+    """Check and repair Gemini's plan. Returns (plan, problems that make it unusable)."""
+    masalah = []
+    ad = [a for a in (d.get("adegan") or []) if isinstance(a, dict) and str(a.get("narasi", "")).strip()]
+    if len(ad) < 6:
+        return d, [f"hanya {len(ad)} adegan"]
+    ad = ad[:8]
+    for i, a in enumerate(ad):
+        a["narasi"] = re.sub(r"\s+", " ", str(a["narasi"])).strip()
+        if a.get("tipe") not in TIPE:
+            a["tipe"] = "diki"
+        if a.get("latar") not in LATAR:
+            a["latar"] = None
+        if a.get("pose") not in POSE:
+            a.pop("pose", None)
+    ad[0]["tipe"] = "pembuka"
+    ad[-1]["tipe"] = "penutup"
+    for a in ad[1:-1]:
+        if a["tipe"] in ("pembuka", "penutup"):
+            a["tipe"] = "diki"
+        if a["tipe"] == "peta":
+            ok = []
+            for p in a.get("titik") or []:
+                try:
+                    lon, lat = float(p.get("lon")), float(p.get("lat"))
+                except (TypeError, ValueError, AttributeError):
+                    continue
+                if 94 <= lon <= 142 and -11.5 <= lat <= 6.5:
+                    ok.append(p)
+            a["titik"] = ok[:4]
+            if not ok:
+                a["tipe"] = "diki"
+        if a["tipe"] == "gambar" and not str(a.get("prompt_gambar", "")).strip():
+            a["tipe"] = "diki"
+    # new pictures: 2-4 at most (later ones fall back to the library)
+    n = 0
+    for a in ad:
+        if butuh_gambar(a) and str(a.get("prompt_gambar", "")).strip():
+            n += 1
+            if n > 4:
+                if a["tipe"] == "gambar":
+                    a["tipe"] = "diki"
+                a["latar"] = "kota"
+        elif a.get("latar") == "gambar":
+            a["latar"] = "kota"
+    ajakan = cfg.get("ajakan_follow") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
+    if "follow" not in ad[-1]["narasi"].lower():
+        ad[-1]["narasi"] = f"{ad[-1]['narasi'].rstrip()} {ajakan}"
+    d["ajakan"] = ajakan
+    kata = sum(len(a["narasi"].split()) for a in ad)
+    if kata < 140 or kata > 200:
+        masalah.append(f"{kata} kata (target 165-180)")
+    d["adegan"] = ad
+    return d, masalah
+
+
+def tulis_naskah(tema, hook, cfg):
+    recent = [h.get("judul") for h in load_json(DATA / "history.json", [])][-60:]
+    ajakan = cfg.get("ajakan_follow") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
+    prompt = NASKAH_PROMPT.format(tema=tema, tema_raw=tema.replace('"', "'"), ajakan=ajakan,
+                                  hook=f"Contoh hook: {hook}" if hook else "", pose=", ".join(POSE),
+                                  recent=json.dumps(recent, ensure_ascii=False))
+    last = None
+    for _ in range(3):
+        d = gemini_json(prompt, temperature=0.8)
+        if isinstance(d, list):
+            d = d[0] if d else {}
+        d, masalah = rapikan(d, cfg)
+        if not masalah:
+            d["tema"] = tema
+            return d
+        last = masalah
+        print("naskah full motion ditolak:", masalah)
+    raise RuntimeError(f"Naskah full motion belum layak setelah 3 kali: {last}")
+
+
+def kirim_rencana(d):
+    """Send the script summary and one message per picture to make; returns {message_id: scene number}."""
+    chat = env("TELEGRAM_CHAT_ID")
+    kata = sum(len(a["narasi"].split()) for a in d["adegan"])
+    baris = [f"✍️ Naskah full motion: \"{d['judul']}\" ({len(d['adegan'])} adegan, {kata} kata, ±{round(kata / 2.3)} detik)\n"]
+    for n, a in enumerate(d["adegan"], 1):
+        tanda = " 🖼️" if butuh_gambar(a) else ""
+        baris.append(f"{n}. [{a['tipe']}]{tanda} {a['narasi']}")
+    if d.get("catatan_fakta"):
+        baris.append(f"\n🔎 Cek fakta: {d['catatan_fakta']}")
+    tg_say("\n".join(baris))
+    pesan = {}
+    adegan = [(n, a) for n, a in enumerate(d["adegan"], 1) if butuh_gambar(a)]
+    for k, (n, a) in enumerate(adegan, 1):
+        teks = (f"🖼️ Gambar {k}/{len(adegan)} untuk ADEGAN {n}: {a.get('apa') or a.get('judul_layar') or ''}\n\n"
+                f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
+                f"Bisa juga kirim gambar dengan caption \"fm {n}\".\n\n{STYLE}\n\n{a['prompt_gambar']}\n"
+                "Vertical 9:16. Leave calm space in the top third for a title.")
+        r = tg("sendMessage", chat_id=chat, text=teks[:4000])
+        pesan[str(r["message_id"])] = n
+    akhir = ("Begitu semua gambar masuk, render mulai sendiri (±10-15 menit). Kalau mau render sekarang, adegan yang "
+             "belum ada gambarnya memakai gambar koleksi." if adegan else "Naskah ini tidak butuh gambar baru.")
+    tg("sendMessage", chat_id=chat, text=akhir, reply_markup={"inline_keyboard": [[
+        {"text": "🎬 Render sekarang", "callback_data": "fm:render"}, {"text": "❌ Batal", "callback_data": "fm:batal"}]]})
+    return pesan, [n for n, _ in adegan]
+
+
+def tahap_naskah(topik=None, log=print):
+    cfg = load_config()
+    st = muat_state()
+    ide = st.get("ide") or {}
+    tema = (topik or ide.get("tema") or "").strip()
+    if not tema:
+        tg_say("⚠️ Belum ada ide full motion. Ketik /fullmotion atau /fullmotion <topik>.")
+        return
+    d = tulis_naskah(tema, ide.get("hook", ""), cfg)
+    pesan, butuh = kirim_rencana(d)
+    save_json(STATE, {"tanggal": st.get("tanggal") or hari_ini().isoformat(), "status": "menunggu_gambar",
+                      "ide": ide or {"tema": tema}, "naskah": d, "butuh": butuh, "pesan": pesan, "gambar": {},
+                      "dibuat": dt.datetime.now(dt.timezone.utc).isoformat()})
+    log(f"naskah \"{d['judul']}\" dikirim; butuh gambar adegan {butuh}")
+    if not butuh:
+        mulai_render_sendiri()
+
+
+def mulai_render_sendiri():
+    """No picture needed: start the render workflow right away."""
+    repo, tok = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
+    if not repo or not tok:
+        return
+    ref = os.environ.get("GITHUB_REF_NAME") or "main"
+    requests.post(f"https://api.github.com/repos/{repo}/actions/workflows/fullmotion.yml/dispatches", timeout=30,
+                  headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"},
+                  json={"ref": ref, "inputs": {"tahap": "render"}})
+
+
+# ------------------------------------------------------------------ 3. render
+def unduh_gambar(file_id, path):
+    token = env("TELEGRAM_BOT_TOKEN")
+    from PIL import Image
+    import io
+
+    for coba in range(3):
+        try:
+            f = tg("getFile", file_id=file_id)
+            r = requests.get(f"https://api.telegram.org/file/bot{token}/{f['file_path']}", timeout=120)
+            r.raise_for_status()
+            im = Image.open(io.BytesIO(r.content)).convert("RGB")
+            im.thumbnail((2800, 2800))
+            im.save(path, quality=92)
+            return path
+        except Exception:  # noqa: BLE001
+            if coba == 2:
+                raise
+            time.sleep(3 * (coba + 1))
+
+
+def suara(d, cfg, work, offline=False, log=print):
+    """Narration per scene: (audio path, word times per narasi word, voice seconds)."""
+    from fullmotion.waktu import selaraskan
+
+    from .generate import duration, make_voice
+
+    pilihan = str(cfg_fm(cfg).get("suara") or "ardi").lower()
+    eleven = pilihan in ("reyy", "elevenlabs") and bool(os.environ.get("CLASSAI_API_KEY", "").strip())
+    out = []
+    for i, a in enumerate(d["adegan"]):
+        base = work / f"suara{i + 1}"
+        if offline:
+            from .generate import fake_voice
+
+            path, words = fake_voice(a["narasi"], base)
+        else:
+            path, words = make_voice(a["narasi"], cfg, base, eleven=eleven)
+        dur = duration(path)
+        if words:
+            wt = selaraskan(a["narasi"], words)
+            dur = min(dur, float(words[-1][1]) + 0.15)
+        else:
+            from .generate import estimate_words
+
+            ws = estimate_words(a["narasi"], path)
+            wt = [w[0] for w in ws]
+        out.append((str(path), wt, round(dur, 3)))
+        log(f"suara adegan {i + 1}: {dur:.1f} detik")
+    return out
+
+
+def buat_rencana(d, suara_adegan, gambar):
+    adegan = []
+    for i, (a, (path, wt, dur)) in enumerate(zip(d["adegan"], suara_adegan)):
+        sc = {k: v for k, v in a.items() if k not in ("prompt_gambar", "apa")}
+        sc.update({"wt": wt, "durasi": dur, "suara": path, "gambar": gambar.get(i + 1)})
+        if sc.get("latar") == "gambar" and not sc["gambar"]:
+            sc["latar"] = "kota"
+        adegan.append(sc)
+    return {"judul": d["judul"], "sumber": d.get("sumber", ""), "ajakan": d.get("ajakan"),
+            "ada_gambar_ai": bool(gambar), "adegan": adegan}
+
+
+def tahap_render(offline=False, log=print):
+    from fullmotion import render
+
+    from .common import load_config as _lc
+    from .generate import cek_fakta, duration, ffmpeg
+
+    cfg = _lc()
+    st = muat_state()
+    d = st.get("naskah")
+    if not d:
+        tg_say("⚠️ Tidak ada naskah full motion yang menunggu. Ketik /fullmotion untuk mulai.")
+        return None
+    vid = "fm-" + dt.datetime.now(WIB).strftime("%Y%m%d-%H%M")
+    work = OUT / vid
+    work.mkdir(parents=True, exist_ok=True)
+    gambar = {}
+    for n, v in (st.get("gambar") or {}).items():
+        try:
+            p = work / f"gambar{int(n)}.jpg"
+            gambar[int(n)] = str(v["path"]) if offline and v.get("path") else str(unduh_gambar(v["file_id"], p))
+        except Exception as e:  # noqa: BLE001
+            log(f"gambar adegan {n} gagal diunduh: {e}")
+    kosong = [n for n in st.get("butuh", []) if n not in gambar]
+    if not offline:
+        tg_say(f"🎬 Render full motion \"{d['judul']}\" dimulai (±10-15 menit)."
+               + (f" Adegan {', '.join(map(str, kosong))} memakai gambar koleksi." if kosong else ""))
+    sa = suara(d, cfg, work, offline, log)
+    rencana = buat_rencana(d, sa, gambar)
+    plan = work / "rencana.json"
+    save_json(plan, rencana)
+    final = work / "video.mp4"
+    render.video(str(plan), str(final), log=log)
+    total = duration(final)
+    ffmpeg("-ss", "1.2", "-i", str(final), "-frames:v", "1", "-q:v", "3", str(work / "thumb.jpg"))
+    log(f"video full motion jadi: {total:.1f} detik")
+
+    script = {"judul": d["judul"], "tema": d.get("tema", ""), "adegan": d["adegan"]}
+    tags = list(dict.fromkeys((d.get("hashtag") or []) + cfg["hashtag_tetap"]))[:10]
+    kredit = (f"\n📚 Sumber: {d['sumber']}" if d.get("sumber") else "") + ("\n🎨 Ilustrasi: dibuat dengan AI (Gemini)" if gambar else "")
+    caption = f"{d.get('caption', d['judul'])}\n\n{' '.join(tags)}{kredit}"
+    seo_out = None
+    if not offline:
+        from . import seo
+
+        seo_out = seo.tulis(script, cfg, kredit.strip())
+    meta = {"id": vid, "judul": d["judul"], "tema": d.get("tema", ""), "caption": caption, "gaya": "full_motion",
+            **({"captions": seo_out["captions"], "judul_youtube": seo_out["judul_youtube"],
+                "judul_alternatif": seo_out["judul_alternatif"]} if seo_out else {}),
+            "catatan_fakta": d.get("catatan_fakta", ""), "naskah": [a["narasi"] for a in d["adegan"]],
+            "durasi": round(total, 1)}
+    save_json(work / "meta.json", meta)
+    (OUT / "latest_id").write_text(vid)
+    if offline:
+        return final
+    history = load_json(DATA / "history.json", [])
+    history.append({"id": vid, "judul": d["judul"], "tema": d.get("tema", ""), "status": "menunggu", "gaya": "full_motion"})
+    save_json(DATA / "history.json", history)
+    fakta = cek_fakta(script)
+    cek = ("\n🤖 Cek fakta otomatis: " + ("tidak ada yang mencurigakan." if not fakta else "PERLU DICEK:\n- " + "\n- ".join(fakta))
+           if fakta is not None else "")
+    text = (f"🎬 Video FULL MOTION siap dicek ({total:.0f} detik)\n\n📌 {d['judul']}\n"
+            + (f"▶️ Judul YouTube: {seo_out['judul_youtube']}\n" if seo_out else "")
+            + ("🖼️ Ilustrasi dari Gemini dipakai di video ini. Nyalakan label konten AI saat posting manual (TikTok).\n" if gambar else "")
+            + f"\n🔎 Cek fakta: {meta['catatan_fakta']}{cek}\n\n"
+            + (f"📝 Caption Instagram:\n{seo_out['captions']['instagram']}" if seo_out else f"📝 Caption:\n{caption}"))[:1024]
+    tg("sendVideo", files={"video": ("video.mp4", final.read_bytes(), "video/mp4")}, chat_id=env("TELEGRAM_CHAT_ID"),
+       caption=text, supports_streaming="true", width=1080, height=1920, duration=int(total),
+       reply_markup={"inline_keyboard": [[{"text": "✅ Posting", "callback_data": f"ok:{vid}"},
+                                          {"text": "❌ Tolak", "callback_data": f"no:{vid}"}]]})
+    st["status"] = "selesai"
+    st["video"] = vid
+    save_json(STATE, st)
+    return final
+
+
+def tahap_uji(topik, gambar_dir=None, log=print):
+    """Test run without Telegram or state: script from Gemini, real voice, library pictures (or files in gambar_dir
+    named adegan<N>.jpg/png), video in out/fm-uji/."""
+    from fullmotion import render
+
+    from .generate import duration
+
+    cfg = load_config()
+    d = tulis_naskah(topik, "", cfg)
+    work = OUT / "fm-uji"
+    work.mkdir(parents=True, exist_ok=True)
+    gambar = {}
+    if gambar_dir:
+        for f in sorted(Path(gambar_dir).glob("adegan*.*")):
+            m = re.match(r"adegan(\d+)", f.stem)
+            if m:
+                gambar[int(m.group(1))] = str(f.resolve())
+    sa = suara(d, cfg, work, log=log)
+    rencana = buat_rencana(d, sa, gambar)
+    save_json(work / "rencana.json", rencana)
+    save_json(work / "naskah.json", d)
+    render.video(str(work / "rencana.json"), str(work / "video.mp4"), log=log)
+    log(f"uji selesai: {duration(work / 'video.mp4'):.1f} detik, butuh gambar adegan "
+        f"{[n for n, a in enumerate(d['adegan'], 1) if butuh_gambar(a)]}")
+
+
+def gabung(punyaku):
+    """Commit helper: write my state over the repo copy, keeping pictures the worker stored meanwhile."""
+    mine = load_json(Path(punyaku), {})
+    remote = muat_state()
+    if (mine.get("naskah") and remote.get("naskah")
+            and mine["naskah"].get("judul") == remote["naskah"].get("judul")):
+        mine["gambar"] = {**(mine.get("gambar") or {}), **(remote.get("gambar") or {})}
+        if remote.get("status") in ("render", "batal", "selesai") and mine.get("status") == "menunggu_gambar":
+            mine["status"] = remote["status"]
+    save_json(STATE, mine)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("tahap", choices=["tawar", "naskah", "render", "uji", "gabung"])
+    ap.add_argument("--topik", default=os.environ.get("TOPIK") or None)
+    ap.add_argument("--gambar", default=None, help="uji: folder with adegan<N>.jpg pictures")
+    ap.add_argument("--file", default=None, help="gabung: my copy of full-motion.json")
+    ap.add_argument("--offline", action="store_true")
+    a = ap.parse_args()
+    if a.tahap == "tawar":
+        if not tawarkan(paksa=True, topik=a.topik):
+            tg_say("⚠️ Ide full motion gagal dibuat. Coba /fullmotion lagi nanti.")
+    elif a.tahap == "naskah":
+        tahap_naskah(a.topik)
+    elif a.tahap == "render":
+        tahap_render(a.offline)
+    elif a.tahap == "uji":
+        tahap_uji(a.topik or "kenapa tsunami bisa datang setelah gempa", a.gambar)
+    else:
+        gabung(a.file)
+
+
+if __name__ == "__main__":
+    main()
