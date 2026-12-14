@@ -50,6 +50,19 @@ def img(path, blur=0):
     return _cache[key]
 
 
+def img_alfa(path, blur=0):
+    """Like img(), but keeps the picture's transparency (no cropping, so its pixel coordinates stay the same)."""
+    if not os.path.isabs(path):
+        path = os.path.join(LIB, path)
+    key = ("alfa", path, blur)
+    if key not in _cache:
+        im = Image.open(path).convert("RGBA")
+        if blur:
+            im = im.filter(ImageFilter.GaussianBlur(blur / 3))
+        _cache[key] = _to_skia(im)
+    return _cache[key]
+
+
 def potong(path):
     """A cut-out PNG/WebP cropped to its visible pixels."""
     key = ("potong", path)
@@ -278,7 +291,13 @@ def jalan_kota(c, t, zoom=1.0, focus=(756, 1500), dx=0.0, blur=0):
     """Crossroads with the six buildings popping up on their lots, vehicles driving and people walking."""
     from .mg_core import ease_out_back, prog
 
-    fr = cover(c, img("jalan.jpg", blur), zoom=zoom, focus=focus, dx=dx)
+    # The crossroads is a floating diamond with sky around it, which left the top and bottom of the frame empty
+    # (ojan, 14 Dec). Behind it goes a blurred close-up of its own streets, and the diamond (sky cut away,
+    # jalan_tile.png) is drawn a little larger, so the whole frame is city.
+    zoom *= 1.25
+    cover(c, img("jalan.jpg", max(blur, 30)), zoom=zoom * 2.0, focus=(756, 1420), dx=dx * 0.5)
+    c.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=skia.Color4f(0.05, 0.10, 0.20, 0.28)))
+    fr = cover(c, img_alfa("jalan_tile.png", blur), zoom=zoom, focus=focus, dx=dx)
     x0, y0, sc = fr
     items = []  # (foot y in image px, kind, data)
     for k, (n, x, foot, w) in enumerate(KAVLING):
