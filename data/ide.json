@@ -1,35 +1,35 @@
 {
-  "tanggal": "2026-12-14",
+  "tanggal": "2026-12-15",
   "ide": [
     {
-      "tema": "Kenapa Pulau Sebatik terbelah dua antara Indonesia dan Malaysia?",
-      "alasan": "Pola terbukti paling ramai: fakta kedaulatan dan garis batas wilayah unik Indonesia.",
-      "sumber": "Pola penonton",
-      "hook": "Di pulau perbatasan ini, kamu bisa masak di dapur wilayah Malaysia tapi nonton TV di ruang tamu wilayah Indonesia."
-    },
-    {
-      "tema": "Kenapa warna bensin di SPBU berbeda-beda padahal aslinya bening?",
-      "alasan": "Pola sains di balik rutinitas harian, pas dengan tren topik BBM yang ramai hari ini.",
-      "sumber": "Google Trends",
-      "hook": "Bensin murni hasil sulingan minyak mentah aslinya bening, lalu kenapa di SPBU warnanya sengaja dibikin beda-beda?"
-    },
-    {
-      "tema": "Alasan bendungan Three Gorges Dam bisa memperlambat rotasi Bumi",
-      "alasan": "Pola sains fenomena masif dengan rasa heran tinggi, tepat momen peletakan batu 14 Des 1994.",
+      "tema": "Kenapa Pulau Christmas Lebih Dekat ke Jawa Tapi Milik Australia?",
+      "alasan": "Pola batas wilayah dan kedaulatan yang memicu rasa heran penonton RI.",
       "sumber": "Sejarah hari ini",
-      "hook": "Manusia ternyata pernah membuat proyek raksasa yang begitu berat sampai berhasil memperlambat putaran planet Bumi."
+      "hook": "Jaraknya cuma 350 kilometer dari pesisir Jawa, tapi kenapa pulau tropis ini justru milik Australia?"
     },
     {
-      "tema": "Mekanisme pipa nosel SPBU yang otomatis mati tanpa sensor listrik",
-      "alasan": "Pola logika sains di balik fasilitas publik harian yang memancing rasa penasaran visual.",
+      "tema": "Ancaman Selat Hormuz dan Dampak Langsungnya ke Bensin Indonesia",
+      "alasan": "Pola krisis global masif yang berdampak langsung ke harga kebutuhan di RI.",
       "sumber": "Google Trends",
-      "hook": "Pipa pengisi bensin di SPBU sama sekali tidak memakai kabel listrik atau chip, tapi bagaimana bisa tahu tangkimu sudah penuh?"
+      "hook": "Ada jalur laut sempit selebar 39 kilometer yang kalau diblokir, harga bensin motormu bisa langsung meroket!"
     },
     {
-      "tema": "Alasan Benua Antartika dilarang dimiliki oleh negara mana pun",
-      "alasan": "Pola keheranan hukum batas wilayah dunia, bertepatan ekspedisi Kutub Selatan 14 Des 1911.",
+      "tema": "Kenapa Angin Mendadak Mati dan Sunyi Tepat Sebelum Hujan Badai?",
+      "alasan": "Pola sains di balik fenomena cuaca harian yang dirasakan saat musim hujan.",
+      "sumber": "Google Trends",
+      "hook": "Pernah sadar nggak, kenapa tepat sebelum hujan badai menerjang, hembusan angin mendadak berhenti total?"
+    },
+    {
+      "tema": "Alasan Insinyur Sengaja Biarkan Menara Pisa Tetap Miring",
+      "alasan": "Pola logika rekayasa sains di balik monumen dunia yang memancing rasa heran.",
       "sumber": "Sejarah hari ini",
-      "hook": "Ada satu benua seluas dua kali Australia yang sampai hari ini dilarang memiliki bendera negara atau pangkalan militer."
+      "hook": "Habis 400 miliar rupiah selama sebelas tahun perbaikan, kenapa insinyur sengaja membiarkan menara ini miring?"
+    },
+    {
+      "tema": "Wujud Fisik Cloud Internet yang Ternyata Bukan di Langit",
+      "alasan": "Pola sains teknologi modern membongkar mitos awan internet saat server down.",
+      "sumber": "Google Trends",
+      "hook": "Semua orang bilang data kita tersimpan di awan, tapi apa jadinya kalau awan itu sebenarnya cuma kabel di satu gedung?"
     }
   ],
   "shorts_viral": 15,
