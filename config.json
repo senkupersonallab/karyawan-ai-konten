@@ -58,7 +58,7 @@
   "full_motion": {
     "aktif": true,
     "hari": ["Selasa", "Jumat"],
-    "suara": "ardi",
-    "catatan": "Hari video full motion (1 per hari itu, dikonfirmasi dulu lewat tombol). suara: ardi atau reyy"
+    "suara": "reyy",
+    "catatan": "Hari video full motion (1 per hari itu, dikonfirmasi dulu lewat tombol). suara: reyy (ElevenLabs, model_elevenlabs) atau ardi; bumper ikut suara narasi"
   }
 }
