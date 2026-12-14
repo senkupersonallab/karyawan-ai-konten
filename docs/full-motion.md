@@ -55,7 +55,7 @@ Gambar dari Gemini, gaya garis navy + warna cerah siang hari. Video yang memakai
 
 ## Penutup bicara (bumper 2, 14 Des)
 - `assets/full-motion/penutup_gemini_v2.mp4` (klip ojan, tanpa suara Gemini) diputar utuh 10 detik setelah narasi adegan terakhir.
-- Ajakan follow dibuang dari narasi adegan terakhir; Diki mengucapkannya di klip: "Hai!" 0,05-0,45, "Follow Tau Dikit Aja!" 0,55-1,80, "Biar makin tahu banyak hal!" 2,30-3,85, "Sampai jumpa!" 5,00-5,85 (detik klip, saat mulutnya bergerak). Suara sama dengan narasi (Ardi atau ElevenLabs), dipotong diamnya dan dipercepat/diperlambat sedikit supaya pas.
+- Ajakan follow dibuang dari narasi adegan terakhir; Diki mengucapkannya di klip (klip baru ojan, 14 Des): "Follow Tau Dikit Aja!" 0,55-1,98, "Biar makin tahu banyak hal!" 2,42-3,95, "Mulai dari sejarah, sampai sains," 4,72-6,45, "semua ada di sini!" 6,75-7,75 (detik klip, saat mulutnya bergerak). Suara sama dengan narasi (Ardi atau ElevenLabs), dipotong diamnya dan dipercepat/diperlambat sedikit supaya pas.
 - Di atas klip hanya sumber dan kredit "Ilustrasi: dibuat dengan AI (Gemini)".
 - Kalimat Diki di bumper selalu memakai suara yang sama dengan narasi dan dibuat baru di tiap video (permintaan ojan, 14 Des); `full_motion.suara_bumper` = `ardi` memaksanya tetap suara Ardi.
 - Backsong full motion lebih keras dari video biasa supaya tetap terdengar di bawah narasi: volume 1,0 dan peredaman (ducking) rasio 1,6, sekitar 9 dB di bawah suara (0,7 masih terlalu lirih kata ojan, video biasa tetap 0,28). Bisa diubah lewat `full_motion.volume_musik` dan `full_motion.duck_musik`.

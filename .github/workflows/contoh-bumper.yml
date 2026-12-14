@@ -6,8 +6,8 @@ name: Contoh bumper video biasa
 # sheet.jpg (whole video) and akhir.jpg (last 12 seconds).
 on:
   push:
-    branches: ["bumper-video-biasa"]
-    paths: ["pipeline/**", "motion/src/**", "contoh-latar/**", "config.json", ".github/workflows/contoh-bumper.yml"]
+    branches: ["bumper-video-biasa", "bumper-baru"]
+    paths: ["pipeline/**", "assets/full-motion/**", "motion/src/**", "contoh-latar/**", "config.json", ".github/workflows/contoh-bumper.yml"]
   workflow_dispatch:
 
 concurrency:
