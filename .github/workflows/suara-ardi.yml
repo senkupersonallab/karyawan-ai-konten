@@ -1,0 +1,24 @@
+name: Suara Ardi untuk naskah (sekali pakai)
+on:
+  push:
+    branches: [suara-reyy-megathrust]
+    paths: [tools/suara_ardi.py]
+permissions:
+  contents: write
+jobs:
+  suara:
+    if: github.ref == 'refs/heads/suara-reyy-megathrust'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt && python tools/suara_ardi.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add suara-ardi
+          git commit -m "Simpan file suara Ardi untuk naskah megathrust [skip ci]"
+          git push
