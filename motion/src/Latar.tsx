@@ -6,7 +6,7 @@ import land110 from "world-atlas/land-110m.json";
 
 // Background themes ("latar") for the Kolase video, picked per topic by pipeline/latar.py.
 // Base pictures come from tools/buat_latar.py (motion/public/latar/<tema>.jpg); the moving parts are drawn here.
-export const TEMA_LATAR = ["meja", "detektif", "senja", "malam", "sepia", "hijau", "jurnal", "bola"] as const;
+export const TEMA_LATAR = ["meja", "detektif", "senja", "malam", "sepia", "hijau", "jurnal", "bola", "dapur", "satwa", "tubuh", "laut", "stadion", "teknologi"] as const;
 export type Tema = (typeof TEMA_LATAR)[number];
 export const isTema = (t?: string): t is Tema => !!t && (TEMA_LATAR as readonly string[]).includes(t);
 // themes whose top area is light paper: header text is drawn dark
@@ -156,6 +156,57 @@ const Jungle: React.FC = () => {
   );
 };
 
+// sea: bubbles rising from the floor along the edges, wobbling as they go
+const Bubbles: React.FC<{ n?: number }> = ({ n = 30 }) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {Array.from({ length: n }).map((_, k) => {
+        const side = k % 2 ? 40 + r1(k + 600) * 260 : 780 + r1(k + 600) * 260;
+        const v = 1.2 + r1(k + 610) * 2.2;
+        const y = (((r1(k + 620) * 1900 - f * v) % 1900) + 1900) % 1900;
+        const x = side + Math.sin((f + k * 30) / 25) * 14;
+        const s = 10 + r1(k + 630) * 26;
+        return <div key={k} style={{ position: "absolute", left: x, top: y + 20, width: s, height: s, borderRadius: s,
+          border: "3px solid rgba(220,250,255,.75)", boxShadow: "inset 4px -4px 0 rgba(255,255,255,.35)", opacity: Math.min(1, y / 300) }} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+
+// kitchen: soft steam rising from the bowls on the counter
+const Steam: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {[560, 760, 600, 800].map((x0, k) => {
+        const T = 110 + k * 17;
+        const p = ((f + k * 40) % T) / T;
+        return <div key={k} style={{ position: "absolute", left: x0 - 60 + Math.sin(p * 6 + k) * 30, top: 1540 - p * 420, width: 120, height: 160, borderRadius: 120,
+          background: "rgba(255,255,255,.55)", filter: "blur(22px)", opacity: Math.sin(p * Math.PI) * 0.8, transform: `scale(${0.6 + p * 0.9})` }} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+
+// stadium: camera flashes in the stands and a slow floodlight pulse
+const Flashes: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 18%, rgba(255,250,220,.35), rgba(0,0,0,0) 60%)", opacity: 0.6 + 0.2 * Math.sin(f / 40) }} />
+      {Array.from({ length: 10 }).map((_, k) => {
+        const T = 50 + Math.floor(r1(k + 700) * 70);
+        const p = ((f + k * 23) % T) / T;
+        if (p > 0.12) return null;
+        const x = r1(k + Math.floor((f + k * 23) / T) * 13) * 1060;
+        const y = 1060 + r1(k + 720 + Math.floor((f + k * 23) / T)) * 380;
+        return <div key={k} style={{ position: "absolute", left: x, top: y, width: 18, height: 18, borderRadius: 18, background: "#fff", boxShadow: "0 0 30px 12px rgba(255,255,255,.8)", opacity: 1 - p / 0.12 }} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+
 // a warm desk-lamp flicker for the detective board
 const Lamp: React.FC = () => {
   const f = useCurrentFrame();
@@ -262,6 +313,12 @@ export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; p
       {tema === "meja" && <Motes color="#FFE9C2" n={18} up={false} />}
       {tema === "detektif" && <><Lamp /><Motes color="#FFE9C2" n={14} up={false} /></>}
       {tema === "jurnal" && i > 0 && <PageFlip from={from} />}
+      {tema === "dapur" && <><Steam /><Motes color="#FFE9C2" n={12} up={false} /></>}
+      {tema === "satwa" && <><Birds /><Motes color="#FFE2A6" n={18} up={false} /></>}
+      {tema === "tubuh" && <><Motes color="#FF8FA3" n={14} /><Motes color="#8FE3FF" n={14} up={false} /></>}
+      {tema === "laut" && <><Bubbles /><Motes color="#CFF6FF" n={16} /></>}
+      {tema === "stadion" && <Flashes />}
+      {tema === "teknologi" && <><Motes color="#7FE3FF" n={20} /><Twinkle n={20} ymax={1800} /></>}
       <TitleScrim light={tema === "jurnal"} />
     </AbsoluteFill>
   );

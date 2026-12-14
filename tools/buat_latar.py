@@ -859,6 +859,396 @@ def bg_angkasa2():
     put(im, emo("1f4ab", 90), 980, 820, shadow=False)
     return im
 
+
+# ---------------------------------------------------------------- v3: kategori baru (kuliner, satwa, tubuh, laut, stadion, teknologi)
+def tiles(w, h, size, c1, c2, grout, seed=1):
+    """Glazed wall tiles: each tile a slightly different shade, with a soft highlight."""
+    r = random.Random(seed)
+    im = Image.new("RGBA", (w, h), grout + (255,)); d = ImageDraw.Draw(im)
+    for ty in range(0, h, size):
+        off = (size // 2) if (ty // size) % 2 else 0
+        for tx in range(-off, w, size * 2):
+            t = r.random()
+            col = tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3))
+            d.rounded_rectangle([tx + 4, ty + 4, tx + size * 2 - 4, ty + size - 4], 10, fill=col)
+            d.line([(tx + 16, ty + 14), (tx + size * 2 - 40, ty + 14)], fill=tuple(min(255, c + 28) for c in col), width=5)
+    return im
+
+
+def ramen_bowl(s):
+    """Bowl of noodles (mi) seen from the side, drawn here (no Noto picture for it in the repo)."""
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse([s * .08, s * .28, s * .92, s * .52], fill=(240, 190, 90))
+    for k in range(9):
+        y = s * .33 + k * s * .017
+        d.arc([s * .14, y - s * .05, s * .86, y + s * .05], 0, 180, fill=(255, 226, 140), width=max(2, s // 70))
+    d.ellipse([s * .55, s * .3, s * .75, s * .42], fill=(255, 250, 240)); d.ellipse([s * .61, s * .33, s * .69, s * .39], fill=(255, 190, 40))
+    d.ellipse([s * .22, s * .31, s * .4, s * .4], fill=(90, 170, 70))
+    d.pieslice([s * .06, s * .1, s * .94, s * .86], 0, 180, fill=(200, 60, 50))
+    d.arc([s * .06, s * .1, s * .94, s * .86], 20, 160, fill=(240, 220, 200), width=max(3, s // 40))
+    d.rectangle([s * .36, s * .8, s * .64, s * .86], fill=(160, 40, 35))
+    d.line([(s * .62, s * .05), (s * .5, s * .45)], fill=(140, 90, 50), width=max(4, s // 30))
+    d.line([(s * .7, s * .06), (s * .55, s * .45)], fill=(160, 105, 60), width=max(4, s // 30))
+    return im
+
+
+def bg_dapur():
+    """Dapur: dinding ubin hijau tua, rak bumbu di sisi, meja kayu dengan bahan masakan di bawah (kuliner)."""
+    im = tiles(W, H, 120, (34, 92, 84), (48, 116, 102), (22, 60, 56), 3)
+    im = grain(im, 6, 3).convert("RGBA")
+    glow(im, 540, 700, 520, (255, 220, 160, 70))
+    d = ImageDraw.Draw(im)
+    # hanging rail with utensils, top left and right
+    d.rectangle([40, 470, 300, 486], fill=(170, 130, 70)); d.rectangle([780, 470, 1040, 486], fill=(170, 130, 70))
+    for x, ln, kind in [(80, 230, "sendok"), (150, 260, "spatula"), (225, 210, "sendok"), (820, 220, "spatula"), (895, 250, "sendok"), (970, 200, "spatula")]:
+        d.line([(x, 478), (x, 478 + 30)], fill=(90, 80, 70), width=4)
+        d.rounded_rectangle([x - 7, 505, x + 7, 505 + ln], 6, fill=(120, 80, 45))
+        if kind == "sendok":
+            d.ellipse([x - 30, 495 + ln, x + 30, 575 + ln], fill=(190, 195, 205)); d.ellipse([x - 20, 505 + ln, x + 20, 560 + ln], fill=(150, 158, 170))
+        else:
+            d.rounded_rectangle([x - 32, 495 + ln, x + 32, 590 + ln], 10, fill=(60, 60, 66))
+            for k in range(3):
+                d.line([(x - 18 + k * 18, 510 + ln), (x - 18 + k * 18, 575 + ln)], fill=(30, 30, 34), width=6)
+    # spice shelves on both edges
+    for sx in (0, W - 190):
+        d.rectangle([sx, 960, sx + 190, 980], fill=(150, 105, 60)); d.rectangle([sx, 1200, sx + 190, 1220], fill=(150, 105, 60))
+        for k, sy in enumerate((960, 1200)):
+            for j in range(3):
+                jx = sx + 20 + j * 56
+                col = [(200, 60, 40), (230, 170, 40), (120, 70, 40), (90, 140, 60), (220, 120, 50), (240, 220, 180)][(j + k * 3 + sx) % 6]
+                d.rounded_rectangle([jx, sy - 110, jx + 46, sy], 8, fill=(225, 235, 235))
+                d.rounded_rectangle([jx + 4, sy - 70, jx + 42, sy - 4], 6, fill=col)
+                d.rectangle([jx + 2, sy - 124, jx + 44, sy - 108], fill=(160, 40, 40) if j % 2 else (60, 60, 70))
+    # wooden counter with a checked cloth along the front
+    top = 1500
+    wood = np.zeros((H - top, W, 3)); yy, xx = np.mgrid[0:H - top, 0:W]
+    n = noise(W, H - top, 30, 8)
+    g = 0.82 + 0.18 * np.sin(xx / 14.0 + 7 * n + np.sin(yy / 50.0) * 2)
+    wood[:] = np.array([150, 98, 56]) * g[:, :, None]
+    im.paste(Image.fromarray(np.clip(wood, 0, 255).astype("uint8")), (0, top))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, top - 10, W, top + 14], fill=(110, 68, 36))
+    cloth = Image.new("RGBA", (W, 170), (245, 240, 230, 255)); dc = ImageDraw.Draw(cloth)
+    for cx in range(0, W, 56):
+        for cy in range(0, 170, 56):
+            if (cx // 56 + cy // 56) % 2 == 0:
+                dc.rectangle([cx, cy, cx + 55, cy + 55], fill=(200, 50, 50, 255))
+    im.alpha_composite(cloth, (0, H - 170))
+    # cutting board, bowls and ingredients on the counter
+    board = Image.new("RGBA", (420, 230), (0, 0, 0, 0))
+    ImageDraw.Draw(board).rounded_rectangle([0, 0, 419, 229], 40, fill=(214, 168, 108))
+    ImageDraw.Draw(board).ellipse([360, 95, 395, 130], fill=(150, 105, 60))
+    put(im, board, 300, 1640, rot=-6)
+    put(im, emo("cabai", 130), 230, 1610, rot=-30)
+    put(im, emo("cabai", 110), 330, 1660, rot=20)
+    put(im, ramen_bowl(300), 760, 1580)
+    put(im, emo("nasi", 220), 560, 1700, rot=4)
+    put(im, emo("kelapa", 170), 980, 1700, rot=-10)
+    put(im, emo("pisang", 170), 110, 1760, rot=25)
+    put(im, emo("padi", 150), 990, 1470, rot=8, sh=70)
+    put(im, emo("kopi", 140), 70, 1420, rot=-6)
+    put(im, emo("1f33f", 150), 960, 860, rot=-15, sh=60)
+    put(im, emo("1f33f", 140), 110, 880, rot=15, sh=60)
+    return vignette(im, 0.45)
+
+
+def acacia(d, x, base, s, color):
+    d.line([(x, base), (x - s * .05, base - s * .45), (x - s * .25, base - s * .7)], fill=color, width=int(s * .05))
+    d.line([(x - s * .04, base - s * .45), (x + s * .2, base - s * .72)], fill=color, width=int(s * .04))
+    for (ox, oy, rx, ry) in [(-.32, -.74, .3, .07), (.05, -.8, .38, .08), (.28, -.74, .26, .06), (-.1, -.86, .25, .05)]:
+        d.ellipse([x + (ox - rx) * s, base + (oy - ry) * s, x + (ox + rx) * s, base + (oy + ry) * s], fill=color)
+
+
+def bg_satwa():
+    """Sabana sore: langit jingga, pohon akasia, siluet satwa di cakrawala, rumput tinggi di depan (hewan)."""
+    im = grad((70, 48, 98), (246, 168, 72)).convert("RGBA")
+    a = np.asarray(im).astype(float); y = np.linspace(0, 1, H)[:, None]
+    a[:, :, 1] += 30 * np.exp(-((y - 0.68) / 0.1) ** 2)
+    im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).convert("RGBA")
+    glow(im, 680, 1260, 420, (255, 220, 140, 220))
+    ImageDraw.Draw(im).ellipse([560, 1140, 800, 1380], fill=(255, 236, 170))
+    # far plains
+    mountains(im, (196, 120, 70), 21, 1420, 70)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 1440, W, H], fill=(178, 108, 52))
+    sil = (70, 38, 40)
+    # animal silhouettes on the horizon
+    for name, x, yb, s in [("jerapah", 220, 1450, 260), ("gajah", 880, 1455, 230), ("badak", 560, 1460, 130), ("kanguru", 370, 1462, 110), ("jerapah", 700, 1458, 170)]:
+        put(im, emo(name, s, tint=sil), x, yb - s // 2 + 10, shadow=False)
+    acacia(d, 90, 1460, 520, (60, 32, 36))
+    acacia(d, 1010, 1470, 420, (60, 32, 36))
+    # ground bands + dust
+    for k, (col, top) in enumerate([((160, 92, 44), 1530), ((140, 78, 38), 1640), ((118, 64, 32), 1760)]):
+        pts = [(0, H), (0, top)] + [(x, top + 18 * math.sin(x / 90 + k * 2)) for x in range(0, W + 40, 40)] + [(W, H)]
+        d.polygon(pts, fill=col)
+    # tall grass in front (darker at the edges)
+    r = random.Random(17)
+    for k in range(340):
+        x = r.randint(-20, W + 20)
+        edge = x < 260 or x > 820
+        hgt = r.randint(70, 220) * (1.7 if edge else 0.7)
+        lean = r.randint(-50, 50)
+        c = (90 + r.randint(0, 40), 50 + r.randint(0, 20), 30)
+        d.polygon([(x - 7, H), (x + 7, H), (x + lean, H - hgt)], fill=c)
+    # close animals peeking in from the edges, coloured
+    put(im, emo("komodo", 300), 170, 1720, rot=4)
+    put(im, emo("merak", 230), 940, 1690, rot=-4)
+    put(im, emo("elang", 150), 860, 560, rot=-12, shadow=False)
+    put(im, emo("burung", 110), 220, 640, rot=10, shadow=False)
+    put(im, emo("orangutan", 200), 120, 1150, rot=8)
+    return vignette(im, 0.45)
+
+
+def blood_cell(s, col=(200, 40, 55)):
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse([0, 0, s - 1, s - 1], fill=col)
+    d.ellipse([s * .25, s * .25, s * .75, s * .75], fill=tuple(max(0, c - 45) for c in col))
+    d.arc([s * .08, s * .06, s * .7, s * .6], 200, 290, fill=(255, 170, 170), width=max(2, s // 14))
+    return im
+
+
+def helix(im, x0, y0, y1, amp, color1, color2, phase=0.0):
+    d = ImageDraw.Draw(im)
+    for y in range(y0, y1, 34):
+        t = (y - y0) / 70 + phase
+        xa, xb = x0 + amp * math.sin(t), x0 - amp * math.sin(t)
+        d.line([(xa, y), (xb, y)], fill=(255, 255, 255, 90), width=5)
+        for xx, col in ((xa, color1), (xb, color2)):
+            d.ellipse([xx - 12, y - 12, xx + 12, y + 12], fill=col)
+
+
+def bg_tubuh():
+    """Tubuh manusia: biru tua seperti layar lab, sel darah, untai DNA di tepi, jaringan saraf samar (tubuh, kesehatan)."""
+    im = grad((12, 34, 70), (20, 70, 96)).convert("RGBA")
+    for (cx, cy, rr, col, sd) in [(200, 500, 520, (40, 150, 200), 51), (880, 1300, 560, (200, 60, 110), 52)]:
+        lay = np.zeros((H, W, 4)); yy, xx = np.mgrid[0:H, 0:W]
+        dd = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / rr
+        lay[:, :, 0], lay[:, :, 1], lay[:, :, 2] = col
+        lay[:, :, 3] = np.clip(np.exp(-dd ** 2) * (0.4 + 0.8 * noise(W, H, 16, sd)) * 110, 0, 130)
+        im.alpha_composite(Image.fromarray(lay.astype("uint8")).filter(ImageFilter.GaussianBlur(16)))
+    # faint hexagon grid (molecules)
+    hx = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dh = ImageDraw.Draw(hx)
+    R = 60
+    for row in range(-1, H // int(R * 1.5) + 2):
+        for col in range(-1, W // int(R * 1.73) + 2):
+            cx = col * R * 1.732 + (R * .866 if row % 2 else 0); cy = row * R * 1.5
+            pts = [(cx + R * math.cos(math.radians(60 * k + 30)), cy + R * math.sin(math.radians(60 * k + 30))) for k in range(7)]
+            dh.line(pts, fill=(150, 220, 255, 26), width=2)
+    im.alpha_composite(hx)
+    # neurons: thin branching lines with glowing ends
+    r = random.Random(12)
+    nl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dn = ImageDraw.Draw(nl)
+    for k in range(9):
+        x, y = r.choice([r.randint(0, 260), r.randint(820, W)]), r.randint(450, 1500)
+        for _ in range(4):
+            ang = r.uniform(0, 2 * math.pi); L = r.randint(80, 200)
+            x2, y2 = x + L * math.cos(ang), y + L * math.sin(ang)
+            dn.line([(x, y), (x2, y2)], fill=(140, 230, 255, 110), width=3)
+            dn.ellipse([x2 - 6, y2 - 6, x2 + 6, y2 + 6], fill=(170, 240, 255, 180))
+        dn.ellipse([x - 16, y - 16, x + 16, y + 16], fill=(120, 220, 255, 160))
+    im.alpha_composite(nl.filter(ImageFilter.GaussianBlur(1.2)))
+    helix(im, 70, 420, 1500, 46, (255, 110, 140), (110, 210, 255))
+    helix(im, W - 70, 520, 1580, 46, (255, 210, 90), (140, 255, 190), 1.4)
+    # blood cells drifting near the edges, a few out of focus
+    for k in range(16):
+        s = r.randint(60, 150)
+        x = r.choice([r.randint(150, 300), r.randint(780, 930)]); y = r.randint(380, 1800)
+        cell = blood_cell(s)
+        put(im, cell, x, y, rot=r.randint(0, 180), shadow=False, blur=0 if k % 3 else 4)
+    # organs and lab tools around the edges
+    put(im, emo("otak", 190), 900, 600, rot=10)
+    put(im, emo("jantung", 190), 160, 1330, rot=-8)
+    put(im, emo("mata", 150), 180, 700, rot=-6)
+    put(im, emo("tulang", 200), 930, 1110, rot=30)
+    put(im, emo("mikroskop", 230), 170, 1720, rot=4)
+    put(im, emo("dna", 190), 900, 1680, rot=-10)
+    put(im, emo("virus", 110), 560, 1820, rot=0, sh=60)
+    put(im, emo("obat", 120), 420, 1760, rot=-25, sh=70)
+    return vignette(im, 0.4)
+
+
+def bg_laut():
+    """Bawah laut: sinar dari permukaan, gelembung, rumput laut, karang, ikan, kapal karam samar (laut, samudra)."""
+    im = grad((28, 132, 170), (6, 24, 64)).convert("RGBA")
+    # surface shimmer at the very top
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)
+    for k in range(26):
+        y = 30 + k * 9
+        ds.line([(x, y + 6 * math.sin(x / 40 + k)) for x in range(0, W + 20, 20)], fill=(200, 245, 255, 70 - k * 2), width=4)
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(2)))
+    # light rays
+    ray = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dr = ImageDraw.Draw(ray)
+    for i in range(7):
+        x0 = 120 + i * 140
+        dr.polygon([(x0, -20), (x0 + 70, -20), (x0 + 260 - i * 20, H * .8), (x0 + 60 - i * 20, H * .8)], fill=(190, 240, 255, 34))
+    im.alpha_composite(ray.filter(ImageFilter.GaussianBlur(24)))
+    # far silhouettes: whale, school of fish, sunken ship
+    deep = (16, 62, 100)
+    put(im, emo("paus", 380, tint=deep), 770, 640, shadow=False, blur=2)
+    r = random.Random(31)
+    for k in range(22):
+        put(im, emo("ikan", 46, tint=(30, 90, 130)), 150 + r.randint(0, 300), 1000 + r.randint(0, 160), rot=r.randint(-8, 8), shadow=False)
+    put(im, emo("kapal", 380, tint=(14, 44, 76)), 760, 1430, rot=-18, shadow=False, blur=1.5)
+    # sea floor
+    d = ImageDraw.Draw(im)
+    pts = [(0, H)] + [(x, 1640 + 40 * math.sin(x / 130) + 20 * math.sin(x / 47)) for x in range(0, W + 30, 30)] + [(W, H)]
+    d.polygon(pts, fill=(196, 170, 120))
+    # seaweed along the edges
+    for k, (x, h, col) in enumerate([(40, 900, (40, 130, 80)), (110, 700, (60, 160, 90)), (180, 520, (30, 110, 70)), (900, 640, (40, 140, 80)), (980, 880, (60, 160, 90)), (1050, 560, (30, 110, 70))]):
+        pts = [(x + 26 * math.sin(t / 70 + k), H - t) for t in range(0, h, 10)]
+        d.line(pts, fill=col, width=22)
+        for t in range(60, h, 80):
+            lx, ly = x + 26 * math.sin(t / 70 + k), H - t
+            d.ellipse([lx - 34, ly - 14, lx + 6, ly + 8], fill=col); d.ellipse([lx - 6, ly - 30, lx + 34, ly - 8], fill=col)
+    # coral reef (drawn) on the floor
+    for k, (x, col) in enumerate([(300, (255, 110, 120)), (470, (255, 170, 80)), (640, (200, 110, 220)), (800, (255, 120, 150))]):
+        base = 1760 + (k % 2) * 30
+        for j in range(5):
+            ang = -math.pi / 2 + (j - 2) * 0.38
+            L = 90 + (j % 3) * 30
+            x2, y2 = x + L * math.cos(ang), base + L * math.sin(ang)
+            d.line([(x, base), (x2, y2)], fill=col, width=18)
+            d.ellipse([x2 - 16, y2 - 16, x2 + 16, y2 + 16], fill=col)
+    put(im, emo("kerang", 130), 380, 1860, rot=-10)
+    put(im, emo("kepiting", 150), 700, 1850, rot=6)
+    put(im, emo("jangkar", 160, tint=(40, 70, 90)), 940, 1800, rot=-30)
+    # colourful fish near the edges
+    put(im, emo("ikan_tropis", 170), 920, 1180, rot=-6)
+    put(im, emo("ikan_tropis", 130), 150, 1340, rot=8)
+    put(im, emo("gurita", 190), 170, 1600, rot=-4)
+    put(im, emo("lumba", 200), 180, 600, rot=-12, shadow=False)
+    put(im, emo("hiu", 190), 920, 960, rot=4, shadow=False, blur=1)
+    put(im, emo("udang", 100), 560, 1800, rot=20)
+    # bubbles
+    dd = ImageDraw.Draw(im)
+    for k in range(70):
+        x, y, s = r.choice([r.randint(20, 300), r.randint(780, W - 20)]), r.randint(300, 1700), r.randint(6, 26)
+        dd.ellipse([x - s, y - s, x + s, y + s], outline=(220, 250, 255, 170), width=3)
+        dd.ellipse([x - s * .5, y - s * .6, x - s * .1, y - s * .2], fill=(255, 255, 255, 170))
+    return vignette(im, 0.4)
+
+
+def shuttle(s):
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.polygon([(s * .2, s * .1), (s * .8, s * .1), (s * .6, s * .7), (s * .4, s * .7)], fill=(250, 250, 245))
+    for k in range(5):
+        x = s * (.24 + k * .13)
+        d.line([(x, s * .12), (s * .5 + (x - s * .5) * .3, s * .68)], fill=(200, 200, 205), width=max(2, s // 60))
+    d.rectangle([s * .38, s * .64, s * .62, s * .7], fill=(220, 40, 50))
+    d.pieslice([s * .38, s * .6, s * .62, s * .9], 0, 180, fill=(250, 245, 230))
+    return im
+
+
+def bg_stadion():
+    """Stadion malam: lampu sorot, tribun penonton, lapangan hijau, piala dan medali (olahraga)."""
+    im = grad((10, 16, 48), (36, 40, 96)).convert("RGBA")
+    stars(im, 120, 61, 600)
+    d = ImageDraw.Draw(im)
+    # floodlight towers in the top corners with beams
+    beams = Image.new("RGBA", (W, H), (0, 0, 0, 0)); db = ImageDraw.Draw(beams)
+    for (x, sgn) in [(120, 1), (960, -1)]:
+        db.polygon([(x, 330), (x + sgn * 30, 330), (540 + sgn * 380, 1500), (540 - sgn * 120, 1500)], fill=(255, 250, 215, 46))
+    im.alpha_composite(beams.filter(ImageFilter.GaussianBlur(30)))
+    d = ImageDraw.Draw(im)
+    for (x, sgn) in [(120, 1), (960, -1)]:
+        d.line([(x, 340), (x - sgn * 30, 1100)], fill=(60, 66, 90), width=18)
+        d.rounded_rectangle([x - 90, 230, x + 90, 350], 10, fill=(70, 76, 100))
+        for j in range(3):
+            for i in range(4):
+                cx, cy = x - 66 + i * 44, 254 + j * 34
+                glow(im, cx, cy, 22, (255, 250, 210, 160))
+                ImageDraw.Draw(im).ellipse([cx - 14, cy - 12, cx + 14, cy + 12], fill=(255, 252, 230))
+    d = ImageDraw.Draw(im)
+    # stands: tiers of crowd dots
+    r = random.Random(41)
+    for tier in range(9):
+        y = 1050 + tier * 46
+        d.rectangle([0, y, W, y + 46], fill=(40 + tier * 4, 44 + tier * 4, 80 + tier * 3))
+        for x in range(8, W, 22):
+            c = r.choice([(230, 60, 60), (255, 255, 255), (250, 200, 60), (80, 150, 240), (240, 130, 60), (60, 60, 70)])
+            d.ellipse([x - 8 + r.randint(-3, 3), y + 6, x + 8, y + 22], fill=c)
+            d.rectangle([x - 9, y + 22, x + 9, y + 44], fill=tuple(int(v * .6) for v in c))
+    # flags and a banner over the stands
+    for x, c in [(160, (220, 40, 50)), (420, (255, 255, 255)), (680, (220, 40, 50)), (930, (255, 255, 255))]:
+        d.line([(x, 1050), (x, 960)], fill=(200, 200, 210), width=5)
+        d.polygon([(x, 960), (x + 70, 975), (x, 1000)], fill=c)
+    d.rectangle([0, 1462, W, 1500], fill=(20, 24, 50))
+    for x in range(0, W, 160):
+        d.rectangle([x + 10, 1468, x + 150, 1494], fill=[(220, 40, 50), (255, 200, 40), (40, 120, 220)][(x // 160) % 3])
+    # pitch with stripes and lines in perspective
+    for k in range(8):
+        y0, y1 = 1500 + k * 55, 1500 + (k + 1) * 55
+        d.rectangle([0, y0, W, y1], fill=(46, 140, 70) if k % 2 else (56, 156, 78))
+    d.line([(0, 1580), (W, 1580)], fill=(235, 245, 235), width=6)
+    d.arc([300, 1720, 780, 2100], 180, 360, fill=(235, 245, 235), width=6)
+    d.line([(540, 1580), (540, H)], fill=(235, 245, 235), width=6)
+    # props in the corners
+    put(im, emo("piala", 230), 170, 1700, rot=-6)
+    put(im, emo("bola", 170), 920, 1760, rot=0)
+    put(im, emo("medali", 170), 930, 620, rot=10)
+    put(im, shuttle(170), 150, 640, rot=-25)
+    put(im, emo("bendera_finish", 150), 560, 1830, rot=-8)
+    # confetti
+    for k in range(110):
+        x, y = r.randint(0, W), r.randint(380, 1000)
+        c = r.choice([(255, 80, 90), (255, 210, 60), (90, 200, 255), (130, 240, 140), (255, 255, 255)])
+        a = r.uniform(0, math.pi); L = r.randint(8, 18)
+        d.line([(x, y), (x + L * math.cos(a), y + L * math.sin(a))], fill=c, width=6)
+    return vignette(im, 0.35)
+
+
+def bg_teknologi():
+    """Teknologi: cetak biru dengan jalur sirkuit menyala, chip, gawai dan satelit di tepi (teknologi, penemuan modern)."""
+    im = grad((8, 30, 78), (4, 16, 44)).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    for x in range(0, W, 30):
+        d.line([(x, 0), (x, H)], fill=(60, 110, 190, 40 if x % 150 else 90), width=1 if x % 150 else 2)
+    for y in range(0, H, 30):
+        d.line([(0, y), (W, y)], fill=(60, 110, 190, 40 if y % 150 else 90), width=1 if y % 150 else 2)
+    # circuit traces (orthogonal paths with pads), glowing
+    r = random.Random(77)
+    tr = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dt = ImageDraw.Draw(tr)
+    for k in range(34):
+        x = r.choice([r.randint(0, 300), r.randint(780, W)]) // 30 * 30
+        y = r.randint(300, 1880) // 30 * 30
+        pts = [(x, y)]
+        for _ in range(r.randint(2, 5)):
+            if r.random() < .5:
+                x += r.choice([-1, 1]) * r.randint(2, 7) * 30
+            else:
+                y += r.choice([-1, 1]) * r.randint(2, 7) * 30
+            x = max(0, min(W, x)); pts.append((x, y))
+        col = r.choice([(80, 220, 255), (120, 255, 200), (255, 200, 90)])
+        dt.line(pts, fill=col + (200,), width=5)
+        for (px, py) in (pts[0], pts[-1]):
+            dt.ellipse([px - 11, py - 11, px + 11, py + 11], outline=col + (255,), width=5)
+    glowl = tr.filter(ImageFilter.GaussianBlur(8))
+    im.alpha_composite(glowl); im.alpha_composite(glowl); im.alpha_composite(tr)
+    # chips
+    d = ImageDraw.Draw(im)
+    for (cx, cy, s) in [(160, 1010, 150), (930, 1420, 170)]:
+        for j in range(6):
+            o = -s / 2 + 15 + j * (s - 30) / 5
+            for (a, b) in [((cx + o, cy - s / 2 - 24), (cx + o, cy - s / 2)), ((cx + o, cy + s / 2), (cx + o, cy + s / 2 + 24)),
+                           ((cx - s / 2 - 24, cy + o), (cx - s / 2, cy + o)), ((cx + s / 2, cy + o), (cx + s / 2 + 24, cy + o))]:
+                d.line([a, b], fill=(200, 210, 220), width=6)
+        d.rounded_rectangle([cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2], 14, fill=(30, 36, 48), outline=(90, 200, 255), width=4)
+        d.rounded_rectangle([cx - s / 4, cy - s / 4, cx + s / 4, cy + s / 4], 8, outline=(90, 200, 255), width=3)
+    # blueprint sketch of a satellite dish, top left
+    d.arc([60, 450, 300, 650], 200, 340, fill=(170, 210, 255), width=4)
+    d.line([(180, 560), (180, 700)], fill=(170, 210, 255), width=4); d.line([(130, 700), (230, 700)], fill=(170, 210, 255), width=4)
+    d.line([(180, 560), (250, 480)], fill=(170, 210, 255), width=3)
+    # devices on the edges
+    put(im, emo("satelit", 220), 900, 560, rot=-15, shadow=False)
+    put(im, emo("komputer", 220), 180, 1720, rot=-4)
+    put(im, emo("ponsel", 160), 950, 1740, rot=12)
+    put(im, emo("robot", 170), 930, 1060, rot=6)
+    put(im, emo("radio", 150), 160, 1330, rot=-8)
+    put(im, emo("baterai", 120), 560, 1830, rot=80, sh=70)
+    put(im, emo("lampu", 120), 140, 780, rot=-10, sh=60)
+    return vignette(im, 0.35)
+
+
 THEMES = {
     "meja": lambda: bg_meja2(),
     "detektif": lambda: bg_detektif2(),
@@ -868,6 +1258,12 @@ THEMES = {
     "hijau": lambda: bg_flora(),
     "jurnal": lambda: bg_jurnal2(),
     "angkasa": lambda: bg_angkasa2(),
+    "dapur": lambda: bg_dapur(),
+    "satwa": lambda: bg_satwa(),
+    "tubuh": lambda: bg_tubuh(),
+    "laut": lambda: bg_laut(),
+    "stadion": lambda: bg_stadion(),
+    "teknologi": lambda: bg_teknologi(),
 }
 
 if __name__ == "__main__":

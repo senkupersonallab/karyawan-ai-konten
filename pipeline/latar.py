@@ -16,23 +16,36 @@ DAFTAR = ROOT / "motion" / "public" / "stiker" / "daftar.json"
 TEMA = {
     "meja": "meja penjelajah dengan peta kuno (geografi, negara, pulau, tempat, perjalanan, penjelajahan)",
     "detektif": "papan detektif dengan benang merah (misteri, kasus, kejahatan, teka-teki, konspirasi, hilang)",
-    "senja": "langit senja dan gunung (alam, gunung, laut, cuaca, bencana alam, iklim)",
+    "senja": "langit senja dan gunung (alam, gunung, cuaca, bencana alam, iklim, gletser)",
     "malam": "langit malam berbintang (luar angkasa, planet, bintang, astronomi, hal gaib)",
     "sepia": "langit sepia hangat (sejarah, zaman dulu, kerajaan, perang, tokoh lama)",
-    "hijau": "hutan tropis rimbun (hewan, tumbuhan, flora, fauna, hutan, serangga)",
-    "jurnal": "buku catatan terbuka (sains sehari-hari, tubuh manusia, penemuan, teknologi, bahasa, budaya)",
+    "hijau": "hutan tropis rimbun (tumbuhan, flora, hutan, bunga, serangga)",
+    "jurnal": "buku catatan terbuka (sains sehari-hari, penemuan, bahasa, budaya, topik umum)",
     "bola": "bola dunia berputar ke lokasi (perbandingan negara, rekor dunia, peta dunia, topik global)",
+    "dapur": "dapur dengan meja kayu dan bahan masakan (kuliner, makanan, minuman, resep, bumbu)",
+    "satwa": "sabana sore dengan satwa liar (hewan, satwa endemik, burung, reptil, mamalia)",
+    "tubuh": "layar lab biru dengan sel darah dan DNA (tubuh manusia, organ, kesehatan, kebiasaan tubuh)",
+    "laut": "bawah laut dengan karang, ikan dan kapal karam (laut, samudra, palung, makhluk laut, kapal tenggelam)",
+    "stadion": "stadion malam dengan lampu sorot dan penonton (olahraga, atlet, pertandingan, juara)",
+    "teknologi": "cetak biru dengan sirkuit menyala (teknologi, internet, gawai, robot, satelit komunikasi)",
 }
 
-# topic words -> theme, checked in this order (first theme with the most hits wins)
+# topic words -> theme, checked in this order (first theme with the most hits wins).
+# Narrow themes (laut, satwa, dapur, tubuh, stadion, teknologi) come before the broad ones so a tie goes to the narrow one.
 KATA = {
     "detektif": "misteri misterius rahasia kasus kejahatan detektif hilang lenyap konspirasi teka-teki penyelidikan pembunuhan pencurian mencuri hantu kutukan aneh",
     "malam": "planet bintang galaksi astronomi antariksa angkasa nasa roket astronot bulan matahari komet meteor asteroid alien ufo orbit satelit tata surya lubang hitam",
-    "hijau": "hewan binatang satwa fauna flora tumbuhan tanaman pohon hutan bunga serangga burung ikan reptil mamalia harimau gajah orangutan komodo kupu-kupu spesies predator",
+    "laut": "laut lautan samudra samudera palung mariana kedalaman karang terumbu ikan hiu paus lumba-lumba gurita ubur-ubur penyu kapal karam bangkai titanic penyelam menyelam selam",
+    "satwa": "hewan binatang satwa fauna burung reptil mamalia harimau gajah orangutan komodo cenderawasih badak banteng anoa tarsius kanguru jerapah singa monyet primata buaya ular kadal endemik spesies predator punah",
+    "hijau": "flora tumbuhan tanaman pohon hutan bunga anggrek rafflesia daun jamur lumut serangga kupu-kupu lebah semut",
+    "dapur": "makanan masakan kuliner resep rendang sate soto rawon gudeg bakso tempe sambal bumbu rempah koki memasak dimasak kue jajanan camilan minuman teh cokelat gurih pedas lezat kerupuk martabak gorengan restoran mi mie instan indomie",
+    "tubuh": "tubuh otak jantung darah sel organ tulang otot kulit jari telinga gigi paru-paru ginjal saraf hormon menguap mengantuk tidur keriput bersin cegukan keringat kesehatan penyakit virus bakteri dokter medis imun",
+    "stadion": "olahraga sepak bulu tangkis badminton bulutangkis atlet juara pertandingan turnamen olimpiade medali piala stadion pemain timnas pelatih gol liga raket kok smes renang tinju balap",
+    "teknologi": "teknologi internet komputer ponsel smartphone aplikasi robot digital chip elektronik satelit palapa telekomunikasi telepon televisi sinyal jaringan wifi baterai perangkat",
     "sepia": "sejarah kerajaan raja ratu sultan perang kolonial belanda jepang kemerdekaan pahlawan kuno purba abad masehi prasasti candi zaman dinasti kekaisaran",
-    "senja": "gunung gletser es salju laut samudra pantai danau sungai air terjun cuaca iklim badai banjir gempa tsunami letusan vulkanik alam gurun",
+    "senja": "gunung gletser es salju pantai danau sungai air terjun cuaca iklim badai banjir gempa tsunami letusan vulkanik alam gurun",
     "meja": "pulau negara kota provinsi daerah wilayah peta perbatasan penjelajah ekspedisi perjalanan geografi benua desa",
-    "jurnal": "tubuh otak jantung darah sel sains ilmuwan penemuan teknologi kimia fisika listrik makanan bahasa kesehatan",
+    "jurnal": "sains ilmuwan penemuan kimia fisika listrik bahasa",
 }
 DEFAULT = "jurnal"
 
