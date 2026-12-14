@@ -443,7 +443,10 @@ def pasang_musik(video, d, cfg, work, log=print):
         # Louder than the normal videos and ducked more gently: with 0.28 and ratio 6 the soft tracks all but
         # vanished under the narration, and 0.7 / ratio 2 was still "lirih sekali" (ojan, 14 Dec). full_motion.volume_musik / duck_musik override.
         fm = cfg_fm(cfg)
-        cfg_m = dict(cfg, volume_musik=fm.get("volume_musik", 1.0), musik_duck_ratio=fm.get("duck_musik", 1.6))
+        # Full motion keeps its own balance: the normal videos' loudness matching (suara_lufs / musik_lufs) stays off
+        # here unless full_motion.suara_lufs / musik_lufs are set.
+        cfg_m = dict(cfg, volume_musik=fm.get("volume_musik", 1.0), musik_duck_ratio=fm.get("duck_musik", 1.6),
+                     suara_lufs=fm.get("suara_lufs"), musik_lufs=fm.get("musik_lufs"))
         hasil = add_music(Path(video), suasana_musik(d), cfg_m, work)
         if cfg_m.get("_musik_kredit"):
             cfg["_musik_kredit"] = cfg_m["_musik_kredit"]
