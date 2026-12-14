@@ -911,7 +911,9 @@ def draw_band(c, t, phase, seed):
 
 
 def chrome(R, c, s, t, idx):
-    pill = skia.Rect.MakeXYWH(56, 70, 270, 74)
+    # Pill fits its label: the dot sits 30 px in from the left edge, so the text keeps 30 px on the right too.
+    label_w = mg_core.text_width("TAU DIKIT AJA", 30, 800, "Inter")
+    pill = skia.Rect.MakeLTRB(56, 70, 124 + label_w + 30, 144)
     glass(c, s, pill, 37, 1.0, blur=20, shadow=False)
     c.drawRRect(skia.RRect.MakeRectXY(pill, 37, 37), fillp(NAVY_, 0.25))
     c.drawCircle(98, 107, 12, skia.Paint(AntiAlias=True, Color=rgba(ICE)))
