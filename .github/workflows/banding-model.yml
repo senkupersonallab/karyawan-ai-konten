@@ -1,0 +1,33 @@
+name: Banding model suara ElevenLabs
+
+# Contoh kalimat pembuka tsunami dengan suara Reyy di tiap model ElevenLabs (Classai) dan Ardi.
+# Hasil ke branch fm-uji-suara. Tidak menyentuh Telegram.
+on:
+  push:
+    branches: [full-motion]
+    paths: ["tools/banding_model.py", ".github/workflows/banding-model.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  banding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLASSAI_API_KEY: ${{ secrets.CLASSAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q -r requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: python tools/banding_model.py
+      - name: Simpan hasil ke branch fm-uji-suara
+        run: |
+          cd out/banding && git init -q && git checkout -q -b fm-uji-suara && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Banding suara" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fm-uji-suara
