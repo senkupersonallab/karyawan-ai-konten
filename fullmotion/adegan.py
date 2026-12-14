@@ -203,8 +203,9 @@ def latar(c, s, t, D, sc, jenis=None, blur=0, reveal=1.0):
         if blur:
             c.restore()
     elif jenis == "peta":
-        cover(c, img("peta.jpg", blur or 18), zoom=1.0 + 0.06 * ease_in_out_sine(prog(t, 0, max(D, 0.1))),
+        cover(c, img("peta.jpg", blur or 5), zoom=1.25 + 0.08 * ease_in_out_sine(prog(t, 0, max(D, 0.1))),
               focus=(1400, 800))
+        riak(c, t)
     elif jenis in ("pantai", "pantai_surut", "lempeng", "ruang"):
         base = "pantai" if jenis == "pantai_surut" else jenis
         fr = cover(c, img(f"{base}.jpg", blur), zoom=z, focus=focus, dx=drift)
@@ -338,6 +339,42 @@ def rute_bukit(c, fr, t, a):
             ph = (t * 0.9 + j / 2) % 1
             c.drawCircle(x, y, 20 + ph * 70, stroke_paint(GREEN, (1 - ph) * 0.8, 4))
         pin(c, x, y, 1.0, GREEN)
+
+
+def riak(c, t):
+    """Rings spreading over the sea from two points, like waves crossing the ocean."""
+    for k, (x, y, sp) in enumerate([(250, 1350, 0.55), (820, 980, 0.45)]):
+        for j in range(4):
+            ph = (t * sp + j / 4 + k * 0.3) % 1
+            r = 30 + ph * 420
+            c.drawOval(skia.Rect.MakeLTRB(x - r, y - r * 0.55, x + r, y + r * 0.55),
+                       stroke_paint(WHITE, (1 - ph) ** 1.5 * 0.55, 5))
+
+
+def pesawat(c, t, D):
+    """A small jet crossing the sky above the card, with a speed trail."""
+    u = (t / max(2.2, D * 0.6)) % 1
+    x, y = lerp(-160, 1240, ease_in_out_sine(u)), 520 + 16 * math.sin(t * 2)
+    tr = skia.Paint(AntiAlias=True)
+    tr.setShader(skia.GradientShader.MakeLinear([skia.Point(x - 420, 0), skia.Point(x - 40, 0)],
+                                                [rgba(WHITE, 0), rgba(WHITE, 0.8)]))
+    for dy in (-14, 0, 14):
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(x - 420, y + dy - 3, x - 40, y + dy + 3), 3, 3), tr)
+    c.save()
+    c.translate(x, y)
+    c.rotate(-6)
+    line = stroke_paint("#1b2b55", 1.0, 4)
+    body = skia.Path()
+    body.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-80, -16, 80, 16), 16, 16))
+    wing = poly_path([(-10, 0), (30, 0), (-25, 62), (-48, 62)], True)
+    wing2 = poly_path([(-10, 0), (30, 0), (-20, -48), (-40, -48)], True)
+    tail = poly_path([(-80, -6), (-60, -6), (-78, -44), (-92, -44)], True)
+    for pth, col in ((wing2, "#cfe7ff"), (tail, CORAL), (body, WHITE), (wing, "#e6f3ff")):
+        c.drawPath(pth, fillp(col, 1.0))
+        c.drawPath(pth, line)
+    for wx in (40, 22, 4, -14):
+        c.drawCircle(wx, -3, 5, fillp("#4aa0ec", 1.0))
+    c.restore()
 
 
 def lempeng_hidup(c, fr, t):
@@ -554,7 +591,12 @@ def t_angka(R, i, c, s, t, T, D):
     judul(c, s, t, T, sc.get("judul_layar"), 300)
     ka = kata_ke(words, sc.get("kata") or re.sub(r"[^\d]", "", str(sc.get("angka", ""))) or sc.get("angka"), 0)
     st = T(ka if ka is not None else 1) - 0.4
-    b = ease_out_cubic(prog(t, st, 0.5))
+    if re.search(r"pesawat|\bjet\b", sc.get("narasi", "").lower()):
+        pesawat(c, t, D)
+    hero(c, diki(pose_diki(sc, "jempol"), t, bicara(R, i, t)), 860, 1715, 400, alpha=prog(t, 0.3, 0.4),
+         pop=st + 1.3, t=t)
+    b = ease_out_cubic(prog(t, 0.35, 0.5))  # the card is there from the start; the count lands on the number
+    cnt0, cnt_len = 0.6, max(0.9, st + 0.9 - 0.6)
     if b <= 0:
         return
     r = skia.Rect.MakeLTRB(90, 640, 990, 1220)
@@ -565,7 +607,7 @@ def t_angka(R, i, c, s, t, T, D):
     parsed = _angka(sc.get("angka"))
     if parsed:
         val, dec, pre, post = parsed
-        e = ease_out_cubic(prog(t, st + 0.2, 1.2))
+        e = ease_out_cubic(prog(t, cnt0, cnt_len))
         shown = mg_core.fmt_id(val * e, dec)
         txt = f"{pre}{shown}{post}"
         final = f"{pre}{mg_core.fmt_id(val, dec)}{post}"
@@ -573,7 +615,7 @@ def t_angka(R, i, c, s, t, T, D):
         txt = final = str(sc.get("angka") or "")
     size = fit(final, 230, 820, 900)
     yb = 1000 if len(ket) < 2 else 1030
-    eb = ease_out_cubic(prog(t, st + 0.2, 1.2))
+    eb = ease_out_cubic(prog(t, cnt0, cnt_len))
     c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(200, 1170, 880, 1184), 7, 7), fillp(WHITE, 0.15 * b))
     if eb > 0.01:
         bp = skia.Paint(AntiAlias=True)
@@ -587,8 +629,6 @@ def t_angka(R, i, c, s, t, T, D):
     if sat:
         draw_text(c, sat, 540, yb + 110, fit(sat, 64, 800, 800, "Inter"), 800, WHITE, b * prog(t, st + 0.9, 0.4),
                   family="Inter")
-    hero(c, diki(pose_diki(sc, "jempol"), t, bicara(R, i, t)), 860, 1715, 400, alpha=prog(t, 0.3, 0.4),
-         pop=st + 1.3, t=t)
 
 
 def t_langkah(R, i, c, s, t, T, D):
@@ -670,13 +710,84 @@ def t_diki(R, i, c, s, t, T, D):
     hero(c, diki(p, t, bicara(R, i, t)), 640, 1700, 720, alpha=prog(t, 0.3, 0.4), pop=0.3, t=t)
 
 
+def hati(c, x, y, r, a, color=CORAL):
+    p = skia.Path()
+    p.moveTo(x, y + r * 0.9)
+    p.cubicTo(x - r * 1.6, y - r * 0.2, x - r * 0.7, y - r * 1.3, x, y - r * 0.45)
+    p.cubicTo(x + r * 0.7, y - r * 1.3, x + r * 1.6, y - r * 0.2, x, y + r * 0.9)
+    c.drawPath(p, fillp(color, a))
+    c.drawPath(p, stroke_paint(WHITE, a, 3))
+
+
+def kilau(c, x, y, r, a, color=WHITE):
+    pts = []
+    for k in range(8):
+        rr = r if k % 2 == 0 else r * 0.28
+        ang = k / 8 * math.tau - math.pi / 2
+        pts.append((x + rr * math.cos(ang), y + rr * math.sin(ang)))
+    c.drawPath(poly_path(pts, True), fillp(color, a))
+
+
+def sinar(c, x, y, t, a):
+    """Slowly turning light rays behind the logo."""
+    c.save()
+    c.translate(x, y)
+    c.rotate(t * 12)
+    for k in range(12):
+        ang = k / 12 * math.tau
+        p = skia.Paint(AntiAlias=True)
+        p.setShader(skia.GradientShader.MakeRadial(skia.Point(0, 0), 700, [rgba("#fff4c2", 0.35 * a),
+                                                                          rgba("#fff4c2", 0.0)]))
+        c.drawPath(poly_path([(0, 0), (700 * math.cos(ang - 0.09), 700 * math.sin(ang - 0.09)),
+                              (700 * math.cos(ang + 0.09), 700 * math.sin(ang + 0.09))], True), p)
+    c.restore()
+
+
+def tombol_follow(c, s, x, y, t, start, a):
+    """A Follow button that gets tapped again and again, with hearts floating up from it."""
+    if a <= 0.002:
+        return
+    per = 1.6
+    k = ((t - start) % per) / per if t > start else 0.0
+    press = math.sin(min(1.0, k / 0.18) * math.pi) if t > start else 0.0
+    sc = 1.0 - 0.08 * press + 0.05 * math.sin(t * 3) * (1 - press)
+    w, h = 400 * sc * a, 104 * sc * a
+    r = skia.Rect.MakeLTRB(x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+    glow = fillp(CORAL, 0.45 * a)
+    glow.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 22))
+    c.drawRRect(skia.RRect.MakeRectXY(r, h / 2, h / 2), glow)
+    bp = skia.Paint(AntiAlias=True)
+    bp.setShader(skia.GradientShader.MakeLinear([skia.Point(0, r.top()), skia.Point(0, r.bottom())],
+                                                [rgba("#ff9a8a"), rgba(CORAL)]))
+    bp.setAlphaf(a)
+    c.drawRRect(skia.RRect.MakeRectXY(r, h / 2, h / 2), bp)
+    c.drawRRect(skia.RRect.MakeRectXY(r, h / 2, h / 2), stroke_paint(WHITE, a, 4))
+    px = x - 108 * sc
+    c.drawLine(px - 18 * sc, y, px + 18 * sc, y, stroke_paint(WHITE, a, 8))
+    c.drawLine(px, y - 18 * sc, px, y + 18 * sc, stroke_paint(WHITE, a, 8))
+    draw_text(c, "Follow", x + 26 * sc, y + 19 * sc, 54 * sc, 900, WHITE, a, family="Inter")
+    if t > start:  # the tap: a finger-press ripple
+        c.drawCircle(x + 120, y + 20, 20 + 90 * k, stroke_paint(WHITE, (1 - k) * 0.9 * a, 5))
+        c.drawCircle(x + 120, y + 20, 22 * (1 - 0.3 * press), fillp(WHITE, 0.55 * a * (1 - k)))
+
+
+def hati_naik(c, x, y, t, start, a):
+    """Hearts rising from the Follow button (drawn before the glass card, so they pass behind it)."""
+    if a <= 0.002 or t <= start:
+        return
+    for j in range(7):
+        u = ((t - start) * 0.55 + j / 7) % 1
+        hx = x - 150 + j * 52 + 26 * math.sin(t * 2 + j)
+        hy = y - 70 - u * 560
+        hati(c, hx, hy, 18 + 8 * (j % 3), a * math.sin(u * math.pi) * 0.95, CORAL if j % 2 else "#ff5d8f")
+
+
 def t_penutup(R, i, c, s, t, T, D):
     sc = R.sc[i]
     words = R.words[i]
     kf = kata_ke(words, "Follow", 0)
     tc = T(kf) - 0.3 if kf is not None else T(0)
     a3 = ease_out_cubic(prog(t, tc, 0.6))
-    kota(c, 1.0, 1.0 + 0.05 * prog(t, 0, D), blur=14 if a3 > 0 else 0, t=t)
     if a3 < 1:
         c.saveLayerAlpha(None, int(255 * (1 - a3)))
         latar(c, s, t, D, sc)
@@ -686,13 +797,28 @@ def t_penutup(R, i, c, s, t, T, D):
         c.restore()
     if a3 <= 0.002:
         return
-    tint(c, NAVY_, 0.25 * a3)
+    # the call to follow, on the lively city (sharp, with traffic) instead of a blurred picture
+    c.saveLayerAlpha(None, int(255 * a3))
+    kota(c, 1.0, 1.06 + 0.06 * prog(t, tc, max(D - tc, 0.5)), t=t)
+    tint(c, NAVY_, 0.28)
+    vignette(c, 0.55, 0.6)
+    partikel(c, t, "kota", 9)
+    c.restore()
+    sinar(c, 540, 660, t, a3)
+    lp = ease_out_back(prog(t, tc + 0.05, 0.6), 1.8)
     balls = []
     for k in range(5):
-        ang = k / 5 * math.tau + t * 0.7
-        balls.append((540 + 150 * math.cos(ang), 640 + 70 * math.sin(ang), 95))
-    draw_liquid(c, balls, alpha=a3, glow=0.45)
-    draw_text(c, "TAU DIKIT", 540, 680, 110, 900, NAVY, a3)
+        ang = k / 5 * math.tau + t * 0.9
+        balls.append((540 + 150 * math.cos(ang) * lp, 640 + 70 * math.sin(ang) * lp, 95 * clamp(lp)))
+    draw_liquid(c, balls, alpha=a3, glow=0.5)
+    draw_text(c, "TAU DIKIT", 540, 680, 110 * clamp(lp), 900, NAVY, a3)
+    for k in range(7):  # sparkles around the logo
+        ang = k / 7 * math.tau + 0.4
+        tw = max(0.0, math.sin(t * 3 + k * 1.7))
+        kilau(c, 540 + 330 * math.cos(ang), 650 + 200 * math.sin(ang), 14 + 16 * tw, a3 * tw,
+              KUNING if k % 2 else WHITE)
+    ba = ease_out_back(prog(t, tc + 0.8, 0.5), 1.8)
+    hati_naik(c, 320, 1300, t, tc + 1.1, clamp(ba))
     ga = ease_out_cubic(prog(t, tc + 0.2, 0.6))
     panel(c, s, skia.Rect.MakeLTRB(110, 880, 970, 1180), ga, 46, 0.3)
     aj = R.d.get("ajakan") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
@@ -701,13 +827,18 @@ def t_penutup(R, i, c, s, t, T, D):
     kinetic_words(c, l1, 540, 995, 64, t, tc + 0.3, weight=900, highlight=["Tau", "Dikit", "Aja"], hl_color=KUNING)
     if l2:
         kinetic_words(c, l2, 540, 1090, fit(l2, 50, 800, 600, "Inter Display"), t, tc + 0.7, weight=600)
-    hero(c, diki("sapa_tinggi", t, bicara(R, i, t)), 540, 1660, 340, alpha=a3, pop=tc + 0.4, t=t)
-    fa = 0.85 * prog(t, tc + 1.0, 0.6)
+    tombol_follow(c, s, 320, 1300, t, tc + 1.1, ba)
+    hop = abs(math.sin((t - tc) * 3.2)) * 46 if t > tc + 0.5 else 0
+    hero(c, diki("sapa_tinggi", t, bicara(R, i, t)), 800, 1700 - hop, 600, alpha=a3, pop=tc + 0.4, t=t)
+    fa = 0.9 * prog(t, tc + 1.0, 0.6)
+    if fa > 0.002:
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(56, 1412, 620, 1512), 24, 24), fillp(NAVY_, 0.45 * fa))
     if R.d.get("sumber"):
-        draw_text(c, "Sumber: " + R.d["sumber"], 540, 1250, fit("Sumber: " + R.d["sumber"], 26, 940, 600, "Inter"),
-                  600, WHITE, fa, family="Inter")
+        src = "Sumber: " + R.d["sumber"]
+        draw_text(c, src, 80, 1450, fit(src, 28, 520, 600, "Inter"), 600, WHITE, fa, align="left", family="Inter")
     if R.d.get("ada_gambar_ai"):
-        draw_text(c, "Ilustrasi: dibuat dengan AI (Gemini)", 540, 1296, 24, 600, WHITE, 0.8 * fa, family="Inter")
+        draw_text(c, "Ilustrasi: dibuat dengan AI (Gemini)", 80, 1494, 24, 600, WHITE, 0.85 * fa, align="left",
+                  family="Inter")
 
 
 TEMPLATE = {"pembuka": t_pembuka, "gambar": t_gambar, "peta": t_peta, "angka": t_angka, "langkah": t_langkah,
