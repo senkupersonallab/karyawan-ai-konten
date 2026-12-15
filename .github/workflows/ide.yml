@@ -22,6 +22,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - name: Cari 5 ide dan kirim ke Telegram (Selasa/Jumat juga 1 ide full motion)
         env:
+          PYTHONUNBUFFERED: "1"  # show progress in the log as it happens, not only at the end
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -44,11 +45,13 @@ jobs:
           done
           exit 1
       - name: Kabari kalau gagal
-        if: failure()
+        # cancelled() too: a run stopped by timeout-minutes is "cancelled", not "failure"
+        if: failure() || cancelled()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
+          if [ "${{ job.status }}" = "cancelled" ]; then PESAN="⚠️ Pencarian ide tema berhenti karena terlalu lama (batas 10 menit). Coba /ide lagi nanti."; else PESAN="⚠️ Pencarian ide tema gagal. Coba /ide lagi nanti."; fi
           T=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); C=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
           curl -s "https://api.telegram.org/bot${T#bot}/sendMessage" --data-urlencode "chat_id=${C}" \
-            --data-urlencode "text=⚠️ Pencarian ide tema gagal. Coba /ide lagi nanti." > /dev/null
+            --data-urlencode "text=${PESAN}" > /dev/null

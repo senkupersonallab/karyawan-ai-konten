@@ -53,16 +53,18 @@ def request_with_retry(method, url, tries=4, **kwargs):
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
-def gemini_json(prompt, temperature=1.0):
+def gemini_json(prompt, temperature=1.0, tries=6, timeout=120):
     model = os.environ.get("GEMINI_MODEL") or "gemini-flash-latest"
-    # Gemini is sometimes "overloaded" (503): retry longer, then fall back to the lighter model
+    # Gemini is sometimes "overloaded" (503): retry longer, then fall back to the lighter model.
+    # Callers with a hard time limit (the idea workflow, 10 minutes) pass fewer tries and a shorter timeout.
     r, last = None, None
     for m in dict.fromkeys([model, "gemini-flash-latest", "gemini-flash-lite-latest"]):
         try:
             r = request_with_retry(
                 "POST",
                 GEMINI_URL.format(model=m),
-                tries=6,
+                tries=tries,
+                timeout=timeout,
                 headers={"x-goog-api-key": env("GEMINI_API_KEY")},
                 json={
                     "contents": [{"role": "user", "parts": [{"text": prompt}]}],

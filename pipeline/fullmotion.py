@@ -93,7 +93,7 @@ def cari_ide_full(bahan_ide=None, cfg=None):
         bahan = "\nIde video biasa hari ini (boleh dipakai kalau cocok untuk full motion):\n" + "\n".join(
             f"- {i.get('tema')}" for i in bahan_ide[:5])
     d = gemini_json(IDE_PROMPT.format(tanggal=hari_ini().strftime("%d %B %Y"), recent=json.dumps(recent, ensure_ascii=False),
-                                      bahan=bahan), temperature=0.9)
+                                      bahan=bahan), temperature=0.9, tries=1, timeout=90)  # inside the 10-minute idea run
     if isinstance(d, list):
         d = d[0] if d else {}
     if not d.get("tema"):
