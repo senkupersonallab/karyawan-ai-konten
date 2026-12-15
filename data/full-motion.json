@@ -1,6 +1,6 @@
 {
   "tanggal": "2026-12-15",
-  "status": "menunggu_gambar",
+  "status": "render",
   "ide": {
     "tema": "Kenapa Pulau Christmas Dekat Jawa Tapi Milik Australia?",
     "alasan": "Sangat visual dengan peta perbandingan jarak Jawa-Australia, grafis sejarah, dan angka wilayah.",
@@ -142,9 +142,37 @@
     "520": 5
   },
   "gambar": {
+    "1": {
+      "repo": "assets/full-motion/gambar/pulau-christmas/adegan1.jpg",
+      "waktu": "2026-12-15T00:57:56Z"
+    },
+    "2": {
+      "repo": "assets/full-motion/gambar/pulau-christmas/adegan2.jpg",
+      "waktu": "2026-12-15T00:57:56Z"
+    },
     "3": {
-      "file_id": "AgACAgUAAxkBAAICEGsgeK5irX2-kCrK9ROUf1g-aLJDAAKNE2sbtwwIVbAsmpWbR-pqAQADAgADeQADPQQ",
-      "waktu": "2026-12-14T23:15:59.211Z"
+      "repo": "assets/full-motion/gambar/pulau-christmas/adegan3.jpg",
+      "waktu": "2026-12-15T00:57:56Z"
+    },
+    "4": {
+      "repo": "assets/full-motion/gambar/pulau-christmas/adegan4.jpg",
+      "waktu": "2026-12-15T00:57:56Z"
+    },
+    "5": {
+      "repo": "assets/full-motion/gambar/pulau-christmas/adegan5.jpg",
+      "waktu": "2026-12-15T00:57:56Z"
+    },
+    "6": {
+      "repo": "assets/full-motion/gambar/pulau-christmas/adegan6.jpg",
+      "waktu": "2026-12-15T00:57:56Z"
+    },
+    "7": {
+      "repo": "assets/full-motion/gambar/pulau-christmas/adegan7.jpg",
+      "waktu": "2026-12-15T00:57:56Z"
+    },
+    "8": {
+      "repo": "assets/full-motion/gambar/pulau-christmas/adegan8.jpg",
+      "waktu": "2026-12-15T00:57:56Z"
     }
   },
   "dibuat": "2026-12-14T23:12:49.730643+00:00"

@@ -608,6 +608,9 @@ def tahap_render(offline=False, log=print):
     for n, v in (st.get("gambar") or {}).items():
         try:
             p = work / f"gambar{int(n)}.jpg"
+            if v.get("repo") and (ROOT / v["repo"]).exists():  # a picture kept in the repo, not on Telegram
+                gambar[int(n)] = str(ROOT / v["repo"])
+                continue
             gambar[int(n)] = str(v["path"]) if offline and v.get("path") else str(unduh_gambar(v["file_id"], p))
         except Exception as e:  # noqa: BLE001
             log(f"gambar adegan {n} gagal diunduh: {e}")
