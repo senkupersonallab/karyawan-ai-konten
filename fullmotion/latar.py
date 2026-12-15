@@ -44,7 +44,7 @@ def teks_adegan(sc):
 def jenis_latar(sc):
     """The background a scene is drawn on: its own picture, the library background it names, or a guess."""
     j = str(sc.get("latar") or "").lower()
-    if sc.get("gambar") and j in ("", "gambar"):
+    if sc.get("gambar"):  # a picture sent for this scene always wins over the library background the script named
         return "gambar"
     if j in LATAR:
         return j
