@@ -591,8 +591,11 @@ def suara(d, cfg, work, offline=False, log=print):
 def buat_rencana(d, suara_adegan, gambar):
     adegan = []
     for i, (a, (path, wt, dur)) in enumerate(zip(d["adegan"], suara_adegan)):
-        sc = {k: v for k, v in a.items() if k not in ("prompt_gambar", "apa", "objek")}
+        sc = json.loads(json.dumps({k: v for k, v in a.items() if k not in ("prompt_gambar", "apa", "objek")}))
         sc.update({"wt": wt, "durasi": dur, "suara": path, "gambar": gambar.get(i + 1)})
+        for ak in sc.get("_aktor") or []:  # objects placed by hand point at pictures kept in the repo
+            if ak.get("gambar") and not os.path.isabs(ak["gambar"]):
+                ak["gambar"] = str(ROOT / ak["gambar"])
         aktor = []
         for k, o in enumerate(a.get("objek") or [], 1):
             g = gambar.get(f"{i + 1}.{k}")
@@ -600,7 +603,7 @@ def buat_rencana(d, suara_adegan, gambar):
                 aktor.append({"jenis": o["jenis"], "gambar": g, "kotak": o["posisi"], "ke": o.get("ke") or [0, 0],
                               "pose_lembar": 4, "titik_y": 0.5, "_k": k, "_nama": o.get("apa")})
         if aktor:
-            sc["_aktor"] = aktor
+            sc["_aktor"] = (sc.get("_aktor") or []) + aktor
         if not sc["gambar"] and sc.get("latar") not in LATAR_KOLEKSI:
             # no picture of its own and no library background named: the closest library background
             sc["latar"] = tebak_latar(teks_adegan(a))
