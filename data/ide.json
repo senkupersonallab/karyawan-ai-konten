@@ -2,34 +2,34 @@
   "tanggal": "2026-12-15",
   "ide": [
     {
-      "tema": "Kenapa Pulau Christmas yang Sangat Dekat Jawa Justru Milik Australia?",
-      "alasan": "Cocok dengan pola batas wilayah Indonesia dan rasa heran penonton yang terbukti ramai.",
+      "tema": "Kenapa Pulau Christmas Milik Australia Padahal Lebih Dekat ke Jawa?",
+      "alasan": "Mengikuti pola ramai tentang batas wilayah dan kedaulatan Indonesia.",
+      "sumber": "Pola penonton",
+      "hook": "Pulau ini cuma 300 kilometer dari Jawa dan pakai mata uang rupiah di masa lalu, tapi kenapa masuk wilayah Australia?"
+    },
+    {
+      "tema": "Saat Kapal Selam Asing Sempat Masuk Wilayah Laut Indonesia Tanpa Izin",
+      "alasan": "Mengikuti pola kedaulatan laut dan pertahanan wilayah yang diminati penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Bukan sekadar isu biasa, kapal selam asing ini sempat membuat TNI AL mengerahkan kekuatan penuh di bawah laut."
+    },
+    {
+      "tema": "Kenapa Lampu Merah di Jalan Raya Selalu Menggunakan Warna Merah?",
+      "alasan": "Mengikuti pola sains di balik fasilitas publik harian yang relevan bagi pengendara.",
+      "sumber": "Pola penonton",
+      "hook": "Kenapa bukan warna hijau atau biru yang dipilih untuk menyuruh kita berhenti di jalan?"
+    },
+    {
+      "tema": "Kisah Pendaratan Pertama di Planet Venus oleh Uni Soviet",
+      "alasan": "Mengambil momentum sejarah tanggal 15 Desember tentang pendaratan Venus.",
       "sumber": "Sejarah hari ini",
-      "hook": "Jaraknya cuma 350 kilometer dari Jawa Barat, tapi kenapa pulau ini justru jadi milik resmi Australia?"
+      "hook": "Wahana ruang angkasa ini langsung hancur lebur dalam hitungan detik setelah menyentuh permukaan planet terpanas di tata surya."
     },
     {
-      "tema": "Alasan Indonesia Dilarang Tarik Tol dari Ribuan Kapal Asing di Selat Malaka",
-      "alasan": "Mengikuti pola kedaulatan maritim RI yang ramai, dipicu tren isu keamanan selat dunia.",
-      "sumber": "Google Trends",
-      "hook": "Dilewati 100 ribu kapal dagang dunia tiap tahun, kenapa Indonesia sama sekali dilarang menarik uang tol?"
-    },
-    {
-      "tema": "Kenapa Chat WhatsApp Harus Keliling Samudra Meski Dikirim ke Tetangga?",
-      "alasan": "Bongkar sains di balik rutinitas modern yang relevan dengan tren gangguan server Meta.",
-      "sumber": "Google Trends",
-      "hook": "Saat kamu kirim chat ke orang yang duduk persis di sebelahmu, pesanmu sebenarnya melintasi samudra dulu."
-    },
-    {
-      "tema": "Alasan Rahasia Menara Pisa Sengaja Tidak Boleh Dibuat Tegak Lurus",
-      "alasan": "Sains di balik fenomena fisik terkenal; peringatan pembukaan kembali Pisa 15 Desember.",
-      "sumber": "Sejarah hari ini",
-      "hook": "Dihabiskan dana 400 miliar rupiah untuk memperbaikinya, tapi insinyur justru melarang menara ini berdiri tegak."
-    },
-    {
-      "tema": "Kenapa Jet Tempur F-22 Dilarang Dijual ke Negara Mana Pun di Dunia?",
-      "alasan": "F-22 dinas perdana 15 Des 2005; sudut kerahasiaan teknologi militer disukai penonton.",
-      "sumber": "Sejarah hari ini",
-      "hook": "Mau punya uang sebanyak apa pun, negara mana pun di dunia diharamkan secara hukum untuk membeli pesawat ini."
+      "tema": "Sistem Navigasi Kapal yang Mengandalkan Posisi Bintang di Tengah Laut",
+      "alasan": "Mengikuti pola sains dan navigasi tradisional yang memancing rasa penasaran.",
+      "sumber": "Pola penonton",
+      "hook": "Tanpa satelit GPS dan internet, bagaimana pelaut zaman dulu tidak pernah tersesat di tengah samudra luas?"
     }
   ],
   "shorts_viral": 15,
