@@ -102,6 +102,8 @@ def _siapkan(path, gerak):
         alfa *= np.clip(tepi / max(2.0, pad * 0.8), 0, 1)
         a_im = Image.fromarray((alfa * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(
             ImageFilter.GaussianBlur(1.0))
+        if ob.get("hapus"):  # only taken out of the picture: drawn again as an actor from its own picture
+            continue
         rgba = Image.fromarray(np.clip(asli, 0, 255).astype(np.uint8)).convert("RGBA")
         rgba.putalpha(a_im)
         sprites.append({"jenis": str(ob.get("jenis") or "orang").lower(), "img": _to_skia(rgba),
@@ -193,17 +195,23 @@ def gambar(c, sc, t, D=None, kam=None, alpha=1.0):
     for sp in sprites:
         _gerak_sprite(c, sp, fr, t, alpha)
     full = fr + (base.width(), base.height())
+    pos = {}
     for k, ak in enumerate(sc.get("_aktor") or []):
         try:
-            _gambar_aktor(c, dict(ak, _k=k), full, t, D, alpha)
+            pos[k] = _gambar_aktor(c, dict(ak, _k=k), full, t, D, alpha)
         except Exception:  # noqa: BLE001 - a broken actor picture leaves the scene as it is
             pass
-    return full
+    return full + (pos,)
 
 
 def ke_layar(fr, p):
     """A point in picture fractions [x, y] -> screen px, for the frame returned by gambar()."""
-    x0, y0, s, iw, ih = fr
+    x0, y0, s, iw, ih = fr[:5]
+    if isinstance(p, dict):  # {"aktor": k, "di": [x, y]}: a point on a moving actor (its middle)
+        pos = fr[5] if len(fr) > 5 else {}
+        if pos.get(int(p.get("aktor", -1))):
+            return pos[int(p["aktor"])]
+        p = p.get("di") or [0.5, 0.5]
     return x0 + float(p[0]) * iw * s, y0 + float(p[1]) * ih * s
 
 
@@ -219,10 +227,11 @@ def ke_layar(fr, p):
 _aktor_cache = {}
 
 
-def _kunci(path):
-    """The picture's objects keyed out of its plain background: a list of RGBA skia images, left to right."""
-    if path in _aktor_cache:
-        return _aktor_cache[path]
+def _kunci(path, pisah=False):
+    """The picture's object keyed out of its plain background, as one RGBA skia image in a list; with pisah, each
+    separate figure (bird poses) on its own, left to right."""
+    if (path, pisah) in _aktor_cache:
+        return _aktor_cache[(path, pisah)]
     from scipy import ndimage
 
     im = Image.open(path).convert("RGB")
@@ -237,9 +246,19 @@ def _kunci(path):
     # take the background's tint out of the soft edge, so no pink rim shows on the sea or the street
     sisa = (1 - alfa)[..., None]
     a = np.clip((a - kunci * sisa) / np.maximum(alfa, 0.15)[..., None], 0, 255)
+    # thin lines (ship rigging) are half background: strip the magenta that is left in them
+    lebih = np.clip(np.minimum(a[..., 0], a[..., 2]) - a[..., 1], 0, None)
+    a[..., 0] -= lebih
+    a[..., 2] -= lebih
     padat = alfa > 0.5
     lbl, n = ndimage.label(ndimage.binary_closing(padat, iterations=4))
     out = []
+    if not pisah and padat.any():
+        ys, xs = np.nonzero(alfa > 0.05)
+        sy, sx = slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1)
+        rgba = np.dstack([a[sy, sx].astype(np.uint8), (alfa[sy, sx] * 255).astype(np.uint8)])
+        out.append(_to_skia(Image.fromarray(rgba, "RGBA")))
+        n = 0
     if n:
         sizes = ndimage.sum(padat, lbl, range(1, n + 1))
         besar = [j + 1 for j in range(n) if sizes[j] > 0.08 * sizes.max()]
@@ -250,16 +269,16 @@ def _kunci(path):
             al = (alfa[sy, sx] * m * 255).astype(np.uint8)
             rgba = np.dstack([a[sy, sx].astype(np.uint8), al])
             out.append(_to_skia(Image.fromarray(rgba, "RGBA")))
-    _aktor_cache[path] = out
+    _aktor_cache[(path, pisah)] = out
     return out
 
 
 def _gambar_aktor(c, ak, fr, t, D, alpha):
     x0, y0, sc, iw, ih = fr
-    poses = _kunci(ak["gambar"])
-    if not poses:
-        return
     j = str(ak.get("jenis") or "jalan").lower()
+    poses = _kunci(ak["gambar"], j == "burung")
+    if not poses:
+        return None
     k = int(ak.get("_k", 0))
     bx0, by0, bx1, by1 = [float(v) for v in ak["kotak"]]
     u = clamp(t / max(0.1, D))
@@ -274,6 +293,7 @@ def _gambar_aktor(c, ak, fr, t, D, alpha):
     w = (bx1 - bx0) * iw * sc
     h = w * pic.height() / pic.width()
     X, Y = x0 + gx * iw * sc, y0 + gy * ih * sc
+    M0 = c.getTotalMatrix()
     c.save()
     c.translate(X, Y)
     if j == "burung":
@@ -295,7 +315,12 @@ def _gambar_aktor(c, ak, fr, t, D, alpha):
     p = skia.Paint(AntiAlias=True)
     p.setAlphaf(clamp(alpha))
     c.drawImageRect(pic, skia.Rect.MakeLTRB(-w / 2, -h, w / 2, 0), SAMP, p)
+    m = c.getTotalMatrix().mapXY(0, -h * float(ak.get("titik_y", 0.5)))
     c.restore()
+    inv = skia.Matrix()
+    if M0.invert(inv):
+        m = inv.mapXY(m.x(), m.y())
+    return (m.x(), m.y())
 
 
 def _buih(c, w, t, alpha):
