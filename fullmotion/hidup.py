@@ -192,10 +192,122 @@ def gambar(c, sc, t, D=None, kam=None, alpha=1.0):
     fr = cover(c, base, zoom=zoom, dx=dx, dy=dy, alpha=alpha)
     for sp in sprites:
         _gerak_sprite(c, sp, fr, t, alpha)
-    return fr + (base.width(), base.height())
+    full = fr + (base.width(), base.height())
+    for k, ak in enumerate(sc.get("_aktor") or []):
+        try:
+            _gambar_aktor(c, dict(ak, _k=k), full, t, D, alpha)
+        except Exception:  # noqa: BLE001 - a broken actor picture leaves the scene as it is
+            pass
+    return full
 
 
 def ke_layar(fr, p):
     """A point in picture fractions [x, y] -> screen px, for the frame returned by gambar()."""
     x0, y0, s, iw, ih = fr
     return x0 + float(p[0]) * iw * s, y0 + float(p[1]) * ih * s
+
+
+# ------------------------------------------------------------------ actors from their own pictures
+# A scene may also carry "_aktor": objects made as their own Gemini picture on a plain magenta background (ojan,
+# 15 Dec: cut-outs from the scene picture looked untidy). Each is keyed out cleanly and drawn on the scene picture
+# (made without that object) with its own motion:
+#   {"jenis": "burung" | "kapal" | "kereta" | "jalan" | "salaman", "gambar": path, "kotak": [x0, y0, x1, y1],
+#    "ke": [dx, dy]}  kotak = where it stands at the scene's start (picture fractions; width sets the size, the
+#    bottom is its feet or waterline), ke = how far it travels over the scene (fractions, optional),
+#    "pose": 0/1 for a picture holding several poses side by side (birds: wings up, wings down; all poses are used).
+
+_aktor_cache = {}
+
+
+def _kunci(path):
+    """The picture's objects keyed out of its plain background: a list of RGBA skia images, left to right."""
+    if path in _aktor_cache:
+        return _aktor_cache[path]
+    from scipy import ndimage
+
+    im = Image.open(path).convert("RGB")
+    if max(im.size) > 1600:
+        im.thumbnail((1600, 1600))
+    a = np.array(im, np.float32)
+    tepi = np.concatenate([a[:4].reshape(-1, 3), a[-4:].reshape(-1, 3), a[:, :4].reshape(-1, 3),
+                           a[:, -4:].reshape(-1, 3)])
+    kunci = np.median(tepi, 0)  # Gemini's "magenta" is rarely exact: the border says what it is
+    jarak = np.sqrt(((a - kunci) ** 2).sum(-1))
+    alfa = np.clip((jarak - 45) / 55, 0, 1)
+    # take the background's tint out of the soft edge, so no pink rim shows on the sea or the street
+    sisa = (1 - alfa)[..., None]
+    a = np.clip((a - kunci * sisa) / np.maximum(alfa, 0.15)[..., None], 0, 255)
+    padat = alfa > 0.5
+    lbl, n = ndimage.label(ndimage.binary_closing(padat, iterations=4))
+    out = []
+    if n:
+        sizes = ndimage.sum(padat, lbl, range(1, n + 1))
+        besar = [j + 1 for j in range(n) if sizes[j] > 0.08 * sizes.max()]
+        kotak = sorted((ndimage.find_objects(lbl)[j - 1], j) for j in besar)
+        kotak.sort(key=lambda kj: kj[0][1].start)
+        for (sy, sx), j in kotak:
+            m = (ndimage.binary_dilation(lbl == j, iterations=6))[sy, sx]
+            al = (alfa[sy, sx] * m * 255).astype(np.uint8)
+            rgba = np.dstack([a[sy, sx].astype(np.uint8), al])
+            out.append(_to_skia(Image.fromarray(rgba, "RGBA")))
+    _aktor_cache[path] = out
+    return out
+
+
+def _gambar_aktor(c, ak, fr, t, D, alpha):
+    x0, y0, sc, iw, ih = fr
+    poses = _kunci(ak["gambar"])
+    if not poses:
+        return
+    j = str(ak.get("jenis") or "jalan").lower()
+    k = int(ak.get("_k", 0))
+    bx0, by0, bx1, by1 = [float(v) for v in ak["kotak"]]
+    u = clamp(t / max(0.1, D))
+    ke = ak.get("ke") or [0, 0]
+    gx = (bx0 + bx1) / 2 + float(ke[0]) * u
+    gy = by1 + float(ke[1]) * u
+    if j == "burung" and len(poses) > 1:
+        fase = (t * (2.6 + 0.4 * _acak(k, 3)) + _acak(k, 4)) % 1.0
+        pic = poses[0] if fase < 0.5 else poses[1]
+    else:
+        pic = poses[min(int(ak.get("pose", 0)), len(poses) - 1)] if j != "burung" else poses[0]
+    w = (bx1 - bx0) * iw * sc
+    h = w * pic.height() / pic.width()
+    X, Y = x0 + gx * iw * sc, y0 + gy * ih * sc
+    c.save()
+    c.translate(X, Y)
+    if j == "burung":
+        c.translate(0, 8 * math.sin(1.2 * t + k) - h / 2)
+        c.rotate(3 * math.sin(0.9 * t + k))
+        c.translate(0, h / 2)
+    elif j == "kapal":
+        c.translate(0, 5 * math.sin(1.3 * t + k))
+        c.rotate(1.2 * math.sin(0.95 * t + k))
+        _buih(c, w, t, alpha)
+    elif j == "kereta":
+        c.translate(0, -1.5 * abs(math.sin(math.pi * 3.0 * t + k)))
+    elif j == "jalan":
+        c.translate(0, -0.035 * h * abs(math.sin(math.pi * 1.9 * t + k)))
+        c.rotate(0.8 * math.sin(math.pi * 1.9 * t + k))
+    elif j == "salaman":  # the joined hands go up and down, the pair leans in a little
+        c.translate(0, -2.5 * abs(math.sin(math.pi * 2.2 * t)))
+        c.skew(0.012 * math.sin(math.pi * 2.2 * t), 0)
+    p = skia.Paint(AntiAlias=True)
+    p.setAlphaf(clamp(alpha))
+    c.drawImageRect(pic, skia.Rect.MakeLTRB(-w / 2, -h, w / 2, 0), SAMP, p)
+    c.restore()
+
+
+def _buih(c, w, t, alpha):
+    """Foam at the ship's waterline and a small wake behind it."""
+    p = skia.Paint(AntiAlias=True, Color=skia.ColorWHITE)
+    for n in range(14):
+        f = (n * 0.137 + t * 0.35) % 1.0
+        x = -w * 0.42 - f * w * 0.35
+        y = -w * 0.015 + 6 * math.sin(n * 2.1 + t * 2)
+        p.setAlphaf(clamp(alpha) * 0.55 * (1 - f))
+        c.drawOval(skia.Rect.MakeXYWH(x, y, w * 0.05 * (1 + f), 5 + 4 * f), p)
+    for n in range(8):
+        x = (n / 7 - 0.5) * w * 0.7
+        p.setAlphaf(clamp(alpha) * (0.35 + 0.25 * math.sin(t * 3 + n)))
+        c.drawOval(skia.Rect.MakeXYWH(x - 18, -w * 0.02 + 2 * math.sin(t * 2 + n), 36, 7), p)
