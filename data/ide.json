@@ -2,36 +2,37 @@
   "tanggal": "2026-12-15",
   "ide": [
     {
-      "tema": "Kenapa Pulau Christmas Milik Australia Padahal Lebih Dekat ke Jawa?",
-      "alasan": "Mengikuti pola ramai tentang batas wilayah dan kedaulatan Indonesia.",
-      "sumber": "Pola penonton",
-      "hook": "Pulau ini cuma 300 kilometer dari Jawa dan pakai mata uang rupiah di masa lalu, tapi kenapa masuk wilayah Australia?"
+      "tema": "Kenapa Ada Mumi Buaya di Sungai Nil Mesir Kuno?",
+      "alasan": "Fakta unik satwa sejarah yang mengejutkan dan cocok dengan pola penonton Indonesia.",
+      "sumber": "Tema pilihan",
+      "hook": "Ribuan tahun lalu, orang Mesir kuno memuja buaya raksasa lalu membalsemnya jadi mumi raksasa."
     },
     {
-      "tema": "Saat Kapal Selam Asing Sempat Masuk Wilayah Laut Indonesia Tanpa Izin",
-      "alasan": "Mengikuti pola kedaulatan laut dan pertahanan wilayah yang diminati penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Bukan sekadar isu biasa, kapal selam asing ini sempat membuat TNI AL mengerahkan kekuatan penuh di bawah laut."
+      "tema": "Rahasia Tinta Papirus Mesir Kuno yang Ribuan Tahun Tidak Luntur",
+      "alasan": "Membahas sains di balik teknologi kuno yang bertahan melintasi zaman.",
+      "sumber": "Tema pilihan",
+      "hook": "Bagaimana tulisan di atas kertas papirus Mesir tetap utuh dan terbaca setelah ribuan tahun?"
     },
     {
-      "tema": "Kenapa Lampu Merah di Jalan Raya Selalu Menggunakan Warna Merah?",
-      "alasan": "Mengikuti pola sains di balik fasilitas publik harian yang relevan bagi pengendara.",
-      "sumber": "Pola penonton",
-      "hook": "Kenapa bukan warna hijau atau biru yang dipilih untuk menyuruh kita berhenti di jalan?"
+      "tema": "Kenapa Hidung Patung Sphinx Mesir Hilang Digerus Sejarah?",
+      "alasan": "Menguak misteri ikonik dunia yang sering disalahpahami oleh banyak orang.",
+      "sumber": "Tema pilihan",
+      "hook": "Bukan karena ditembak meriam Napoleon, ini pelaku asli yang merusak hidung patung Sphinx."
     },
     {
-      "tema": "Kisah Pendaratan Pertama di Planet Venus oleh Uni Soviet",
-      "alasan": "Mengambil momentum sejarah tanggal 15 Desember tentang pendaratan Venus.",
-      "sumber": "Sejarah hari ini",
-      "hook": "Wahana ruang angkasa ini langsung hancur lebur dalam hitungan detik setelah menyentuh permukaan planet terpanas di tata surya."
+      "tema": "Teknologi Pendingin Rumah Gurun Bangsa Mesir Kuno",
+      "alasan": "Sains arsitektur tradisional yang relevan dengan kehidupan sehari-hari.",
+      "sumber": "Tema pilihan",
+      "hook": "Tanpa listrik atau AC, rumah-rumah di tengah gurun pasir Mesir kuno bisa tetap dingin."
     },
     {
-      "tema": "Sistem Navigasi Kapal yang Mengandalkan Posisi Bintang di Tengah Laut",
-      "alasan": "Mengikuti pola sains dan navigasi tradisional yang memancing rasa penasaran.",
-      "sumber": "Pola penonton",
-      "hook": "Tanpa satelit GPS dan internet, bagaimana pelaut zaman dulu tidak pernah tersesat di tengah samudra luas?"
+      "tema": "Jalur Rempah Kuno: Hubungan Perdagangan Mesir dan Nusantara",
+      "alasan": "Menghubungkan sejarah peradaban besar dunia dengan akar Nusantara.",
+      "sumber": "Tema pilihan",
+      "hook": "Mumi Firaun Mesir ternyata diawetkan menggunakan rempah-rempah langka dari Asia."
     }
   ],
   "shorts_viral": 15,
+  "tema": "Mesir",
   "pola": "2026-12-13"
 }
