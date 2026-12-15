@@ -1,6 +1,6 @@
 {
   "tanggal": "2026-12-15",
-  "status": "selesai",
+  "status": "render",
   "ide": {
     "tema": "Kenapa Pulau Christmas Dekat Jawa Tapi Milik Australia?",
     "alasan": "Sangat visual dengan peta perbandingan jarak Jawa-Australia, grafis sejarah, dan angka wilayah.",
@@ -266,13 +266,13 @@
             "jenis": "kereta",
             "gambar": "assets/full-motion/gambar/pulau-christmas/objek-kereta.jpg",
             "kotak": [
-              -0.3,
-              0.625,
+              -0.42,
+              0.7,
               0.0,
-              0.705
+              0.8
             ],
             "ke": [
-              1.05,
+              1.2,
               0.0
             ]
           },
@@ -280,10 +280,10 @@
             "jenis": "jalan",
             "gambar": "assets/full-motion/gambar/pulau-christmas/objek-jalan.jpg",
             "kotak": [
-              0.08,
-              0.74,
-              0.27,
-              0.89
+              0.06,
+              0.75,
+              0.22,
+              0.9
             ],
             "ke": [
               0.06,
@@ -478,6 +478,5 @@
       "waktu": "2026-12-15T00:57:56Z"
     }
   },
-  "dibuat": "2026-12-14T23:12:49.730643+00:00",
-  "video": "fm-20261215-0949"
+  "dibuat": "2026-12-14T23:12:49.730643+00:00"
 }
