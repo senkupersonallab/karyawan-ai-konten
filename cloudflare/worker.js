@@ -35,7 +35,7 @@ export default {
     else if (event.cron === "15 0 * * *") ctx.waitUntil(dispatch(env, "generate.yml"));
   },
 
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const token = (env.TELEGRAM_BOT_TOKEN || "").trim().replace(/^bot/i, "");
     const tg = (method, body) =>
@@ -64,34 +64,72 @@ export default {
       return new Response("forbidden", { status: 403 });
     }
 
+    // Answer Telegram at once and do the work afterwards. Telegram resends an update whose answer is slow or is not
+    // a proper "ok" (each resend started another GitHub run: one press gave five "Menulis naskah" messages on
+    // 15 Dec). Updates already seen by this worker are skipped too.
     const update = await request.json();
+    if (sudahDiproses(update.update_id)) return new Response("ok");
+    const kerja = proses(update, env, tg, token).catch((e) => console.log("gagal memproses update", update.update_id, e));
+    if (ctx && ctx.waitUntil) ctx.waitUntil(kerja);
+    else await kerja;
+    return new Response("ok");
+  },
+};
+
+const DIPROSES = new Map();
+function sudahDiproses(id) {
+  if (id === undefined || id === null) return false;
+  const now = Date.now();
+  for (const [k, t] of DIPROSES) if (now - t > 3600000) DIPROSES.delete(k);
+  if (DIPROSES.has(id)) return true;
+  DIPROSES.set(id, now);
+  return false;
+}
+
+// Telegram refuses to answer a button press after a short while; a resent old press is skipped, not acted on again.
+const terlambat = (ans) => ans && ans.ok === false && /too old|invalid/i.test(ans.description || "");
+
+async function proses(update, env, tg, token) {
     const gh = ghApi(env);
     const generate = (inputs) =>
       gh("actions/workflows/generate.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs }) });
 
     if (update.message) {
       await handleMessage(update.message, env, tg, gh, generate, token);
-      return new Response("ok");
+      return;
     }
     const cq = update.callback_query;
-    if (!cq || String(cq.message?.chat?.id) !== String(env.TELEGRAM_CHAT_ID).trim()) return new Response("ok");
+    if (!cq || String(cq.message?.chat?.id) !== String(env.TELEGRAM_CHAT_ID).trim()) return;
 
     const [action, videoId] = (cq.data || "").split(":");
     const chat = cq.message.chat.id;
-    if (action === "fm") return fullMotionTombol(videoId, cq, env, tg, gh);
+    if (action === "fm") { await fullMotionTombol(videoId, cq, env, tg, gh); return; }
+    if (action === "pg") {
+      // "which video is this picture for?" answered: pg:fm:3 or pg:vb:3
+      const say = (text) => tg("sendMessage", { chat_id: chat, text });
+      if (terlambat(await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Disimpan…" }))) return;
+      await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+      const foto = cq.message.reply_to_message || {};
+      const gambar = foto.photo ? foto.photo[foto.photo.length - 1] : (foto.document?.mime_type || "").startsWith("image/") ? foto.document : null;
+      const n = Number((cq.data || "").split(":")[2]);
+      if (!gambar || !n) return say("⚠️ Gambarnya tidak ketemu. Kirim ulang dengan caption \"fm 3\" untuk full motion atau \"biasa 3\" untuk video biasa.");
+      if (videoId === "fm") await fullMotionGambar(n, gambar, env, say, gh);
+      else await simpanFotoBiasa(n, gambar, gh, say);
+      return;
+    }
     if (action === "ide") {
       await tg("answerCallbackQuery", { callback_query_id: cq.id, text: `Menyiapkan template ide ${videoId}…` });
       const say = (text) => tg("sendMessage", { chat_id: chat, text });
       const raw = { headers: { Accept: "application/vnd.github.raw" } };
       const [ri, rp] = await Promise.all([gh("contents/data/ide.json", raw), gh("contents/docs/prompt-claude-scrapbook.txt", raw)]);
-      if (ri.status !== 200 || rp.status !== 200) { await say(`⚠️ Gagal membaca ide/template dari GitHub (${ri.status}/${rp.status}).`); return new Response("ok"); }
+      if (ri.status !== 200 || rp.status !== 200) { await say(`⚠️ Gagal membaca ide/template dari GitHub (${ri.status}/${rp.status}).`); return; }
       const ide = (await ri.json()).ide?.[Number(videoId) - 1];
-      if (!ide) { await say("⚠️ Ide tidak ditemukan. Ketik /ide untuk ide baru."); return new Response("ok"); }
+      if (!ide) { await say("⚠️ Ide tidak ditemukan. Ketik /ide untuk ide baru."); return; }
       const topik = `TOPIK: ${ide.tema}\nSudut/hook yang disarankan: ${ide.hook}\nKenapa dibuat sekarang: ${ide.alasan}`;
       const p = (await rp.text()).replace("TOPIK: [TULIS TOPIK ATAU IDE KAMU DI SINI]", topik);
       await say(`✅ Ide ${videoId}: ${ide.tema}\nSalin pesan berikut ke chat Claude (sudah terisi topiknya), lalu kirim jawabannya ke sini dengan /naskah.`);
       for (let i = 0; i < p.length; i += 4000) await say(p.slice(i, i + 4000));
-      return new Response("ok");
+      return;
     }
     // image preview before rendering: bb:N toggles "drop scene N's pictures", ln:<run> renders, bt:<run> cancels
     if (action === "bb" || action === "ln" || action === "bt") {
@@ -100,13 +138,13 @@ export default {
         for (const row of kb) for (const b of row) if (b.callback_data === cq.data) b.text = b.text.startsWith("🗑") ? `✓ ${videoId}` : `🗑 ${videoId}`;
         await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: kb } });
         await tg("answerCallbackQuery", { callback_query_id: cq.id, text: `Adegan ${videoId} ditandai` });
-        return new Response("ok");
+        return;
       }
       await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
       if (action === "bt") {
         await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Dibatalkan" });
         await tg("sendMessage", { chat_id: chat, text: "❌ Video dibatalkan. Gambar kiriman yang belum dipakai tetap tersimpan." });
-        return new Response("ok");
+        return;
       }
       const buang = kb.flat().filter((b) => b.text.startsWith("🗑")).map((b) => b.callback_data.split(":")[1]).join(",");
       await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Render dimulai…" });
@@ -114,11 +152,11 @@ export default {
       await tg("sendMessage", { chat_id: chat, text: res.status === 204
         ? `🎬 Render dimulai${buang ? ` (gambar adegan ${buang} dibuang)` : ""}. Video siap ±8-10 menit.`
         : `⚠️ Gagal menghubungi GitHub (${res.status}).` });
-      return new Response("ok");
+      return;
     }
     const label = { ok: "Memposting…", no: "Ditolak", redo: "Membuat video lain…" }[action] || "Diproses…";
 
-    await tg("answerCallbackQuery", { callback_query_id: cq.id, text: label });
+    if (terlambat(await tg("answerCallbackQuery", { callback_query_id: cq.id, text: label }))) return;
     // Remove the buttons so the same video cannot be pressed twice.
     await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
 
@@ -131,9 +169,7 @@ export default {
     } else {
       await tg("sendMessage", { chat_id: chat, text: `⚠️ Gagal menghubungi GitHub (${res.status}). Cek GITHUB_TOKEN di Cloudflare.` });
     }
-    return new Response("ok");
-  },
-};
+}
 
 const BANTUAN = `Perintah bot Tau Dikit:
 /prompt — kirim template untuk chat Claude (tambahkan nama gaya, misal /prompt kartun)
@@ -142,7 +178,7 @@ const BANTUAN = `Perintah bot Tau Dikit:
 /ide — cari 5 ide tema yang sedang ramai hari ini (otomatis juga tiap pagi jam 05:30). Selasa & Jumat, /ide pertama hari itu juga menawarkan 1 ide video FULL MOTION
 /fullmotion [topik] — minta ide video full motion kapan saja (atau langsung dengan topik kamu)
 Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot dengan gambarnya, atau kirim dengan caption "fm 3"
-Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut)
+Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut). Kalau video full motion juga menunggu adegan itu, bot bertanya untuk video yang mana. Caption "fm 3" = full motion, "biasa 3" = video biasa
 /foto — lihat gambar adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar adegan yang tersimpan
 /bantuan — daftar perintah ini`;
@@ -190,9 +226,35 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     const balas = msg.reply_to_message?.text || "";
     const fm = (balas.startsWith("🖼️") && balas.match(/ADEGAN (\d{1,2})/)) || text.match(/^fm\s*(\d{1,2})/i);
     if (fm) return fullMotionGambar(Number(fm[1]), gambar, env, say, gh);
-    const m = text.match(/adegan\s*(\d{1,2})/i);
+    const m = text.match(/(?:adegan|biasa)\s*(\d{1,2})/i);
     if (!m) return say('Gambar diterima, tapi untuk adegan berapa? Kirim ulang dengan caption, misal: adegan 3');
     const n = Number(m[1]);
+    // a full-motion video is still waiting for this scene and the photo is not a reply to a regular video's preview card:
+    // ask which video it is for instead of guessing (the buttons read the photo back from the reply)
+    const keBiasa = balas.includes("Cek gambar") || /^biasa\s*\d/i.test(text);
+    if (!keBiasa && (await fmMenunggu(gh, n)))
+      return tg("sendMessage", {
+        chat_id: chat,
+        text: `Gambar adegan ${n} ini untuk video yang mana? Video full motion juga sedang menunggu gambar adegan ${n}.`,
+        reply_parameters: { message_id: msg.message_id },
+        reply_markup: { inline_keyboard: [[{ text: "🎞️ Full motion", callback_data: `pg:fm:${n}` }, { text: "📹 Video biasa", callback_data: `pg:vb:${n}` }]] },
+      });
+    return simpanFotoBiasa(n, gambar, gh, say);
+  }
+  return handleTeks(msg, text, chat, env, tg, gh, generate, token, say);
+}
+
+// is the full-motion job waiting for a picture for scene n?
+async function fmMenunggu(gh, n) {
+  const r = await gh(`contents/${FM}?ref=main`);
+  if (r.status !== 200) return false;
+  try {
+    const d = JSON.parse(unb64((await r.json()).content));
+    return d.status === "menunggu_gambar" && (d.butuh || []).includes(n) && !(d.gambar || {})[n];
+  } catch { return false; }
+}
+
+async function simpanFotoBiasa(n, gambar, gh, say) {
     if (n < 1 || n > 14) return say("Nomor adegan harus 1 sampai 14.");
     const res = await ubahFoto(gh, (d) => {
       d.adegan = d.adegan || {};
@@ -202,8 +264,10 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     if (res.error === 403 || res.error === 404)
       return say("⚠️ Gambar tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.");
     if (res.error) return say(`⚠️ Gambar gagal disimpan (${res.error}). Coba kirim lagi.`);
-    return say(`🖼️ Gambar adegan ${n} disimpan. Tersimpan: adegan ${daftarFoto(res.data).join(", ")}.\nSetelah semua gambar terkirim, kirim naskahnya dengan /naskah.`);
-  }
+    return say(`🖼️ Gambar adegan ${n} disimpan untuk video biasa. Tersimpan: adegan ${daftarFoto(res.data).join(", ")}.\nSetelah semua gambar terkirim, kirim naskahnya dengan /naskah, atau tekan ✅ Lanjut render di kartu Cek gambar.`);
+}
+
+async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
 
   // a .txt/.json file: read its content (caption /naskah, or a file that looks like a script)
   if (msg.document) {
@@ -269,7 +333,8 @@ async function fullMotionTombol(aksi, cq, env, tg, gh) {
   const say = (text) => tg("sendMessage", { chat_id: chat, text });
   await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
   const jawab = { buat: "Menulis naskah…", ganti: "Mencari ide lain…", lewat: "Dilewati", render: "Render dimulai…", batal: "Dibatalkan" };
-  await tg("answerCallbackQuery", { callback_query_id: cq.id, text: jawab[aksi] || "Diproses…" });
+  const ans = await tg("answerCallbackQuery", { callback_query_id: cq.id, text: jawab[aksi] || "Diproses…" });
+  if (terlambat(ans)) return; // a press Telegram resent long after it happened: it was handled the first time
   if (aksi === "buat" || aksi === "ganti" || aksi === "render") {
     if (aksi === "render") await ubahFoto(gh, (d) => ({ ...d, status: "render" }), FM, "Full motion: render");
     const res = await fmDispatch(gh, { buat: "naskah", ganti: "tawar", render: "render" }[aksi]);
