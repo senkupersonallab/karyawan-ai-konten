@@ -182,7 +182,8 @@ supaya gerakannya halus. Isi tiap objek:
 {{"jenis": salah satu dari {jenis_objek}, "apa": maks 6 kata bahasa Indonesia,
   "prompt": bahasa Inggris, rupa benda itu SAJA (bentuk, warna, pakaian, zaman), tanpa latar dan tanpa gerakan,
   "posisi": [x0, y0, x1, y1] pecahan lebar/tinggi gambar 9:16 tempat benda itu (y1 = kaki, roda atau garis air;
-  burung di langit; jangan di sepertiga atas karena ada judul; lebar 0.12-0.6),
+  burung di langit; jangan di sepertiga atas karena ada judul; ukuran sebanding dengan latar: satu orang
+  lebar 0.08-0.16, burung 0.05-0.12, kendaraan 0.2-0.4, kapal 0.3-0.6),
   "ke": [dx, dy] pergeseran selama adegan dalam pecahan gambar (jalan/kendaraan/kapal misalnya [0.15, 0];
   orang berbicara [0, 0])}}
 Usahakan jenis objek berbeda antar adegan, jangan gerakan yang sama di dua adegan. Maksimal 5 objek per video.
@@ -222,6 +223,8 @@ GERAK_OBJEK = {
     "kendaraan": "driving, the wheels turned a quarter further in each frame",
     "hewan": "a walking cycle (four steps of one stride)",
 }
+# widest a moving object may be, as a share of the picture's width (one person, one bird, one ship...)
+LEBAR_MAKS = {"burung": 0.14, "jalan": 0.16, "orang": 0.2, "kapal": 0.6, "kendaraan": 0.4, "hewan": 0.25}
 LEMBAR = ("Object: {apa}. A sprite sheet: exactly 4 frames side by side in ONE horizontal row, showing this same "
           "object 4 times in 4 consecutive poses of {gerak}. {arah} Every frame is the same size and the same scale, evenly spaced with "
           "a wide empty gap between frames, nothing touching or overlapping, the whole figure inside each frame. "
@@ -601,7 +604,7 @@ def buat_rencana(d, suara_adegan, gambar):
             g = gambar.get(f"{i + 1}.{k}")
             if g and sc["gambar"]:  # an object only moves over its own scene's background
                 aktor.append({"jenis": o["jenis"], "gambar": g, "kotak": o["posisi"], "ke": o.get("ke") or [0, 0],
-                              "pose_lembar": 4, "titik_y": 0.5, "_k": k, "_nama": o.get("apa")})
+                              "pose_lembar": 4, "titik_y": 0.5, "_k": k, "_nama": o.get("apa"), "_dari_objek": True})
         if aktor:
             sc["_aktor"] = (sc.get("_aktor") or []) + aktor
         if not sc["gambar"] and sc.get("latar") not in LATAR_KOLEKSI:
@@ -650,7 +653,9 @@ def lihat_gambar(rencana, log=print):
         sisi = [sc.get("kiri") or {}, sc.get("kanan") or {}] if sc.get("tipe") == "banding" else []
         tempat = [str(x.get("kata") or x.get("label") or "") for x in sisi]
         aktor = sc.get("_aktor") or []
-        nama = [f"{ak.get('_nama') or ak['jenis']} ({ak['jenis']})" for ak in aktor]
+        # only objects from the script are placed by Gemini; objects placed by hand keep their box
+        letak = [ak for ak in aktor if ak.get("_dari_objek")]
+        nama = [f"{ak.get('_nama') or ak['jenis']} ({ak['jenis']})" for ak in letak]
         d = gemini_lihat(LIHAT.format(labels=json.dumps(labels, ensure_ascii=False),
                                       tempat=json.dumps(tempat, ensure_ascii=False),
                                       objek=json.dumps(nama, ensure_ascii=False)),
@@ -670,13 +675,17 @@ def lihat_gambar(rencana, log=print):
                 gerak.append({"jenis": j, "kotak": [round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4)]})
         # with objects of its own the background stays still, so no cut-out boxes of birds or people show
         sc["_gerak"] = [] if aktor else gerak
-        for ak, kt in zip(aktor, d.get("tempat_objek") or []):
+        for ak, kt in zip(letak, d.get("tempat_objek") or []):
             try:
                 y0, x0, y1, x1 = [float(v) / 1000 for v in kt]
             except Exception:  # noqa: BLE001
                 continue
-            if 0 <= x0 < x1 <= 1 and 0.25 <= y1 <= 1 and y0 < y1 and 0.06 <= x1 - x0 <= 0.8:
-                ak["kotak"] = [round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4)]
+            if not (0 <= x0 < x1 <= 1 and 0.25 <= y1 <= 1 and y0 < y1 and 0.04 <= x1 - x0 <= 0.8):
+                continue
+            # a box far wider than the kind of thing allows makes a giant: shrink it round its bottom middle
+            lebar = min(x1 - x0, LEBAR_MAKS.get(ak["jenis"], 0.3))
+            tengah = (x0 + x1) / 2
+            ak["kotak"] = [round(tengah - lebar / 2, 4), round(y0, 4), round(tengah + lebar / 2, 4), round(y1, 4)]
         if labels:
             sc["_titik_label"] = [_yx(p) if p else None for p in (d.get("label") or [])][:len(labels)]
         if sisi:

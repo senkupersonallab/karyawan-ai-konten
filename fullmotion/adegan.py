@@ -1280,6 +1280,34 @@ def _diki_diam(c, a):
     c.restore()
 
 
+def baris_sumber(src, size, maxw, maks=3):
+    """The sources line broken at its " · " marks (then at spaces) into at most `maks` lines that fit maxw,
+    shrinking the text when they still don't: [(line, size), ...]."""
+    while True:
+        bagian = src.split(" · ")
+        lines, cur = [], ""
+        for k, b in enumerate(bagian):
+            coba = (cur + " · " + b) if cur else b
+            if text_width(coba, size, 600, "Inter") <= maxw:
+                cur = coba
+                continue
+            if cur:
+                lines.append(cur)
+            cur = b
+            while text_width(cur, size, 600, "Inter") > maxw and " " in cur:  # one long source: break at spaces
+                kata = cur.split(" ")
+                j = len(kata) - 1
+                while j > 1 and text_width(" ".join(kata[:j]), size, 600, "Inter") > maxw:
+                    j -= 1
+                lines.append(" ".join(kata[:j]))
+                cur = " ".join(kata[j:])
+        if cur:
+            lines.append(cur)
+        if (len(lines) <= maks and all(text_width(x, size, 600, "Inter") <= maxw for x in lines)) or size <= 20:
+            return [(x, size) for x in lines[:maks]]
+        size -= 1
+
+
 def penutup_bicara(R, c, s, t, tc, a3):
     """ojan's talking closing clip, whole, from its start: its own words and button are right, so only the sources
     and the AI credit go on top (bottom left, clear of Diki)."""
@@ -1288,7 +1316,7 @@ def penutup_bicara(R, c, s, t, tc, a3):
     c.restore()
     baris = []
     if R.d.get("sumber"):
-        baris.append(("Sumber: " + R.d["sumber"], 28))
+        baris += [(b, z) for b, z in baris_sumber("Sumber: " + R.d["sumber"], 28, W - 52 * 2 - 56)]
     if R.d.get("ada_gambar_ai"):
         baris.append(("Ilustrasi: dibuat dengan AI (Gemini)", 25))
     if not baris:
