@@ -1,6 +1,6 @@
 // Penerima tombol & perintah Telegram -> menjalankan GitHub Actions.
 // Perintah: /naskah <JSON dari Claude> (atau kirim file .txt dengan caption /naskah), /topik <topik>,
-//           /prompt [gaya], /ide, /fullmotion [topik], /foto, /hapusfoto, /bantuan
+//           /prompt [gaya], /ide [tema], /fullmotion [topik], /foto, /hapusfoto, /bantuan
 //           Foto/gambar dengan caption "adegan 3" = dipakai di adegan 3 video /naskah berikutnya
 //           (disimpan di data/foto-adegan.json, jadi GITHUB_TOKEN butuh Contents: Read and write).
 //           Video full motion (Selasa & Jumat, lihat config.json "full_motion"): tombol fm:* di Telegram, dan gambar
@@ -175,7 +175,7 @@ const BANTUAN = `Perintah bot Tau Dikit:
 /prompt — kirim template untuk chat Claude (tambahkan nama gaya, misal /prompt kartun)
 /naskah {JSON} — buat video dari naskah Claude (tempel jawaban Claude setelah /naskah). Kalau terlalu panjang, kirim sebagai file .txt dengan caption /naskah
 /topik <topik> — Gemini menulis naskah dari topik kamu
-/ide — cari 5 ide tema yang sedang ramai hari ini (otomatis juga tiap pagi jam 05:30). Selasa & Jumat, /ide pertama hari itu juga menawarkan 1 ide video FULL MOTION
+/ide — cari 5 ide tema yang sedang ramai hari ini (otomatis juga tiap pagi jam 05:30). Tambahkan tema untuk ide soal satu hal, misal /ide mesir. Selasa & Jumat, /ide pertama hari itu juga menawarkan 1 ide video FULL MOTION
 /fullmotion [topik] — minta ide video full motion kapan saja (atau langsung dengan topik kamu)
 Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot dengan gambarnya, atau kirim dengan caption "fm 3" (latar adegan 3) atau "fm 3.1" (objek bergerak 1 di adegan 3)
 Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut). Kalau video full motion juga menunggu adegan itu, bot bertanya untuk video yang mana. Caption "fm 3" = full motion, "biasa 3" = video biasa
@@ -295,8 +295,10 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     return say(res.status === 204 ? `📥 Topik "${arg}" diterima. Video dibuat Gemini (±10-15 menit).` : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
   }
   if (cmd === "ide") {
-    const res = await gh("actions/workflows/ide.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: {} }) });
-    return say(res.status === 204 ? "🔎 Sedang mencari 5 ide tema yang ramai hari ini (±1-2 menit)…" : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+    const tema = arg.trim().slice(0, 100);  // "/ide mesir" = 5 ideas all about Mesir
+    const res = await gh("actions/workflows/ide.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: tema ? { tema } : {} }) });
+    const pesan = tema ? `🔎 Sedang mencari 5 ide tema soal ${tema} (±1-2 menit)…` : "🔎 Sedang mencari 5 ide tema yang ramai hari ini (±1-2 menit)…";
+    return say(res.status === 204 ? pesan : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
   }
   if (cmd === "fullmotion") {
     const res = await gh("actions/workflows/fullmotion.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { tahap: "tawar", topik: arg.slice(0, 200) } }) });
