@@ -39,7 +39,7 @@ Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_ascii=False)}
 
 Aturan naskah:
-- Total narasi {cfg['durasi_detik']} detik jika dibacakan (95-110 kata, JANGAN lebih dari 115 kata; suara narator membaca sekitar 2,3 kata per detik).
+- Total narasi {cfg['durasi_detik']} detik jika dibacakan (125-140 kata, JANGAN lebih dari 145 kata; suara narator membaca sekitar 2,2 kata per detik; video jadinya sekitar 75 detik karena ada klip penutup 10 detik).
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.{(chr(10) + "- Untuk video INI, hook WAJIB memakai pola: " + cfg["_pola_hook"]) if cfg.get("_pola_hook") else ""}
 Aturan hook & retensi:
 - Adegan 1 (HOOK) WAJIB salah satu pola: pertanyaan yang jawabannya baru muncul di akhir,
@@ -55,7 +55,7 @@ Aturan hook & retensi:
   (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 8-10 hashtag. Tulis nama daerah persis dan benar.
 {PENUTUP_BUMPER if cfg.get('_bumper') else f'''- Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
   (boleh didahului satu kalimat penutup singkat).'''}
-- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat (sekitar 12-14 kata per adegan, satu adegan kira-kira 5-6 detik).
+- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat (sekitar 15-18 kata per adegan, satu adegan kira-kira 8 detik).
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
 Untuk setiap adegan buat juga prompt gambar dalam BAHASA INGGRIS yang menggambarkan adegan itu secara visual
@@ -610,9 +610,12 @@ def main():
             print("Naskah manual ditolak:", e)
             sys.exit(78)
         kata = sum(len(sc["narasi"].split()) for sc in manual["adegan"])
-        detik = round(kata / 2.3)  # the Reyy voice reads about 2.3 words per second (105 words = ~46 s)
-        pendek = (f"\n⚠️ Naskahnya {kata} kata (±{detik} detik), di luar target 40-50 detik. "
-                  "Lain kali minta Claude menulis 95-110 kata.") if kata < 85 or kata > 120 else ""
+        # measured 15 Dec (Reyy, ElevenLabs Turbo): 91 spoken words = 45.0 s of scenes incl. 3.25 s of pauses,
+        # i.e. ~2.2 words/s; the 10 s closing bumper (-0.3 s cross-fade) comes on top. The count here still holds the
+        # script's own follow call (~9 words), which the bumper drops. 135-150 words = ~72-78 s finished video.
+        detik = round((kata - 9) / 2.2 + 3.3 + 9.7)
+        pendek = (f"\n⚠️ Naskahnya {kata} kata (video ±{detik} detik), di luar target sekitar 75 detik. "
+                  "Lain kali minta Claude menulis 135-150 kata.") if kata < 125 or kata > 165 else ""
         tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan, {kata} kata). "
                + ("Gambar per adegan sedang dicari, preview-nya dikirim ±3-5 menit lagi." if cfg.get("pratinjau_gambar")
                   and str(manual.get("gaya") or cfg.get("gaya_video") or "").startswith(("kolase", "scrapbook"))

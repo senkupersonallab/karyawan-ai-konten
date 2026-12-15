@@ -6,7 +6,8 @@ Buat SATU video dari topik di atas, berisi fakta menarik yang BENAR dan sudah di
 Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 
 Aturan naskah:
-- Total narasi 40 sampai 50 detik jika dibacakan (95-110 kata, JANGAN lebih dari 115 kata; suara narator membaca sekitar 2,3 kata per detik).
+- Total narasi 60 sampai 65 detik jika dibacakan (135-150 kata termasuk kalimat follow di akhir, JANGAN lebih dari 155 kata;
+  suara narator membaca sekitar 2,2 kata per detik). Video jadinya sekitar 75 detik karena ada klip penutup 10 detik.
 - Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.
 Aturan hook & retensi:
 - Kalimat PERTAMA adegan 1 (HOOK) WAJIB berbentuk PERTANYAAN atau ANCAMAN/TARUHAN (sesuatu bisa hilang, berbahaya,
@@ -29,7 +30,7 @@ Aturan hook & retensi:
   (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 8-10 hashtag. Tulis nama daerah persis dan benar.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "Follow Tau Dikit Aja biar makin tahu banyak hal!"
   (boleh didahului satu kalimat penutup singkat).
-- Tepat 8 adegan, tiap adegan 1-2 kalimat (sekitar 12-14 kata per adegan, satu adegan kira-kira 5-6 detik).
+- Tepat 8 adegan, tiap adegan 1-2 kalimat (sekitar 16-19 kata per adegan, satu adegan kira-kira 8 detik).
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
 Balas HANYA JSON dengan format:
@@ -99,7 +100,7 @@ Tambahan untuk video KOLASE:
 ATURAN TAMBAHAN (WAJIB):
 - Tambahkan di JSON utama: "gaya": "kolase".
 - Cek ulang semua fakta dan angka. Kalau ragu, pilih fakta lain yang pasti benar.
-- Sebelum menjawab, cek: total narasi 95-110 kata (maks 115), dan kalimat pertama adegan 1 berupa pertanyaan/ancaman
+- Sebelum menjawab, cek: total narasi 135-150 kata (maks 155), dan kalimat pertama adegan 1 berupa pertanyaan/ancaman
   yang memuat kata kunci topik di 6 kata pertama.
 - Balas dengan SATU blok kode JSON dulu (tanpa penjelasan sebelumnya).
 - Setelah JSON, tulis judul "GAMBAR UNTUK GEMINI" lalu 2-3 prompt gambar untuk adegan yang paling sulit dicari fotonya
