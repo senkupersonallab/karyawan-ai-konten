@@ -1,6 +1,7 @@
 """Shared helpers: config, Telegram, Gemini, small JSON store."""
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -53,17 +54,40 @@ def request_with_retry(method, url, tries=4, **kwargs):
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
-def gemini_json(prompt, temperature=1.0, tries=6, timeout=120):
+def gemini_cadangan(sudah):
+    """Backup models from Google's own model list: stable flash versions (e.g. gemini-2.5-flash) not tried yet.
+    The *-latest aliases point at the newest generation, which is the one that gets overloaded, so an OLDER
+    generation (2.5 or newer, non-lite first) is preferred. Read from the API so no model name is hard-coded."""
+    try:
+        r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", params={"pageSize": 1000},
+                         headers={"x-goog-api-key": env("GEMINI_API_KEY")}, timeout=30)
+        r.raise_for_status()
+        nama = [m["name"].split("/", 1)[-1] for m in r.json().get("models", [])
+                if "generateContent" in m.get("supportedGenerationMethods", [])]
+    except Exception as e:  # noqa: BLE001
+        print(f"daftar model Gemini gagal dibaca: {e}")
+        return []
+    stabil = [n for n in nama if re.fullmatch(r"gemini-\d+(\.\d+)?-flash(-lite)?", n) and n not in sudah]
+    versi = lambda n: float(re.match(r"gemini-(\d+(?:\.\d+)?)", n).group(1))  # noqa: E731
+    return sorted(stabil, key=lambda n: (versi(n) < 2.5, "lite" in n, versi(n)))
+
+
+def gemini_json(prompt, temperature=1.0, tries=6, timeout=120, cadangan=False):
     model = os.environ.get("GEMINI_MODEL") or "gemini-flash-latest"
     # Gemini is sometimes "overloaded" (503): retry longer, then fall back to the lighter model.
     # Callers with a hard time limit (the idea workflow, 10 minutes) pass fewer tries and a shorter timeout.
-    r, last = None, None
-    for m in dict.fromkeys([model, "gemini-flash-latest", "gemini-flash-lite-latest"]):
+    # cadangan=True: when every model is busy, also try ONE backup model from Google's model list (1 try).
+    models = list(dict.fromkeys([model, "gemini-flash-latest", "gemini-flash-lite-latest"]))
+    r, last, coba_cadangan = None, None, False
+    i = 0
+    while i < len(models):
+        m = models[i]
+        i += 1
         try:
             r = request_with_retry(
                 "POST",
                 GEMINI_URL.format(model=m),
-                tries=tries,
+                tries=1 if coba_cadangan else tries,
                 timeout=timeout,
                 headers={"x-goog-api-key": env("GEMINI_API_KEY")},
                 json={
@@ -71,10 +95,20 @@ def gemini_json(prompt, temperature=1.0, tries=6, timeout=120):
                     "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"},
                 },
             )
-            break
+            if r.status_code == 404:  # model name no longer exists: try the next one
+                last, r = RuntimeError(f"Gemini {m} tidak ada (404)"), None
+                print(f"Gemini {m} tidak ada, coba model lain...")
+            else:
+                break
         except RuntimeError as e:
             last = e
             print(f"Gemini {m} sibuk, coba model lain...")
+        if i == len(models) and cadangan and not coba_cadangan:
+            coba_cadangan = True
+            ekstra = gemini_cadangan(models)[:1]
+            if ekstra:
+                print(f"semua model sibuk, coba cadangan {ekstra[0]}")
+            models += ekstra
     if r is None:
         raise last
     if r.status_code != 200:

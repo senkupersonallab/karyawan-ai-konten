@@ -193,7 +193,7 @@ def cari_ide(today=None, log=print):
         shorts="\n".join(sv) or "(tidak tersedia)",
         recent=json.dumps(recent, ensure_ascii=False), pola=teks_pola(pola),
         aturan_pola=ATURAN_POLA if pola else "", sumber_pola=" | Pola penonton" if pola else ""), temperature=0.8,
-        tries=2, timeout=90)  # the workflow stops at 10 minutes: give up early so the failure notice can go out
+        tries=2, timeout=90, cadangan=True)  # the workflow stops at 10 minutes: give up early so the failure notice can go out
     lst = d if isinstance(d, list) else (d.get("ide") or next((v for v in d.values() if isinstance(v, list)), []))
     ide = [i for i in lst if isinstance(i, dict) and i.get("tema")][:5]  # Gemini sometimes returns a bare list
     if not ide:
