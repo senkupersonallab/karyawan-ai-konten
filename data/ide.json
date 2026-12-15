@@ -1,38 +1,37 @@
 {
-  "tanggal": "2026-12-15",
+  "tanggal": "2026-12-16",
   "ide": [
     {
-      "tema": "Kenapa Ada Mumi Buaya di Sungai Nil Mesir Kuno?",
-      "alasan": "Fakta unik satwa sejarah yang mengejutkan dan cocok dengan pola penonton Indonesia.",
-      "sumber": "Tema pilihan",
-      "hook": "Ribuan tahun lalu, orang Mesir kuno memuja buaya raksasa lalu membalsemnya jadi mumi raksasa."
+      "tema": "Kenapa Garis Batas Laut Indonesia dan Malaysia Begitu Rumit di Selat Malaka?",
+      "alasan": "Mengikuti pola kedaulatan wilayah yang sangat diminati penonton Indonesia.",
+      "sumber": "Pola penonton",
+      "hook": "Kenapa sampai hari ini batas laut Indonesia dan Malaysia di Selat Malaka tidak ditarik lurus?"
     },
     {
-      "tema": "Rahasia Tinta Papirus Mesir Kuno yang Ribuan Tahun Tidak Luntur",
-      "alasan": "Membahas sains di balik teknologi kuno yang bertahan melintasi zaman.",
-      "sumber": "Tema pilihan",
-      "hook": "Bagaimana tulisan di atas kertas papirus Mesir tetap utuh dan terbaca setelah ribuan tahun?"
+      "tema": "Kenapa Jalur Penerbangan Internasional Banyak yang Memutar Jauh dari Garis Lurus?",
+      "alasan": "Mengikuti pola sains dan matematika di balik pengalaman umum sehari-hari.",
+      "sumber": "Pola penonton",
+      "hook": "Kenapa pesawat Jakarta-Jeddah rutenya melengkung jauh ke utara, bukan lurus?"
     },
     {
-      "tema": "Kenapa Hidung Patung Sphinx Mesir Hilang Digerus Sejarah?",
-      "alasan": "Menguak misteri ikonik dunia yang sering disalahpahami oleh banyak orang.",
-      "sumber": "Tema pilihan",
-      "hook": "Bukan karena ditembak meriam Napoleon, ini pelaku asli yang merusak hidung patung Sphinx."
+      "tema": "Kisah Tragedi Epililepsi Massal 685 Anak Jepang Gara-Gara Satu Episode Pokémon",
+      "alasan": "Mengangkat peristiwa sejarah hari ini dengan sudut sains dan keheranan medis.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Bagaimana satu adegan kartun Pokémon bisa membuat ratusan anak di Jepang langsung kejang serentak?"
     },
     {
-      "tema": "Teknologi Pendingin Rumah Gurun Bangsa Mesir Kuno",
-      "alasan": "Sains arsitektur tradisional yang relevan dengan kehidupan sehari-hari.",
-      "sumber": "Tema pilihan",
-      "hook": "Tanpa listrik atau AC, rumah-rumah di tengah gurun pasir Mesir kuno bisa tetap dingin."
+      "tema": "Kenapa Dasar Laut Dalam Selat Sunda Penuh Palung Misterius Bekas Letusan Krakatau?",
+      "alasan": "Menyentuh batas alam dan bencana dahsyat yang relevan bagi Indonesia.",
+      "sumber": "Pola penonton",
+      "hook": "Apa yang sebenarnya terjadi di dasar laut Selat Sunda setelah letusan dahsyat Krakatau?"
     },
     {
-      "tema": "Jalur Rempah Kuno: Hubungan Perdagangan Mesir dan Nusantara",
-      "alasan": "Menghubungkan sejarah peradaban besar dunia dengan akar Nusantara.",
-      "sumber": "Tema pilihan",
-      "hook": "Mumi Firaun Mesir ternyata diawetkan menggunakan rempah-rempah langka dari Asia."
+      "tema": "Dibalik Layar Stasiun Kereta Terpadat: Kenapa Jadwal KRL Bisa Sangat Tepat Waktu?",
+      "alasan": "Membedah logika di balik rutinitas transportasi publik jutaan warga Indonesia.",
+      "sumber": "Pola penonton",
+      "hook": "Bagaimana ribuan jadwal KRL di Jakarta bisa berjalan tanpa tabrakan setiap detik?"
     }
   ],
   "shorts_viral": 15,
-  "tema": "Mesir",
   "pola": "2026-12-13"
 }
