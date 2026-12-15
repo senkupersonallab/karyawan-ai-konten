@@ -1,6 +1,6 @@
 {
   "tanggal": "2026-12-15",
-  "status": "selesai",
+  "status": "render",
   "ide": {
     "tema": "Kenapa Pulau Christmas Dekat Jawa Tapi Milik Australia?",
     "alasan": "Sangat visual dengan peta perbandingan jarak Jawa-Australia, grafis sejarah, dan angka wilayah.",
@@ -26,7 +26,107 @@
         "teks_besar": "Pulau Christmas",
         "teks_kecil": "Dekat Jawa Milik Australia?",
         "kata_kejut": "Australia",
-        "latar": "pantai"
+        "latar": "pantai",
+        "_gerak": [
+          {
+            "jenis": "burung",
+            "kotak": [
+              0.3,
+              0.152,
+              0.36,
+              0.172
+            ],
+            "hapus": true
+          },
+          {
+            "jenis": "burung",
+            "kotak": [
+              0.764,
+              0.19,
+              0.9,
+              0.257
+            ],
+            "hapus": true
+          },
+          {
+            "jenis": "burung",
+            "kotak": [
+              0.084,
+              0.262,
+              0.224,
+              0.326
+            ],
+            "hapus": true
+          },
+          {
+            "jenis": "burung",
+            "kotak": [
+              0.075,
+              0.597,
+              0.166,
+              0.64
+            ],
+            "hapus": true
+          }
+        ],
+        "_aktor": [
+          {
+            "jenis": "burung",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-burung.jpg",
+            "kotak": [
+              0.3,
+              0.13,
+              0.36,
+              0.17
+            ],
+            "ke": [
+              0.16,
+              -0.02
+            ]
+          },
+          {
+            "jenis": "burung",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-burung.jpg",
+            "kotak": [
+              0.7,
+              0.17,
+              0.84,
+              0.25
+            ],
+            "ke": [
+              0.12,
+              -0.03
+            ]
+          },
+          {
+            "jenis": "burung",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-burung.jpg",
+            "kotak": [
+              0.06,
+              0.24,
+              0.2,
+              0.32
+            ],
+            "ke": [
+              0.2,
+              -0.02
+            ]
+          },
+          {
+            "jenis": "burung",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-burung.jpg",
+            "kotak": [
+              0.06,
+              0.57,
+              0.15,
+              0.63
+            ],
+            "ke": [
+              0.18,
+              -0.04
+            ]
+          }
+        ]
       },
       {
         "tipe": "banding",
@@ -42,7 +142,32 @@
           "nilai": "1.500 km",
           "kata": "Australia"
         },
-        "latar": "peta"
+        "latar": "peta",
+        "_gerak": [
+          {
+            "jenis": "burung",
+            "kotak": [
+              0.545,
+              0.35,
+              0.59,
+              0.362
+            ]
+          }
+        ],
+        "_titik": {
+          "pusat": [
+            0.498,
+            0.4
+          ],
+          "kiri": [
+            0.62,
+            0.18
+          ],
+          "kanan": [
+            0.15,
+            0.86
+          ]
+        }
       },
       {
         "tipe": "gambar",
@@ -60,7 +185,65 @@
         ],
         "apa": "Sebuah kapal layar penjelajah abad ketujuh belas berbendera Inggris mendekati pulau tropis bertebing karang.",
         "prompt_gambar": "A 17th-century vintage British exploration sailing ship sailing near a dramatic tropical island with lush green forests and rocky cliffs in the Indian Ocean, sunny daylight, vertical 9:16 composition, negative empty space at the top for overlay text, cinematic, soft realistic digital painting, no text, no letters.",
-        "latar": null
+        "latar": null,
+        "_titik_label": [
+          {
+            "aktor": 0,
+            "di": [
+              0.3,
+              0.7
+            ]
+          },
+          [
+            0.6,
+            0.47
+          ]
+        ],
+        "_aktor": [
+          {
+            "jenis": "kapal",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-kapal.jpg",
+            "kotak": [
+              0.0,
+              0.58,
+              0.58,
+              0.86
+            ],
+            "ke": [
+              0.1,
+              -0.005
+            ],
+            "titik_y": 0.45
+          },
+          {
+            "jenis": "burung",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-burung.jpg",
+            "kotak": [
+              0.16,
+              0.24,
+              0.24,
+              0.28
+            ],
+            "ke": [
+              0.18,
+              -0.02
+            ]
+          },
+          {
+            "jenis": "burung",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-burung.jpg",
+            "kotak": [
+              0.3,
+              0.2,
+              0.36,
+              0.23
+            ],
+            "ke": [
+              0.14,
+              -0.01
+            ]
+          }
+        ]
       },
       {
         "tipe": "diki",
@@ -77,7 +260,37 @@
           }
         ],
         "latar": "gedung",
-        "pose": "menjelaskan"
+        "pose": "menjelaskan",
+        "_aktor": [
+          {
+            "jenis": "kereta",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-kereta.jpg",
+            "kotak": [
+              -0.3,
+              0.625,
+              0.0,
+              0.705
+            ],
+            "ke": [
+              1.05,
+              0.0
+            ]
+          },
+          {
+            "jenis": "jalan",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-jalan.jpg",
+            "kotak": [
+              0.08,
+              0.74,
+              0.27,
+              0.89
+            ],
+            "ke": [
+              0.06,
+              -0.03
+            ]
+          }
+        ]
       },
       {
         "tipe": "gambar",
@@ -95,7 +308,8 @@
         ],
         "apa": "Dokumen resmi perjanjian diplomatik pengalihan wilayah pulau di atas meja kayu dengan peta kepulauan di sampingnya.",
         "prompt_gambar": "Diplomatic historical treaty document on a classic wooden desk, vintage fountain pen, vintage world map showing the Indian Ocean, dramatic ambient lighting, elegant historical atmosphere, vertical 9:16 aspect ratio, wide empty space at the top for title text, no readable letters, no words.",
-        "latar": null
+        "latar": null,
+        "_gerak": []
       },
       {
         "tipe": "angka",
@@ -105,7 +319,8 @@
         "keterangan": "Kompensasi Australia kepada Singapura",
         "kata": "Singapura",
         "judul_layar": "Kompensasi Tambang Fosfat",
-        "latar": "ruang"
+        "latar": "ruang",
+        "_gerak": []
       },
       {
         "tipe": "diki",
@@ -122,13 +337,101 @@
           }
         ],
         "latar": "kota",
-        "pose": "jempol"
+        "pose": "jempol",
+        "_aktor": [
+          {
+            "jenis": "salaman",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-salaman.jpg",
+            "kotak": [
+              0.12,
+              0.59,
+              0.4,
+              0.84
+            ]
+          }
+        ]
       },
       {
         "tipe": "penutup",
         "narasi": "Jarak geografis yang dekat tak selalu menentukan kedaulatan suatu negara.",
         "judul_layar": "Batas Wilayah Mengikuti Sejarah",
-        "latar": null
+        "latar": "peta",
+        "_gerak": [
+          {
+            "jenis": "burung",
+            "kotak": [
+              0.23,
+              0.295,
+              0.32,
+              0.33
+            ],
+            "hapus": true
+          },
+          {
+            "jenis": "burung",
+            "kotak": [
+              0.375,
+              0.327,
+              0.436,
+              0.345
+            ],
+            "hapus": true
+          },
+          {
+            "jenis": "burung",
+            "kotak": [
+              0.49,
+              0.445,
+              0.516,
+              0.453
+            ],
+            "hapus": true
+          }
+        ],
+        "_aktor": [
+          {
+            "jenis": "burung",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-burung.jpg",
+            "kotak": [
+              0.22,
+              0.28,
+              0.32,
+              0.33
+            ],
+            "ke": [
+              0.14,
+              -0.02
+            ]
+          },
+          {
+            "jenis": "burung",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-burung.jpg",
+            "kotak": [
+              0.37,
+              0.32,
+              0.44,
+              0.35
+            ],
+            "ke": [
+              0.12,
+              -0.015
+            ]
+          },
+          {
+            "jenis": "burung",
+            "gambar": "assets/full-motion/gambar/pulau-christmas/objek-burung.jpg",
+            "kotak": [
+              0.48,
+              0.44,
+              0.52,
+              0.455
+            ],
+            "ke": [
+              0.1,
+              -0.01
+            ]
+          }
+        ]
       }
     ],
     "ajakan": "Follow Tau Dikit Aja biar makin tahu banyak hal!"
@@ -151,12 +454,12 @@
       "waktu": "2026-12-15T00:57:56Z"
     },
     "3": {
-      "repo": "assets/full-motion/gambar/pulau-christmas/adegan3.jpg",
-      "waktu": "2026-12-15T00:57:56Z"
+      "repo": "assets/full-motion/gambar/pulau-christmas/adegan3-latar.jpg",
+      "waktu": "2026-12-15T02:50:00Z"
     },
     "4": {
-      "repo": "assets/full-motion/gambar/pulau-christmas/adegan4.jpg",
-      "waktu": "2026-12-15T00:57:56Z"
+      "repo": "assets/full-motion/gambar/pulau-christmas/adegan4-latar.jpg",
+      "waktu": "2026-12-15T02:50:00Z"
     },
     "5": {
       "repo": "assets/full-motion/gambar/pulau-christmas/adegan5.jpg",
@@ -167,14 +470,13 @@
       "waktu": "2026-12-15T00:57:56Z"
     },
     "7": {
-      "repo": "assets/full-motion/gambar/pulau-christmas/adegan7.jpg",
-      "waktu": "2026-12-15T00:57:56Z"
+      "repo": "assets/full-motion/gambar/pulau-christmas/adegan7-latar.jpg",
+      "waktu": "2026-12-15T02:50:00Z"
     },
     "8": {
       "repo": "assets/full-motion/gambar/pulau-christmas/adegan8.jpg",
       "waktu": "2026-12-15T00:57:56Z"
     }
   },
-  "dibuat": "2026-12-14T23:12:49.730643+00:00",
-  "video": "fm-20261215-0758"
+  "dibuat": "2026-12-14T23:12:49.730643+00:00"
 }
