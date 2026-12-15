@@ -9,6 +9,7 @@ with the /prompt template pre-filled with that theme. The daily auto video uses 
 """
 import datetime as dt
 import json
+import os
 import re
 import xml.etree.ElementTree as ET
 
@@ -164,8 +165,25 @@ ATURAN_POLA = """
 - Di "alasan", sebut singkat pola mana yang diikuti."""
 
 
+def tema_khusus():
+    """Optional theme from the workflow input (e.g. "Mesir"): all 5 ideas are about it."""
+    return (os.environ.get("TEMA_KHUSUS") or "").strip()[:100]
+
+
+def aturan_tema(tema):
+    if not tema:
+        return ""
+    return (f"\n\nPERMINTAAN KHUSUS (paling penting, mengalahkan aturan di atas): kelima ide WAJIB tentang \"{tema}\". "
+            "Bahan hari ini hanya dipakai kalau memang terkait tema itu. Pilih fakta yang pasti benar dan diterima luas "
+            "(bukan mitos atau teori konspirasi), dengan sudut yang mengejutkan dan kaitan ke Indonesia kalau ada. "
+            "Isi \"sumber\" dengan \"Tema pilihan\".")
+
+
 def cari_ide(today=None, log=print):
     today = today or dt.datetime.now(WIB).date()
+    tema = tema_khusus()
+    if tema:
+        log(f"tema khusus: {tema}")
     try:
         tr = trends()
     except Exception as e:  # noqa: BLE001
@@ -192,20 +210,21 @@ def cari_ide(today=None, log=print):
         holidays="\n".join(otd.get("holidays", [])) or "(tidak tersedia)",
         shorts="\n".join(sv) or "(tidak tersedia)",
         recent=json.dumps(recent, ensure_ascii=False), pola=teks_pola(pola),
-        aturan_pola=ATURAN_POLA if pola else "", sumber_pola=" | Pola penonton" if pola else ""), temperature=0.8,
+        aturan_pola=ATURAN_POLA if pola else "", sumber_pola=" | Pola penonton" if pola else "")
+        + aturan_tema(tema), temperature=0.8,
         tries=2, timeout=90, cadangan=True)  # the workflow stops at 10 minutes: give up early so the failure notice can go out
     lst = d if isinstance(d, list) else (d.get("ide") or next((v for v in d.values() if isinstance(v, list)), []))
     ide = [i for i in lst if isinstance(i, dict) and i.get("tema")][:5]  # Gemini sometimes returns a bare list
     if not ide:
         raise RuntimeError("Gemini tidak memberi ide")
-    return {"tanggal": today.isoformat(), "ide": ide, "shorts_viral": len(sv),
+    return {"tanggal": today.isoformat(), "ide": ide, "shorts_viral": len(sv), **({"tema": tema} if tema else {}),
             **({"pola": pola["tanggal"]} if pola.get("tanggal") else {})}
 
 
 def kirim(data):
     em = {"Google Trends": "🔥", "Shorts viral": "🎬", "Sejarah hari ini": "📜", "Hari peringatan": "📅",
-          "Pola penonton": "📊"}
-    lines = [f"💡 5 ide tema hari ini ({data['tanggal']})"
+          "Pola penonton": "📊", "Tema pilihan": "🎯"}
+    lines = [(f"💡 5 ide tema soal {data['tema']} ({data['tanggal']})" if data.get("tema") else f"💡 5 ide tema hari ini ({data['tanggal']})")
              + (f"\n📊 Mengikuti pola statistik akun ({data['pola']})" if data.get("pola") else "")
              + (f"\n🎬 Bahan: {data['shorts_viral']} Shorts viral minggu ini" if data.get("shorts_viral") else "") + "\n"]
     for n, i in enumerate(data["ide"], 1):
@@ -231,6 +250,8 @@ def main():
     # full-motion days (config full_motion.hari, default Tuesday and Friday): the day's first idea run also offers
     # ONE full-motion idea, sent before the 5 regular ideas; later /ide runs that day give regular ideas only
     try:
+        if data.get("tema"):
+            raise RuntimeError("ide bertema khusus")
         from .fullmotion import tawarkan
 
         tawarkan(data.get("ide"))

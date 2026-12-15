@@ -1,7 +1,13 @@
 name: Cari ide tema
 
 # Dijalankan tiap pagi oleh Cloudflare Worker (cron) atau lewat /ide di Telegram.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      tema:
+        description: "Tema khusus (opsional), misalnya Mesir. Kosong = ide yang ramai hari ini"
+        required: false
+        default: ""
 
 concurrency:
   group: ide
@@ -23,6 +29,7 @@ jobs:
       - name: Cari 5 ide dan kirim ke Telegram (Selasa/Jumat juga 1 ide full motion)
         env:
           PYTHONUNBUFFERED: "1"  # show progress in the log as it happens, not only at the end
+          TEMA_KHUSUS: ${{ inputs.tema }}  # optional theme, e.g. Mesir
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
