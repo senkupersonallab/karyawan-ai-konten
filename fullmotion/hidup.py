@@ -1,0 +1,201 @@
+"""Living pictures: birds, people, ships and animals in a scene's own picture move a little.
+
+A scene may carry "_gerak": [{"jenis": "burung" | "orang" | "kapal" | "hewan", "kotak": [x0, y0, x1, y1]}], the box in
+picture fractions (0..1). Each object is lifted out of the picture (its spot is filled from the pixels around it) and
+drawn again on top with its own motion: birds fly on and flap, people sway, ships rock on the water.
+Without "_gerak" the picture is drawn as before.
+"""
+import math
+
+import numpy as np
+import skia
+from PIL import Image, ImageFilter
+
+from .mg_core import clamp
+from .seni import SAMP, _to_skia, cover, img
+
+_cache = {}
+_MAKS = 2800
+
+
+def _isi(arr, tahu):
+    """Fill the unknown pixels of arr (H, W, 3 float) smoothly from the known ones (push-pull)."""
+    lv_a, lv_w = [arr * tahu[..., None]], [tahu.astype(np.float32)]
+    while min(lv_w[-1].shape) > 1:
+        a, w = lv_a[-1], lv_w[-1]
+        h2, w2 = a.shape[0] // 2 * 2, a.shape[1] // 2 * 2
+        a, w = a[:h2, :w2], w[:h2, :w2]
+        sa = a[0::2, 0::2] + a[1::2, 0::2] + a[0::2, 1::2] + a[1::2, 1::2]
+        sw = w[0::2, 0::2] + w[1::2, 0::2] + w[0::2, 1::2] + w[1::2, 1::2]
+        lv_a.append(sa)
+        lv_w.append(sw)
+    est = lv_a[-1] / np.maximum(lv_w[-1], 1e-6)[..., None]
+    gap = lv_w[-1] <= 0
+    if gap.any():  # no known pixel under a coarsest cell: the mean of all known pixels
+        est[gap] = (arr[tahu].mean(0) if tahu.any() else 128.0)
+    for a, w in zip(reversed(lv_a[:-1]), reversed(lv_w[:-1])):
+        up = np.array(Image.fromarray(np.clip(est, 0, 255).astype(np.uint8)).resize((a.shape[1], a.shape[0]),
+                                                                                    Image.BILINEAR), np.float32)
+        k = np.clip(w, 0, 1)[..., None]
+        mean = a / np.maximum(w, 1e-6)[..., None]
+        est = mean * k + up * (1 - k)
+    out = arr.copy()
+    out[~tahu] = est[~tahu]
+    return out
+
+
+def _palet(px, k=8, iters=8):
+    """A few typical colours of px (N, 3): a small k-means."""
+    if len(px) > 3000:
+        px = px[np.linspace(0, len(px) - 1, 3000).astype(int)]
+    k = min(k, len(px))
+    pusat = px[np.linspace(0, len(px) - 1, k).astype(int)].copy()
+    for _ in range(iters):
+        lbl = ((px[:, None] - pusat[None]) ** 2).sum(-1).argmin(1)
+        for j in range(k):
+            if (lbl == j).any():
+                pusat[j] = px[lbl == j].mean(0)
+    return pusat
+
+
+def _siapkan(path, gerak):
+    key = (path, repr(gerak))
+    if key in _cache:
+        return _cache[key]
+    im = Image.open(path).convert("RGB")
+    if max(im.size) > _MAKS:
+        im.thumbnail((_MAKS, _MAKS))
+    W0, H0 = im.size
+    src = np.array(im, np.float32)
+    bersih = src.copy()
+    sprites = []
+    for k, ob in enumerate(gerak):
+        try:
+            x0, y0, x1, y1 = [float(v) for v in ob["kotak"]]
+        except Exception:  # noqa: BLE001
+            continue
+        bx0, by0, bx1, by1 = int(x0 * W0), int(y0 * H0), int(math.ceil(x1 * W0)), int(math.ceil(y1 * H0))
+        bw, bh = bx1 - bx0, by1 - by0
+        if bw < 4 or bh < 4 or bw * bh > 0.35 * W0 * H0:
+            continue
+        pad = int(0.08 * max(bw, bh)) + 3
+        bx0, by0, bx1, by1 = max(0, bx0 - pad), max(0, by0 - pad), min(W0, bx1 + pad), min(H0, by1 + pad)
+        m = int(0.7 * max(bw, bh)) + 8  # surroundings to fill from
+        rx0, ry0, rx1, ry1 = max(0, bx0 - m), max(0, by0 - m), min(W0, bx1 + m), min(H0, by1 + m)
+        reg = bersih[ry0:ry1, rx0:rx1]
+        tahu = np.ones(reg.shape[:2], bool)
+        tahu[by0 - ry0:by1 - ry0, bx0 - rx0:bx1 - rx0] = False
+        isi = _isi(reg, tahu)
+        bersih[ry0:ry1, rx0:rx1] = isi
+        asli = src[by0:by1, bx0:bx1]
+        latar_ = isi[by0 - ry0:by1 - ry0, bx0 - rx0:bx1 - rx0]
+        # how far each pixel is from the colours around the box (sky, sea, street): the object is what stands out
+        cincin = np.concatenate([asli[:3].reshape(-1, 3), asli[-3:].reshape(-1, 3),
+                                 asli[:, :3].reshape(-1, 3), asli[:, -3:].reshape(-1, 3)])
+        pal = _palet(cincin, 8)
+        jarak = np.sqrt(((asli[:, :, None, :] - pal[None, None]) ** 2).sum(-1)).min(-1)
+        beda = np.minimum(jarak, np.sqrt(((asli - latar_) ** 2).sum(-1)))
+        alfa = np.clip((beda - 22) / 30, 0, 1)
+        # fade to nothing at the box edge, so a loose box never shows a seam
+        yy, xx = np.mgrid[0:alfa.shape[0], 0:alfa.shape[1]]
+        tepi = np.minimum.reduce([xx, yy, alfa.shape[1] - 1 - xx, alfa.shape[0] - 1 - yy]).astype(np.float32)
+        alfa *= np.clip(tepi / max(2.0, pad * 0.8), 0, 1)
+        a_im = Image.fromarray((alfa * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(
+            ImageFilter.GaussianBlur(1.0))
+        rgba = Image.fromarray(np.clip(asli, 0, 255).astype(np.uint8)).convert("RGBA")
+        rgba.putalpha(a_im)
+        sprites.append({"jenis": str(ob.get("jenis") or "orang").lower(), "img": _to_skia(rgba),
+                        "x": bx0, "y": by0, "w": bx1 - bx0, "h": by1 - by0, "k": k})
+    base = Image.fromarray(np.clip(bersih, 0, 255).astype(np.uint8))
+    _cache[key] = (_to_skia(base), sprites)
+    return _cache[key]
+
+
+def _acak(k, j):
+    return (math.sin(k * 12.9898 + j * 78.233) * 43758.5453) % 1.0
+
+
+def _gerak_sprite(c, sp, fr, t, alpha):
+    x0, y0, sc = fr
+    j, k = sp["jenis"], sp["k"]
+    w, h = sp["w"] * sc, sp["h"] * sc
+    X, Y = x0 + sp["x"] * sc, y0 + sp["y"] * sc
+    a, b = _acak(k, 1), _acak(k, 2)
+    c.save()
+    if j == "burung":
+        arah = 1 if b > 0.5 else -1
+        laju = (22 + 26 * a) * (0.6 + 0.4 * min(1.0, w / 120))
+        cx = X + w / 2 + arah * laju * t
+        cy = Y + h / 2 + 10 * math.sin(1.3 * t + k) - 4 * t
+        kepak = math.sin(t * (7.5 + 3 * a) + k * 1.7)
+        c.translate(cx, cy)
+        c.rotate(4 * math.sin(1.1 * t + k))
+        c.scale(1.0 + 0.04 * kepak, 1.0 + 0.24 * kepak)
+        c.translate(-w / 2, -h / 2)
+    elif j == "kapal":
+        fx, fy = X + w / 2, Y + h
+        c.translate(fx, fy + 6 * math.sin(1.4 * t + k))
+        c.rotate(1.4 * math.sin(1.05 * t + k))
+        c.translate(-w / 2 - 0.0, -h)
+        c.translate(8 * math.sin(0.5 * t), 0)
+    else:  # people and animals: a small step in place and a sway from the feet
+        fx, fy = X + w / 2, Y + h
+        langkah = abs(math.sin(math.pi * (1.1 + 0.5 * a) * t + k))
+        c.translate(fx + 1.5 * math.sin(0.9 * t + k), fy - (3 + 2 * b) * langkah * min(1.5, h / 160))
+        c.rotate(1.6 * math.sin(2 * math.pi * (0.45 + 0.2 * a) * t + k))
+        c.translate(-w / 2, -h)
+    p = skia.Paint(AntiAlias=True)
+    p.setAlphaf(clamp(alpha))
+    c.drawImageRect(sp["img"], skia.Rect.MakeWH(w, h), SAMP, p)
+    c.restore()
+
+
+KAMERA = ["maju", "geser_kanan", "naik", "mundur", "geser_kiri", "turun", "serong", "maju_atas"]
+
+
+def kamera(nama, u):
+    """Camera move on a picture, u = 0..1 over the scene: (zoom, dx, dy). Each scene of a video gets its own."""
+    from .mg_core import ease_in_out_sine
+
+    e = ease_in_out_sine(clamp(u))
+    if nama == "mundur":
+        return 1.16 - 0.13 * e, 0.0, 0.0
+    if nama == "geser_kanan":
+        return 1.13, -55 + 110 * e, 0.0
+    if nama == "geser_kiri":
+        return 1.13, 55 - 110 * e, 0.0
+    if nama == "naik":
+        return 1.12, 0.0, 95 - 190 * e
+    if nama == "turun":
+        return 1.12, 0.0, -95 + 190 * e
+    if nama == "serong":
+        return 1.15, -45 + 90 * e, 70 - 140 * e
+    if nama == "maju_atas":
+        return 1.0 + 0.17 * e, 0.0, 150 * e
+    return 1.02 + 0.12 * e, 0.0, -20 * e  # maju
+
+
+def gambar(c, sc, t, D=None, kam=None, alpha=1.0):
+    """Draw the scene's picture filling the frame with its own camera move and its objects moving.
+    Returns (x0, y0, scale, picture width, picture height) for ke_layar()."""
+    D = max(0.1, D or sc.get("durasi") or 6)
+    zoom, dx, dy = kamera(kam or sc.get("_kamera") or "maju", t / D)
+    gerak = sc.get("_gerak") or []
+    base, sprites = None, []
+    if gerak:
+        try:
+            base, sprites = _siapkan(sc["gambar"], gerak)
+        except Exception:  # noqa: BLE001 - a picture that can't be lifted apart is drawn still
+            base, sprites = None, []
+    if base is None:
+        base = img(sc["gambar"])
+    fr = cover(c, base, zoom=zoom, dx=dx, dy=dy, alpha=alpha)
+    for sp in sprites:
+        _gerak_sprite(c, sp, fr, t, alpha)
+    return fr + (base.width(), base.height())
+
+
+def ke_layar(fr, p):
+    """A point in picture fractions [x, y] -> screen px, for the frame returned by gambar()."""
+    x0, y0, s, iw, ih = fr
+    return x0 + float(p[0]) * iw * s, y0 + float(p[1]) * ih * s

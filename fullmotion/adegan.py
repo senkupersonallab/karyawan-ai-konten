@@ -28,12 +28,14 @@ from . import mg_core
 from .mg_core import (AMBER, CORAL, H, ICE, ICE_DEEP, ICE_MID, ICE_LIGHT, NAVY, W, WHITE, clamp, draw_liquid, draw_text,
                       ease_in_out_cubic, ease_in_out_sine, ease_out_back, ease_out_cubic, font, glass,
                       kinetic_chars, kinetic_words, lerp, poly_path, prog, rgba, stroke_paint, text_width)
+from . import hidup
 from .latar import jenis_latar, teks_adegan
 from .seni import (NAVY_, BUMPER2_LAMA, ada_bumper, ada_bumper2, arrow, bumper, bumper2, cover, diki, fillp, hero, img, jalan_kota, kota, lin, peta_px, pin, tint,
                    vignette)
 
 mg_core.TEXT_SHADOW = 0.45
 PRE, POST, TAIL, XF = 0.15, 0.25, 1.3, 0.7
+GAYA_TEKS = ["kartu", "stempel", "ketik", "sorot", "lencana", "pop"]
 KUNING = "#ffe08a"
 GREEN = "#2fd08a"
 
@@ -71,6 +73,25 @@ class Rencana:
                 r"bukit|tempat tinggi|tempat yang lebih tinggi|dataran tinggi|evakuasi|mengungsi",
                 teks_adegan(a).lower()))
         self.chunks = [_chunks(w) for w in self.words]
+        # ojan (15 Dec): no two scenes of a video move the same way: each picture gets its own camera move and
+        # each list of labels its own animation style
+        kam = 0
+        for a in self.sc:
+            if a.get("gambar"):
+                a.setdefault("_kamera", hidup.KAMERA[kam % len(hidup.KAMERA)])
+                kam += 1
+        dipakai = []
+        for a in self.sc:
+            if a.get("tipe") not in ("gambar", "diki"):
+                continue
+            items = (a.get("label") if a.get("tipe") == "gambar" else a.get("pesan")) or []
+            tl = a.get("_titik_label") or []
+            bisa = (["tunjuk"] if a.get("gambar") and items and len(tl) >= len(items[:3])
+                    and all(tl[k] for k in range(len(items[:3]))) else []) + GAYA_TEKS
+            pilih = a.get("gaya_teks") if a.get("gaya_teks") in GAYA_TEKS + ["tunjuk"] else None
+            pilih = pilih or next((g for g in bisa if g not in dipakai), bisa[len(dipakai) % len(bisa)])
+            a["_gaya"] = pilih
+            dipakai.append(pilih)
 
     def T(self, i):
         wt = self.sc[i]["wt"]
@@ -206,7 +227,10 @@ def latar(c, s, t, D, sc, jenis=None, blur=0, reveal=1.0):
     if sc.get("_rute") and jenis in ("pantai", "pantai_surut"):  # keep the hill path in view
         focus, z = (1080, 1420), 1.08 + 0.05 * ease_in_out_sine(prog(t, 0, max(D, 0.1)))
     if jenis == "gambar":
-        cover(c, img(sc["gambar"], blur), zoom=1.0 + 0.06 * ease_in_out_sine(prog(t, 0, max(D, 0.1))))
+        if blur:
+            cover(c, img(sc["gambar"], blur), zoom=1.0 + 0.06 * ease_in_out_sine(prog(t, 0, max(D, 0.1))))
+        else:
+            sc["_fr"] = hidup.gambar(c, sc, t, D)
     elif jenis == "kota":
         kota(c, reveal, z / 1.12, blur=blur, t=t)
     elif jenis == "gedung":
@@ -438,6 +462,160 @@ def alur(c, segs, t, starts, color=WHITE):
             c.drawPath(poly_path(hd), stroke_paint(color, 0.9, 7))
 
 
+# ------------------------------------------------------------------ label animations, one style per scene
+def _kartu(c, s, t, items, times, y0):
+    for k, (it, st) in enumerate(zip(items, times)):
+        e = ease_out_cubic(prog(t, st, 0.55))
+        if e <= 0.002:
+            continue
+        arah = -1 if k % 2 == 0 else 1
+        x0 = 100 + arah * (1 - e) * 1100
+        r = skia.Rect.MakeXYWH(x0, y0 + k * 138, 880, 112)
+        panel(c, s, r, clamp(e), 30, 0.38)
+        col = KUNING if k == len(items) - 1 else ICE
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x0 + 22, y0 + k * 138 + 24, 12, 64), 6, 6),
+                    fillp(col, clamp(e)))
+        lab = teks(it)
+        draw_text(c, lab, x0 + 62, y0 + k * 138 + 56 + 17, fit(lab, 46, 780, 800), 800, WHITE, clamp(e),
+                  align="left", family="Inter")
+
+
+def _ketik(c, s, t, items, times, y0):
+    for k, (it, st) in enumerate(zip(items, times)):
+        g = ease_out_cubic(prog(t, st, 0.35))
+        if g <= 0.002:
+            continue
+        lab = teks(it)
+        size = fit(lab, 48, 820, 800)
+        w = min(940, text_width(lab, size, 800, "Inter") + 110)
+        x0, y = 540 - w / 2, y0 + k * 132
+        r = skia.Rect.MakeXYWH(x0, y, w * g, 104)
+        c.drawRRect(skia.RRect.MakeRectXY(r, 18, 18), fillp(NAVY_, 0.72 * g))
+        c.drawRRect(skia.RRect.MakeRectXY(r, 18, 18), stroke_paint(KUNING if k == 0 else ICE, 0.9 * g, 4))
+        n = int(len(lab) * clamp((t - st - 0.15) / (0.035 * len(lab) + 0.15)))
+        draw_text(c, lab[:n], x0 + 52, y + 52 + size * 0.36, size, 800, WHITE, 1.0, align="left", family="Inter")
+        if n < len(lab) or int(t * 2.4) % 2 == 0:
+            cx = x0 + 56 + text_width(lab[:n], size, 800, "Inter")
+            c.drawRect(skia.Rect.MakeXYWH(cx, y + 28, 6, 50), fillp(KUNING, g))
+
+
+def _sorot(c, s, t, items, times, y0):
+    for k, (it, st) in enumerate(zip(items, times)):
+        lab = teks(it)
+        size = fit(lab, 64, 880, 900)
+        w = text_width(lab, size, 900) + 70
+        y = y0 + k * 150
+        m = ease_in_out_cubic(prog(t, st, 0.45))
+        a = clamp(prog(t, st - 0.05, 0.2))
+        if a <= 0.002:
+            continue
+        c.save()
+        c.rotate(-2.5, 540, y + 50)
+        r = skia.Rect.MakeXYWH(540 - w / 2, y + 4, w * m, 96)
+        c.drawRRect(skia.RRect.MakeRectXY(r, 14, 14), fillp(KUNING if k % 2 == 0 else ICE, 0.95))
+        c.restore()
+        draw_text(c, lab, 540, y + 50 + size * 0.36 - 12 * (1 - ease_out_cubic(prog(t, st, 0.4))), size, 900,
+                  NAVY if m > 0.5 else WHITE, a)
+
+
+def _lencana(c, s, t, items, times, y0):
+    n = len(items)
+    xs = {1: [540], 2: [290, 790], 3: [190, 540, 890]}.get(n, [540])
+    bw = {1: 620, 2: 450, 3: 310}.get(n, 450)
+    for k, (it, st) in enumerate(zip(items, times)):
+        e = ease_out_back(prog(t, st, 0.6), 1.8)
+        if e <= 0.002:
+            continue
+        x = xs[k]
+        c.save()
+        c.translate(x, y0 + 110)
+        c.scale(max(0.02, e), 1.0)
+        c.rotate(-6 * (1 - clamp(e)))
+        r = skia.Rect.MakeXYWH(-bw / 2, -100, bw, 200)
+        panel(c, s, r, clamp(e), 46, 0.4)
+        col = KUNING if k == n - 1 else ICE
+        c.drawCircle(0, -100, 22, fillp(col, clamp(e)))
+        c.drawCircle(0, -100, 22, stroke_paint(WHITE, clamp(e), 4))
+        lines = wrap(teks(it), 42, bw - 60, 800)[:2]
+        for j, ln in enumerate(lines):
+            draw_text(c, ln, 0, 14 + j * 52 - (len(lines) - 1) * 26, fit(ln, 42, bw - 60, 800), 800, WHITE,
+                      clamp(e), family="Inter")
+        c.restore()
+
+
+def _stempel(c, s, t, items, times, y0):
+    for k, (it, st) in enumerate(zip(items[:-1], times[:-1])):
+        a = ease_out_back(prog(t, st, 0.5), 1.6)
+        chip(c, s, 540, y0 + k * 120, teks(it), clamp(a), WHITE, 44, 800, 92, 0.42)
+    if not items:
+        return
+    lab = teks(items[-1]).upper()
+    st = times[-1]
+    u = prog(t, st, 0.28)
+    if u <= 0:
+        return
+    sc = lerp(2.6, 1.0, u * u * u)
+    goyang = 10 * math.sin((t - st) * 60) * clamp(1 - (t - st - 0.28) / 0.3) if t - st > 0.28 else 0
+    size = fit(lab, 66, 760, 900)
+    w, h = text_width(lab, size, 900) + 90, 150
+    y = y0 + (len(items) - 1) * 120 + 140
+    c.save()
+    c.translate(540 + goyang, y)
+    c.rotate(-8)
+    c.scale(sc, sc)
+    a = clamp(u * 1.4)
+    r = skia.Rect.MakeXYWH(-w / 2, -h / 2, w, h)
+    c.drawRRect(skia.RRect.MakeRectXY(r, 22, 22), fillp(WHITE, 0.88 * a))
+    c.drawRRect(skia.RRect.MakeRectXY(r, 22, 22), stroke_paint(CORAL, a, 10))
+    r2 = skia.Rect.MakeXYWH(-w / 2 + 16, -h / 2 + 16, w - 32, h - 32)
+    c.drawRRect(skia.RRect.MakeRectXY(r2, 14, 14), stroke_paint(CORAL, 0.8 * a, 3))
+    draw_text(c, lab, 0, size * 0.36, size, 900, CORAL, a)
+    c.restore()
+    if u >= 1:  # ink specks when it lands
+        b = prog(t, st + 0.28, 0.5)
+        for j in range(10):
+            ang = j * 0.63 + 0.4
+            d = 140 + 160 * ease_out_cubic(b)
+            c.drawCircle(540 + d * math.cos(ang) * 1.6, y + d * math.sin(ang) * 0.6, 9 * (1 - b), fillp(CORAL, 1 - b))
+
+
+def _pop(c, s, t, items, times, y0):
+    for k, (it, st) in enumerate(zip(items, times)):
+        a = ease_out_back(prog(t, st, 0.5), 1.6)
+        chip(c, s, 540, y0 + k * 125, teks(it), clamp(a), KUNING if k == 0 else WHITE, 44, 800, 96, 0.42)
+
+
+def _tunjuk(c, s, t, items, times, fr, titik):
+    for k, (it, st) in enumerate(zip(items, times)):
+        P = hidup.ke_layar(fr, titik[k])
+        px, py = min(max(P[0], 60), 1020), min(max(P[1], 520), 1640)
+        a = clamp(prog(t, st, 0.4))
+        if a <= 0.002:
+            continue
+        for j in range(2):
+            ph = (t * 0.9 + j / 2) % 1
+            c.drawCircle(px, py, 16 + ph * 60, stroke_paint(KUNING, (1 - ph) * 0.9 * a, 4))
+        c.drawCircle(px, py, 13 * a, fillp(KUNING, a))
+        c.drawCircle(px, py, 13 * a, stroke_paint(WHITE, a, 4))
+        cy = py - 230 if py > 900 else py + 140
+        cx = min(max(px + (-120 if px > 540 else 120), 240), 840)
+        g = ease_out_cubic(prog(t, st + 0.05, 0.35))
+        ex, ey = lerp(px, cx, g), lerp(py, cy + 46, g)
+        c.drawLine(px, py, ex, ey, stroke_paint(WHITE, 0.9 * a, 5))
+        chip(c, s, cx, cy, teks(it), clamp(ease_out_back(prog(t, st + 0.2, 0.45), 1.6)),
+             KUNING if k == len(items) - 1 else WHITE, 44, 800, 92, 0.42)
+
+
+def item_teks(c, s, t, items, times, gaya, y0, fr=None, titik=None):
+    """The scene's labels in its own animation style (each scene of a video gets a different one)."""
+    if not items:
+        return
+    if gaya == "tunjuk" and fr and titik and all(titik[k] for k in range(len(items))):
+        return _tunjuk(c, s, t, items, times, fr, titik)
+    {"kartu": _kartu, "ketik": _ketik, "sorot": _sorot, "lencana": _lencana, "stempel": _stempel}.get(
+        gaya, _pop)(c, s, t, items, times, y0)
+
+
 def bicara(R, i, t):
     """Is the narrator speaking at scene-local time t (between words of a sentence)?"""
     wt = R.sc[i]["wt"]
@@ -489,9 +667,9 @@ def t_pembuka(R, i, c, s, t, T, D):
 
 def t_gambar(R, i, c, s, t, T, D):
     sc = R.sc[i]
+    fr = None
     if sc.get("gambar"):
-        z = 1.02 + 0.1 * ease_in_out_sine(prog(t, 0, D))
-        cover(c, img(sc["gambar"]), zoom=z, dy=-20 * prog(t, 0, D))
+        fr = hidup.gambar(c, sc, t, D)
         partikel(c, t, "gambar", i)
     else:  # no picture sent: the closest library background, sharp and moving, never a blank
         latar(c, s, t, D, sc)
@@ -500,16 +678,7 @@ def t_gambar(R, i, c, s, t, T, D):
     judul(c, s, t, T, sc.get("judul_layar"), 300)
     items = (sc.get("label") or [])[:3]
     times = waktu_item(R, i, items, 0.25, 0.8)
-    pts = []
-    for k, (it, st) in enumerate(zip(items, times)):
-        a = ease_out_back(prog(t, st, 0.5), 1.6)
-        x = 540 if len(items) == 1 else (380 if k % 2 == 0 else 700)
-        y = 1020 + k * 160
-        pts.append((x, y))
-        chip(c, s, x, y, teks(it), clamp(a), KUNING if k == len(items) - 1 else WHITE, 44, 800, 92, 0.42)
-    if len(pts) > 1:  # flow arrows from each label to the next
-        segs = [((x0, y0 + 98), (x1, y1 - 8)) for (x0, y0), (x1, y1) in zip(pts, pts[1:])]
-        alur(c, segs, t, times[1:])
+    item_teks(c, s, t, items, times, sc.get("_gaya") or "kartu", 980, fr, sc.get("_titik_label"))
     hero(c, diki(pose_diki(sc, "menjelaskan"), t, bicara(R, i, t)), 850, 1715, 380, alpha=prog(t, 0.3, 0.4),
          pop=(times[0] + 0.2) if times else None, t=t)
 
@@ -671,9 +840,83 @@ def t_langkah(R, i, c, s, t, T, D):
          pop=last + 0.4, t=t)
 
 
+def _nilai_angka(s):
+    m = re.search(r"\d[\d.,]*", s or "")
+    if not m:
+        return None
+    raw = m.group(0)
+    v = float(raw.replace(".", "").replace(",", ".")) if re.fullmatch(r"\d{1,3}(\.\d{3})+", raw) else _num(raw)
+    return (v, raw, s[:m.start()], s[m.end():]) if v is not None else None
+
+
+def _hitung(nilai, u):
+    """The value text counting up to its full number (1.500 km keeps its thousands dot)."""
+    n = _nilai_angka(nilai)
+    if not n or u >= 1:
+        return nilai
+    v, raw, pre, post = n
+    x = int(round(v * u))
+    txt = f"{x:,}".replace(",", ".") if "." in raw and v >= 1000 else str(x)
+    return pre + txt + post
+
+
+def banding_peta(R, i, c, s, t, T, D, fr, ttk):
+    """Comparison on the scene's own map picture: a line grows from the subject to each place, with the distance
+    counting up along it (ojan, 15 Dec: scene 2 looked empty)."""
+    sc = R.sc[i]
+    sisi = [sc.get("kiri") or {}, sc.get("kanan") or {}]
+    times = waktu_item(R, i, [{"kata": x.get("kata")} for x in sisi], 0.15, 0.55)
+    P = hidup.ke_layar(fr, ttk["pusat"])
+    for k, (d, st, key) in enumerate(zip(sisi, times, ("kiri", "kanan"))):
+        if not ttk.get(key):
+            continue
+        Q = hidup.ke_layar(fr, ttk[key])
+        u = ease_in_out_cubic(prog(t, st, 1.1))
+        if u <= 0:
+            continue
+        col = AMBER if k == 0 else ICE
+        path = skia.Path()
+        path.moveTo(*P)
+        mx, my = (P[0] + Q[0]) / 2 + (90 if k == 0 else -90), (P[1] + Q[1]) / 2
+        path.quadTo(mx, my, *Q)
+        meas = skia.PathMeasure(path, False)
+        L = meas.getLength()
+        seg = skia.Path()
+        meas.getSegment(0, L * u, seg, True)
+        glow = stroke_paint(col, 0.35, 18)
+        c.drawPath(seg, glow)
+        sp = stroke_paint(WHITE, 0.95, 7)
+        sp.setPathEffect(skia.DashPathEffect.Make([26, 16], -t * 80))
+        c.drawPath(seg, sp)
+        pos, _ = meas.getPosTan(L * u)
+        c.drawCircle(pos.x(), pos.y(), 14, fillp(col, 1.0))
+        c.drawCircle(pos.x(), pos.y(), 14, stroke_paint(WHITE, 1.0, 4))
+        if u >= 1:
+            for j in range(2):
+                ph = (t * 0.8 + j / 2) % 1
+                c.drawCircle(Q[0], Q[1], 18 + ph * 70, stroke_paint(col, (1 - ph) * 0.8, 4))
+        ma, _ = meas.getPosTan(L * 0.5)
+        lab = re.sub(r"^(jarak|selisih)\s+", "", str(d.get("label") or ""), flags=re.I)
+        a = clamp(prog(t, st + 0.2, 0.4))
+        vx = min(max(ma.x() + (150 if k == 0 else -150), 230), 850)  # beside the line, not on it
+        vy = min(max(ma.y() - 50, 450), 1450)
+        chip(c, s, vx, vy, _hitung(str(d.get("nilai") or ""), prog(t, st, 1.1)), a, col, 56, 900, 100, 0.5)
+        if lab:
+            chip(c, s, vx, vy + 108, lab, a, WHITE, 34, 800, 66, 0.45)
+    hero(c, diki(pose_diki(sc, "berpikir"), t, bicara(R, i, t)), 860, 1715, 360, alpha=prog(t, 0.3, 0.4), t=t)
+
+
 def t_banding(R, i, c, s, t, T, D):
     sc = R.sc[i]
     latar(c, s, t, D, sc)
+    ttk = sc.get("_titik") or {}
+    if sc.get("_fr") and sc.get("gambar") and ttk.get("pusat") and (ttk.get("kiri") or ttk.get("kanan")):
+        vignette(c, 0.5, 0.35)
+        sisi = [sc.get("kiri") or {}, sc.get("kanan") or {}]
+        t0 = waktu_item(R, i, [{"kata": x.get("kata")} for x in sisi], 0.15, 0.55)[0]
+        judul(c, s, t, T, sc.get("judul_layar"), 290, out_t=t0 - 0.1)  # the map's top is the line's end
+        banding_peta(R, i, c, s, t, T, D, sc["_fr"], ttk)
+        return
     tint(c, NAVY_, 0.16)
     vignette(c, 0.5, 0.45)
     judul(c, s, t, T, sc.get("judul_layar"), 290)
@@ -712,9 +955,7 @@ def t_diki(R, i, c, s, t, T, D):
     items = (sc.get("pesan") or [])[:3]
     times = waktu_item(R, i, items, 0.2, 0.75)
     y0 = 420 if sc.get("judul_layar") else 330
-    for k, (it, st) in enumerate(zip(items, times)):
-        a = ease_out_back(prog(t, st, 0.5), 1.6)
-        chip(c, s, 540, y0 + k * 125, teks(it), clamp(a), KUNING if k == 0 else WHITE, 44, 800, 96, 0.42)
+    item_teks(c, s, t, items, times, sc.get("_gaya") or "pop", y0, sc.get("_fr"), sc.get("_titik_label"))
     p = pose_diki(sc, "menjelaskan")
     hero(c, diki(p, t, bicara(R, i, t)), 640, 1700, 720, alpha=prog(t, 0.3, 0.4), pop=0.3, t=t)
 

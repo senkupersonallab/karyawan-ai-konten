@@ -519,6 +519,64 @@ def buat_rencana(d, suara_adegan, gambar):
             "ada_gambar_ai": True, "adegan": adegan}  # library backgrounds are Gemini pictures too
 
 
+LIHAT = """This is one illustration of a short explainer video. Answer JSON only.
+1. "objek": up to 12 things in the picture that could move a little in an animation: flying birds ("burung"),
+   people ("orang"), ships or boats ("kapal"), animals ("hewan"). Leave out buildings, trees, furniture, flags and
+   anything painted on a map. Each: {{"jenis": "burung|orang|kapal|hewan", "box_2d": [ymin, xmin, ymax, xmax]}}
+   with coordinates 0-1000. One box per bird, person or ship; for a crowd, one box per clearly separate person.
+2. "label": for each of these texts, in order, the point [y, x] (0-1000) of the thing in the picture it names, or
+   null when the picture doesn't show it clearly: {labels}
+3. "tempat": for each of these places, the point [y, x] (0-1000) where it is in the picture if the picture is a map
+   that shows it, else null: {tempat}
+4. "pusat": the point [y, x] of the picture's main subject (for example the single island), or null."""
+
+
+def _yx(p):
+    try:
+        y, x = float(p[0]), float(p[1])
+        return [round(x / 1000, 4), round(y / 1000, 4)] if 0 <= x <= 1000 and 0 <= y <= 1000 else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def lihat_gambar(rencana, log=print):
+    """Gemini looks at each scene's own picture once: which birds, people and ships can move, where the things the
+    labels name are, and (for a comparison on a map) where the two places are. Without a key nothing changes."""
+    from .common import gemini_lihat
+
+    for i, sc in enumerate(rencana["adegan"], 1):
+        if not sc.get("gambar") or sc.get("_gerak") is not None:
+            continue
+        items = (sc.get("label") if sc.get("tipe") == "gambar" else sc.get("pesan")) or []
+        labels = [str((x or {}).get("teks") if isinstance(x, dict) else x) for x in items[:3]]
+        sisi = [sc.get("kiri") or {}, sc.get("kanan") or {}] if sc.get("tipe") == "banding" else []
+        tempat = [str(x.get("kata") or x.get("label") or "") for x in sisi]
+        d = gemini_lihat(LIHAT.format(labels=json.dumps(labels, ensure_ascii=False),
+                                      tempat=json.dumps(tempat, ensure_ascii=False)),
+                         sc["gambar"], model="gemini-flash-latest", ukuran=1024, utuh=True)
+        if not isinstance(d, dict):
+            log(f"adegan {i}: gambar tidak bisa dilihat Gemini, objeknya diam")
+            continue
+        gerak = []
+        for o in (d.get("objek") or [])[:12]:
+            try:
+                y0, x0, y1, x1 = [float(v) / 1000 for v in o["box_2d"]]
+            except Exception:  # noqa: BLE001
+                continue
+            j = str(o.get("jenis") or "").lower()
+            if j in ("burung", "orang", "kapal", "hewan") and 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1 \
+                    and (x1 - x0) * (y1 - y0) < 0.3:
+                gerak.append({"jenis": j, "kotak": [round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4)]})
+        sc["_gerak"] = gerak
+        if labels:
+            sc["_titik_label"] = [_yx(p) if p else None for p in (d.get("label") or [])][:len(labels)]
+        if sisi:
+            tt = [_yx(p) if p else None for p in (d.get("tempat") or [])] + [None, None]
+            sc["_titik"] = {"kiri": tt[0], "kanan": tt[1], "pusat": _yx(d.get("pusat")) if d.get("pusat") else None}
+        log(f"adegan {i}: {len(gerak)} objek bergerak, titik label {sc.get('_titik_label')}, tempat {sc.get('_titik')}")
+    return rencana
+
+
 def kirim_video(d, final, work, vid, cfg, total, gambar, offline=False):
     """meta.json (read by the Posting button through the video-<vid> artifact) and the Telegram message with the
     video, caption and the Posting / Tolak buttons. Returns None when offline (nothing sent)."""
@@ -622,6 +680,8 @@ def tahap_render(offline=False, log=print):
         tanpa_ajakan(d)
     sa = suara(d, cfg, work, offline, log)
     rencana = buat_rencana(d, sa, gambar)
+    if not offline:
+        lihat_gambar(rencana, log)
     if bumper_bicara() and not offline:
         rencana["bumper_suara"] = suara_bumper(cfg, work, bumper_eleven(cfg), log)
     plan = work / "rencana.json"
@@ -667,6 +727,7 @@ def tahap_uji(topik, gambar_dir=None, log=print):
         tanpa_ajakan(d)
     sa = suara(d, cfg, work, log=log)
     rencana = buat_rencana(d, sa, gambar)
+    lihat_gambar(rencana, log)
     if bumper_bicara():
         rencana["bumper_suara"] = suara_bumper(cfg, work, bumper_eleven(cfg), log)
     save_json(work / "rencana.json", rencana)

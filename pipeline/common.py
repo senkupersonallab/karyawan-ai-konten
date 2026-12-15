@@ -82,7 +82,7 @@ def gemini_json(prompt, temperature=1.0):
     return json.loads(text)
 
 
-def gemini_lihat(prompt, image_path, model="gemini-flash-lite-latest"):
+def gemini_lihat(prompt, image_path, model="gemini-flash-lite-latest", ukuran=512, utuh=False):
     """Gemini looks at an image and answers JSON. Returns None when it can't (no key, quota, error): callers then go on."""
     import base64
     import io
@@ -100,7 +100,7 @@ def gemini_lihat(prompt, image_path, model="gemini-flash-lite-latest"):
             bg.alpha_composite(im)
             im = bg
         im = im.convert("RGB")
-        im.thumbnail((512, 512))
+        im.thumbnail((ukuran, ukuran))
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=80)
         time.sleep(4.5)  # free tier: stay under ~15 requests per minute
@@ -114,7 +114,7 @@ def gemini_lihat(prompt, image_path, model="gemini-flash-lite-latest"):
             return None
         parts = r.json()["candidates"][0]["content"]["parts"]
         d = json.loads("".join(p.get("text", "") for p in parts))
-        return d[0] if isinstance(d, list) and d else d
+        return d if utuh else (d[0] if isinstance(d, list) and d else d)
     except Exception:  # noqa: BLE001
         return None
 
