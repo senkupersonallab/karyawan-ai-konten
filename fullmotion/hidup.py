@@ -229,7 +229,8 @@ _aktor_cache = {}
 
 def _kunci(path, pisah=False):
     """The picture's object keyed out of its plain background, as one RGBA skia image in a list; with pisah, each
-    separate figure (bird poses) on its own, left to right."""
+    separate figure (bird poses) on its own, left to right; with a number, a sprite sheet of that many poses in one
+    row, cut at the empty columns between them."""
     if (path, pisah) in _aktor_cache:
         return _aktor_cache[(path, pisah)]
     from scipy import ndimage
@@ -251,8 +252,12 @@ def _kunci(path, pisah=False):
     a[..., 0] -= lebih
     a[..., 2] -= lebih
     padat = alfa > 0.5
-    lbl, n = ndimage.label(ndimage.binary_closing(padat, iterations=4))
     out = []
+    if not isinstance(pisah, bool) and int(pisah) >= 2:
+        out = [_to_skia(Image.fromarray(x, "RGBA")) for x in _potong_lembar(a, alfa, int(pisah))]
+        _aktor_cache[(path, pisah)] = out
+        return out
+    lbl, n = ndimage.label(ndimage.binary_closing(padat, iterations=4))
     if not pisah and padat.any():
         ys, xs = np.nonzero(alfa > 0.05)
         sy, sx = slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1)
@@ -273,10 +278,48 @@ def _kunci(path, pisah=False):
     return out
 
 
+def _potong_lembar(a, alfa, n):
+    """A row of n poses cut into n RGBA arrays: at the widest empty column gaps, or in equal parts if the poses touch."""
+    w = alfa.shape[1]
+    isi = (alfa > 0.3).sum(0) > max(2, 0.004 * alfa.shape[0])
+    run, x = [], 0
+    while x < w:
+        if isi[x]:
+            x1 = x
+            while x1 < w and isi[x1]:
+                x1 += 1
+            run.append([x, x1])
+            x = x1
+        else:
+            x += 1
+    run = [r for r in run if r[1] - r[0] > 0.015 * w]  # specks are not poses
+    while len(run) > n:  # join across the narrowest gap (a ship's flag apart from its hull)
+        g = min(range(len(run) - 1), key=lambda i: run[i + 1][0] - run[i][1])
+        run[g:g + 2] = [[run[g][0], run[g + 1][1]]]
+    if len(run) < n:
+        if run:
+            x0, x1 = run[0][0], run[-1][1]
+        else:
+            x0, x1 = 0, w
+        step = (x1 - x0) / n
+        run = [[int(x0 + i * step), int(x0 + (i + 1) * step)] for i in range(n)]
+    out = []
+    for x0, x1 in run:
+        al = alfa[:, x0:x1]
+        ys, xs = np.nonzero(al > 0.05)
+        if not len(ys):
+            continue
+        sy, sx = slice(ys.min(), ys.max() + 1), slice(x0 + xs.min(), x0 + xs.max() + 1)
+        out.append(np.dstack([a[sy, sx].astype(np.uint8), (alfa[sy, sx] * 255).astype(np.uint8)]))
+    return out
+
+
 def _gambar_aktor(c, ak, fr, t, D, alpha):
     x0, y0, sc, iw, ih = fr
     j = str(ak.get("jenis") or "jalan").lower()
-    poses = _kunci(ak["gambar"], j == "burung")
+    j = {"kendaraan": "kereta", "mobil": "kereta", "hewan": "jalan"}.get(j, j)
+    lembar = int(ak.get("pose_lembar") or 0)
+    poses = _kunci(ak["gambar"], lembar if lembar >= 2 else j == "burung")
     if not poses:
         return None
     k = int(ak.get("_k", 0))
@@ -285,12 +328,21 @@ def _gambar_aktor(c, ak, fr, t, D, alpha):
     ke = ak.get("ke") or [0, 0]
     gx = (bx0 + bx1) / 2 + float(ke[0]) * u
     gy = by1 + float(ke[1]) * u
-    if j == "burung" and len(poses) > 1:
+    if lembar >= 2 and len(poses) > 1:
+        # a sheet of poses: walk, fly and drive loop round; people and ships go back and forth
+        hz = {"burung": 2.6, "jalan": 1.1, "kereta": 2.0, "kapal": 0.45, "orang": 0.7, "salaman": 0.8}.get(j, 0.8)
+        fase = (t * hz * (0.9 + 0.2 * _acak(k, 3)) + _acak(k, 4)) % 1.0
+        m = len(poses)
+        urut = list(range(m)) if j in ("burung", "jalan", "kereta") else list(range(m)) + list(range(m - 2, 0, -1))
+        pic = poses[urut[int(fase * len(urut)) % len(urut)]]
+    elif j == "burung" and len(poses) > 1:
         fase = (t * (2.6 + 0.4 * _acak(k, 3)) + _acak(k, 4)) % 1.0
         pic = poses[0] if fase < 0.5 else poses[1]
     else:
         pic = poses[min(int(ak.get("pose", 0)), len(poses) - 1)] if j != "burung" else poses[0]
-    w = (bx1 - bx0) * iw * sc
+    # every pose of a sheet at the first pose's scale, so the figure keeps its size while it moves
+    skala = (bx1 - bx0) * iw * sc / poses[0].width()
+    w = pic.width() * skala if lembar >= 2 else (bx1 - bx0) * iw * sc
     h = w * pic.height() / pic.width()
     X, Y = x0 + gx * iw * sc, y0 + gy * ih * sc
     M0 = c.getTotalMatrix()
@@ -306,9 +358,13 @@ def _gambar_aktor(c, ak, fr, t, D, alpha):
         _buih(c, w, t, alpha)
     elif j == "kereta":
         c.translate(0, -1.5 * abs(math.sin(math.pi * 3.0 * t + k)))
+    elif j == "jalan" and lembar >= 2:  # the poses do the walking; only a small step bounce on top
+        c.translate(0, -0.012 * h * abs(math.sin(math.pi * 2.2 * t + k)))
     elif j == "jalan":
         c.translate(0, -0.035 * h * abs(math.sin(math.pi * 1.9 * t + k)))
         c.rotate(0.8 * math.sin(math.pi * 1.9 * t + k))
+    elif j == "orang":  # talking in place: a slow breath
+        c.translate(0, -0.006 * h * (1 + math.sin(math.pi * 1.2 * t + k)))
     elif j == "salaman":  # the joined hands go up and down, the pair leans in a little
         c.translate(0, -2.5 * abs(math.sin(math.pi * 2.2 * t)))
         c.skew(0.012 * math.sin(math.pi * 2.2 * t), 0)

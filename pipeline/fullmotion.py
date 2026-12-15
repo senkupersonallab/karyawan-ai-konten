@@ -157,8 +157,9 @@ VIDEO DIRAKIT DARI TEMPLATE. Untuk tiap adegan pilih "tipe" yang paling cocok de
   "kata_kejut" (satu kata di narasi saat maskot kaget), "latar".
 - "gambar": ilustrasi KHUSUS topik ini yang dibuat di Gemini (penampang, proses, benda, peristiwa). Isi
   "judul_layar" (maks 5 kata), "label" (1-3 objek {{"teks": maks 3 kata, "kata": kata di narasi saat label muncul}}),
-  "apa" (1 kalimat bahasa Indonesia: isi gambarnya), "prompt_gambar" (bahasa Inggris, rinci: apa yang digambar,
-  sudut pandang, komposisi vertikal 9:16, ruang kosong di atas untuk judul; TANPA tulisan/angka di gambar).
+  "apa" (1 kalimat bahasa Indonesia: isi gambarnya), "prompt_gambar" (bahasa Inggris, rinci: LATAR adegan saja,
+  sudut pandang, komposisi vertikal 9:16, ruang kosong di atas untuk judul; TANPA tulisan/angka di gambar; JANGAN
+  gambar benda yang bergerak di "objek", sisakan tempat kosong untuk mereka), "objek" (lihat di bawah).
 - "peta": lokasi di Indonesia. Isi "judul_layar", "titik" (1-4 {{"nama", "lon", "lat", "kata"}}, koordinat benar,
   sebaiknya dalam satu wilayah).
 - "angka": satu angka penting. Isi "angka" (digit, contoh "15", "1.757", "9,2"), "satuan" (contoh "menit"),
@@ -173,6 +174,18 @@ masjid, sekolah), pantai (pantai dan bukit), pantai_surut (pantai saat air laut 
 bawah laut), ruang (ruangan di dalam gedung), peta (peta Indonesia buram). Usahakan latar bervariasi antar adegan,
 atau gambar (lalu isi "apa" dan "prompt_gambar" seperti tipe gambar).
 "pose" Diki pilih dari: {pose}.
+
+OBJEK BERGERAK. Tiap adegan yang butuh gambar baru (tipe "gambar" atau latar "gambar") punya "objek": 1-2 benda
+yang bergerak di atas latarnya dan cocok dengan narasi adegan itu (burung terbang, orang berjalan, orang berbicara,
+kapal berlayar, kendaraan melaju, hewan berjalan). Tiap objek digambar terpisah di Gemini sebagai 4 pose berjajar
+supaya gerakannya halus. Isi tiap objek:
+{{"jenis": salah satu dari {jenis_objek}, "apa": maks 6 kata bahasa Indonesia,
+  "prompt": bahasa Inggris, rupa benda itu SAJA (bentuk, warna, pakaian, zaman), tanpa latar dan tanpa gerakan,
+  "posisi": [x0, y0, x1, y1] pecahan lebar/tinggi gambar 9:16 tempat benda itu (y1 = kaki, roda atau garis air;
+  burung di langit; jangan di sepertiga atas karena ada judul; lebar 0.12-0.6),
+  "ke": [dx, dy] pergeseran selama adegan dalam pecahan gambar (jalan/kendaraan/kapal misalnya [0.15, 0];
+  orang berbicara [0, 0])}}
+Usahakan jenis objek berbeda antar adegan, jangan gerakan yang sama di dua adegan. Maksimal 5 objek per video.
 
 Aturan tipe:
 - Adegan 1 "pembuka", adegan 8 "penutup". Pakai minimal 4 tipe berbeda. Jangan dua adegan berurutan bertipe sama.
@@ -197,6 +210,52 @@ def _kata_ada(narasi, kata):
 
 def butuh_gambar(sc):
     return sc.get("tipe") == "gambar" or sc.get("latar") == "gambar"
+
+
+# moving objects drawn apart from their background: 4 poses in one row on magenta, keyed out and played as a loop
+JENIS_OBJEK = ["burung", "jalan", "orang", "kapal", "kendaraan", "hewan"]
+GERAK_OBJEK = {
+    "burung": "a wing-flap cycle in flight (wings up, wings level, wings down, wings level)",
+    "jalan": "a walking cycle (left foot forward, legs passing, right foot forward, legs passing)",
+    "orang": "a small talking gesture while standing (hand low, hand rising, hand raised, hand lowering)",
+    "kapal": "gentle rocking on calm water, flags and smoke shifting a little in the wind",
+    "kendaraan": "driving, the wheels turned a quarter further in each frame",
+    "hewan": "a walking cycle (four steps of one stride)",
+}
+LEMBAR = ("Object: {apa}. A sprite sheet: exactly 4 frames side by side in ONE horizontal row, showing this same "
+          "object 4 times in 4 consecutive poses of {gerak}. {arah} Every frame is the same size and the same scale, evenly spaced with "
+          "a wide empty gap between frames, nothing touching or overlapping, the whole figure inside each frame. "
+          "Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, "
+          "no scenery, no frame borders. Do not use pink or magenta in the object itself. Landscape 16:9.")
+
+
+def prompt_objek(o):
+    dx = float((o.get("ke") or [0, 0])[0])
+    arah = ("Facing the viewer in all 4 frames." if o["jenis"] == "orang" else
+            f"Seen from the side, facing {'left' if dx < 0 else 'right'} in all 4 frames.")
+    return LEMBAR.format(apa=o["prompt"].rstrip(". "), gerak=GERAK_OBJEK[o["jenis"]], arah=arah)
+
+
+def _rapikan_objek(a, sisa):
+    """The scene's moving objects, checked: a known kind, a prompt, a sane box; at most 2 and at most `sisa`."""
+    ok = []
+    for o in a.get("objek") or []:
+        if not isinstance(o, dict) or len(ok) >= min(2, sisa):
+            continue
+        j = str(o.get("jenis") or "").lower().strip()
+        if j not in JENIS_OBJEK or not str(o.get("prompt") or "").strip():
+            continue
+        try:
+            x0, y0, x1, y1 = [float(v) for v in o.get("posisi")]
+            dx, dy = [float(v) for v in (o.get("ke") or [0, 0])][:2]
+        except (TypeError, ValueError):
+            continue
+        if not (-0.5 <= x0 < x1 <= 1.5 and 0 <= y0 < y1 <= 1 and 0.05 <= x1 - x0 <= 0.8):
+            continue
+        ok.append({"jenis": j, "apa": str(o.get("apa") or j)[:60], "prompt": str(o["prompt"]).strip(),
+                   "posisi": [round(v, 3) for v in (x0, y0, x1, y1)],
+                   "ke": [round(max(-0.6, min(0.6, dx)), 3), round(max(-0.3, min(0.3, dy)), 3)]})
+    return ok
 
 
 def rapikan(d, cfg):
@@ -244,6 +303,12 @@ def rapikan(d, cfg):
                 a["latar"] = "kota"
         elif a.get("latar") == "gambar":
             a["latar"] = "kota"
+    sisa = 5
+    for a in ad:
+        a["objek"] = _rapikan_objek(a, sisa) if butuh_gambar(a) else []
+        sisa -= len(a["objek"])
+        if not a["objek"]:
+            a.pop("objek")
     ajakan = cfg.get("ajakan_follow") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
     if "follow" not in ad[-1]["narasi"].lower():
         ad[-1]["narasi"] = f"{ad[-1]['narasi'].rstrip()} {ajakan}"
@@ -260,6 +325,7 @@ def tulis_naskah(tema, hook, cfg):
     ajakan = cfg.get("ajakan_follow") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
     prompt = NASKAH_PROMPT.format(tema=tema, tema_raw=tema.replace('"', "'"), ajakan=ajakan,
                                   hook=f"Contoh hook: {hook}" if hook else "", pose=", ".join(POSE),
+                                  jenis_objek=" | ".join(JENIS_OBJEK),
                                   recent=json.dumps(recent, ensure_ascii=False))
     last = None
     for _ in range(3):
@@ -288,18 +354,35 @@ def kirim_rencana(d):
     tg_say("\n".join(baris))
     pesan = {}
     adegan = [(n, a) for n, a in enumerate(d["adegan"], 1) if butuh_gambar(a)]
-    for k, (n, a) in enumerate(adegan, 1):
-        teks = (f"🖼️ Gambar {k}/{len(adegan)} untuk ADEGAN {n}: {a.get('apa') or a.get('judul_layar') or ''}\n\n"
-                f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
-                f"Bisa juga kirim gambar dengan caption \"fm {n}\".\n\n{STYLE}\n\n{a['prompt_gambar']}\n"
-                "Vertical 9:16. Leave calm space in the top third for a title.")
+    butuh = []
+    # one message per picture: each scene's background first, then each moving object as a sheet of 4 poses
+    tugas = []
+    for n, a in adegan:
+        tugas.append((n, None, a))
+        tugas += [(n, i, o) for i, o in enumerate(a.get("objek") or [], 1)]
+    for k, (n, i, x) in enumerate(tugas, 1):
+        if i is None:
+            tanpa = ", ".join(o["prompt"].split(",")[0] for o in x.get("objek") or [])
+            teks = (f"🖼️ Gambar {k}/{len(tugas)} LATAR ADEGAN {n}: {x.get('apa') or x.get('judul_layar') or ''}\n\n"
+                    f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
+                    f"Bisa juga kirim gambar dengan caption \"fm {n}\".\n\n{STYLE}\n\n{x['prompt_gambar']}\n"
+                    "Vertical 9:16. Leave calm space in the top third for a title."
+                    + (f" Do not draw these, they are added later as separate animated objects: {tanpa}." if tanpa else ""))
+            kunci = n
+        else:
+            teks = (f"🖼️ Gambar {k}/{len(tugas)} ADEGAN {n} OBJEK {i}: {x['apa']} (bergerak, 4 pose)\n\n"
+                    f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
+                    f"Bisa juga kirim gambar dengan caption \"fm {n}.{i}\".\n\n{STYLE}\n\n{prompt_objek(x)}")
+            kunci = f"{n}.{i}"
         r = tg("sendMessage", chat_id=chat, text=teks[:4000])
-        pesan[str(r["message_id"])] = n
-    akhir = ("Begitu semua gambar masuk, render mulai sendiri (±10-15 menit). Kalau mau render sekarang, adegan yang "
-             "belum ada gambarnya memakai gambar koleksi." if adegan else "Naskah ini tidak butuh gambar baru.")
+        pesan[str(r["message_id"])] = kunci
+        butuh.append(kunci)
+    akhir = ("Begitu semua gambar masuk, render mulai sendiri (±10-15 menit). Kalau mau render sekarang, latar yang "
+             "belum ada memakai gambar koleksi dan objek yang belum ada tidak tampil." if tugas
+             else "Naskah ini tidak butuh gambar baru.")
     tg("sendMessage", chat_id=chat, text=akhir, reply_markup={"inline_keyboard": [[
         {"text": "🎬 Render sekarang", "callback_data": "fm:render"}, {"text": "❌ Batal", "callback_data": "fm:batal"}]]})
-    return pesan, [n for n, _ in adegan]
+    return pesan, butuh
 
 
 def baru_saja(st, status, menit):
@@ -508,8 +591,16 @@ def suara(d, cfg, work, offline=False, log=print):
 def buat_rencana(d, suara_adegan, gambar):
     adegan = []
     for i, (a, (path, wt, dur)) in enumerate(zip(d["adegan"], suara_adegan)):
-        sc = {k: v for k, v in a.items() if k not in ("prompt_gambar", "apa")}
+        sc = {k: v for k, v in a.items() if k not in ("prompt_gambar", "apa", "objek")}
         sc.update({"wt": wt, "durasi": dur, "suara": path, "gambar": gambar.get(i + 1)})
+        aktor = []
+        for k, o in enumerate(a.get("objek") or [], 1):
+            g = gambar.get(f"{i + 1}.{k}")
+            if g and sc["gambar"]:  # an object only moves over its own scene's background
+                aktor.append({"jenis": o["jenis"], "gambar": g, "kotak": o["posisi"], "ke": o.get("ke") or [0, 0],
+                              "pose_lembar": 4, "titik_y": 0.5, "_k": k, "_nama": o.get("apa")})
+        if aktor:
+            sc["_aktor"] = aktor
         if not sc["gambar"] and sc.get("latar") not in LATAR_KOLEKSI:
             # no picture of its own and no library background named: the closest library background
             sc["latar"] = tebak_latar(teks_adegan(a))
@@ -528,7 +619,11 @@ LIHAT = """This is one illustration of a short explainer video. Answer JSON only
    null when the picture doesn't show it clearly: {labels}
 3. "tempat": for each of these places, the point [y, x] (0-1000) where it is in the picture if the picture is a map
    that shows it, else null: {tempat}
-4. "pusat": the point [y, x] of the picture's main subject (for example the single island), or null."""
+4. "pusat": the point [y, x] of the picture's main subject (for example the single island), or null.
+5. "tempat_objek": for each of these things that will be animated on top of the picture, in order, the box
+   [ymin, xmin, ymax, xmax] (0-1000) where it fits naturally at a sensible size: its bottom edge on the ground, road
+   or waterline it stands on (birds in open sky), not covering the picture's main subject and not in the top third.
+   null when it fits nowhere: {objek}"""
 
 
 def _yx(p):
@@ -551,8 +646,11 @@ def lihat_gambar(rencana, log=print):
         labels = [str((x or {}).get("teks") if isinstance(x, dict) else x) for x in items[:3]]
         sisi = [sc.get("kiri") or {}, sc.get("kanan") or {}] if sc.get("tipe") == "banding" else []
         tempat = [str(x.get("kata") or x.get("label") or "") for x in sisi]
+        aktor = sc.get("_aktor") or []
+        nama = [f"{ak.get('_nama') or ak['jenis']} ({ak['jenis']})" for ak in aktor]
         d = gemini_lihat(LIHAT.format(labels=json.dumps(labels, ensure_ascii=False),
-                                      tempat=json.dumps(tempat, ensure_ascii=False)),
+                                      tempat=json.dumps(tempat, ensure_ascii=False),
+                                      objek=json.dumps(nama, ensure_ascii=False)),
                          sc["gambar"], model="gemini-flash-latest", ukuran=1024, utuh=True)
         if not isinstance(d, dict):
             log(f"adegan {i}: gambar tidak bisa dilihat Gemini, objeknya diam")
@@ -567,7 +665,15 @@ def lihat_gambar(rencana, log=print):
             if j in ("burung", "orang", "kapal", "hewan") and 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1 \
                     and (x1 - x0) * (y1 - y0) < 0.3:
                 gerak.append({"jenis": j, "kotak": [round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4)]})
-        sc["_gerak"] = gerak
+        # with objects of its own the background stays still, so no cut-out boxes of birds or people show
+        sc["_gerak"] = [] if aktor else gerak
+        for ak, kt in zip(aktor, d.get("tempat_objek") or []):
+            try:
+                y0, x0, y1, x1 = [float(v) / 1000 for v in kt]
+            except Exception:  # noqa: BLE001
+                continue
+            if 0 <= x0 < x1 <= 1 and 0.25 <= y1 <= 1 and y0 < y1 and 0.06 <= x1 - x0 <= 0.8:
+                ak["kotak"] = [round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4)]
         if labels:
             sc["_titik_label"] = [_yx(p) if p else None for p in (d.get("label") or [])][:len(labels)]
         if sisi:
@@ -664,18 +770,23 @@ def tahap_render(offline=False, log=print):
     work.mkdir(parents=True, exist_ok=True)
     gambar = {}
     for n, v in (st.get("gambar") or {}).items():
+        # "3" is scene 3's background, "3.1" the first moving object of scene 3
+        kunci = str(n) if "." in str(n) else int(n)
         try:
-            p = work / f"gambar{int(n)}.jpg"
+            p = work / f"gambar{str(n).replace('.', '-')}.jpg"
             if v.get("repo") and (ROOT / v["repo"]).exists():  # a picture kept in the repo, not on Telegram
-                gambar[int(n)] = str(ROOT / v["repo"])
+                gambar[kunci] = str(ROOT / v["repo"])
                 continue
-            gambar[int(n)] = str(v["path"]) if offline and v.get("path") else str(unduh_gambar(v["file_id"], p))
+            gambar[kunci] = str(v["path"]) if offline and v.get("path") else str(unduh_gambar(v["file_id"], p))
         except Exception as e:  # noqa: BLE001
-            log(f"gambar adegan {n} gagal diunduh: {e}")
-    kosong = [n for n in st.get("butuh", []) if n not in gambar]
+            log(f"gambar {n} gagal diunduh: {e}")
+    kosong = [n for n in st.get("butuh", []) if n not in gambar and str(n) not in gambar]
+    latar_kosong = [str(n) for n in kosong if "." not in str(n)]
+    objek_kosong = [str(n) for n in kosong if "." in str(n)]
     if not offline:
         tg_say(f"🎬 Render full motion \"{d['judul']}\" dimulai (±10-15 menit)."
-               + (f" Adegan {', '.join(map(str, kosong))} memakai gambar koleksi." if kosong else ""))
+               + (f" Adegan {', '.join(latar_kosong)} memakai gambar koleksi." if latar_kosong else "")
+               + (f" Objek {', '.join(objek_kosong)} belum ada gambarnya, jadi tidak tampil." if objek_kosong else ""))
     if bumper_bicara():
         tanpa_ajakan(d)
     sa = suara(d, cfg, work, offline, log)

@@ -177,7 +177,7 @@ const BANTUAN = `Perintah bot Tau Dikit:
 /topik <topik> — Gemini menulis naskah dari topik kamu
 /ide — cari 5 ide tema yang sedang ramai hari ini (otomatis juga tiap pagi jam 05:30). Selasa & Jumat, /ide pertama hari itu juga menawarkan 1 ide video FULL MOTION
 /fullmotion [topik] — minta ide video full motion kapan saja (atau langsung dengan topik kamu)
-Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot dengan gambarnya, atau kirim dengan caption "fm 3"
+Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot dengan gambarnya, atau kirim dengan caption "fm 3" (latar adegan 3) atau "fm 3.1" (objek bergerak 1 di adegan 3)
 Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut). Kalau video full motion juga menunggu adegan itu, bot bertanya untuk video yang mana. Caption "fm 3" = full motion, "biasa 3" = video biasa
 /foto — lihat gambar adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar adegan yang tersimpan
@@ -222,10 +222,11 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
   // an image for a scene: photo (or image sent as file) with caption "adegan 3"
   const gambar = msg.photo ? msg.photo[msg.photo.length - 1] : (msg.document?.mime_type || "").startsWith("image/") ? msg.document : null;
   if (gambar) {
-    // full motion: a reply to the bot's picture prompt ("... untuk ADEGAN 3 ..."), or caption "fm 3"
+    // full motion: a reply to the bot's picture prompt ("... ADEGAN 3 ..." or "... ADEGAN 3 OBJEK 1 ..."),
+    // or caption "fm 3" (background of scene 3) / "fm 3.1" (moving object 1 of scene 3)
     const balas = msg.reply_to_message?.text || "";
-    const fm = (balas.startsWith("🖼️") && balas.match(/ADEGAN (\d{1,2})/)) || text.match(/^fm\s*(\d{1,2})/i);
-    if (fm) return fullMotionGambar(Number(fm[1]), gambar, env, say, gh);
+    const fm = (balas.startsWith("🖼️") && balas.match(/ADEGAN (\d{1,2})(?: OBJEK (\d))?/)) || text.match(/^fm\s*(\d{1,2})(?:\s*(?:\.|objek)\s*(\d))?/i);
+    if (fm) return fullMotionGambar(Number(fm[1]), gambar, env, say, gh, fm[2] ? Number(fm[2]) : 0);
     const m = text.match(/(?:adegan|biasa)\s*(\d{1,2})/i);
     if (!m) return say('Gambar diterima, tapi untuk adegan berapa? Kirim ulang dengan caption, misal: adegan 3');
     const n = Number(m[1]);
@@ -349,26 +350,28 @@ async function fullMotionTombol(aksi, cq, env, tg, gh) {
   return say(aksi === "lewat" ? "Oke, hari ini tanpa video full motion. /ide berikutnya memberi ide biasa." : "❌ Video full motion dibatalkan.");
 }
 
-async function fullMotionGambar(n, gambar, env, say, gh) {
+async function fullMotionGambar(n, gambar, env, say, gh, objek = 0) {
   if (n < 1 || n > 8) return say("Nomor adegan full motion harus 1 sampai 8.");
+  const kunci = objek ? `${n}.${objek}` : String(n);
+  const nama = (k) => (String(k).includes(".") ? `adegan ${String(k).replace(".", " objek ")}` : `adegan ${k}`);
   let mulai = false;
   const res = await ubahFoto(gh, (d) => {
     d.gambar = d.gambar || {};
-    d.gambar[n] = { file_id: gambar.file_id, waktu: new Date().toISOString() };
+    d.gambar[kunci] = { file_id: gambar.file_id, waktu: new Date().toISOString() };
     const butuh = d.butuh || [];
     mulai = d.status === "menunggu_gambar" && butuh.length > 0 && butuh.every((k) => d.gambar[k]);
     if (mulai) d.status = "render";
     return d;
-  }, FM, `Full motion: gambar adegan ${n}`);
+  }, FM, `Full motion: gambar ${nama(kunci)}`);
   if (res.error === 403 || res.error === 404)
     return say("⚠️ Gambar tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.");
   if (res.error) return say(`⚠️ Gambar gagal disimpan (${res.error}). Coba kirim lagi.`);
   const d = res.data;
-  if (!d.naskah) return say(`🖼️ Gambar adegan ${n} disimpan, tapi belum ada naskah full motion. Ketik /fullmotion untuk mulai.`);
+  if (!d.naskah) return say(`🖼️ Gambar ${nama(kunci)} disimpan, tapi belum ada naskah full motion. Ketik /fullmotion untuk mulai.`);
   const kurang = (d.butuh || []).filter((k) => !d.gambar[k]);
   if (mulai) {
     const r = await fmDispatch(gh, "render");
-    return say(r.status === 204 ? `🖼️ Gambar adegan ${n} masuk. Semua gambar lengkap, render dimulai (±10-15 menit).` : `⚠️ Gambar tersimpan, tapi render gagal dimulai (${r.status}). Tekan 🎬 Render sekarang.`);
+    return say(r.status === 204 ? `🖼️ Gambar ${nama(kunci)} masuk. Semua gambar lengkap, render dimulai (±10-15 menit).` : `⚠️ Gambar tersimpan, tapi render gagal dimulai (${r.status}). Tekan 🎬 Render sekarang.`);
   }
-  return say(`🖼️ Gambar adegan ${n} masuk.` + (kurang.length ? ` Masih kurang: adegan ${kurang.join(", ")}.` : ""));
+  return say(`🖼️ Gambar ${nama(kunci)} masuk.` + (kurang.length ? ` Masih kurang: ${kurang.map(nama).join(", ")}.` : ""));
 }
