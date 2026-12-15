@@ -845,7 +845,7 @@ def _nilai_angka(s):
     if not m:
         return None
     raw = m.group(0)
-    v = float(raw.replace(".", "").replace(",", ".")) if re.fullmatch(r"\d{1,3}(\.\d{3})+", raw) else _num(raw)
+    v = float(raw.replace(".", "").replace(",", ".")) if re.fullmatch(r"\d{1,3}(\.\d{3})+", raw) else (float(raw.replace(",", ".")) if _num(raw.replace(",", ".")) else None)
     return (v, raw, s[:m.start()], s[m.end():]) if v is not None else None
 
 
@@ -866,6 +866,8 @@ def banding_peta(R, i, c, s, t, T, D, fr, ttk):
     sc = R.sc[i]
     sisi = [sc.get("kiri") or {}, sc.get("kanan") or {}]
     times = waktu_item(R, i, [{"kata": x.get("kata")} for x in sisi], 0.15, 0.55)
+    # a line said near the scene's end still finishes before the next scene comes in (ojan, 15 Dec)
+    times = [min(st, D - 1.1 - 0.9) for st in times]
     P = hidup.ke_layar(fr, ttk["pusat"])
     for k, (d, st, key) in enumerate(zip(sisi, times, ("kiri", "kanan"))):
         if not ttk.get(key):
