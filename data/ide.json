@@ -1,35 +1,35 @@
 {
-  "tanggal": "2026-12-16",
+  "tanggal": "2026-12-17",
   "ide": [
     {
-      "tema": "Kenapa Garis Batas Laut Antar Negara Kadang Berbelok Aneh?",
-      "alasan": "Masuk kelompok wilayah dan batas Indonesia yang sangat diminati penonton (pola paling ramai).",
+      "tema": "Alasan Pulau Miangas Jadi Milik Indonesia Walau Nempel Filipina",
+      "alasan": "Pola kedaulatan & batas pulau terluar RI yang selalu dapat views tinggi.",
       "sumber": "Pola penonton",
-      "hook": "Kenapa batas negara di tengah laut tidak lurus mengikuti peta, tapi berbentuk kotak-kotak aneh?"
+      "hook": "Jaraknya cuma 77 kilometer dari Filipina, kenapa pulau ini sah milik Indonesia?"
     },
     {
-      "tema": "Logika Matematika di Balik Kenapa Jalur Kereta Tidak Pernah Tabrakan",
-      "alasan": "Masuk kelompok sains atau logika di balik fasilitas publik sehari-hari yang sangat disukai.",
-      "sumber": "Pola penonton",
-      "hook": "Bagaimana ratusan kereta bisa berjalan di jalur yang sama tanpa pernah saling menabrak?"
+      "tema": "Kenapa Tol Bisa Macet Parah Padahal Gak Ada Tabrakan di Depan?",
+      "alasan": "Pola hal sehari-hari; kaitkan tren WFA ASN dengan sains phantom traffic jam.",
+      "sumber": "Google Trends",
+      "hook": "Lagi jalan kencang di tol mendadak macet total, padahal di depan gak ada apa-apa?"
     },
     {
-      "tema": "Kenapa Udara di Dalam Mobil Terasa Sangat Gerah Saat Baru Dibuka?",
-      "alasan": "Mengangkat pengalaman sehari-hari penonton yang terbukti mendulang rata-rata views tertinggi.",
-      "sumber": "Pola penonton",
-      "hook": "Kenapa kabin mobil terasa sepertioven panas padahal AC sudah dinyalakan maksimal?"
+      "tema": "Bahaya Rip Current: Jebakan Air Tenang di Pantai Selatan Jawa",
+      "alasan": "Pola sains alam; berangkat dari riwayat 17 Des ke bahaya ombak pantai selatan.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Area pantai yang kelihatan paling tenang tanpa ombak justru yang paling mematikan."
     },
     {
-      "tema": "Kenapa Pasir Pantai di Setiap Pulau di Indonesia Bisa Berbeda Warna?",
-      "alasan": "Menggabungkan unsur wilayah Indonesia dan rasa penasaran visual ala Shorts viral.",
-      "sumber": "Shorts viral",
-      "hook": "Dari mana asal pasir pantai yang tiba-tiba berwarna pink atau hitam legam di Indonesia?"
+      "tema": "Kenapa Ada Rumah yang Dapurnya Masuk RI tapi Ruang Tamunya Malaysia?",
+      "alasan": "Pola tapal batas & wilayah unik nusantara yang selalu memancing rasa penasaran.",
+      "sumber": "Pola penonton",
+      "hook": "Di desa ini, masak sarapan di Indonesia tapi makan siangnya sudah di Malaysia."
     },
     {
-      "tema": "Rahasia Di Balik Kenapa Kaca Jendela Pesawat Selalu Ada Lubang Kecil",
-      "alasan": "Membahas sains di balik pengalaman transportasi modern yang relevan dengan kehidupan harian.",
-      "sumber": "Pola penonton",
-      "hook": "Apa fungsi lubang kecil di bawah jendela pesawat yang justru menyelamatkan nyawa penumpang?"
+      "tema": "Alasan Kaca Pesawat Selalu Berbentuk Bulat dan Punya Lubang Kecil",
+      "alasan": "Dari Wright Day 17 Des, diubah ke pola sains fasilitas publik yang sering dilihat.",
+      "sumber": "Hari peringatan",
+      "hook": "Pernah perhatikan lubang jarum di kaca jendela pesawat? Ini fungsi krusialnya."
     }
   ],
   "shorts_viral": 15,
