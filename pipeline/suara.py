@@ -63,7 +63,8 @@ def model_mati(e):
     return " 503" in t and ("not available" in t or "paused" in t or "another engine" in t)
 
 
-def eleven_tts(text, path, name, model="elevenlabs-flash", speed=None, voice_id=None, cadangan=(), model_cadangan=()):
+def eleven_tts(text, path, name, model="elevenlabs-flash", speed=None, voice_id=None, cadangan=(), model_cadangan=(),
+               extra=None):
     """Speak text with the first voice that works (see calon_suara). When Classai pauses the model itself,
     try the next model in model_cadangan (config model_elevenlabs_cadangan). Returns (voice name, model used)."""
     err = None
@@ -78,7 +79,7 @@ def eleven_tts(text, path, name, model="elevenlabs-flash", speed=None, voice_id=
             continue
         for label, vid in calon[:6]:
             try:
-                _bicara(text, path, m, vid, speed)
+                _bicara(text, path, m, vid, speed, extra)
                 return label, m
             except RuntimeError as e:
                 err = e
@@ -90,15 +91,22 @@ def eleven_tts(text, path, name, model="elevenlabs-flash", speed=None, voice_id=
     raise err
 
 
-def _bicara(text, path, model, vid, speed):
+def _bicara(text, path, model, vid, speed, extra=None):
+    """extra: more ElevenLabs fields (voice_settings, previous_text, next_text). If Classai refuses them (400/422),
+    the line is made once more without them, so a refused setting never costs the voice."""
     body = {"model": model, "input": text, "voice": vid, "response_format": "mp3"}
     if speed:
         body["speed"] = speed
+    if extra:
+        body.update(extra)
     for _ in range(3):
         r = requests.post(f"{B}/audio/speech", headers=_h(), json=body, timeout=180)
         if r.ok and r.headers.get("content-type", "").startswith("audio"):
             path.write_bytes(r.content)
             return path
+        if extra and r.status_code in (400, 422):
+            print(f"Classai menolak pengaturan suara tambahan ({r.status_code}: {r.text[:160]}); dibuat tanpa pengaturan itu.")
+            return _bicara(text, path, model, vid, speed)
         if r.status_code in (400, 401, 402, 403) or model_mati(f" {r.status_code} {r.text}"):
             break
     raise RuntimeError(f"ElevenLabs/Classai {r.status_code}: {r.text[:300]}")

@@ -262,7 +262,7 @@ def estimate_words(text, audio, spoken=None):
     return words
 
 
-def make_voice(text, cfg, base_path, eleven=False):
+def make_voice(text, cfg, base_path, eleven=False, extra=None):
     """Returns (audio_path, word_timings or None)."""
     mp3 = base_path.with_suffix(".mp3")
     if eleven:
@@ -277,7 +277,7 @@ def make_voice(text, cfg, base_path, eleven=False):
             dipakai, model_dipakai = eleven_tts(ucap, mp3, cfg.get("suara_elevenlabs", "Raka"), model,
                                                 voice_id=cfg.get("suara_elevenlabs_id"),
                                                 cadangan=cfg.get("suara_elevenlabs_cadangan", []),
-                                                model_cadangan=cfg.get("model_elevenlabs_cadangan", []))
+                                                model_cadangan=cfg.get("model_elevenlabs_cadangan", []), extra=extra)
             if model_dipakai != model:
                 print(f"Model {model} sedang dimatikan Classai, dipakai model cadangan: {model_dipakai}")
                 cfg["_model_pengganti"] = model_dipakai

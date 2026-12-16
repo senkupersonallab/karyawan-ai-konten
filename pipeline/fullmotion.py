@@ -497,8 +497,20 @@ def suara_bumper(cfg, work, eleven, log=print):
     from .generate import duration, ffmpeg, make_voice
 
     ins, filt, mix = [], [], ""
+    smg = dict(cfg.get("bumper_semangat") or {}) if eleven else {}
+    naik = float(smg.pop("naik_nada", 1.0) or 1.0)
+    semua = [t for _, _, t in BUMPER2_BARIS]
     for k, (a, b, teks) in enumerate(BUMPER2_BARIS):
-        path, words = make_voice(teks, cfg, work / f"bumper{k}", eleven=eleven)
+        extra = None
+        if smg:
+            # ojan 17 Des: bumper "kurang semangat, ga kaya nada ajakan". Each line is its own request, so the voice
+            # reads it as a lone flat sentence; the neighbouring lines as context plus livelier settings fix that.
+            extra = {"voice_settings": smg}
+            if k:
+                extra["previous_text"] = " ".join(semua[:k])
+            if k + 1 < len(semua):
+                extra["next_text"] = " ".join(semua[k + 1:])
+        path, words = make_voice(teks, cfg, work / f"bumper{k}", eleven=eleven, extra=extra)
         bersih = work / f"bumper{k}_bersih.wav"
         if words:
             s0, s1 = max(0.0, words[0][0] - 0.03), words[-1][1] + 0.05
@@ -513,10 +525,11 @@ def suara_bumper(cfg, work, eleven, log=print):
         mulai = a + max(0.0, (w - d2) / 2)
         ins += ["-i", str(bersih)]
         ms = int(mulai * 1000)
-        filt.append(f"[{k}:a]atempo={tempo:.4f},afade=t=in:d=0.02,afade=t=out:st={max(0.0, d2 - 0.05):.3f}:d=0.05,"
+        nada = f"asetrate={48000 * naik:.0f},aresample=48000,atempo={tempo / naik:.4f}" if naik != 1.0 else f"atempo={tempo:.4f}"
+        filt.append(f"[{k}:a]{nada},afade=t=in:d=0.02,afade=t=out:st={max(0.0, d2 - 0.05):.3f}:d=0.05,"
                     f"adelay={ms}|{ms}[b{k}]")
         mix += f"[b{k}]"
-        log(f"bumper: \"{teks}\" {d:.2f} s, tempo {tempo:.2f}, detik {mulai:.2f}-{mulai + d2:.2f} (mulut {a}-{b})")
+        log(f"bumper: \"{teks}\" {d:.2f} s, tempo {tempo:.2f}, nada x{naik:.2f}, detik {mulai:.2f}-{mulai + d2:.2f} (mulut {a}-{b})")
     out = work / "bumper_suara.wav"
     ffmpeg(*ins, "-filter_complex", ";".join(filt) + f";{mix}amix=inputs={len(BUMPER2_BARIS)}:normalize=0,apad",
            "-t", "10", "-ar", "48000", "-ac", "1", str(out))
