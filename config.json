@@ -51,6 +51,7 @@
   "suara_elevenlabs_cadangan": ["Pandu", "Mahaputra", "Pramoedya Chandra"],
   "suara_elevenlabs_id": "lib:05d6ea70005484ee4b7eafbb982ebf091409a1d10e00dcd4cef93e22ed7e0fda:wMKUNhmaI6q0edIyjs4l",
   "model_elevenlabs": "elevenlabs-v4-turbo",
+  "model_elevenlabs_cadangan": [],
   "maks_gambar_ai_kolase": 2,
   "ilustrasi_tokoh_ai": true,
   "sosmed": {

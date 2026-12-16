@@ -273,8 +273,14 @@ def make_voice(text, cfg, base_path, eleven=False):
             ucap = lafal(text, cfg)  # spoken form only (PBB -> "Pé Bé Bé"); subtitles keep the original words
             if ucap != text:
                 print("lafal:", ", ".join(sorted(set(re.findall(r"(?<![\w-])[A-Z]{2,6}(?![a-z])", text)))))
-            dipakai = eleven_tts(ucap, mp3, cfg.get("suara_elevenlabs", "Raka"), cfg.get("model_elevenlabs", "elevenlabs-v4-turbo"),
-                                 voice_id=cfg.get("suara_elevenlabs_id"), cadangan=cfg.get("suara_elevenlabs_cadangan", []))
+            model = cfg.get("model_elevenlabs", "elevenlabs-v4-turbo")
+            dipakai, model_dipakai = eleven_tts(ucap, mp3, cfg.get("suara_elevenlabs", "Raka"), model,
+                                                voice_id=cfg.get("suara_elevenlabs_id"),
+                                                cadangan=cfg.get("suara_elevenlabs_cadangan", []),
+                                                model_cadangan=cfg.get("model_elevenlabs_cadangan", []))
+            if model_dipakai != model:
+                print(f"Model {model} sedang dimatikan Classai, dipakai model cadangan: {model_dipakai}")
+                cfg["_model_pengganti"] = model_dipakai
             if dipakai.lower() != cfg.get("suara_elevenlabs", "").lower():
                 print(f"Suara {cfg.get('suara_elevenlabs')} tidak tersedia, dipakai suara pria lain: {dipakai}")
                 cfg["_suara_pengganti"] = dipakai
@@ -735,6 +741,8 @@ def main():
            if script.get("_milik_ditolak") else "")
         + (f"ℹ️ Suara {cfg.get('suara_elevenlabs')} sedang tidak ada di Classai, video ini memakai suara pria ElevenLabs lain: "
            f"{cfg['_suara_pengganti']}.\n" if cfg.get("_suara_pengganti") else "")
+        + (f"ℹ️ Model {cfg.get('model_elevenlabs')} sedang dimatikan Classai, suara video ini dibuat dengan model cadangan "
+           f"{cfg['_model_pengganti']}.\n" if cfg.get("_model_pengganti") else "")
         + (f"⚠️ Suara {cfg.get('suara_elevenlabs', 'Reyy')} GAGAL, video ini memakai suara cadangan Ardi "
            f"({cfg['_suara_gagal'][:90]}). Tekan ❌ kalau mau dibuat ulang.\n" if cfg.get("_suara_gagal") else "")
         + f"\n🔎 Cek fakta: {meta['catatan_fakta']}{cek}\n\n"

@@ -56,20 +56,37 @@ def calon_suara(model, name, voice_id=None, cadangan=()):
     return out
 
 
-def eleven_tts(text, path, name, model="elevenlabs-flash", speed=None, voice_id=None, cadangan=()):
-    """Speak text with the first voice that works (see calon_suara). Returns the name of the voice used."""
-    calon = calon_suara(model, name, voice_id, cadangan)
-    if not calon:
-        raise RuntimeError(f"Tidak ada suara pria ElevenLabs di Classai untuk {model}")
+def model_mati(e):
+    """True when Classai has switched the whole engine off (e.g. 16 Dec: 503 "Eleven v4 Turbo is not available
+    yet: temporarily paused, please pick another engine"): another voice on the same model will not help."""
+    t = str(e).lower()
+    return " 503" in t and ("not available" in t or "paused" in t or "another engine" in t)
+
+
+def eleven_tts(text, path, name, model="elevenlabs-flash", speed=None, voice_id=None, cadangan=(), model_cadangan=()):
+    """Speak text with the first voice that works (see calon_suara). When Classai pauses the model itself,
+    try the next model in model_cadangan (config model_elevenlabs_cadangan). Returns (voice name, model used)."""
     err = None
-    for label, vid in calon[:6]:
+    for m in [model] + [x for x in model_cadangan if x and x != model]:
         try:
-            _bicara(text, path, model, vid, speed)
-            return label
-        except RuntimeError as e:
+            calon = calon_suara(m, name, voice_id, cadangan)
+        except Exception as e:  # noqa: BLE001  (voice list failed for this model)
             err = e
-            if " 402" in str(e) or " 401" in str(e):  # out of credit / bad key: another voice will not help
-                break
+            continue
+        if not calon:
+            err = RuntimeError(f"Tidak ada suara pria ElevenLabs di Classai untuk {m}")
+            continue
+        for label, vid in calon[:6]:
+            try:
+                _bicara(text, path, m, vid, speed)
+                return label, m
+            except RuntimeError as e:
+                err = e
+                if " 402" in str(e) or " 401" in str(e):  # out of credit / bad key: nothing else will help
+                    raise
+                if model_mati(e):  # engine paused: go to the next model
+                    print(f"Model {m} sedang tidak tersedia di Classai: {str(e)[:120]}")
+                    break
     raise err
 
 
@@ -82,6 +99,6 @@ def _bicara(text, path, model, vid, speed):
         if r.ok and r.headers.get("content-type", "").startswith("audio"):
             path.write_bytes(r.content)
             return path
-        if r.status_code in (400, 401, 402, 403):
+        if r.status_code in (400, 401, 402, 403) or model_mati(f" {r.status_code} {r.text}"):
             break
     raise RuntimeError(f"ElevenLabs/Classai {r.status_code}: {r.text[:300]}")

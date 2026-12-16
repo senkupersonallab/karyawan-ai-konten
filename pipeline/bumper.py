@@ -54,5 +54,5 @@ def sambung(video, cfg, work, eleven, durasi):
           f"[a0][a1]concat=n=2:v=0:a=1[a]")
     ffmpeg("-i", str(video), "-i", str(KLIP), "-i", str(suara), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "192k", str(out))
-    print(f"bumper penutup disambung: {d:.1f} s + 10 s, suara {'ElevenLabs' if eleven else 'Ardi'} (sama dengan narasi)")
+    print(f"bumper penutup disambung: {d:.1f} s + 10 s, suara {'ElevenLabs' if eleven and not cfg.get('_suara_gagal') else 'Ardi'} (sama dengan narasi)")
     return out
