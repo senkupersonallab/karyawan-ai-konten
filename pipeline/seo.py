@@ -21,6 +21,10 @@ ATURAN WAJIB:
 - Pakai kata kunci yang dicari orang (nama tokoh/tempat/peristiwa + kata seperti "sejarah", "fakta", "asal-usul").
 - Setiap caption WAJIB diakhiri (sebelum hashtag) satu pertanyaan yang mengajak penonton berkomentar.
 - Topik tragedi/perang: nada netral dan hormat, jangan terkesan merayakan korban.
+- JUDUL YOUTUBE (dan judul alternatif) WAJIB berupa pertanyaan atau kontradiksi yang memancing penasaran, dengan nama
+  tempat/tokoh/benda utama di dalamnya (contoh: "Kenapa Natuna Masuk Indonesia, Bukan Malaysia?",
+  "Kenapa Pulau Timor Terbagi Dua?"). DILARANG membuka judul dengan kata "Sejarah" atau pola "Sejarah X:", karena di
+  statistik akun judul seperti itu hanya dapat 3-35 views walau videonya ditonton sampai habis.
 - JUMLAH HASHTAG per platform: YouTube 8-10, Facebook 6-8, TikTok 6-8, Instagram TEPAT 5 (batas maksimal Instagram).
   Campur 2 hashtag umum (pilih dari {umum}), hashtag spesifik topik, dan hashtag kata kunci pencarian yang ramai.
 - Jika topik membahas suatu daerah/tempat, salah satu hashtag spesifik WAJIB nama daerah itu atau hal yang sangat terkait
@@ -29,8 +33,8 @@ ATURAN WAJIB:
 
 Balas HANYA JSON:
 {{
-  "judul_youtube": "judul YouTube Shorts maks 70 huruf, ada kata kunci utama di depan, bikin penasaran (tanpa #Shorts)",
-  "judul_alternatif": ["2 judul lain dengan sudut berbeda"],
+  "judul_youtube": "judul YouTube Shorts maks 70 huruf berupa pertanyaan/kontradiksi, kata kunci utama di 40 huruf pertama, tidak diawali kata Sejarah (tanpa #Shorts)",
+  "judul_alternatif": ["2 judul lain dengan sudut berbeda, aturan sama"],
   "youtube": "deskripsi YouTube 2 paragraf pendek kaya kata kunci (hook dulu), lalu ajakan subscribe dan pertanyaan pancingan komentar, lalu 8-10 hashtag",
   "instagram": "hook 1 baris, baris kosong, 2-3 kalimat pendek isi menarik, baris kosong, ajakan simpan/bagikan/follow + pertanyaan pancingan komentar, baris kosong, tepat 5 hashtag",
   "facebook": "gaya ngobrol 2-4 kalimat, akhiri dengan pertanyaan untuk memancing komentar, lalu 6-8 hashtag",
@@ -63,6 +67,18 @@ def _batasi_tag(t, tetap, maks=5):
     return t + (" " + " ".join(extra) if extra else "")
 
 
+def _awal_sejarah(judul):
+    return bool(re.match(r"\s*sejarah\b", judul or "", flags=re.I))
+
+
+def _buang_sejarah(judul):
+    """'Sejarah Natuna: Kenapa Masuk RI?' -> 'Kenapa Masuk RI?' (keeps the part after the colon if it is long enough)."""
+    sisa = judul.split(":", 1)[1].strip() if ":" in judul else ""
+    if len(sisa) >= 15:
+        return sisa
+    return re.sub(r"^\s*sejarah\s+", "", judul, flags=re.I).strip()
+
+
 def tulis(script, cfg, extra_lines=""):
     """Return {"judul_youtube", "judul_alternatif", "captions": {platform: text}} or None on failure."""
     naskah = "\n".join(s.get("narasi", "") for s in script.get("adegan", []))
@@ -84,6 +100,9 @@ def tulis(script, cfg, extra_lines=""):
         caps[p] = t[:LIMIT[p]]
     judul = re.sub(r"\s*#shorts\b", "", str(d.get("judul_youtube") or ""), flags=re.I).strip()[:80]
     alt = [str(x)[:80] for x in (d.get("judul_alternatif") or []) if x][:2]
+    if _awal_sejarah(judul):  # statistik 10-16 Des: judul "Sejarah X:" sepi penonton
+        ganti = next((a for a in alt if not _awal_sejarah(a)), "")
+        judul = ganti or _buang_sejarah(judul)
     print(f"SEO: judul YouTube \"{judul}\"")
     foto = str(d.get("caption_foto") or "").strip()
     return {"judul_youtube": judul or script.get("judul", ""), "judul_alternatif": alt, "captions": caps,

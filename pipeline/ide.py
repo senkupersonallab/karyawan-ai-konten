@@ -135,6 +135,12 @@ Pilih 5 IDE VIDEO terbaik. Aturan:
 - "hook": satu kalimat pembuka video sesuai aturan: pertanyaan yang jawabannya baru muncul di akhir, fakta mengejutkan
   yang spesifik, atau hubungan tak terduga dengan Indonesia. DILARANG hook umum ("mengubah dunia", "tahukah kamu",
   "fakta menarik").
+- POLA TETAP DARI STATISTIK AKUN (10-16 Des 2026, 18 video, 4 platform): rata-rata views per video paling tinggi
+  untuk (1) hal sehari-hari yang dialami banyak orang, misal kenapa udara gerah, rumput stadion, jadwal pesawat
+  (sekitar 2.100 views), dan (2) wilayah, pulau, laut, dan batas Indonesia, misal Es Papua, Djuanda, Natuna, Selat
+  Malaka (sekitar 1.700). Topik hari peringatan, lembaga, sejarah perusahaan asing, dan istilah sains teknis hanya
+  sekitar 590. Jadi minimal 4 dari 5 ide harus masuk kelompok (1) atau (2). Hari peringatan atau lembaga hanya boleh
+  kalau sudutnya diubah jadi hal sehari-hari atau wilayah Indonesia.
 - Urutkan dari yang paling berpotensi ramai.{aturan_pola}
 
 Balas HANYA JSON:
