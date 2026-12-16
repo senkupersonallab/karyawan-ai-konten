@@ -286,6 +286,36 @@ def ke_telegram(k, d):
     d["pesan_id"] = m.get("message_id")
 
 
+def cek_izin():
+    """Say whether each platform's token may post replies (read-only checks, nothing is sent)."""
+    hasil = []
+    tok = env("FB_PAGE_TOKEN", required=False)
+    if tok:
+        try:
+            d = requests.get(f"{GRAPH}/debug_token", timeout=60,
+                             params={"input_token": tok, "access_token": tok}).json().get("data", {})
+            ada = "instagram_manage_comments" in (d.get("scopes") or [])
+            hasil.append("Instagram: izin balas " + ("ADA" if ada else "BELUM ADA (instagram_manage_comments)")
+                         + ("" if d.get("is_valid", True) else ", token tidak berlaku"))
+        except Exception as e:  # noqa: BLE001
+            hasil.append(f"Instagram: izin tidak bisa dicek ({e})")
+    else:
+        hasil.append("Instagram: FB_PAGE_TOKEN belum diisi")
+    rt = env("YT_REFRESH_TOKEN_KOMENTAR", required=False)
+    if not rt:
+        hasil.append("YouTube: YT_REFRESH_TOKEN_KOMENTAR belum diisi")
+    else:
+        r = requests.post("https://oauth2.googleapis.com/token", timeout=60, data={
+            "client_id": env("YT_CLIENT_ID", required=False), "client_secret": env("YT_CLIENT_SECRET", required=False),
+            "refresh_token": rt, "grant_type": "refresh_token"})
+        if not r.ok:
+            hasil.append(f"YouTube: login gagal ({r.status_code}), cek client ID/secret dan refresh token")
+        else:
+            ada = "youtube.force-ssl" in r.json().get("scope", "")
+            hasil.append("YouTube: izin balas " + ("ADA" if ada else "BELUM ADA (youtube.force-ssl)"))
+    return hasil
+
+
 def baca(uji=False, manual=False):
     c = pengaturan()
     s = muat()
@@ -329,6 +359,7 @@ def baca(uji=False, manual=False):
         ke_telegram(k, d)
         ke_tg += 1
     if uji:
+        print("\nCek izin membalas:\n" + "\n".join("  " + h for h in cek_izin()))
         print("\n(uji: tidak ada yang dikirim, tidak ada pesan Telegram, data/komentar.json tidak diubah)")
         return
     save_json(STATE, rapikan(s))
