@@ -1,0 +1,91 @@
+name: Balas komentar
+
+# Gemini menulis draf balasan komentar YouTube, Instagram dan TikTok (pipeline/komentar.py).
+# - Terjadwal 4x sehari (08.00, 12.00, 16.00, 20.00 WITA; jadwal GitHub bisa telat sedikit) atau /komentar di Telegram:
+#   baca komentar baru, kirim draf ke Telegram (config.json "balas_komentar" -> "mode").
+# - Tombol ✅ Kirim di Telegram (lewat Cloudflare Worker): aksi=kirim, kunci=<id draf>, teks=<teks pengganti, opsional>.
+# - Push ke cabang balas-komentar: uji saja (draf hanya di log, tidak ada yang dikirim, tidak ada pesan Telegram).
+on:
+  schedule:
+    - cron: "0 0,4,8,12 * * *"
+  workflow_dispatch:
+    inputs:
+      aksi:
+        description: "baca / kirim / uji"
+        required: false
+        default: "baca"
+      kunci:
+        description: "Diisi otomatis oleh Cloudflare (id draf)"
+        required: false
+      teks:
+        description: "Diisi otomatis oleh Cloudflare (teks balasan pengganti)"
+        required: false
+      manual:
+        description: "Diisi otomatis oleh /komentar (1 = selalu kabari hasilnya)"
+        required: false
+  push:
+    branches: [balas-komentar]
+    paths: ["pipeline/komentar.py", ".github/workflows/komentar.yml"]
+
+concurrency:
+  group: komentar
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  komentar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: Baca komentar / kirim balasan
+        env:
+          PYTHONUNBUFFERED: "1"
+          AKSI: ${{ github.event_name == 'push' && 'uji' || inputs.aksi || 'baca' }}
+          KUNCI: ${{ inputs.kunci }}
+          TEKS: ${{ inputs.teks }}
+          MANUAL: ${{ inputs.manual }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_REFRESH_TOKEN_KOMENTAR: ${{ secrets.YT_REFRESH_TOKEN_KOMENTAR }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
+        run: python -m pipeline.komentar
+      - name: Simpan status komentar (dibaca tombol Telegram)
+        if: github.event_name != 'push' && inputs.aksi != 'uji'
+        run: |
+          [ -f data/komentar.json ] || exit 0
+          git config user.name "karyawan-ai"
+          git config user.email "karyawan-ai@users.noreply.github.com"
+          cp data/komentar.json /tmp/komentar.json
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -m pipeline.komentar gabung /tmp/komentar.json data/komentar.json
+            git add data/komentar.json
+            git commit -qm "Status komentar $(date +%F)" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Kabari kalau gagal
+        if: failure() && github.event_name != 'push'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          T=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); C=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
+          curl -s "https://api.telegram.org/bot${T#bot}/sendMessage" --data-urlencode "chat_id=${C}" \
+            --data-urlencode "text=⚠️ Balas komentar gagal. Cek log di tab Actions." > /dev/null
