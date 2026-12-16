@@ -1,7 +1,7 @@
-"""Comment replies for Tau Dikit on YouTube, Instagram and TikTok, written by Gemini.
+"""Comment replies for Tau Dikit on YouTube and Instagram, written by Gemini.
 
 AKSI (environment variable):
-- baca   : read new comments on all three platforms, let Gemini write a reply for each, then (config.json
+- baca   : read new comments on YouTube and Instagram, let Gemini write a reply for each, then (config.json
            "balas_komentar" -> "mode"):
              "telegram"  every draft goes to Telegram with ✅ Kirim / ❌ Lewati (reply to the message to change the text)
              "campuran"  light comments are answered at once, comments Gemini marks "tanya" go to Telegram first
@@ -10,12 +10,14 @@ AKSI (environment variable):
 - uji    : like baca, but only prints the drafts in the log. Nothing is sent, nothing goes to Telegram, nothing saved.
 - gabung : merge two copies of data/komentar.json (used by the workflow before pushing): gabung <mine> <target>
 
+Only the platforms' own official APIs are used (no third-party service). TikTok is not included: its only official
+comment API is TikTok API for Business (Accounts API), which needs a TikTok Business Account and an app approved by
+TikTok. Until that exists, TikTok comments are answered by hand in the app.
+
 Sources (each optional, a platform without its secret is skipped):
 - YouTube : read with YT_API_KEY; replying needs a refresh token with the youtube.force-ssl scope
             (YT_REFRESH_TOKEN_KOMENTAR, or YT_REFRESH_TOKEN if that one already has the scope).
 - Instagram: FB_PAGE_TOKEN + IG_USER_ID; replying needs the instagram_manage_comments permission on the token.
-- TikTok  : through Windsor.ai (WINDSOR_API_KEY), because TikTok's own comment API is only for approved business apps.
-            Replying needs write actions switched on in Windsor (Settings -> API Access).
 
 State: data/komentar.json = {"selesai": {kunci: {status, waktu}}, "draf": {kunci: {...}}}. A comment is never
 answered twice: its key goes to "selesai" after a reply or a skip.
@@ -33,14 +35,13 @@ from .common import DATA, env, gemini_json, load_config, load_json, save_json, t
 STATE = DATA / "komentar.json"
 YT = "https://www.googleapis.com/youtube/v3"
 GRAPH = "https://graph.facebook.com/v24.0"
-WINDSOR = "https://connectors.windsor.ai/tiktok_organic"
-NAMA = {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok"}
-MAKS_HURUF = 150  # TikTok cuts replies at 150 characters; the same limit keeps every reply short
+NAMA = {"youtube": "YouTube", "instagram": "Instagram"}
+MAKS_HURUF = 150  # keeps every reply short (and fits TikTok's limit if TikTok is added later)
 UTC = dt.timezone.utc
 
 
 def pengaturan():
-    c = {"mode": "telegram", "maks_per_jalan": 15, "maks_umur_hari": 14, "platform": ["youtube", "instagram", "tiktok"]}
+    c = {"mode": "telegram", "maks_per_jalan": 15, "maks_umur_hari": 14, "platform": ["youtube", "instagram"]}
     c.update(load_config().get("balas_komentar") or {})
     return c
 
@@ -146,51 +147,16 @@ def baca_instagram(umur, log):
     return hasil
 
 
-def _windsor(fields, hari, key):
-    r = requests.get(WINDSOR, timeout=120, params={"api_key": key, "date_preset": f"last_{hari}dT", "fields": ",".join(fields)})
-    r.raise_for_status()
-    return r.json().get("data") or []
-
-
-def baca_tiktok(umur, log):
-    key = env("WINDSOR_API_KEY", required=False)
-    if not key:
-        log("TikTok dilewati: WINDSOR_API_KEY belum diisi")
-        return []
-    saya = _handle("tiktok")
-    hari = max(30, umur)  # Windsor picks rows by the VIDEO's date, so look further back than the comment age
-    try:
-        baris = _windsor(["account_id", "date", "comment_id", "comment_parent_id", "comment_username", "comment_text",
-                          "comment_video_id"], hari, key)
-        video = _windsor(["video_id", "video_caption", "video_create_datetime"], hari, key)
-    except Exception as e:  # noqa: BLE001
-        log(f"TikTok: Windsor tidak terbaca: {e}")
-        return []
-    caption = {v.get("video_id"): v.get("video_caption") or "" for v in video if v.get("video_id")}
-    komentar = [b for b in baris if b.get("comment_id")]
-    dijawab = {b["comment_parent_id"] for b in komentar
-               if b.get("comment_parent_id") and (b.get("comment_username") or "").lower() == saya}
-    hasil = []
-    for b in komentar:
-        if b.get("comment_parent_id") or (b.get("comment_username") or "").lower() == saya or b["comment_id"] in dijawab:
-            continue
-        hasil.append({"platform": "tiktok", "id": b["comment_id"], "video": b.get("comment_video_id"),
-                      "akun": b.get("account_id"), "user": b.get("comment_username") or "", "teks": b.get("comment_text") or "",
-                      "waktu": b.get("date"), "konteks": caption.get(b.get("comment_video_id"), "")[:400]})
-    log(f"TikTok: {len(hasil)} komentar belum dibalas (data Windsor bisa tertinggal beberapa jam)")
-    return hasil
-
-
-PEMBACA = {"youtube": baca_youtube, "instagram": baca_instagram, "tiktok": baca_tiktok}
+PEMBACA = {"youtube": baca_youtube, "instagram": baca_instagram}
 
 
 # ------------------------------------------------------------------------------------------------ Gemini drafts
 PROMPT = """Kamu admin akun Tau Dikit, channel video pendek fakta unik dan pengetahuan umum berbahasa Indonesia
-(YouTube, Instagram, TikTok). Tulis balasan untuk tiap komentar penonton di bawah.
+(YouTube dan Instagram). Tulis balasan untuk tiap komentar penonton di bawah.
 
 Gaya balasan:
 - Bahasa Indonesia santai dan ramah, seperti admin yang asyik diajak ngobrol. Boleh "kamu", jangan "Anda".
-- Singkat: 1-2 kalimat, MAKSIMAL {maks} huruf (TikTok memotong lebih dari itu).
+- Singkat: 1-2 kalimat, MAKSIMAL {maks} huruf.
 - Boleh 1 emoji. Tanpa hashtag, tanpa link, tanpa menyebut akun lain (@...), tanpa promosi.
 - Tanggapi isi komentarnya. Kalau penonton menebak atau bercanda, balas dengan hangat dan boleh luruskan pakai fakta
   dari video. Kalau cuma emoji atau pujian, cukup terima kasih yang tidak kaku (jangan selalu sama).
@@ -272,20 +238,6 @@ def kirim_balasan(d, teks):
             if j["error"].get("code") in (10, 100, 200) and "permission" in str(j["error"].get("message", "")).lower():
                 raise RuntimeError("token Instagram belum punya izin instagram_manage_comments (lihat README: Balas komentar)")
             raise RuntimeError(f"Instagram menolak: {j['error'].get('message')}")
-        return "terkirim"
-    if p == "tiktok":
-        r = requests.post(f"{WINDSOR}/actions", params={"api_key": env("WINDSOR_API_KEY")}, timeout=120, json={
-            "account": d.get("akun"), "action": "reply_to_comment",
-            "params": {"video_id": d["video"], "comment_id": d["id"], "message": teks}})
-        try:
-            j = r.json()
-        except ValueError:
-            j = {}
-        if not r.ok or (isinstance(j, dict) and (j.get("error") or j.get("errors"))):
-            alasan = (j.get("error") or j.get("errors") or r.text[:200]) if isinstance(j, dict) else r.text[:200]
-            if "write_actions_disabled" in str(alasan):
-                alasan = "write action belum dinyalakan di Windsor (Settings -> API Access)"
-            raise RuntimeError(f"TikTok/Windsor menolak ({r.status_code}): {alasan}")
         return "terkirim"
     raise RuntimeError(f"platform tidak dikenal: {p}")
 
@@ -417,10 +369,7 @@ def kirim(k, teks=None):
     try:
         kirim_balasan(d, teks)
     except RuntimeError as e:
-        manual = ("\nKalau Windsor tidak bisa dipakai lagi, salin teks ini dan balas sendiri di aplikasi TikTok:\n" + teks
-                  if d["platform"] == "tiktok" else "")
-        tg_say(f"⚠️ Balasan ke {NAMA[d['platform']]} {d.get('user')} gagal: {e}\nDrafnya tetap disimpan, bisa dicoba lagi."
-               + manual)
+        tg_say(f"⚠️ Balasan ke {NAMA[d['platform']]} {d.get('user')} gagal: {e}\nDrafnya tetap disimpan, bisa dicoba lagi.")
         save_json(STATE, rapikan(s))
         return
     tandai(s, k, "dibalas")

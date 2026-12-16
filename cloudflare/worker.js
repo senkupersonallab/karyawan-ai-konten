@@ -184,7 +184,7 @@ Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot denga
 Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut). Kalau video full motion juga menunggu adegan itu, bot bertanya untuk video yang mana. Caption "fm 3" = full motion, "biasa 3" = video biasa
 /foto — lihat gambar adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar adegan yang tersimpan
-/komentar — baca komentar baru YouTube, Instagram, TikTok sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
+/komentar — baca komentar baru YouTube dan Instagram sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
 /bantuan — daftar perintah ini`;
 
 const jsonOk = (t) => {
@@ -333,7 +333,7 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
   }
   if (cmd === "komentar") {
     const res = await gh("actions/workflows/komentar.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { aksi: "baca", manual: "1" } }) });
-    return say(res.status === 204 ? "💬 Sedang membaca komentar baru YouTube, Instagram dan TikTok (±1-2 menit)…" : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+    return say(res.status === 204 ? "💬 Sedang membaca komentar baru YouTube dan Instagram (±1-2 menit)…" : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
   }
   if (cmd === "bantuan" || cmd === "help" || cmd === "start") return say(BANTUAN);
 }

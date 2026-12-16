@@ -69,7 +69,7 @@
     "mode": "telegram",
     "maks_per_jalan": 15,
     "maks_umur_hari": 14,
-    "platform": ["youtube", "instagram", "tiktok"],
-    "catatan": "mode: telegram = semua draf dicek dulu di Telegram (pilihan ojan 16 Des); campuran = komentar ringan langsung dibalas, yang perlu dicek masuk Telegram; otomatis = semua langsung dibalas. Lihat README bagian Balas komentar."
+    "platform": ["youtube", "instagram"],
+    "catatan": "mode: telegram = semua draf dicek dulu di Telegram (pilihan ojan 16 Des); campuran = komentar ringan langsung dibalas, yang perlu dicek masuk Telegram; otomatis = semua langsung dibalas. TikTok belum bisa (API resmi TikTok untuk komentar butuh persetujuan TikTok), jadi dibalas manual. Lihat README bagian Balas komentar."
   }
 }

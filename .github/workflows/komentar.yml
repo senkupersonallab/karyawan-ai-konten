@@ -1,6 +1,6 @@
 name: Balas komentar
 
-# Gemini menulis draf balasan komentar YouTube, Instagram dan TikTok (pipeline/komentar.py).
+# Gemini menulis draf balasan komentar YouTube dan Instagram lewat API resmi (pipeline/komentar.py).
 # - Terjadwal 4x sehari (08.00, 12.00, 16.00, 20.00 WITA; jadwal GitHub bisa telat sedikit) atau /komentar di Telegram:
 #   baca komentar baru, kirim draf ke Telegram (config.json "balas_komentar" -> "mode").
 # - Tombol ✅ Kirim di Telegram (lewat Cloudflare Worker): aksi=kirim, kunci=<id draf>, teks=<teks pengganti, opsional>.
@@ -62,7 +62,6 @@ jobs:
           YT_REFRESH_TOKEN_KOMENTAR: ${{ secrets.YT_REFRESH_TOKEN_KOMENTAR }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
         run: python -m pipeline.komentar
       - name: Simpan status komentar (dibaca tombol Telegram)
         if: github.event_name != 'push' && inputs.aksi != 'uji'
