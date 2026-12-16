@@ -417,7 +417,10 @@ def kirim(k, teks=None):
     try:
         kirim_balasan(d, teks)
     except RuntimeError as e:
-        tg_say(f"⚠️ Balasan ke {NAMA[d['platform']]} {d.get('user')} gagal: {e}\nDrafnya tetap disimpan, bisa dicoba lagi.")
+        manual = ("\nKalau Windsor tidak bisa dipakai lagi, salin teks ini dan balas sendiri di aplikasi TikTok:\n" + teks
+                  if d["platform"] == "tiktok" else "")
+        tg_say(f"⚠️ Balasan ke {NAMA[d['platform']]} {d.get('user')} gagal: {e}\nDrafnya tetap disimpan, bisa dicoba lagi."
+               + manual)
         save_json(STATE, rapikan(s))
         return
     tandai(s, k, "dibalas")
