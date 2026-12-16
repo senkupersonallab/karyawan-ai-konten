@@ -64,5 +64,12 @@
     "hari": ["Selasa", "Jumat"],
     "suara": "reyy",
     "catatan": "Hari video full motion (1 per hari itu, dikonfirmasi dulu lewat tombol). suara: reyy (ElevenLabs, model_elevenlabs) atau ardi; bumper ikut suara narasi"
+  },
+  "balas_komentar": {
+    "mode": "telegram",
+    "maks_per_jalan": 15,
+    "maks_umur_hari": 14,
+    "platform": ["youtube", "instagram"],
+    "catatan": "mode: telegram = semua draf dicek dulu di Telegram (pilihan ojan 16 Des); campuran = komentar ringan langsung dibalas, yang perlu dicek masuk Telegram; otomatis = semua langsung dibalas. TikTok belum bisa (API resmi TikTok untuk komentar butuh persetujuan TikTok), jadi dibalas manual. Lihat README bagian Balas komentar."
   }
 }

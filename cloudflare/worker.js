@@ -1,6 +1,8 @@
 // Penerima tombol & perintah Telegram -> menjalankan GitHub Actions.
 // Perintah: /naskah <JSON dari Claude> (atau kirim file .txt dengan caption /naskah), /topik <topik>,
-//           /prompt [gaya], /ide [tema], /fullmotion [topik], /foto, /hapusfoto, /bantuan
+//           /prompt [gaya], /ide [tema], /fullmotion [topik], /foto, /hapusfoto, /komentar, /bantuan
+//           Balas komentar: tombol kk:<kunci> (kirim draf) / kl:<kunci> (lewati); membalas (reply) pesan draf
+//           "💬 ..." dengan teks lain = kirim teks itu sebagai balasan (workflow komentar.yml, data/komentar.json).
 //           Foto/gambar dengan caption "adegan 3" = dipakai di adegan 3 video /naskah berikutnya
 //           (disimpan di data/foto-adegan.json, jadi GITHUB_TOKEN butuh Contents: Read and write).
 //           Video full motion (Selasa & Jumat, lihat config.json "full_motion"): tombol fm:* di Telegram, dan gambar
@@ -104,6 +106,7 @@ async function proses(update, env, tg, token) {
     const [action, videoId] = (cq.data || "").split(":");
     const chat = cq.message.chat.id;
     if (action === "fm") { await fullMotionTombol(videoId, cq, env, tg, gh); return; }
+    if (action === "kk" || action === "kl") { await komentarTombol(action, videoId, cq, tg, gh); return; }
     if (action === "pg") {
       // "which video is this picture for?" answered: pg:fm:3 or pg:vb:3
       const say = (text) => tg("sendMessage", { chat_id: chat, text });
@@ -181,6 +184,7 @@ Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot denga
 Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut). Kalau video full motion juga menunggu adegan itu, bot bertanya untuk video yang mana. Caption "fm 3" = full motion, "biasa 3" = video biasa
 /foto — lihat gambar adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar adegan yang tersimpan
+/komentar — baca komentar baru YouTube dan Instagram sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
 /bantuan — daftar perintah ini`;
 
 const jsonOk = (t) => {
@@ -242,6 +246,10 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
       });
     return simpanFotoBiasa(n, gambar, gh, say);
   }
+  // a reply to a comment draft ("💬 ... #k<kunci>") = send this text as the reply instead of Gemini's draft
+  const draf = msg.reply_to_message?.text || "";
+  const k = draf.startsWith("💬") && draf.match(/#k([0-9a-f]{10})\s*$/);
+  if (k && text && !text.startsWith("/")) return kirimKomentar(gh, k[1], text, say);
   return handleTeks(msg, text, chat, env, tg, gh, generate, token, say);
 }
 
@@ -323,6 +331,10 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     const res = await ubahFoto(gh, () => ({}));
     return say(res.error ? `⚠️ Gagal menghapus (${res.error}).` : "🗑️ Semua gambar adegan dihapus.");
   }
+  if (cmd === "komentar") {
+    const res = await gh("actions/workflows/komentar.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { aksi: "baca", manual: "1" } }) });
+    return say(res.status === 204 ? "💬 Sedang membaca komentar baru YouTube dan Instagram (±1-2 menit)…" : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+  }
   if (cmd === "bantuan" || cmd === "help" || cmd === "start") return say(BANTUAN);
 }
 
@@ -376,4 +388,32 @@ async function fullMotionGambar(n, gambar, env, say, gh, objek = 0) {
     return say(r.status === 204 ? `🖼️ Gambar ${nama(kunci)} masuk. Semua gambar lengkap, render dimulai (±10-15 menit).` : `⚠️ Gambar tersimpan, tapi render gagal dimulai (${r.status}). Tekan 🎬 Render sekarang.`);
   }
   return say(`🖼️ Gambar ${nama(kunci)} masuk.` + (kurang.length ? ` Masih kurang: ${kurang.map(nama).join(", ")}.` : ""));
+}
+
+// ------------------------------------------------------------------ comment replies (state in data/komentar.json)
+const KOMENTAR = "data/komentar.json";
+const kirimKomentar = (gh, kunci, teks, say) =>
+  gh("actions/workflows/komentar.yml/dispatches", {
+    method: "POST",
+    body: JSON.stringify({ ref: "main", inputs: { aksi: "kirim", kunci, teks: (teks || "").slice(0, 1000) } }),
+  }).then((res) => say(res.status === 204
+    ? (teks ? "⏳ Mengirim teks kamu sebagai balasan…" : "⏳ Mengirim balasan…")
+    : `⚠️ Gagal menghubungi GitHub (${res.status}).`));
+
+async function komentarTombol(aksi, kunci, cq, tg, gh) {
+  const chat = cq.message.chat.id;
+  const say = (text) => tg("sendMessage", { chat_id: chat, text });
+  const ans = await tg("answerCallbackQuery", { callback_query_id: cq.id, text: aksi === "kk" ? "Mengirim…" : "Dilewati" });
+  if (terlambat(ans)) return;
+  // remove the buttons so the same reply cannot be sent twice
+  await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+  if (aksi === "kk") return kirimKomentar(gh, kunci, "", say);
+  const res = await ubahFoto(gh, (d) => {
+    d.selesai = d.selesai || {};
+    d.draf = d.draf || {};
+    if ((d.selesai[kunci] || {}).status !== "dibalas") d.selesai[kunci] = { status: "dilewati", waktu: new Date().toISOString() };
+    delete d.draf[kunci];
+    return d;
+  }, KOMENTAR, "Komentar dilewati");
+  if (res.error) return say(`⚠️ Gagal menyimpan (${res.error}). Komentar ini bisa muncul lagi di jadwal berikutnya.`);
 }

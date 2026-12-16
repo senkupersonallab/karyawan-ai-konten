@@ -124,6 +124,36 @@ laporannya ke Telegram. `/ide` (dan ide pagi) memakai pola itu saat memilih 5 id
 
 Jalankan pertama kali dari **Actions → Analisis statistik mingguan → Run workflow**.
 
+## Tambahan: balas komentar dengan Gemini (gratis, opsional)
+Workflow **Balas komentar** membaca komentar baru di YouTube dan Instagram 4x sehari (±08.00, 12.00, 16.00,
+20.00 WITA), atau saat Anda mengetik `/komentar` di Telegram. Gemini menulis draf balasan untuk tiap komentar, lalu draf
+dikirim ke Telegram dengan tombol **✅ Kirim / ❌ Lewati**. Untuk mengganti isinya, **balas (reply) pesan draf** dengan
+teks Anda sendiri, dan teks itu yang terkirim. Spam, promosi dan komentar kasar dilewati Gemini dan dilaporkan di Telegram.
+Komentar yang menyinggung politik, agama, bencana, atau menanyakan hal di luar isi video ditandai ⚠️ supaya Anda cek dulu.
+
+Cara kirim diatur di `config.json` bagian `balas_komentar`:
+- `"mode": "telegram"` (bawaan): semua draf dicek dulu di Telegram.
+- `"mode": "campuran"`: komentar ringan langsung dibalas, yang bertanda ⚠️ tetap masuk Telegram.
+- `"mode": "otomatis"`: semua draf langsung dibalas, kecuali yang dilewati.
+- `maks_per_jalan` (15) dan `maks_umur_hari` (14): batas jumlah komentar per jalan dan umur komentar yang dibalas.
+
+Setiap platform butuh izin membalas. Platform yang belum disiapkan dilewati saja.
+1. **Instagram:** buat ulang token seperti langkah 4, tapi centang juga izin **`instagram_manage_comments`**. Ganti isi
+   secret `FB_PAGE_TOKEN` dengan token Halaman yang baru. (Tanpa izin ini Instagram menolak dengan "Missing Permission".)
+2. **YouTube:** di OAuth Playground (seperti bagian YouTube di atas), isi scope
+   `https://www.googleapis.com/auth/youtube.force-ssl`, lalu Authorize dan Exchange. Simpan refresh token-nya sebagai
+   secret baru **`YT_REFRESH_TOKEN_KOMENTAR`** (`YT_REFRESH_TOKEN` untuk upload tidak perlu diubah). Membaca komentar
+   memakai `YT_API_KEY` yang sudah ada.
+3. **Cloudflare:** tempel ulang isi `cloudflare/worker.js` yang baru di Cloudflare Workers lalu Deploy, supaya tombol
+   komentar dan perintah `/komentar` dikenali.
+
+Pemakaian GitHub Actions: sekitar 1 menit per jalan, jadi ±120 menit/bulan untuk jadwal 4x sehari, ditambah ±1 menit
+per balasan yang dikirim. Komentar yang sudah dibalas atau dilewati dicatat di `data/komentar.json` dan tidak muncul lagi.
+
+**TikTok belum ikut.** Bot hanya memakai API resmi tiap platform. Untuk TikTok, satu-satunya API resmi yang bisa membaca
+dan membalas komentar adalah TikTok API for Business (Accounts API). Syaratnya akun TikTok Bisnis, aplikasi developer di
+TikTok for Business, dan persetujuan TikTok untuk izin "TikTok Accounts". Sampai itu ada, komentar TikTok dibalas manual.
+
 ## Mengubah pengaturan
 Edit `config.json` langsung di GitHub (ikon pensil):
 - `tema`: daftar tema konten yang dipilih acak setiap hari
