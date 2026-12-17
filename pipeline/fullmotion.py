@@ -493,7 +493,8 @@ def tanpa_ajakan(d):
 
 def suara_bumper(cfg, work, eleven, log=print):
     """One wav as long as the closing clip, each line said inside its mouth window: the speech is cut from its
-    silence and sped up (up to 25%) or slowed (up to 12%) to fit, then centred in the window."""
+    silence and sped up (up to 25%, ElevenLabs 30%) or slowed (up to 12%) to fit, then centred in the window.
+    The words are always BUMPER2_BARIS; previous_text/next_text are context only and are not spoken."""
     from .generate import duration, ffmpeg, make_voice
 
     ins, filt, mix = [], [], ""
@@ -510,17 +511,29 @@ def suara_bumper(cfg, work, eleven, log=print):
                 extra["previous_text"] = " ".join(semua[:k])
             if k + 1 < len(semua):
                 extra["next_text"] = " ".join(semua[k + 1:])
-        path, words = make_voice(teks, cfg, work / f"bumper{k}", eleven=eleven, extra=extra)
-        bersih = work / f"bumper{k}_bersih.wav"
-        if words:
-            s0, s1 = max(0.0, words[0][0] - 0.03), words[-1][1] + 0.05
-            ffmpeg("-ss", f"{s0:.3f}", "-t", f"{s1 - s0:.3f}", "-i", str(path), "-ar", "48000", "-ac", "1", str(bersih))
-        else:
-            ffmpeg("-i", str(path), "-af", "silenceremove=start_periods=1:start_threshold=-42dB,areverse,"
-                   "silenceremove=start_periods=1:start_threshold=-42dB,areverse", "-ar", "48000", "-ac", "1", str(bersih))
-        d = duration(bersih)
+        def buat(ext, nama):
+            path, words = make_voice(teks, cfg, work / nama, eleven=eleven, extra=ext)
+            bersih = work / f"{nama}_bersih.wav"
+            if words:
+                s0, s1 = max(0.0, words[0][0] - 0.03), words[-1][1] + 0.05
+                ffmpeg("-ss", f"{s0:.3f}", "-t", f"{s1 - s0:.3f}", "-i", str(path), "-ar", "48000", "-ac", "1", str(bersih))
+            else:
+                ffmpeg("-i", str(path), "-af", "silenceremove=start_periods=1:start_threshold=-42dB,areverse,"
+                       "silenceremove=start_periods=1:start_threshold=-42dB,areverse", "-ar", "48000", "-ac", "1", str(bersih))
+            return bersih, duration(bersih)
+
         w = b - a
-        tempo = min(d / w, 1.25) if d > w else (max(d / (0.9 * w), 0.88) if d < 0.8 * w else 1.0)
+        # the ElevenLabs line may run up to 30% fast (Ardi 25%) so it ends when Diki's mouth closes
+        # (ojan 17 Des: "pastikan bumper tetap pas dengan gerakan mulut, dan kata-katanya sama")
+        maks = 1.3 if eleven else 1.25
+        bersih, d = buat(extra, f"bumper{k}")
+        if extra and d > maks * w:
+            # the livelier read came out too long for the mouth window: make the plain read and keep the shorter
+            b2, d_2 = buat(None, f"bumper{k}_polos")
+            log(f"bumper: \"{teks}\" versi semangat {d:.2f} s terlalu panjang, versi biasa {d_2:.2f} s")
+            if d_2 < d:
+                bersih, d = b2, d_2
+        tempo = min(d / w, maks) if d > w else (max(d / (0.9 * w), 0.88) if d < 0.8 * w else 1.0)
         d2 = d / tempo
         mulai = a + max(0.0, (w - d2) / 2)
         ins += ["-i", str(bersih)]
