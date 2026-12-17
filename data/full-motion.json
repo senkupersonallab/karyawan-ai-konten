@@ -26,7 +26,9 @@
         "teks_kecil": "Kenapa satwa tetangga bisa beda?",
         "kata_kejut": "beda",
         "latar": "pantai",
-        "narasi": "Kenapa satwa Bali dan Lombok beda total? Padahal jarak kedua pulau tropis kita ini sangat dekat, hanya terpisah selat sempit berarus deras."
+        "narasi": "Kenapa satwa Bali dan Lombok beda total? Padahal jarak kedua pulau tropis kita ini sangat dekat, hanya terpisah selat sempit berarus deras.",
+        "apa": "Selat Lombok dari udara: pantai timur Bali dan Gunung Agung di kiri, pulau Lombok dan Gunung Rinjani di kanan, selat sempit berarus deras di tengah.",
+        "prompt_gambar": "Bird's-eye view over the Lombok Strait in bright morning light. On the left edge, the green east coast of Bali with the cone of Mount Agung; on the right edge, the coast of Lombok with the tall Mount Rinjani. Between them a narrow, deep blue strait runs from top to bottom through the middle of the picture, with visible swirling current lines and white foam streaks showing a strong current. A few tiny fishing boats far away, soft white clouds. Open sky in the top third for the title, and calm turquoise shallow water and sand in the lower right corner where a mascot will stand. No animals, no people."
       },
       {
         "tipe": "peta",
@@ -129,7 +131,9 @@
         ],
         "latar": "pantai_surut",
         "pose": "menjelaskan",
-        "narasi": "Penyebab utamanya berasal dari zaman es purba, saat lautan surut drastis dan menyambungkan kawasan barat Nusantara langsung ke daratan benua Asia."
+        "narasi": "Penyebab utamanya berasal dari zaman es purba, saat lautan surut drastis dan menyambungkan kawasan barat Nusantara langsung ke daratan benua Asia.",
+        "apa": "Zaman es purba: laut surut jauh dan memperlihatkan daratan luas berumput yang menyambungkan pulau-pulau Nusantara bagian barat ke daratan Asia.",
+        "prompt_gambar": "Ice Age Southeast Asia, Sundaland: the sea level has dropped far, revealing a wide green grassy land bridge that connects tropical islands in the foreground to the Asian mainland mountains on the far horizon. Old exposed seabed with dry coral ridges and shell beds, shallow tide pools, a river winding across the plain toward the distant sea, cooler soft hazy light, a few tiny herds of elephants and deer far away walking across the land bridge as small silhouettes. High horizon with open hazy sky in the top third for the title. The bottom middle is open grassy ground where a mascot will stand."
       },
       {
         "tipe": "gambar",
@@ -174,13 +178,17 @@
         "kata": "seribu",
         "judul_layar": "Benteng Air Pemisah Satwa",
         "latar": "lempeng",
-        "narasi": "Bahkan palung pemisah ini memiliki kedalaman lebih dari seribu meter, menjadi benteng air abadi yang mustahil diseberangi kawanan satwa darat purba."
+        "narasi": "Bahkan palung pemisah ini memiliki kedalaman lebih dari seribu meter, menjadi benteng air abadi yang mustahil diseberangi kawanan satwa darat purba.",
+        "apa": "Pemandangan setengah di atas dan setengah di bawah air di tepi pantai Bali: di darat seekor rusa liar menatap selat, di bawah air dasar laut langsung terjun ke jurang biru gelap yang sangat dalam.",
+        "prompt_gambar": "Split-level half-above, half-below water view at the edge of a rocky shore in Bali. The waterline crosses the upper middle of the picture: above it, a wide rough strait with white-capped waves and the island of Lombok far away on the horizon under a clear sky; on the rocky shore at the far left edge, just above the waterline, a small wild deer stands looking across the water. Below the waterline, the underwater slope drops steeply away from the shore into a dark, bottomless navy blue abyss that fills the lower half, with faint light rays fading into the deep. Strong sense of great depth. Keep the centre of the picture simple and calm, because a big number card goes there."
       },
       {
         "tipe": "penutup",
         "judul_layar": "Keajaiban Ragam Satwa Nusantara",
         "narasi": "Jurang purba ini akhirnya melahirkan keajaiban keanekaragaman satwa Nusantara yang luar biasa.",
-        "latar": null
+        "latar": null,
+        "apa": "Hutan tropis Nusantara di muara sungai saat pagi, penuh satwa khas dari barat dan timur: rangkong, kakatua, cenderawasih, komodo, dan monyet.",
+        "prompt_gambar": "A lush tropical Indonesian landscape at sunrise: the edge of a rainforest beside a calm river mouth, misty green hills behind. Rich wildlife from both sides of the Wallace Line: a rhinoceros hornbill and a white cockatoo perched on branches on the left, a bird of paradise with long plumes on a branch at the top right, a Komodo dragon resting on a sunlit rock at the lower left, a black crested macaque sitting on a tree root. Warm golden light, joyful and wondrous mood. Open sky in the top third for the title, and open riverbank in the lower right corner where a mascot will stand."
       }
     ],
     "ajakan": "Follow Tau Dikit Aja biar makin tahu banyak hal!"

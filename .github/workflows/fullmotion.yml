@@ -13,9 +13,13 @@ on:
   workflow_dispatch:
     inputs:
       tahap:
-        description: "tawar, naskah, render, uji, atau kirim_uji (kirim video uji terakhir ke Telegram dengan tombol Posting)"
+        description: "tawar, naskah, render, uji, minta_gambar (revisi: prompt gambar latar baru), atau kirim_uji (kirim video uji terakhir ke Telegram dengan tombol Posting)"
         required: true
         default: "tawar"
+      adegan:
+        description: "minta_gambar saja: nomor adegan yang diberi gambar latar baru, contoh 1,5,7,8"
+        required: false
+        default: ""
       topik:
         description: "Topik (boleh kosong)"
         required: false
@@ -44,6 +48,7 @@ jobs:
     env:
       TAHAP: ${{ github.event.inputs.tahap || 'uji' }}
       TOPIK: ${{ github.event.inputs.topik }}
+      ADEGAN: ${{ github.event.inputs.adegan }}
       FM_SUARA: ${{ github.event.inputs.suara }}
       FM_MODEL_ELEVEN: ${{ github.event.inputs.model_eleven }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -76,7 +81,7 @@ jobs:
             git show FETCH_HEAD:video.mp4 > out/fm-uji/video.mp4 && git show FETCH_HEAD:naskah.json > out/fm-uji/naskah.json
           fi
           case "$TAHAP" in
-            tawar|naskah|render|uji|kirim_uji) python -m pipeline.fullmotion "$TAHAP" ;;
+            tawar|naskah|render|uji|kirim_uji|minta_gambar) python -m pipeline.fullmotion "$TAHAP" ;;
             *) echo "tahap tidak dikenal: $TAHAP"; exit 1 ;;
           esac
           if [ -f out/latest_id ]; then echo "VID=$(cat out/latest_id)" >> "$GITHUB_ENV"; fi

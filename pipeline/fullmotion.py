@@ -346,7 +346,6 @@ def tulis_naskah(tema, hook, cfg):
 
 def kirim_rencana(d):
     """Send the script summary and one message per picture to make; returns {message_id: scene number}."""
-    chat = env("TELEGRAM_CHAT_ID")
     kata = sum(len(a["narasi"].split()) for a in d["adegan"])
     baris = [f"✍️ Naskah full motion: \"{d['judul']}\" ({len(d['adegan'])} adegan, {kata} kata, ±{round(kata / 2.3)} detik)\n"]
     for n, a in enumerate(d["adegan"], 1):
@@ -355,8 +354,21 @@ def kirim_rencana(d):
     if d.get("catatan_fakta"):
         baris.append(f"\n🔎 Cek fakta: {d['catatan_fakta']}")
     tg_say("\n".join(baris))
+    pesan, butuh = kirim_prompt_gambar(d, [n for n, a in enumerate(d["adegan"], 1) if butuh_gambar(a)])
+    akhir = ("Begitu semua gambar masuk, render mulai sendiri (±10-15 menit). Kalau mau render sekarang, latar yang "
+             "belum ada memakai gambar koleksi dan objek yang belum ada tidak tampil." if butuh
+             else "Naskah ini tidak butuh gambar baru.")
+    tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=akhir, reply_markup={"inline_keyboard": [[
+        {"text": "🎬 Render sekarang", "callback_data": "fm:render"}, {"text": "❌ Batal", "callback_data": "fm:batal"}]]})
+    return pesan, butuh
+
+
+def kirim_prompt_gambar(d, nomor):
+    """One message per picture to make for scenes `nomor`: each scene's background first, then each of its moving
+    objects. Returns ({message_id: key}, [keys])."""
+    chat = env("TELEGRAM_CHAT_ID")
     pesan = {}
-    adegan = [(n, a) for n, a in enumerate(d["adegan"], 1) if butuh_gambar(a)]
+    adegan = [(n, d["adegan"][n - 1]) for n in nomor]
     butuh = []
     # one message per picture: each scene's background first, then each moving object as a sheet of 4 poses
     tugas = []
@@ -380,12 +392,40 @@ def kirim_rencana(d):
         r = tg("sendMessage", chat_id=chat, text=teks[:4000])
         pesan[str(r["message_id"])] = kunci
         butuh.append(kunci)
-    akhir = ("Begitu semua gambar masuk, render mulai sendiri (±10-15 menit). Kalau mau render sekarang, latar yang "
-             "belum ada memakai gambar koleksi dan objek yang belum ada tidak tampil." if tugas
-             else "Naskah ini tidak butuh gambar baru.")
-    tg("sendMessage", chat_id=chat, text=akhir, reply_markup={"inline_keyboard": [[
-        {"text": "🎬 Render sekarang", "callback_data": "fm:render"}, {"text": "❌ Batal", "callback_data": "fm:batal"}]]})
     return pesan, butuh
+
+
+def tahap_minta_gambar(nomor, log=print):
+    """Revision of a finished video: new backgrounds for some scenes (ojan 17 Des, Garis Wallace: scenes 1, 5, 7 and 8
+    used library backgrounds seen in many videos). The scenes' "prompt_gambar" must already be in the saved script
+    (written by hand or by Claude). Sends one Gemini prompt per scene; the pictures already in are kept, and once the
+    new ones are in the worker starts the render by itself, the same as a new script."""
+    st = muat_state()
+    d = st.get("naskah")
+    if not d:
+        raise SystemExit("tidak ada naskah full motion")
+    nomor = [n for n in nomor if 1 <= n <= len(d["adegan"])]
+    kurang = [n for n in nomor if not str(d["adegan"][n - 1].get("prompt_gambar") or "").strip()]
+    if kurang:
+        raise SystemExit(f"adegan {kurang} belum punya prompt_gambar di data/full-motion.json")
+    for n in nomor:
+        a = d["adegan"][n - 1]
+        if a.get("tipe") != "gambar":
+            a["latar"] = "gambar"
+        st.get("gambar", {}).pop(str(n), None)
+    tg_say(f"🔁 Revisi \"{d['judul']}\": gambar latar baru untuk adegan {', '.join(map(str, nomor))}. "
+           "Gambar lain yang sudah masuk tetap dipakai.")
+    pesan, butuh = kirim_prompt_gambar(d, nomor)
+    tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"),
+       text="Begitu gambar-gambar ini masuk, render ulang mulai sendiri (±10-15 menit).",
+       reply_markup={"inline_keyboard": [[{"text": "🎬 Render sekarang", "callback_data": "fm:render"}]]})
+    st["naskah"] = d
+    st["pesan"] = {**(st.get("pesan") or {}), **pesan}
+    st["butuh"] = list(dict.fromkeys(list(st.get("butuh") or []) + butuh))
+    st["status"] = "menunggu_gambar"
+    st["dibuat"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    save_json(STATE, st)
+    log(f"prompt gambar revisi dikirim: {butuh}")
 
 
 def baru_saja(st, status, menit):
@@ -901,7 +941,8 @@ def gabung(punyaku):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("tahap", choices=["tawar", "naskah", "render", "uji", "kirim_uji", "gabung"])
+    ap.add_argument("tahap", choices=["tawar", "naskah", "render", "uji", "kirim_uji", "minta_gambar", "gabung"])
+    ap.add_argument("--adegan", default=os.environ.get("ADEGAN") or "", help="minta_gambar: scene numbers, e.g. 1,5,7,8")
     ap.add_argument("--topik", default=os.environ.get("TOPIK") or None)
     ap.add_argument("--gambar", default=None, help="uji: folder with adegan<N>.jpg pictures")
     ap.add_argument("--file", default=None, help="gabung: my copy of full-motion.json")
@@ -916,6 +957,8 @@ def main():
         tahap_render(a.offline)
     elif a.tahap == "kirim_uji":
         tahap_kirim_uji()
+    elif a.tahap == "minta_gambar":
+        tahap_minta_gambar([int(x) for x in re.findall(r"\d+", a.adegan)])
     elif a.tahap == "uji":
         tahap_uji(a.topik or "kenapa tsunami bisa datang setelah gempa", a.gambar)
     else:

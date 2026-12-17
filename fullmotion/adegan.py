@@ -699,7 +699,9 @@ def t_peta(R, i, c, s, t, T, D):
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     cxm, cym = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     span = max(max(xs) - min(xs) + 500, (max(ys) - min(ys) + 420) * 980 / 870)
-    base_sc = max(0.575, min(1.3, 980 / span))
+    # points close together (Bali and Lombok, 17 Dec) may zoom in further so their pins stand apart
+    dekat = min((math.hypot(a[0] - b[0], a[1] - b[1]) for k, a in enumerate(pts) for b in pts[k + 1:]), default=999)
+    base_sc = max(0.575, min(2.0 if dekat < 150 else 1.3, 980 / span))
     z = 1.0 + 0.07 * ease_in_out_sine(prog(t, 0, D))
     scl = base_sc * z
     # keep the panel covered by the map
@@ -721,19 +723,52 @@ def t_peta(R, i, c, s, t, T, D):
     c.drawRRect(rr, fillp(NAVY_, 0.10 * a))
     c.restore()
     times = waktu_item(R, i, titik, 0.15, 0.7)
-    for k, (pt, st) in enumerate(zip(titik, times)):
+    xy = [S(*peta_px(float(pt["lon"]), float(pt["lat"]))) for pt in titik]
+    xy = [(min(max(x, 90), 990), min(max(y, 560), 1300)) for x, y in xy]
+    tempat = letak_label(xy, [str(pt.get("nama", ""))[:28] for pt in titik])
+    for pt, st, (x, y), (lx, ly) in zip(titik, times, xy, tempat):
         ha = ease_out_back(prog(t, st, 0.5), 2)
         if ha <= 0:
             continue
-        x, y = S(*peta_px(float(pt["lon"]), float(pt["lat"])))
-        x, y = min(max(x, 90), 990), min(max(y, 560), 1300)
         for j in range(3):
             ph = (t * 0.7 + j / 3) % 1
             c.drawCircle(x, y, 20 + ph * 90, stroke_paint(CORAL, (1 - ph) * 0.8 * clamp(ha), 4))
         pin(c, x, y, clamp(ha))
-        ly = y + 26 if y < 1200 else y - 190
-        chip(c, s, min(max(x, 220), 860), ly, str(pt.get("nama", ""))[:28], clamp(ha), WHITE, 32, 800, 64, 0.5)
+        if abs(lx - x) > 60:  # a label moved aside points back at its pin
+            c.drawLine(x, y - 46, lx + (-1 if lx > x else 1) * 40, ly + 32, stroke_paint(WHITE, 0.7 * clamp(ha), 3))
+        chip(c, s, lx, ly, str(pt.get("nama", ""))[:28], clamp(ha), WHITE, 32, 800, 64, 0.5)
     hero(c, diki("menjelaskan", t, bicara(R, i, t)), 190, 1700, 330, alpha=prog(t, 0.3, 0.4), t=t)
+
+
+def letak_label(xy, nama, h=64):
+    """Where each map label goes (centre x, top y): under its pin if there is room, else above it, else beside it,
+    never over another pin or label (ojan 17 Des: the Bali and Lombok labels were stacked on each other)."""
+    pins = [(x - 36, y - 96, x + 36, y + 4) for x, y in xy]
+    dipakai, out = [], []
+
+    def kena(r):
+        return any(r[0] < q[2] + 10 and q[0] < r[2] + 10 and r[1] < q[3] + 8 and q[1] < r[3] + 8 for q in dipakai)
+    for k, ((x, y), n) in enumerate(zip(xy, nama)):
+        w = text_width(n, fit(n, 32, 940, 800, "Inter"), 800, "Inter") + 76
+        calon = [(x, y + 26), (x, y - 116 - h), (x - w / 2 - 50, y - 46 - h / 2), (x + w / 2 + 50, y - 46 - h / 2),
+                 (x, y + 26 + h + 16), (x, y - 132 - 2 * h)]
+        if y >= 1200:  # near the panel's foot: above first
+            calon[0], calon[1] = calon[1], calon[0]
+        pilihan = None
+        for cx, ly in calon:
+            cx = min(max(cx, 60 + w / 2), 1020 - w / 2)
+            r = (cx - w / 2, ly, cx + w / 2, ly + h)
+            lain = [q for j, q in enumerate(pins) if j != k]
+            if 480 <= ly and ly + h <= 1330 and not kena(r) and not any(
+                    r[0] < q[2] and q[0] < r[2] and r[1] < q[3] and q[1] < r[3] for q in lain):
+                pilihan = (cx, ly, r)
+                break
+        if pilihan is None:
+            cx = min(max(x, 60 + w / 2), 1020 - w / 2)
+            pilihan = (cx, calon[0][1], (cx - w / 2, calon[0][1], cx + w / 2, calon[0][1] + h))
+        dipakai.append(pilihan[2])
+        out.append((pilihan[0], pilihan[1]))
+    return out
 
 
 def _num(v):
