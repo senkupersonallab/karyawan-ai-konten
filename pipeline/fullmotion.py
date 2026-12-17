@@ -493,7 +493,7 @@ def tanpa_ajakan(d):
 
 def suara_bumper(cfg, work, eleven, log=print):
     """One wav as long as the closing clip, each line said inside its mouth window: the speech is cut from its
-    silence and sped up (up to 25%, ElevenLabs 30%) or slowed (up to 12%) to fit, then centred in the window.
+    silence and sped up (up to 25%, ElevenLabs 40%) or slowed (up to 12%) to fit, then centred in the window.
     The words are always BUMPER2_BARIS; previous_text/next_text are context only and are not spoken."""
     from .generate import duration, ffmpeg, make_voice
 
@@ -523,9 +523,9 @@ def suara_bumper(cfg, work, eleven, log=print):
             return bersih, duration(bersih)
 
         w = b - a
-        # the ElevenLabs line may run up to 30% fast (Ardi 25%) so it ends when Diki's mouth closes
+        # the ElevenLabs line may run up to 40% fast (Ardi 25%) so it ends when Diki's mouth closes
         # (ojan 17 Des: "pastikan bumper tetap pas dengan gerakan mulut, dan kata-katanya sama")
-        maks = 1.3 if eleven else 1.25
+        maks = 1.4 if eleven else 1.25
         bersih, d = buat(extra, f"bumper{k}")
         if extra and d > maks * w:
             # the livelier read came out too long for the mouth window: make the plain read and keep the shorter
