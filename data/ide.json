@@ -2,36 +2,37 @@
   "tanggal": "2026-12-17",
   "ide": [
     {
-      "tema": "Kenapa Mati Lampu Bisa Bikin Satu Pulau Gelap Gulita?",
-      "alasan": "Mengikuti tren krisis listrik tetangga, masuk kelompok hal sehari-hari.",
-      "sumber": "Google Trends",
-      "hook": "Kenapa kerusakan satu kabel kecil bisa bikin jutaan rumah mendadak gulita total?"
+      "tema": "Kenapa Kuda Punya Cara Berjalan Unik yang Berbeda dari Mamalia Lain?",
+      "alasan": "Mengikuti pola sains kehidupan sehari-hari dan terinspirasi dari Shorts viral tentang kuda.",
+      "sumber": "Tema pilihan",
+      "hook": "Kenapa kuda jadi satu-satunya hewan darat yang punya empat jenis kecepatan langkah berbeda tanpa salah irama?"
     },
     {
-      "tema": "Kenapa Pesawat Harus Berputar-putar Dulu Sebelum Mendarat?",
-      "alasan": "Masuk kelompok hal sehari-hari dan transportasi publik yang diminati penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Kenapa pesawat sering sengaja terbang berputar-putar di udara sebelum diizinkan mendarat?"
+      "tema": "Rahasia di Balik Mata Kambing yang Bentuk Pupilnya Kotak",
+      "alasan": "Mengikuti pola sains hewan harian yang unik dan rasa penasaran penonton Indonesia.",
+      "sumber": "Tema pilihan",
+      "hook": "Kenapa mata kambing berbentuk kotak aneh yang bikin mereka bisa melihat hampir 320 derajat?"
     },
     {
-      "tema": "Pulau Paling Luar Indonesia yang Justru Lebih Dekat ke Negara Lain",
-      "alasan": "Masuk kelompok wilayah, pulau, dan batas Indonesia yang terbukti sangat ramai.",
-      "sumber": "Pola penonton",
-      "hook": "Pulau terluar ini warganya belanja pakai mata uang asing karena jaraknya lebih dekat ke negara tetangga."
+      "tema": "Kenapa Bulu Landak Bisa Berdiri Tajam Sendiri Saat Terancam?",
+      "alasan": "Mengikuti pola sains flora fauna sehari-hari yang mengejutkan penonton.",
+      "sumber": "Tema pilihan",
+      "hook": "Bagaimana cara landak mengubah ribuan bulu biasa jadi senjata tajam dalam hitungan detik?"
     },
     {
-      "tema": "Kenapa Air Laut di Selat Malaka Tidak Pernah Bisa Dibikin Jembatan Tol?",
-      "alasan": "Kombinasi isu infrastruktur tata ruang dan batas wilayah maritim Indonesia.",
-      "sumber": "Google Trends",
-      "hook": "Kenapa jalur laut paling sibuk di Asia Tenggara ini sampai sekarang haram hukumnya dibangun jembatan?"
+      "tema": "Kenapa Burung Hantu Bisa Memutar Kepalanya Sampai 270 Derajat?",
+      "alasan": "Mengikuti pola sains satwa harian yang penuh misteri anatomis.",
+      "sumber": "Tema pilihan",
+      "hook": "Kenapa pembuluh darah burung hantu tidak putus saat kepalanya berputar hampir penuh?"
     },
     {
-      "tema": "Kenapa Badan Terasa Lemas Saat Suhu Udara Tiba-tiba Panas Menyengat?",
-      "alasan": "Masuk kelompok sains sehari-hari yang dialami langsung oleh penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Kenapa cuaca panas terik bikin otak kita mendadak malas berpikir dan tubuh cepat lemas?"
+      "tema": "Kenapa Kucing Selalu Jatuh Berdiri di Kaki Mereka?",
+      "alasan": "Mengikuti pola sains perilaku hewan yang sangat dekat dengan kehidupan sehari-hari.",
+      "sumber": "Tema pilihan",
+      "hook": "Bagaimana cara kucing memutar tubuhnya di udara kosong dalam waktu kurang dari satu detik?"
     }
   ],
   "shorts_viral": 15,
+  "tema": "flora fauna",
   "pola": "2026-12-13"
 }
