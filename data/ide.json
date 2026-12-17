@@ -2,36 +2,37 @@
   "tanggal": "2026-12-17",
   "ide": [
     {
-      "tema": "Kenapa Pemotor Sering Celaka Terjepit di Samping Bus Besar?",
-      "alasan": "Mengikuti tren kecelakaan Transjakarta, masuk kategori sains/pengalaman sehari-hari.",
-      "sumber": "Google Trends",
-      "hook": "Kenapa menyalip dari sebelah kiri bus besar justru jadi jebakan maut yang sering diabaikan pemotor?"
+      "tema": "Kenapa Tanggal 25 Desember Dipilih Sebagai Hari Natal?",
+      "alasan": "Mengikuti pola topik sehari-hari dan sejarah populer yang sangat diminati.",
+      "sumber": "Tema pilihan",
+      "hook": "Benarkah Yesus lahir pada tanggal 25 Desember?"
     },
     {
-      "tema": "Kenapa Udara Terasa Sangat Panas dan Gerah Tepat Sebelum Hujan Turun?",
-      "alasan": "Masuk kelompok sains rutinitas harian yang paling dicari penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Kenapa udara berubah jadi sangat menyesakkan dan gerah banget tepat sebelum air hujan tumpah ke bumi?"
+      "tema": "Sejarah Pohon Natal: Dari Tradisi Kuno hingga Masuk ke Rumah",
+      "alasan": "Mengikuti pola topik harian yang relevan dengan kehidupan banyak orang.",
+      "sumber": "Tema pilihan",
+      "hook": "Kenapa kita selalu memasang pohon cemara saat Natal?"
     },
     {
-      "tema": "Kenapa Rumput Lapangan Sepak Bola Selalu Punya Dua Warna Berbeda?",
-      "alasan": "Konsisten dengan topik sains dan pengalaman visual sehari-hari yang sangat ramai.",
-      "sumber": "Pola penonton",
-      "hook": "Kenapa rumput di stadion bola selalu punya pola garis terang dan gelap yang rapi?"
+      "tema": "Asal-Usul Sinterklas: Dari Tokoh Nyata Saint Nicholas",
+      "alasan": "Mengikuti pola topik sejarah populer yang dekat dengan keseharian penonton.",
+      "sumber": "Tema pilihan",
+      "hook": "Sosok Sinterklas ternyata diadaptasi dari orang sungguhan."
     },
     {
-      "tema": "Rahasia Di Balik Jadwal KRL dan Pesawat yang Jarang Meleset",
-      "alasan": "Mengangkat logika di balik transportasi publik yang dialami jutaan orang.",
-      "sumber": "Pola penonton",
-      "hook": "Bagaimana bisa ribuan jadwal kereta dan pesawat berjalan tepat waktu tanpa saling bertabrakan?"
+      "tema": "Misteri Tradisi Tukar Kado Saat Perayaan Natal",
+      "alasan": "Mengikuti pola pembahasan kebiasaan sehari-hari dan budaya populer.",
+      "sumber": "Tema pilihan",
+      "hook": "Dari mana asal mula tradisi tukar kado setiap akhir tahun?"
     },
     {
-      "tema": "Kenapa Pulau Natuna Tetap Masuk Indonesia Padahal Dekat Malaysia?",
-      "alasan": "Masuk kelompok batas wilayah dan kedaulatan Indonesia yang terbukti sangat diminati.",
-      "sumber": "Pola penonton",
-      "hook": "Kenapa pulau sekecil Natuna yang jauh di utara dan dekat negara tetangga tetap jadi milik Indonesia?"
+      "tema": "Lagu Silent Night: Sejarah di Balik Malam Kudus",
+      "alasan": "Mengikuti pola fakta unik sejarah yang ramah ditonton audiens luas.",
+      "sumber": "Tema pilihan",
+      "hook": "Lagu Natal paling terkenal ini awalnya dibuat karena organ gereja rusak."
     }
   ],
   "shorts_viral": 15,
+  "tema": "natal",
   "pola": "2026-12-13"
 }
