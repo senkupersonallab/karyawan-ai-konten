@@ -1,0 +1,16 @@
+{
+ "lama": {
+  "median_hz": 144.1,
+  "sebaran_semitone": 6.3,
+  "bingkai": 179,
+  "gagal": null,
+  "model": "elevenlabs-v4-turbo"
+ },
+ "baru": {
+  "median_hz": 166.7,
+  "sebaran_semitone": 6.05,
+  "bingkai": 175,
+  "gagal": null,
+  "model": "elevenlabs-v4-turbo"
+ }
+}
