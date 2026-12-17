@@ -1,6 +1,6 @@
 {
  "tanggal": "2026-12-18",
- "status": "menunggu_gambar",
+ "status": "render",
  "ide": {
   "tema": "Garis Wallace: Batas Gaib Pembagi Ragam Satwa Indonesia",
   "alasan": "Kaya elemen visual peta laut dalam, perbandingan satwa, dan animasi zaman es nusantara.",
@@ -215,6 +215,10 @@
   "3.2": {
    "file_id": "AgACAgUAAxkBAAIC0mskZccLggKZaRgWIfP7MTlxkzDVAAKiEmsb9DEoVTK2G1j960M0AQADAgADeQADPQQ",
    "waktu": "2026-12-17T22:44:23.918Z"
+  },
+  "6.1": {
+   "file_id": "AgACAgUAAxkBAAIC1mskZiWHipXQl6ZyUKHLQCzam4lTAAKkEmsb9DEoVRbaXdBi1l-pAQADAgADeQADPQQ",
+   "waktu": "2026-12-17T22:45:58.249Z"
   }
  },
  "dibuat": "2026-12-17T22:38:41.984155+00:00"
