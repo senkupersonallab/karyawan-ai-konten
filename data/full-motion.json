@@ -1,225 +1,226 @@
 {
- "tanggal": "2026-12-18",
- "status": "render",
- "ide": {
-  "tema": "Garis Wallace: Batas Gaib Pembagi Ragam Satwa Indonesia",
-  "alasan": "Kaya elemen visual peta laut dalam, perbandingan satwa, dan animasi zaman es nusantara.",
-  "hook": "Kenapa satwa di Bali dan Lombok beda total padahal bertetangga?"
- },
- "naskah": {
-  "judul": "Rahasia Garis Wallace: Batas Gaib Satwa Indonesia",
-  "tema": "Garis Wallace: Batas Gaib Pembagi Ragam Satwa Indonesia",
-  "caption": "Kenapa satwa di Bali dan Lombok berbeda total padahal sangat dekat? Kenalan sama Garis Wallace yuk! Menurutmu satwa timur atau barat yang lebih unik?",
-  "hashtag": [
-   "#gariswallace",
-   "#faunaindonesia",
-   "#sejarahalam",
-   "#sains",
-   "#taudikit"
+  "tanggal": "2026-12-18",
+  "status": "selesai",
+  "ide": {
+    "tema": "Garis Wallace: Batas Gaib Pembagi Ragam Satwa Indonesia",
+    "alasan": "Kaya elemen visual peta laut dalam, perbandingan satwa, dan animasi zaman es nusantara.",
+    "hook": "Kenapa satwa di Bali dan Lombok beda total padahal bertetangga?"
+  },
+  "naskah": {
+    "judul": "Rahasia Garis Wallace: Batas Gaib Satwa Indonesia",
+    "tema": "Garis Wallace: Batas Gaib Pembagi Ragam Satwa Indonesia",
+    "caption": "Kenapa satwa di Bali dan Lombok berbeda total padahal sangat dekat? Kenalan sama Garis Wallace yuk! Menurutmu satwa timur atau barat yang lebih unik?",
+    "hashtag": [
+      "#gariswallace",
+      "#faunaindonesia",
+      "#sejarahalam",
+      "#sains",
+      "#taudikit"
+    ],
+    "sumber": "The Malay Archipelago karya A.R. Wallace · LIPI / BRIN · WWF Indonesia",
+    "catatan_fakta": "Kedalaman palung laut Selat Lombok mencapai lebih dari seribu meter; Alfred Russel Wallace memaparkan batas biogeografi ini pertama kali pada tahun 1859.",
+    "adegan": [
+      {
+        "tipe": "pembuka",
+        "teks_besar": "Garis Wallace",
+        "teks_kecil": "Kenapa satwa tetangga bisa beda?",
+        "kata_kejut": "beda",
+        "latar": "pantai",
+        "narasi": "Kenapa satwa Bali dan Lombok beda total? Padahal jarak kedua pulau tropis kita ini sangat dekat, hanya terpisah selat sempit berarus deras."
+      },
+      {
+        "tipe": "peta",
+        "judul_layar": "Batas Gaib Selat Lombok",
+        "titik": [
+          {
+            "nama": "Pulau Bali",
+            "lon": 115.1889,
+            "lat": -8.4095,
+            "kata": "Bali"
+          },
+          {
+            "nama": "Pulau Lombok",
+            "lon": 116.3249,
+            "lat": -8.5833,
+            "kata": "Lombok"
+          }
+        ],
+        "narasi": "Tepat di perairan pemisah antara pulau Bali dan Lombok, terbentang sebuah garis batas imajiner paling terkenal di dunia bernama Garis Wallace.",
+        "latar": null
+      },
+      {
+        "tipe": "gambar",
+        "judul_layar": "Temuan Alfred Russel Wallace",
+        "label": [
+          {
+            "teks": "Alfred Russel Wallace",
+            "kata": "Wallace"
+          },
+          {
+            "teks": "Burung Liar Tropis",
+            "kata": "burung"
+          }
+        ],
+        "apa": "Alfred Russel Wallace mengamati satwa di pesisir kepulauan Nusantara.",
+        "prompt_gambar": "Vertical 9:16 composition, lush 19th-century Indonesian tropical coastal landscape, vintage naturalist expedition feel, distant green hills, clear bright sky, upper third completely open for title text, no human, no animals, no text.",
+        "objek": [
+          {
+            "jenis": "orang",
+            "apa": "Alfred Wallace mengamati alam",
+            "prompt": "British naturalist Alfred Russel Wallace in 1850s colonial explorer khaki attire, sun hat, holding notebook and looking outward",
+            "posisi": [
+              0.38,
+              0.52,
+              0.58,
+              0.84
+            ],
+            "ke": [
+              0,
+              0
+            ]
+          },
+          {
+            "jenis": "burung",
+            "apa": "burung tropis terbang",
+            "prompt": "colorful Indonesian tropical bird with vivid plumage in mid-flight side view",
+            "posisi": [
+              0.15,
+              0.35,
+              0.28,
+              0.44
+            ],
+            "ke": [
+              0.25,
+              -0.04
+            ]
+          }
+        ],
+        "narasi": "Batas ini dicetuskan oleh naturalis Alfred Russel Wallace tahun 1859 setelah mengamati perbedaan ekstrem jenis burung liar di kedua pulau bertetangga.",
+        "latar": null
+      },
+      {
+        "tipe": "banding",
+        "judul_layar": "Dua Karakter Fauna",
+        "kiri": {
+          "label": "Kawasan Barat",
+          "nilai": "Fauna Asia",
+          "kata": "harimau"
+        },
+        "kanan": {
+          "label": "Kawasan Timur",
+          "nilai": "Fauna Australia",
+          "kata": "Australia"
+        },
+        "latar": "peta",
+        "narasi": "Satwa di kepulauan barat bercorak khas benua Asia seperti harimau, sementara kawasan sebelah timur didominasi fauna unik berkantong khas benua Australia."
+      },
+      {
+        "tipe": "diki",
+        "judul_layar": "Jejak Zaman Es Purba",
+        "pesan": [
+          {
+            "teks": "Laut Pernah Surut",
+            "kata": "surut"
+          },
+          {
+            "teks": "Tersambung ke Asia",
+            "kata": "Asia"
+          }
+        ],
+        "latar": "pantai_surut",
+        "pose": "menjelaskan",
+        "narasi": "Penyebab utamanya berasal dari zaman es purba, saat lautan surut drastis dan menyambungkan kawasan barat Nusantara langsung ke daratan benua Asia."
+      },
+      {
+        "tipe": "gambar",
+        "judul_layar": "Palung Pemisah Dua Dunia",
+        "label": [
+          {
+            "teks": "Palung Laut Dalam",
+            "kata": "palung"
+          },
+          {
+            "teks": "Daratan Terpisah",
+            "kata": "tersambung"
+          }
+        ],
+        "apa": "Penampang melintang palung laut dalam antara dua lempeng daratan pulau.",
+        "prompt_gambar": "Vertical 9:16 underwater cross-section illustration of deep oceanic trench between two continental island shelves, dramatic dark blue abyss, shafts of light penetrating clear sea surface, empty negative space at top for text overlay, no boats, no text.",
+        "objek": [
+          {
+            "jenis": "kapal",
+            "apa": "perahu layar melintasi selat",
+            "prompt": "traditional Indonesian wooden outrigger canoe silhouette sailing smoothly across water surface",
+            "posisi": [
+              0.35,
+              0.36,
+              0.65,
+              0.44
+            ],
+            "ke": [
+              -0.15,
+              0
+            ]
+          }
+        ],
+        "narasi": "Namun celah Selat Lombok merupakan palung laut purba super dalam, membuat daratan Bali dan Lombok tidak pernah sekali pun dapat tersambung.",
+        "latar": null
+      },
+      {
+        "tipe": "angka",
+        "angka": "1.000",
+        "satuan": "meter",
+        "keterangan": "kedalaman palung pemisah satwa darat purba",
+        "kata": "seribu",
+        "judul_layar": "Benteng Air Pemisah Satwa",
+        "latar": "lempeng",
+        "narasi": "Bahkan palung pemisah ini memiliki kedalaman lebih dari seribu meter, menjadi benteng air abadi yang mustahil diseberangi kawanan satwa darat purba."
+      },
+      {
+        "tipe": "penutup",
+        "judul_layar": "Keajaiban Ragam Satwa Nusantara",
+        "narasi": "Jurang purba ini akhirnya melahirkan keajaiban keanekaragaman satwa Nusantara yang luar biasa.",
+        "latar": null
+      }
+    ],
+    "ajakan": "Follow Tau Dikit Aja biar makin tahu banyak hal!"
+  },
+  "butuh": [
+    3,
+    "3.1",
+    "3.2",
+    6,
+    "6.1"
   ],
-  "sumber": "The Malay Archipelago karya A.R. Wallace · LIPI / BRIN · WWF Indonesia",
-  "catatan_fakta": "Kedalaman palung laut Selat Lombok mencapai lebih dari seribu meter; Alfred Russel Wallace memaparkan batas biogeografi ini pertama kali pada tahun 1859.",
-  "adegan": [
-   {
-    "tipe": "pembuka",
-    "teks_besar": "Garis Wallace",
-    "teks_kecil": "Kenapa satwa tetangga bisa beda?",
-    "kata_kejut": "beda",
-    "latar": "pantai",
-    "narasi": "Kenapa satwa Bali dan Lombok beda total? Padahal jarak kedua pulau tropis kita ini sangat dekat, hanya terpisah selat sempit berarus deras."
-   },
-   {
-    "tipe": "peta",
-    "judul_layar": "Batas Gaib Selat Lombok",
-    "titik": [
-     {
-      "nama": "Pulau Bali",
-      "lon": 115.1889,
-      "lat": -8.4095,
-      "kata": "Bali"
-     },
-     {
-      "nama": "Pulau Lombok",
-      "lon": 116.3249,
-      "lat": -8.5833,
-      "kata": "Lombok"
-     }
-    ],
-    "narasi": "Tepat di perairan pemisah antara pulau Bali dan Lombok, terbentang sebuah garis batas imajiner paling terkenal di dunia bernama Garis Wallace.",
-    "latar": null
-   },
-   {
-    "tipe": "gambar",
-    "judul_layar": "Temuan Alfred Russel Wallace",
-    "label": [
-     {
-      "teks": "Alfred Russel Wallace",
-      "kata": "Wallace"
-     },
-     {
-      "teks": "Burung Liar Tropis",
-      "kata": "burung"
-     }
-    ],
-    "apa": "Alfred Russel Wallace mengamati satwa di pesisir kepulauan Nusantara.",
-    "prompt_gambar": "Vertical 9:16 composition, lush 19th-century Indonesian tropical coastal landscape, vintage naturalist expedition feel, distant green hills, clear bright sky, upper third completely open for title text, no human, no animals, no text.",
-    "objek": [
-     {
-      "jenis": "orang",
-      "apa": "Alfred Wallace mengamati alam",
-      "prompt": "British naturalist Alfred Russel Wallace in 1850s colonial explorer khaki attire, sun hat, holding notebook and looking outward",
-      "posisi": [
-       0.38,
-       0.52,
-       0.58,
-       0.84
-      ],
-      "ke": [
-       0,
-       0
-      ]
-     },
-     {
-      "jenis": "burung",
-      "apa": "burung tropis terbang",
-      "prompt": "colorful Indonesian tropical bird with vivid plumage in mid-flight side view",
-      "posisi": [
-       0.15,
-       0.35,
-       0.28,
-       0.44
-      ],
-      "ke": [
-       0.25,
-       -0.04
-      ]
-     }
-    ],
-    "narasi": "Batas ini dicetuskan oleh naturalis Alfred Russel Wallace tahun 1859 setelah mengamati perbedaan ekstrem jenis burung liar di kedua pulau bertetangga.",
-    "latar": null
-   },
-   {
-    "tipe": "banding",
-    "judul_layar": "Dua Karakter Fauna",
-    "kiri": {
-     "label": "Kawasan Barat",
-     "nilai": "Fauna Asia",
-     "kata": "harimau"
+  "pesan": {
+    "712": 3,
+    "713": "3.1",
+    "714": "3.2",
+    "715": 6,
+    "716": "6.1"
+  },
+  "gambar": {
+    "3": {
+      "file_id": "AgACAgUAAxkBAAICzmskZSFyYZHf2uzB9ftB2JUIokT3AAKgEmsb9DEoVVA5Vz1ESVAuAQADAgADeQADPQQ",
+      "waktu": "2026-12-17T22:41:38.397Z"
     },
-    "kanan": {
-     "label": "Kawasan Timur",
-     "nilai": "Fauna Australia",
-     "kata": "Australia"
+    "6": {
+      "file_id": "AgACAgUAAxkBAAIC1GskZfbgbSqsvshzldkyORpbOp-YAAKjEmsb9DEoVU-PSFcnd5mUAQADAgADeQADPQQ",
+      "waktu": "2026-12-17T22:45:11.209Z"
     },
-    "latar": "peta",
-    "narasi": "Satwa di kepulauan barat bercorak khas benua Asia seperti harimau, sementara kawasan sebelah timur didominasi fauna unik berkantong khas benua Australia."
-   },
-   {
-    "tipe": "diki",
-    "judul_layar": "Jejak Zaman Es Purba",
-    "pesan": [
-     {
-      "teks": "Laut Pernah Surut",
-      "kata": "surut"
-     },
-     {
-      "teks": "Tersambung ke Asia",
-      "kata": "Asia"
-     }
-    ],
-    "latar": "pantai_surut",
-    "pose": "menjelaskan",
-    "narasi": "Penyebab utamanya berasal dari zaman es purba, saat lautan surut drastis dan menyambungkan kawasan barat Nusantara langsung ke daratan benua Asia."
-   },
-   {
-    "tipe": "gambar",
-    "judul_layar": "Palung Pemisah Dua Dunia",
-    "label": [
-     {
-      "teks": "Palung Laut Dalam",
-      "kata": "palung"
-     },
-     {
-      "teks": "Daratan Terpisah",
-      "kata": "tersambung"
-     }
-    ],
-    "apa": "Penampang melintang palung laut dalam antara dua lempeng daratan pulau.",
-    "prompt_gambar": "Vertical 9:16 underwater cross-section illustration of deep oceanic trench between two continental island shelves, dramatic dark blue abyss, shafts of light penetrating clear sea surface, empty negative space at top for text overlay, no boats, no text.",
-    "objek": [
-     {
-      "jenis": "kapal",
-      "apa": "perahu layar melintasi selat",
-      "prompt": "traditional Indonesian wooden outrigger canoe silhouette sailing smoothly across water surface",
-      "posisi": [
-       0.35,
-       0.36,
-       0.65,
-       0.44
-      ],
-      "ke": [
-       -0.15,
-       0
-      ]
-     }
-    ],
-    "narasi": "Namun celah Selat Lombok merupakan palung laut purba super dalam, membuat daratan Bali dan Lombok tidak pernah sekali pun dapat tersambung.",
-    "latar": null
-   },
-   {
-    "tipe": "angka",
-    "angka": "1.000",
-    "satuan": "meter",
-    "keterangan": "kedalaman palung pemisah satwa darat purba",
-    "kata": "seribu",
-    "judul_layar": "Benteng Air Pemisah Satwa",
-    "latar": "lempeng",
-    "narasi": "Bahkan palung pemisah ini memiliki kedalaman lebih dari seribu meter, menjadi benteng air abadi yang mustahil diseberangi kawanan satwa darat purba."
-   },
-   {
-    "tipe": "penutup",
-    "judul_layar": "Keajaiban Ragam Satwa Nusantara",
-    "narasi": "Jurang purba ini akhirnya melahirkan keajaiban keanekaragaman satwa Nusantara yang luar biasa. Follow Tau Dikit Aja biar makin tahu banyak hal!",
-    "latar": null
-   }
-  ],
-  "ajakan": "Follow Tau Dikit Aja biar makin tahu banyak hal!"
- },
- "butuh": [
-  3,
-  "3.1",
-  "3.2",
-  6,
-  "6.1"
- ],
- "pesan": {
-  "712": 3,
-  "713": "3.1",
-  "714": "3.2",
-  "715": 6,
-  "716": "6.1"
- },
- "gambar": {
-  "3": {
-   "file_id": "AgACAgUAAxkBAAICzmskZSFyYZHf2uzB9ftB2JUIokT3AAKgEmsb9DEoVVA5Vz1ESVAuAQADAgADeQADPQQ",
-   "waktu": "2026-12-17T22:41:38.397Z"
+    "3.1": {
+      "file_id": "AgACAgUAAxkBAAIC0GskZYZ8xuaYTvOS3tfXblbTR5HxAAKhEmsb9DEoVS2oo6lGhW3EAQADAgADeQADPQQ",
+      "waktu": "2026-12-17T22:43:19.271Z"
+    },
+    "3.2": {
+      "file_id": "AgACAgUAAxkBAAIC0mskZccLggKZaRgWIfP7MTlxkzDVAAKiEmsb9DEoVTK2G1j960M0AQADAgADeQADPQQ",
+      "waktu": "2026-12-17T22:44:23.918Z"
+    },
+    "6.1": {
+      "file_id": "AgACAgUAAxkBAAIC1mskZiWHipXQl6ZyUKHLQCzam4lTAAKkEmsb9DEoVRbaXdBi1l-pAQADAgADeQADPQQ",
+      "waktu": "2026-12-17T22:45:58.249Z"
+    }
   },
-  "6": {
-   "file_id": "AgACAgUAAxkBAAIC1GskZfbgbSqsvshzldkyORpbOp-YAAKjEmsb9DEoVU-PSFcnd5mUAQADAgADeQADPQQ",
-   "waktu": "2026-12-17T22:45:11.209Z"
-  },
-  "3.1": {
-   "file_id": "AgACAgUAAxkBAAIC0GskZYZ8xuaYTvOS3tfXblbTR5HxAAKhEmsb9DEoVS2oo6lGhW3EAQADAgADeQADPQQ",
-   "waktu": "2026-12-17T22:43:19.271Z"
-  },
-  "3.2": {
-   "file_id": "AgACAgUAAxkBAAIC0mskZccLggKZaRgWIfP7MTlxkzDVAAKiEmsb9DEoVTK2G1j960M0AQADAgADeQADPQQ",
-   "waktu": "2026-12-17T22:44:23.918Z"
-  },
-  "6.1": {
-   "file_id": "AgACAgUAAxkBAAIC1mskZiWHipXQl6ZyUKHLQCzam4lTAAKkEmsb9DEoVRbaXdBi1l-pAQADAgADeQADPQQ",
-   "waktu": "2026-12-17T22:45:58.249Z"
-  }
- },
- "dibuat": "2026-12-17T22:38:41.984155+00:00"
+  "dibuat": "2026-12-17T22:38:41.984155+00:00",
+  "video": "fm-20261218-0546"
 }
