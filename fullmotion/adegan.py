@@ -28,9 +28,9 @@ from . import mg_core
 from .mg_core import (AMBER, CORAL, H, ICE, ICE_DEEP, ICE_MID, ICE_LIGHT, NAVY, W, WHITE, clamp, draw_liquid, draw_text,
                       ease_in_out_cubic, ease_in_out_sine, ease_out_back, ease_out_cubic, font, glass,
                       kinetic_chars, kinetic_words, lerp, poly_path, prog, rgba, stroke_paint, text_width)
-from . import hidup
+from . import hidup, suasana
 from .latar import jenis_latar, teks_adegan
-from .seni import (NAVY_, BUMPER2_LAMA, ada_bumper, ada_bumper2, arrow, bumper, bumper2, cover, diki, fillp, hero, img, jalan_kota, kota, lin, peta_px, pin, tint,
+from .seni import (LIB, NAVY_, BUMPER2_LAMA, ada_bumper, ada_bumper2, arrow, bumper, bumper2, cover, diki, fillp, hero, img, jalan_kota, kota, lin, peta_px, pin, tint,
                    vignette)
 
 mg_core.TEXT_SHADOW = 0.45
@@ -38,6 +38,7 @@ PRE, POST, TAIL, XF = 0.15, 0.25, 1.3, 0.7
 GAYA_TEKS = ["kartu", "stempel", "ketik", "sorot", "lencana", "pop"]
 KUNING = "#ffe08a"
 GREEN = "#2fd08a"
+R_SUASANA = [True]  # the plan's "animasi_suasana" switch, for the library backgrounds
 
 
 # ------------------------------------------------------------------ plan + timing
@@ -73,6 +74,9 @@ class Rencana:
                 r"bukit|tempat tinggi|tempat yang lebih tinggi|dataran tinggi|evakuasi|mengungsi",
                 teks_adegan(a).lower()))
         self.chunks = [_chunks(w) for w in self.words]
+        # ojan (17 Des): a little ambient life in every scene (clouds, birds, fish...), drawn by code
+        R_SUASANA[0] = data.get("animasi_suasana", True) is not False
+        suasana.rencanakan(self.sc, R_SUASANA[0])
         # ojan (15 Dec): no two scenes of a video move the same way: each picture gets its own camera move and
         # each list of labels its own animation style
         kam = 0
@@ -241,7 +245,11 @@ def latar(c, s, t, D, sc, jenis=None, blur=0, reveal=1.0):
         riak(c, t)
     elif jenis in ("pantai", "pantai_surut", "lempeng", "ruang"):
         base = "pantai" if jenis == "pantai_surut" else jenis
-        fr = cover(c, img(f"{base}.jpg", blur), zoom=z, focus=focus, dx=drift)
+        im = img(f"{base}.jpg", blur)
+        fr = cover(c, im, zoom=z, focus=focus, dx=drift)
+        if not blur and R_SUASANA[0]:
+            suasana.latar(c, jenis, fr, (im.width(), im.height()), os.path.join(LIB, f"{base}.jpg"), t,
+                          sc.get("_var", 0))
         if jenis == "pantai_surut":
             surut(c, fr, ease_in_out_cubic(prog(t, 0.2 * D, min(2.2, 0.5 * D))), blur)
         if jenis in ("pantai", "pantai_surut"):

@@ -1,0 +1,38 @@
+name: Uji animasi suasana
+
+# Uji saja (tanpa suara dan tanpa Telegram): animasi kecil di latar (awan, burung, ikan, daun...) pada gambar contoh.
+# Hasil (video.mp4, lembar.jpg, rencana.json) ke branch uji-suasana-hasil.
+on:
+  push:
+    branches: [animasi-suasana]
+    paths: ["fullmotion/**", "tools/uji_suasana.py", ".github/workflows/uji-suasana.yml", "pipeline/fullmotion.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          pip install -q -r requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fontconfig libegl1 libgl1
+          pip install -q skia-python
+          mkdir -p ~/.local/share/fonts && cp assets/fonts/inter/*.otf ~/.local/share/fonts/ && fc-cache -f > /dev/null
+      - name: Render uji
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m tools.uji_suasana
+      - name: Simpan hasil
+        run: |
+          mkdir -p /tmp/uji && cp out/uji-suasana/video.mp4 out/uji-suasana/lembar.jpg out/uji-suasana/detail*.jpg out/uji-suasana/rencana.json /tmp/uji/ && cd /tmp/uji
+          git init -q && git checkout -q -b uji-suasana-hasil && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Uji animasi suasana" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" uji-suasana-hasil

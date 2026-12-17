@@ -679,7 +679,10 @@ def buat_rencana(d, suara_adegan, gambar):
         adegan.append(sc)
     return {"judul": d["judul"], "sumber": d.get("sumber", ""), "ajakan": d.get("ajakan"),
             "musik_luar": True,  # a real background song is mixed in afterwards (pasang_musik)
-            "ada_gambar_ai": True, "adegan": adegan}  # library backgrounds are Gemini pictures too
+            "ada_gambar_ai": True,  # library backgrounds are Gemini pictures too
+            # small code-drawn ambient life (clouds, birds, fish...); config full_motion.animasi_suasana: false turns it off
+            "animasi_suasana": cfg_fm(load_config()).get("animasi_suasana", True) is not False,
+            "adegan": adegan}
 
 
 LIHAT = """This is one illustration of a short explainer video. Answer JSON only.
@@ -695,7 +698,15 @@ LIHAT = """This is one illustration of a short explainer video. Answer JSON only
 5. "tempat_objek": for each of these things that will be animated on top of the picture, in order, the box
    [ymin, xmin, ymax, xmax] (0-1000) where it fits naturally at a sensible size: its bottom edge on the ground, road
    or waterline it stands on (birds in open sky), not covering the picture's main subject and not in the top third.
-   null when it fits nowhere: {objek}"""
+   null when it fits nowhere: {objek}
+6. "wilayah": up to 3 large open areas where small background animation can play (drifting clouds, a flock of
+   birds, glints on water, fish, falling leaves). Each {{"jenis": "langit|laut|bawah_air|hutan|padang",
+   "box_2d": [ymin, xmin, ymax, xmax]}} (0-1000): langit = open sky, laut = open water surface (sea, lake, river),
+   bawah_air = the water itself in an underwater view, hutan = trees, forest or jungle, padang = grass field, rice
+   field or meadow. Box only the open part: leave out the main subject, people, buildings, text and anything indoors.
+   [] for indoor rooms, documents, diagrams and maps covered with text.
+7. "waktu": "siang", "senja" (sunrise or sunset light) or "malam".
+8. "dari_atas": true when the picture is seen from high above (aerial view, a map), else false."""
 
 
 def _yx(p):
@@ -752,11 +763,28 @@ def lihat_gambar(rencana, log=print):
             lebar = min(x1 - x0, LEBAR_MAKS.get(ak["jenis"], 0.3))
             tengah = (x0 + x1) / 2
             ak["kotak"] = [round(tengah - lebar / 2, 4), round(y0, 4), round(tengah + lebar / 2, 4), round(y1, 4)]
+        # areas for the code-drawn ambient life (fullmotion/suasana.py): sky, sea, underwater, forest, field
+        from fullmotion.suasana import wilayah_sah
+
+        wil = []
+        for w in (d.get("wilayah") or [])[:6]:
+            try:
+                y0, x0, y1, x1 = [float(v) / 1000 for v in w["box_2d"]]
+            except Exception:  # noqa: BLE001
+                continue
+            w = wilayah_sah({"jenis": w.get("jenis"), "kotak": [x0, y0, x1, y1]})
+            if w:
+                wil.append(w)
+        sc["_wilayah"] = wil
+        sc["_waktu"] = str(d.get("waktu") or "siang").lower()
+        sc["_dari_atas"] = d.get("dari_atas") is True
         if labels:
             sc["_titik_label"] = [_yx(p) if p else None for p in (d.get("label") or [])][:len(labels)]
         if sisi:
             tt = [_yx(p) if p else None for p in (d.get("tempat") or [])] + [None, None]
             sc["_titik"] = {"kiri": tt[0], "kanan": tt[1], "pusat": _yx(d.get("pusat")) if d.get("pusat") else None}
+        log(f"adegan {i}: suasana {[w['jenis'] for w in wil]} ({sc['_waktu']}"
+            f"{', dari atas' if sc['_dari_atas'] else ''})")
         log(f"adegan {i}: {len(gerak)} objek bergerak, titik label {sc.get('_titik_label')}, tempat {sc.get('_titik')}")
     return rencana
 

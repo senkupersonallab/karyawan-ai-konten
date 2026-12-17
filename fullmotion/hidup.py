@@ -11,6 +11,7 @@ import numpy as np
 import skia
 from PIL import Image, ImageFilter
 
+from . import suasana
 from .mg_core import clamp
 from .seni import SAMP, _to_skia, cover, img
 
@@ -192,6 +193,8 @@ def gambar(c, sc, t, D=None, kam=None, alpha=1.0):
     if base is None:
         base = img(sc["gambar"])
     fr = cover(c, base, zoom=zoom, dx=dx, dy=dy, alpha=alpha)
+    # small ambient life in the picture's sky, sea, water or trees (clouds, flocks, fish, leaves; fullmotion/suasana.py)
+    suasana.gambar(c, sc, fr + (base.width(), base.height()), t, alpha)
     for sp in sprites:
         _gerak_sprite(c, sp, fr, t, alpha)
     full = fr + (base.width(), base.height())
