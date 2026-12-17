@@ -2,37 +2,36 @@
   "tanggal": "2026-12-17",
   "ide": [
     {
-      "tema": "Kenapa Kuda Punya Cara Berjalan Unik yang Berbeda dari Mamalia Lain?",
-      "alasan": "Mengikuti pola sains kehidupan sehari-hari dan terinspirasi dari Shorts viral tentang kuda.",
-      "sumber": "Tema pilihan",
-      "hook": "Kenapa kuda jadi satu-satunya hewan darat yang punya empat jenis kecepatan langkah berbeda tanpa salah irama?"
+      "tema": "Kenapa Pemotor Sering Celaka Terjepit di Samping Bus Besar?",
+      "alasan": "Mengikuti tren kecelakaan Transjakarta, masuk kategori sains/pengalaman sehari-hari.",
+      "sumber": "Google Trends",
+      "hook": "Kenapa menyalip dari sebelah kiri bus besar justru jadi jebakan maut yang sering diabaikan pemotor?"
     },
     {
-      "tema": "Rahasia di Balik Mata Kambing yang Bentuk Pupilnya Kotak",
-      "alasan": "Mengikuti pola sains hewan harian yang unik dan rasa penasaran penonton Indonesia.",
-      "sumber": "Tema pilihan",
-      "hook": "Kenapa mata kambing berbentuk kotak aneh yang bikin mereka bisa melihat hampir 320 derajat?"
+      "tema": "Kenapa Udara Terasa Sangat Panas dan Gerah Tepat Sebelum Hujan Turun?",
+      "alasan": "Masuk kelompok sains rutinitas harian yang paling dicari penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Kenapa udara berubah jadi sangat menyesakkan dan gerah banget tepat sebelum air hujan tumpah ke bumi?"
     },
     {
-      "tema": "Kenapa Bulu Landak Bisa Berdiri Tajam Sendiri Saat Terancam?",
-      "alasan": "Mengikuti pola sains flora fauna sehari-hari yang mengejutkan penonton.",
-      "sumber": "Tema pilihan",
-      "hook": "Bagaimana cara landak mengubah ribuan bulu biasa jadi senjata tajam dalam hitungan detik?"
+      "tema": "Kenapa Rumput Lapangan Sepak Bola Selalu Punya Dua Warna Berbeda?",
+      "alasan": "Konsisten dengan topik sains dan pengalaman visual sehari-hari yang sangat ramai.",
+      "sumber": "Pola penonton",
+      "hook": "Kenapa rumput di stadion bola selalu punya pola garis terang dan gelap yang rapi?"
     },
     {
-      "tema": "Kenapa Burung Hantu Bisa Memutar Kepalanya Sampai 270 Derajat?",
-      "alasan": "Mengikuti pola sains satwa harian yang penuh misteri anatomis.",
-      "sumber": "Tema pilihan",
-      "hook": "Kenapa pembuluh darah burung hantu tidak putus saat kepalanya berputar hampir penuh?"
+      "tema": "Rahasia Di Balik Jadwal KRL dan Pesawat yang Jarang Meleset",
+      "alasan": "Mengangkat logika di balik transportasi publik yang dialami jutaan orang.",
+      "sumber": "Pola penonton",
+      "hook": "Bagaimana bisa ribuan jadwal kereta dan pesawat berjalan tepat waktu tanpa saling bertabrakan?"
     },
     {
-      "tema": "Kenapa Kucing Selalu Jatuh Berdiri di Kaki Mereka?",
-      "alasan": "Mengikuti pola sains perilaku hewan yang sangat dekat dengan kehidupan sehari-hari.",
-      "sumber": "Tema pilihan",
-      "hook": "Bagaimana cara kucing memutar tubuhnya di udara kosong dalam waktu kurang dari satu detik?"
+      "tema": "Kenapa Pulau Natuna Tetap Masuk Indonesia Padahal Dekat Malaysia?",
+      "alasan": "Masuk kelompok batas wilayah dan kedaulatan Indonesia yang terbukti sangat diminati.",
+      "sumber": "Pola penonton",
+      "hook": "Kenapa pulau sekecil Natuna yang jauh di utara dan dekat negara tetangga tetap jadi milik Indonesia?"
     }
   ],
   "shorts_viral": 15,
-  "tema": "flora fauna",
   "pola": "2026-12-13"
 }
