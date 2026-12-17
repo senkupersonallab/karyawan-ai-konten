@@ -4,7 +4,7 @@ name: Uji bumper semangat
 on:
   push:
     branches: [bumper-semangat]
-    paths: ["tools/uji_bumper_semangat.py", ".github/workflows/uji-bumper-semangat.yml", "pipeline/fullmotion.py", "pipeline/suara.py"]
+    paths: ["tools/cek_model_suara.py", "tools/uji_bumper_semangat.py", ".github/workflows/uji-bumper-semangat.yml", "pipeline/fullmotion.py", "pipeline/suara.py"]
   workflow_dispatch:
 
 permissions:
@@ -25,7 +25,7 @@ jobs:
       - name: Buat dua versi bumper
         env:
           CLASSAI_API_KEY: ${{ secrets.CLASSAI_API_KEY }}
-        run: python -m tools.uji_bumper_semangat
+        run: python -m tools.cek_model_suara && python -m tools.uji_bumper_semangat
       - name: Simpan hasil
         run: |
           mkdir -p /tmp/uji && cp out/uji-semangat/*.mp3 out/uji-semangat/hasil.json /tmp/uji/ && cd /tmp/uji
