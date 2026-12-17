@@ -934,7 +934,10 @@ def gabung(punyaku):
     if (mine.get("naskah") and remote.get("naskah")
             and mine["naskah"].get("judul") == remote["naskah"].get("judul")):
         mine["gambar"] = {**(mine.get("gambar") or {}), **(remote.get("gambar") or {})}
-        if remote.get("status") in ("render", "batal", "selesai") and mine.get("status") == "menunggu_gambar":
+        # a run that waited for pictures must not undo a render or cancel saved meanwhile; a revision asked after
+        # the render (minta_gambar, newer "dibuat") does wait for pictures again
+        if (remote.get("status") in ("render", "batal", "selesai") and mine.get("status") == "menunggu_gambar"
+                and str(mine.get("dibuat") or "") <= str(remote.get("dibuat") or "")):
             mine["status"] = remote["status"]
     save_json(STATE, mine)
 
