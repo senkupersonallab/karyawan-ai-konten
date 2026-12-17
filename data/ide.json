@@ -1,38 +1,37 @@
 {
-  "tanggal": "2026-12-17",
+  "tanggal": "2026-12-18",
   "ide": [
     {
-      "tema": "Kenapa Tanggal 25 Desember Dipilih Sebagai Hari Natal?",
-      "alasan": "Mengikuti pola topik sehari-hari dan sejarah populer yang sangat diminati.",
-      "sumber": "Tema pilihan",
-      "hook": "Benarkah Yesus lahir pada tanggal 25 Desember?"
+      "tema": "Kenapa Rumput Lapangan Sepak Bola Selalu Ada Garis Belang?",
+      "alasan": "Mengikuti pola sains sehari-hari yang sangat diminati penonton (tinggi views).",
+      "sumber": "Pola penonton",
+      "hook": "Pernahkah kamu sadar kenapa rumput lapangan sepak bola selalu punya dua warna hijau yang selang-seling?"
     },
     {
-      "tema": "Sejarah Pohon Natal: Dari Tradisi Kuno hingga Masuk ke Rumah",
-      "alasan": "Mengikuti pola topik harian yang relevan dengan kehidupan banyak orang.",
-      "sumber": "Tema pilihan",
-      "hook": "Kenapa kita selalu memasang pohon cemara saat Natal?"
+      "tema": "Kenapa Udara Terasa Begitu Gerah Tepat Sebelum Hujan Turun?",
+      "alasan": "Masuk kelompok hal sehari-hari yang dialami banyak orang dan terbukti paling ramai.",
+      "sumber": "Pola penonton",
+      "hook": "Kenapa udara mendadak berubah jadi gerah dan bikin sesak napas tepat sebelum hujan turun?"
     },
     {
-      "tema": "Asal-Usul Sinterklas: Dari Tokoh Nyata Saint Nicholas",
-      "alasan": "Mengikuti pola topik sejarah populer yang dekat dengan keseharian penonton.",
-      "sumber": "Tema pilihan",
-      "hook": "Sosok Sinterklas ternyata diadaptasi dari orang sungguhan."
+      "tema": "Dibalik Rahasia Jadwal KRL dan Kereta Bisa Tepat Waktu",
+      "alasan": "Membongkar sains dan logika di balik fasilitas publik harian yang dekat dengan penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Bagaimana bisa ribuan jadwal KRL di jalur padat bisa berjalan tepat waktu tanpa saling tabrakan?"
     },
     {
-      "tema": "Misteri Tradisi Tukar Kado Saat Perayaan Natal",
-      "alasan": "Mengikuti pola pembahasan kebiasaan sehari-hari dan budaya populer.",
-      "sumber": "Tema pilihan",
-      "hook": "Dari mana asal mula tradisi tukar kado setiap akhir tahun?"
+      "tema": "Kenapa Pulau Christmas Milik Australia Padahal Sangat Dekat Jawa?",
+      "alasan": "Masuk kelompok batas wilayah dan kedaulatan Indonesia yang selalu mendulang views tinggi.",
+      "sumber": "Pola penonton",
+      "hook": "Kenapa Pulau Christmas berjarak sangat dekat dengan Jawa tapi justru menjadi milik Australia?"
     },
     {
-      "tema": "Lagu Silent Night: Sejarah di Balik Malam Kudus",
-      "alasan": "Mengikuti pola fakta unik sejarah yang ramah ditonton audiens luas.",
-      "sumber": "Tema pilihan",
-      "hook": "Lagu Natal paling terkenal ini awalnya dibuat karena organ gereja rusak."
+      "tema": "Kenapa Selat Malaka Tidak Punya Jalan Tol Air?",
+      "alasan": "Mengangkat tema wilayah perairan strategis Indonesia dengan sudut pandang keheranan yang kuat.",
+      "sumber": "Pola penonton",
+      "hook": "Kenapa jalur pelayaran paling sibuk di dunia seperti Selat Malaka tidak pernah dipasangi jalan tol air?"
     }
   ],
   "shorts_viral": 15,
-  "tema": "natal",
   "pola": "2026-12-13"
 }
