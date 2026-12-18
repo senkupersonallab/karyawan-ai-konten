@@ -159,7 +159,7 @@ Answer JSON only: {{"suasana": "...", "jalur": [...]}}"""
 # usual width of each kind as a share of the picture's width, when near the viewer
 BESAR = {"burung": 0.09, "awan": 0.34, "pesawat": 0.15, "kendaraan": 0.17, "kapal": 0.17, "jalan": 0.07,
          "hewan": 0.1, "ikan": 0.1, "kupu": 0.05}
-ATAS = 0.2  # the title sits in the top fifth: nothing is placed there
+ATAS = 0.27  # the title sits near the top (the camera zooms in a little): nothing is placed above this
 
 
 def lihat_jalur(gambar_path, tempat):
