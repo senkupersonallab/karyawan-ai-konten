@@ -150,6 +150,68 @@ def warna(path, kotak):
     return _warna_cache[key]
 
 
+_topeng_cache = {}
+TOPENG_H = 360  # mask resolution (picture height in mask pixels)
+
+
+def topeng(path, kotak, jenis):
+    """Where in the area the animation may show: the pixels that have the area's own main colours (the sky's blue,
+    the sea's), so a loose box from Gemini never puts a cloud on a cliff or a glint on the sand. A white skia image
+    with that as its alpha, the size of a small copy of the whole picture (drawn stretched over the picture)."""
+    key = (path, tuple(kotak), jenis)
+    if key in _topeng_cache:
+        return _topeng_cache[key]
+    from PIL import ImageFilter
+
+    from .seni import _to_skia
+
+    im = Image.open(path).convert("RGB")
+    im = im.resize((max(8, round(TOPENG_H * im.width / im.height)), TOPENG_H), Image.BILINEAR)
+    a = np.asarray(im, np.float32)
+    h, w = a.shape[:2]
+    x0, y0, x1, y1 = int(kotak[0] * w), int(kotak[1] * h), max(int(kotak[0] * w) + 2, int(kotak[2] * w)), \
+        max(int(kotak[1] * h) + 2, int(kotak[3] * h))
+    sub = a[y0:y1, x0:x1].reshape(-1, 3)
+    # a few typical colours of the area (small k-means); the ones that cover much of it are the sky / water / leaves
+    k = 5
+    pusat = sub[np.linspace(0, len(sub) - 1, k).astype(int)].copy()
+    for _ in range(10):
+        lbl = ((sub[:, None] - pusat[None]) ** 2).sum(-1).argmin(1)
+        for j in range(k):
+            if (lbl == j).any():
+                pusat[j] = sub[lbl == j].mean(0)
+    porsi = np.bincount(lbl, minlength=k) / max(1, len(lbl))
+    # only colours that can be this kind of area: water and sky are blue to teal (or the warm glow of dusk), leaves
+    # and grass are green; a loose box over an island never turns the trees into "sea"
+    r_, g_, b_ = pusat[:, 0], pusat[:, 1], pusat[:, 2]
+    if jenis in ("hutan", "padang"):
+        cocok = (g_ > r_ - 5) & (g_ > b_ + 5)
+    else:
+        cocok = ((b_ > r_ - 10) & (b_ > g_ - 45)) | ((r_ > b_ + 40) & (r_ + g_ + b_ > 330))
+    porsi = np.where(cocok, porsi, 0)
+    if porsi.max() <= 0.05:
+        _topeng_cache[key] = None  # nothing of the kind in the box: no animation there
+        return None
+    # the biggest colour, plus the other big ones close to it (the sky's gradient), never a rock caught in the box
+    besar = pusat[int(porsi.argmax())]
+    dekat = np.sqrt(((pusat - besar) ** 2).sum(-1)) < (95 if jenis in ("hutan", "padang") else 70)
+    utama = pusat[(porsi >= (0.12 if jenis in ("hutan", "padang") else 0.18)) & dekat]
+    if not len(utama):
+        utama = besar[None]
+    jarak = np.sqrt(((a[:, :, None, :] - utama[None, None]) ** 2).sum(-1)).min(-1)
+    m = np.clip((44 - jarak) / 20, 0, 1)
+    kotak_m = np.zeros_like(m)
+    kotak_m[y0:y1, x0:x1] = 1
+    m *= kotak_m
+    mi = Image.fromarray((m * 255).astype(np.uint8))
+    # fill small holes (painted wave lines, a far bird), then keep a little away from other things, soft edge
+    mi = mi.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.2))
+    rgba = Image.new("RGBA", mi.size, (255, 255, 255, 0))
+    rgba.putalpha(mi)
+    _topeng_cache[key] = _to_skia(rgba)
+    return _topeng_cache[key]
+
+
 def _hex(rgb):
     return "#%02x%02x%02x" % tuple(int(clamp(v / 255) * 255) for v in rgb)
 
@@ -550,27 +612,52 @@ ANIM = {
 }
 
 
+def _satu(c, s, K, t, rgb, alpha, atas):
+    a, k = s.get("anim"), int(s.get("k", 0))
+    if a == "kilau":
+        kilau(c, K, t, k, rgb, alpha, atas)
+    elif a == "riak":
+        riak(c, K, t, k, rgb, alpha, atas)
+    elif a in ("ikan", "ikan_warna"):
+        ikan(c, K, t, k, rgb, alpha, a == "ikan_warna")
+    elif a in ANIM:
+        ANIM[a](c, K, t, k, rgb, alpha)
+
+
 def gambar(c, sc, fr, t, alpha=1.0, path=None):
-    """Draw the scene's ambient animations over its picture (frame fr = x0, y0, scale, width, height)."""
+    """Draw the scene's ambient animations over its picture (frame fr = x0, y0, scale, width, height). The
+    animations of one area are drawn on their own layer, then cut to that area's mask (topeng)."""
     daftar = sc.get("_suasana") or []
     if not daftar:
         return
     path = path or sc.get("gambar")
     atas = bool(sc.get("_dari_atas"))
+    x0, y0, skala, iw, ih = fr[:5]
+    grup = {}
     for s in daftar:
+        grup.setdefault((tuple(s["kotak"]), s.get("jenis") or ""), []).append(s)
+    for (kotak, jenis), isi in grup.items():
         try:
-            K = Kotak(fr, s["kotak"])
-            rgb = warna(path, s["kotak"]) if path else (150.0, 180.0, 210.0)
-            a, k = s.get("anim"), int(s.get("k", 0))
-            if a == "kilau":
-                kilau(c, K, t, k, rgb, alpha, atas)
-            elif a == "riak":
-                riak(c, K, t, k, rgb, alpha, atas)
-            elif a in ("ikan", "ikan_warna"):
-                ikan(c, K, t, k, rgb, alpha, a == "ikan_warna")
-            elif a in ANIM:
-                ANIM[a](c, K, t, k, rgb, alpha)
-        except Exception:  # noqa: BLE001 - a broken animation never breaks the video
+            K = Kotak(fr, kotak)
+            rgb = warna(path, kotak) if path else (150.0, 180.0, 210.0)
+            m = topeng(path, kotak, jenis) if path and jenis else None
+            if path and jenis and m is None:
+                continue
+            if m is not None:
+                tepi = 80 * K.z
+                c.saveLayer(skia.Rect.MakeLTRB(K.l - tepi, K.t - tepi, K.r + tepi, K.b + tepi), None)
+            for s in isi:
+                try:
+                    _satu(c, s, K, t, rgb, alpha, atas)
+                except Exception:  # noqa: BLE001 - a broken animation never breaks the video
+                    pass
+            if m is not None:
+                p = skia.Paint(AntiAlias=True)
+                p.setBlendMode(skia.BlendMode.kDstIn)
+                c.drawImageRect(m, skia.Rect.MakeXYWH(x0, y0, iw * skala, ih * skala),
+                                skia.SamplingOptions(skia.FilterMode.kLinear), p)
+                c.restore()
+        except Exception:  # noqa: BLE001
             continue
 
 

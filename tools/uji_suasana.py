@@ -104,10 +104,14 @@ def main():
         cek_gemini(adegan[0]["gambar"])
         from pipeline.fullmotion import lihat_suasana
 
-        for sc in adegan:  # only the ambient look (the light model), timed: the main look is unchanged
+        for sc in adegan:  # only the ambient look, timed; the light model too, for comparison
             t0 = time.time()
+            lihat_suasana(dict(sc), lambda m: print("  lite:", m), model="gemini-flash-lite-latest")
+            t1 = time.time()
             lihat_suasana(sc)
-            print(f"  {time.time() - t0:.1f} s")
+            print(f"  lite {t1 - t0:.1f} s, flash {time.time() - t1:.1f} s")
+            if sc["judul_layar"] == "Bawah air":  # a rough drawing: always show the fish on it
+                sc["_wilayah"] = None
     for sc in adegan:
         sc["_dilihat_gemini"] = sc.get("_wilayah") is not None and bool(os.environ.get("GEMINI_API_KEY"))
         if sc.get("_wilayah") is None and sc["_wilayah_tangan"]:

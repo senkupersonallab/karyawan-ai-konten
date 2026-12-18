@@ -701,8 +701,8 @@ LIHAT = """This is one illustration of a short explainer video. Answer JSON only
    null when it fits nowhere: {objek}"""
 
 
-# A second, small look just for the ambient animations (fullmotion/suasana.py), with the light model: kept apart from
-# LIHAT so the main look stays as fast as before.
+# A second, small look just for the ambient animations (fullmotion/suasana.py), kept apart from LIHAT so the
+# main look stays as quick as before (the longer prompt made it slow).
 LIHAT_SUASANA = """This is one illustration of a short explainer video. Answer JSON only:
 {"wilayah": [...], "waktu": "siang|senja|malam", "dari_atas": true|false}
 "wilayah": up to 3 large open areas where small background animation can play (drifting clouds, birds, glints on
@@ -714,14 +714,14 @@ window, a picture on a wall or a map. [] for indoor rooms, documents and diagram
 "waktu": senja = sunrise or sunset light. "dari_atas": true when seen from high above (aerial view or map)."""
 
 
-def lihat_suasana(sc, log=print):
+def lihat_suasana(sc, log=print, model="gemini-flash-latest"):
     """Where the scene's picture has sky, sea, underwater, forest or field, for the ambient animations. Without Gemini
     (no key, busy) the open sky at the top is found by colour."""
     from fullmotion.suasana import tebak_langit, wilayah_sah
 
     from .common import gemini_lihat
 
-    d = gemini_lihat(LIHAT_SUASANA, sc["gambar"], model="gemini-flash-lite-latest", ukuran=512, utuh=True)
+    d = gemini_lihat(LIHAT_SUASANA, sc["gambar"], model=model, ukuran=768, utuh=True)
     if not isinstance(d, dict):
         sc["_wilayah"] = tebak_langit(sc["gambar"])
         sc["_waktu"], sc["_dari_atas"] = "siang", False
@@ -736,6 +736,8 @@ def lihat_suasana(sc, log=print):
         w = wilayah_sah({"jenis": w.get("jenis"), "kotak": [x0, y0, x1, y1]})
         if w:
             wil.append(w)
+    if not any(w["jenis"] == "langit" for w in wil):  # Gemini missed open sky that the colours show plainly
+        wil += tebak_langit(sc["gambar"])
     sc["_wilayah"] = wil
     sc["_waktu"] = str(d.get("waktu") or "siang").lower()
     sc["_dari_atas"] = d.get("dari_atas") is True
