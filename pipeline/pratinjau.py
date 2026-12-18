@@ -54,8 +54,26 @@ def lembar(script, items, dest, out):
     return out
 
 
-def tahap_satu(script, items, kredit, dest, log=print):
-    """Save the pictures for stage 2 and send the preview with buttons."""
+GAYA_GEMINI = ("Style: realistic documentary illustration with natural colours, like a vivid historical photograph or a "
+               "clear explainer picture; one clear subject. Vertical 9:16. No text, no letters, no numbers, no watermark.")
+
+
+def kirim_prompt_gemini(script, nomor, log=print):
+    """One Telegram message per scene that should get a picture made by ojan in Gemini (ojan 18 Des: 5 per video).
+    He replies to the message with the picture; the worker saves it as "adegan N" for this regular video."""
+    for k, n in enumerate(nomor, 1):
+        sc = script["adegan"][n - 1]
+        teks = (f"📸 Gambar {k}/{len(nomor)} VIDEO BIASA ADEGAN {n}: {sc.get('narasi', '')[:160]}\n\n"
+                f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
+                f"Bisa juga kirim gambar dengan caption \"biasa {n}\". Setelah semua masuk, tekan ✅ Lanjut render.\n\n"
+                f"{sc['prompt_gambar'].strip()}\n{GAYA_GEMINI}")
+        tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=teks[:4000])
+    if nomor:
+        log(f"prompt Gemini terkirim untuk adegan {', '.join(map(str, nomor))}")
+
+
+def tahap_satu(script, items, kredit, dest, log=print, gemini=()):
+    """Save the pictures for stage 2 and send the preview with buttons (and the Gemini prompts, if any)."""
     BAHAN.mkdir(parents=True, exist_ok=True)
     if dest.resolve() != BAHAN.resolve():
         for f in dest.iterdir():
@@ -72,11 +90,14 @@ def tahap_satu(script, items, kredit, dest, log=print):
     teks = (f"🖼️ Cek gambar \"{script['judul']}\" sebelum dirender.\n"
             "• Gambar salah? Tekan nomor adegannya sampai jadi 🗑 (gambarnya dibuang).\n"
             "• Mau ganti? Kirim gambar Gemini dengan caption \"adegan N\".\n"
-            "Setelah itu tekan ✅ Lanjut render.")
+            + (f"• Adegan {', '.join(map(str, gemini))} menunggu gambar Gemini: prompt-nya dikirim sesudah pesan ini.\n"
+               if gemini else "")
+            + "Setelah itu tekan ✅ Lanjut render.")
     with open(sheet, "rb") as f:
         tg("sendPhoto", chat_id=env("TELEGRAM_CHAT_ID"), caption=teks, reply_markup={"inline_keyboard": kb},
            files={"photo": ("pratinjau.jpg", f, "image/jpeg")})
     log("pratinjau gambar terkirim ke Telegram")
+    kirim_prompt_gemini(script, list(gemini), log)
 
 
 def tahap_dua(dest, buang, log=print):

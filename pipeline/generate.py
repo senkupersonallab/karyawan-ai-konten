@@ -55,7 +55,7 @@ Aturan hook & retensi:
   (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 8-10 hashtag. Tulis nama daerah persis dan benar.
 {PENUTUP_BUMPER if cfg.get('_bumper') else f'''- Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
   (boleh didahului satu kalimat penutup singkat).'''}
-- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat (sekitar 15-18 kata per adegan, satu adegan kira-kira 8 detik).
+- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat (sekitar {round(125 / int(cfg['jumlah_adegan']))}-{round(140 / int(cfg['jumlah_adegan']))} kata per adegan, satu adegan kira-kira {round(132 / 2.2 / int(cfg['jumlah_adegan']))} detik).
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
 Untuk setiap adegan buat juga prompt gambar dalam BAHASA INGGRIS yang menggambarkan adegan itu secara visual
@@ -71,9 +71,9 @@ Balas HANYA JSON dengan format:
   "adegan": [{{"narasi": "...", "prompt_gambar": "..."}}]
 }}"""
     if kolase:
-        from .kolase import PROMPT_KOLASE
+        from .kolase import prompt_kolase
         from .latar import prompt_latar
-        prompt += PROMPT_KOLASE + prompt_latar()
+        prompt += prompt_kolase(cfg) + prompt_latar()
     elif gelap:
         from .gelap import PROMPT_GELAP
         prompt += PROMPT_GELAP
@@ -656,7 +656,7 @@ def main():
             ilustrasi=bool(cfg.get("ilustrasi_tokoh_ai", False)), stiker=bool(cfg.get("stiker_otomatis", True)))
         if script.get("_milik_ditolak"):
             tg_say(f"⚠️ Gambar adegan {', '.join(map(str, script['_milik_ditolak']))} tidak dipakai: adegan tokoh nyata hanya memakai foto asli.")
-        pratinjau.tahap_satu(script, items, kredit, pratinjau.BAHAN)
+        pratinjau.tahap_satu(script, items, kredit, pratinjau.BAHAN, gemini=kolase.pilih_gemini(script, cfg))
         sys.exit(79)
     if manual and kolase_style and not aset_siap:
         from . import foto_kiriman

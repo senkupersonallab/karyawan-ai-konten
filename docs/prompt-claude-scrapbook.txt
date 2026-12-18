@@ -30,7 +30,7 @@ Aturan hook & retensi:
   (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 8-10 hashtag. Tulis nama daerah persis dan benar.
 - Adegan terakhir WAJIB diakhiri kalimat persis ini: "Follow Tau Dikit Aja biar makin tahu banyak hal!"
   (boleh didahului satu kalimat penutup singkat).
-- Tepat 8 adegan, tiap adegan 1-2 kalimat (sekitar 16-19 kata per adegan, satu adegan kira-kira 8 detik).
+- Tepat 10 adegan, tiap adegan 1-2 kalimat (sekitar 13-15 kata per adegan, satu adegan kira-kira 6 detik).
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
 Balas HANYA JSON dengan format:
@@ -75,7 +75,10 @@ Untuk setiap adegan isi:
 - "lokasi": jika adegan menyebut tempat nyata: {"nama": "Smiljan, Kroasia", "lat": 44.56, "lon": 15.31}, selain itu null.
   Koordinat harus akurat. Cukup 1-2 adegan.
 - "aksen": daftar 1-2 kata PENTING yang ADA di narasi adegan itu, untuk diwarnai merah di subtitle (misal ["jenius"]).
-- "prompt_gambar": string kosong.
+- "prompt_gambar": isi HANYA di 5 adegan yang paling cocok jadi GAMBAR ILUSTRASI buatan Gemini (proses, penampang,
+  suasana zaman dulu, konsep, atau hal yang sulit dicari fotonya); adegan lain "". JANGAN di adegan "tokoh" orang nyata.
+  Bahasa Inggris, rinci: isi gambar, sudut pandang, suasana, komposisi vertikal 9:16, TANPA tulisan/angka di gambar.
+  Adegan yang punya "prompt_gambar" boleh tetap punya "foto"/"objek" sebagai cadangan kalau gambar Gemini tidak dikirim.
 
 Tambahan untuk video KOLASE:
 - Di JSON utama isi "latar": tema latar video yang paling cocok dengan topik, pilih SATU dari:

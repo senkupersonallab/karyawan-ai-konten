@@ -43,8 +43,35 @@ Untuk setiap adegan isi:
 - "lokasi": jika adegan menyebut tempat nyata: {"nama": "Smiljan, Kroasia", "lat": 44.56, "lon": 15.31}, selain itu null.
   Koordinat harus akurat. Cukup 1-2 adegan.
 - "aksen": daftar 1-2 kata PENTING yang ADA di narasi adegan itu, untuk diwarnai merah di subtitle (misal ["jenius"]).
-- "prompt_gambar": string kosong.
+{ATURAN_GEMINI}"""
+
+ATURAN_GEMINI = """- "prompt_gambar": string kosong.
 """
+GEMINI_RULE = """- "prompt_gambar": isi HANYA di {n} adegan yang paling cocok jadi GAMBAR ILUSTRASI buatan Gemini (proses, penampang,
+  suasana zaman dulu, konsep, atau hal yang sulit dicari fotonya); adegan lain "". JANGAN di adegan "tokoh" orang nyata.
+  Bahasa Inggris, rinci: isi gambar, sudut pandang, suasana, komposisi vertikal 9:16, TANPA tulisan/angka di gambar.
+  Adegan yang punya "prompt_gambar" boleh tetap punya "foto"/"objek" sebagai cadangan kalau gambar Gemini tidak dikirim.
+"""
+
+
+def prompt_kolase(cfg):
+    """The collage rules, with Gemini picture prompts for cfg "gambar_gemini_biasa" scenes (0 = none)."""
+    n = int(cfg.get("gambar_gemini_biasa") or 0)
+    return PROMPT_KOLASE.replace("{ATURAN_GEMINI}", GEMINI_RULE.replace("{n}", str(n)) if n > 0 else ATURAN_GEMINI)
+
+
+def pilih_gemini(script, cfg):
+    """Scene numbers (1-based) that get a Gemini picture prompt: a prompt written, no real person, at most N."""
+    n = int(cfg.get("gambar_gemini_biasa") or 0)
+    milik = script.get("_milik") or {}
+    out = []
+    for i, sc in enumerate(script.get("adegan") or []):
+        tokoh = sc.get("tokoh")
+        if (str(sc.get("prompt_gambar") or "").strip() and i not in milik
+                and not (isinstance(tokoh, dict) and (tokoh.get("nama") or "").strip())):
+            out.append(i + 1)
+    return out[:n]
+
 
 PEOPLE = {"woman", "women", "girl", "girls", "man", "men", "boy", "model", "models", "sexy", "lingerie", "bikini", "fashion",
           "people", "person", "lady", "female", "male", "beauty", "erotic", "body", "pose", "portrait", "adult", "heels",

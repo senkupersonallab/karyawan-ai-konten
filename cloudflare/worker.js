@@ -236,6 +236,9 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     // a small reserve object: a reply to the bot's "🎞️ SELINGAN motor ..." prompt, or caption "selingan motor"
     const sel = (balas.startsWith("🎞️") && balas.match(/SELINGAN ([a-z0-9-]+)/)) || text.match(/^selingan\s+([a-z0-9 -]+)/i);
     if (sel) return simpanSelingan(sel[1], gambar, gh, say);
+    // a regular video: a reply to the bot's "📸 Gambar k/5 VIDEO BIASA ADEGAN 3" Gemini prompt
+    const vb = balas.startsWith("📸") && balas.match(/ADEGAN (\d{1,2})/);
+    if (vb) return simpanFotoBiasa(Number(vb[1]), gambar, gh, say);
     const fm = (balas.startsWith("🖼️") && balas.match(/ADEGAN (\d{1,2})(?: OBJEK (\d))?/)) || text.match(/^fm\s*(\d{1,2})(?:\s*(?:\.|objek)\s*(\d))?/i);
     if (fm) return fullMotionGambar(Number(fm[1]), gambar, env, say, gh, fm[2] ? Number(fm[2]) : 0);
     const m = text.match(/(?:adegan|biasa)\s*(\d{1,2})/i);
