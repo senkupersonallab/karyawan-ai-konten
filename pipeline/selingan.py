@@ -30,16 +30,22 @@ TEMPAT = {
     "taman": "flutters near flowers, plants or grass",
 }
 
-# the motion of each kind, as Gemini draws it in 4 poses; kinds in VARIAN are 4 different shapes, not 4 poses
-GERAK = {
-    "burung": "a wing-flap cycle in flight (wings up, wings level, wings down, wings level)",
-    "kendaraan": "driving, the wheels turned a quarter further in each frame",
-    "kapal": "gentle rocking on calm water",
-    "jalan": "a walking cycle (left foot forward, legs passing, right foot forward, legs passing)",
-    "hewan": "a walking cycle (four steps of one stride)",
-    "ikan": "a swimming cycle (tail to one side, tail straight, tail to the other side, tail straight)",
-    "kupu": "a wing-flap cycle (wings wide open, wings half closed, wings closed upright, wings half closed)",
+# the motion of each kind, as Gemini draws it in 6 poses; kinds in VARIAN are 6 different shapes, not 6 poses
+GERAK = {  # 6 poses each (ojan 18 Des: 6 frames per picture, smoother than 4)
+    "burung": ("a wing-flap cycle in flight (wings fully up, wings half up, wings level, wings half down, wings fully "
+               "down, wings rising back to level)"),
+    "kendaraan": "driving, the wheels turned a sixth further in each frame",
+    "kapal": ("gentle rocking on calm water (tilted slightly back, less, level, tilted slightly forward, less, level), "
+              "flags and sails shifting a little in the wind"),
+    "jalan": ("a walking cycle (left foot forward, body lowest, legs passing, right foot forward, body lowest, legs "
+              "passing)"),
+    "hewan": "a walking cycle of one full stride in six even steps",
+    "ikan": ("a swimming cycle (tail far to one side, tail halfway, tail straight, tail halfway to the other side, "
+             "tail far to the other side, tail halfway back)"),
+    "kupu": ("a wing-flap cycle (wings wide open, wings two-thirds open, wings half closed, wings closed upright, wings "
+             "half closed, wings two-thirds open)"),
 }
+POSE = 6  # frames in one sheet
 VARIAN = {"awan", "pesawat"}
 
 # moved per second of the scene, as a share of the picture's width; and the widest each kind may be
@@ -87,15 +93,15 @@ KATALOG = [
 KATALOG = [{"id": i, "jenis": j, "tempat": t, "apa": a, "objek": o} for i, j, t, a, o in KATALOG]
 PER_ID = {e["id"]: e for e in KATALOG}
 
-LEMBAR = ("Object: {objek}. A sprite sheet: exactly 4 frames side by side in ONE horizontal row, showing this same "
-          "object 4 times in 4 consecutive poses of {gerak}. Seen from the side, facing and moving to the right in all "
-          "4 frames. ")
-LEMBAR_VARIAN = ("Objects: {objek}. A sprite sheet: exactly 4 DIFFERENT ones side by side in ONE horizontal row, "
+LEMBAR = ("Object: {objek}. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same "
+          "object 6 times in 6 consecutive poses of {gerak}. Seen from the side, facing and moving to the right in all "
+          "6 frames. ")
+LEMBAR_VARIAN = ("Objects: {objek}. A sprite sheet: exactly 6 DIFFERENT ones side by side in ONE horizontal row, "
                  "each a separate variation in shape, similar in size. {arah}")
 AKHIR = ("Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, "
          "nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background "
          "(#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not "
-         "use pink or magenta in the object itself. Landscape 16:9.")
+         "use pink or magenta in the object itself. Wide landscape image, 21:9.")
 
 
 def prompt(e):
@@ -119,14 +125,14 @@ def tulis_file_prompt():
 def koleksi():
     """{id: {"file_id"} or {"path"}} for every object that has a picture (Telegram or repo)."""
     kol = {}
-    if FOLDER.exists():  # pose.json: how many poses a repo picture has when it is not 4 (1 = one still object)
+    if FOLDER.exists():  # pose.json: how many poses a repo picture has when it is not 6 (1 = one still object)
         pose = load_json(FOLDER / "pose.json", {}) or {}
         for f in sorted(FOLDER.iterdir()):
             if f.stem in PER_ID and f.suffix.lower() in (".jpg", ".jpeg", ".png"):
-                kol[f.stem] = {"path": str(f), "pose": int(pose.get(f.stem, 4))}
+                kol[f.stem] = {"path": str(f), "pose": int(pose.get(f.stem, POSE))}
     for i, v in ((load_json(SIMPAN, {}) or {}).get("objek") or {}).items():
         if i in PER_ID and v.get("file_id"):  # a picture ojan sent replaces the repo one
-            kol[i] = {"file_id": v["file_id"], "pose": 4}
+            kol[i] = {"file_id": v["file_id"], "pose": int(v.get("pose") or POSE)}
     return kol
 
 
@@ -272,7 +278,7 @@ def _kandidat(kol, sudah, terpakai, n=14, acak=None):
     return ids[:n]
 
 
-def aktor(i, kotak, durasi, k, gambar, pose=4, batas=None):
+def aktor(i, kotak, durasi, k, gambar, pose=POSE, batas=None):
     """The moving actor for object i starting in box kotak, for a scene of `durasi` seconds."""
     e = PER_ID[i]
     j = e["jenis"]
@@ -291,7 +297,7 @@ def aktor(i, kotak, durasi, k, gambar, pose=4, batas=None):
           "ke": [round(arah * jarak, 4), round(dy, 4)], "pose_lembar": pose, "titik_y": 0.5, "_k": 20 + k,
           "_nama": e["apa"], "_selingan": i, "balik": arah < 0}
     if j in VARIAN and pose >= 2:
-        ak["varian"] = random.Random(f"{i}{k}").randrange(4)
+        ak["varian"] = random.Random(f"{i}{k}").randrange(pose)
     return ak
 
 
@@ -354,7 +360,7 @@ def pasang(rencana, work, unduh, log=print, kol=None, acak=None):
                 except Exception as e:  # noqa: BLE001
                     log(f"selingan {i} gagal diunduh: {e}")
                     continue
-            baru.append(aktor(i, kotak, sc.get("durasi"), punya + k, file[i], kol[i].get("pose", 4), batas))
+            baru.append(aktor(i, kotak, sc.get("durasi"), punya + k, file[i], kol[i].get("pose", POSE), batas))
             if i not in sudah:
                 sudah.append(i)
         if baru:
