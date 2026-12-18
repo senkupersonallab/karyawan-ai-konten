@@ -159,7 +159,8 @@ Answer JSON only: {{"suasana": "...", "jalur": [...]}}"""
 # usual width of each kind as a share of the picture's width, when near the viewer
 BESAR = {"burung": 0.09, "awan": 0.34, "pesawat": 0.15, "kendaraan": 0.17, "kapal": 0.17, "jalan": 0.07,
          "hewan": 0.1, "ikan": 0.1, "kupu": 0.05}
-ATAS = 0.27  # the title sits near the top (the camera zooms in a little): nothing is placed above this
+ATAS = 0.2  # the title sits in the top fifth: no stretch starts above it
+DASAR_LANGIT = 0.29  # and a sky object's bottom stays below this, as the camera zooms in a little
 
 
 def lihat_jalur(gambar_path, tempat):
@@ -180,6 +181,8 @@ def lihat_jalur(gambar_path, tempat):
         except Exception:  # noqa: BLE001
             continue
         y0 = max(y0, ATAS)
+        if t == "langit" and y1 < DASAR_LANGIT + 0.01:
+            continue
         if t in tempat and 0 <= x0 < x1 <= 1 and y0 < y1 <= 1 and x1 - x0 >= 0.25 and y1 - y0 >= 0.03:
             out.append((t, [x0, y0, x1, y1]))
     return out
@@ -227,7 +230,11 @@ def letakkan(i, jalur, acak):
     smaller the higher it stands (farther away)."""
     e = PER_ID[i]
     x0, y0, x1, y1 = jalur
-    if e["tempat"] in ("langit", "bawah_air", "taman"):
+    if e["tempat"] == "langit":
+        a = max(y0 + 0.4 * (y1 - y0), DASAR_LANGIT)
+        bawah = acak.uniform(a, max(a, y0 + 0.9 * (y1 - y0)))
+        skala = 1.0
+    elif e["tempat"] in ("bawah_air", "taman"):
         bawah = acak.uniform(y0 + 0.4 * (y1 - y0), y0 + 0.9 * (y1 - y0))
         skala = 1.0
     else:
@@ -313,7 +320,7 @@ def pasang(rencana, work, unduh, log=print, kol=None, acak=None):
                 if arr is None or cocok_tempat(arr, kotak, kt, jauh, t) >= 0.6:
                     pil.append((i, kt, (kotak[0], kotak[2])))
                     break
-        log(f"adegan {n}: tempat terbuka {[t for t, _ in jalur]}")
+        log(f"adegan {n}: tempat terbuka {[(t, [round(v, 2) for v in k]) for t, k in jalur]}")
         baru = []
         for k, (i, kotak, batas) in enumerate(pil):
             if i not in file:
