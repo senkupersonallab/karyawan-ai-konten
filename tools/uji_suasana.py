@@ -10,6 +10,7 @@ Used by .github/workflows/uji-suasana.yml (push to branch animasi-suasana).
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -23,15 +24,16 @@ ADEGAN = [  # picture, title, areas used when Gemini can't look
     ("adegan3-latar.jpg", "Langit, laut, hutan",
      [{"jenis": "langit", "kotak": [0.0, 0.0, 1.0, 0.27]}, {"jenis": "laut", "kotak": [0.0, 0.3, 0.55, 0.95]},
       {"jenis": "hutan", "kotak": [0.45, 0.3, 1.0, 0.6]}]),
-    ("adegan4.jpg", "Ada kapal sendiri", [{"jenis": "langit", "kotak": [0.0, 0.0, 1.0, 0.3]},
+    ("adegan3.jpg", "Ada kapal sendiri", [{"jenis": "langit", "kotak": [0.0, 0.0, 1.0, 0.3]},
                                           {"jenis": "laut", "kotak": [0.0, 0.5, 1.0, 1.0]}]),
-    ("adegan8.jpg", "Senja", [{"jenis": "langit", "kotak": [0.0, 0.0, 1.0, 0.45]},
-                              {"jenis": "laut", "kotak": [0.45, 0.5, 1.0, 0.85]}]),
+    ("adegan8.jpg", "Senja", [{"jenis": "langit", "kotak": [0.0, 0.0, 1.0, 0.33]},
+                              {"jenis": "laut", "kotak": [0.45, 0.4, 1.0, 0.7]}]),
     ("adegan2.jpg", "Dilihat dari atas", [{"jenis": "laut", "kotak": [0.0, 0.2, 1.0, 0.8]}]),
     ("bawah_air", "Bawah air", [{"jenis": "bawah_air", "kotak": [0.0, 0.0, 1.0, 0.85]}]),
+    ("adegan4-latar.jpg", "Kota lama", [{"jenis": "langit", "kotak": [0.0, 0.0, 1.0, 0.25]}]),
     ("adegan1.jpg", "Pulau dan hutan", [{"jenis": "langit", "kotak": [0.0, 0.0, 1.0, 0.12]},
                                         {"jenis": "laut", "kotak": [0.0, 0.12, 1.0, 0.3]}]),
-    ("adegan6.jpg", "Dalam ruangan (tanpa animasi)", []),
+    ("adegan5.jpg", "Dalam ruangan", []),
 ]
 
 
@@ -57,6 +59,33 @@ def bawah_air(path):
     return path
 
 
+def cek_gemini(path):
+    """One plain request, to show in the log why Gemini can't look when it can't (status and the start of the reply)."""
+    import base64
+    import io
+
+    import requests
+
+    from pipeline.common import GEMINI_URL
+
+    im = Image.open(path).convert("RGB")
+    im.thumbnail((512, 512))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=80)
+    try:
+        r = requests.post(GEMINI_URL.format(model="gemini-flash-latest"), timeout=120,
+                          headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"].strip()},
+                          json={"contents": [{"role": "user", "parts": [
+                              {"inline_data": {"mime_type": "image/jpeg",
+                                               "data": base64.b64encode(buf.getvalue()).decode()}},
+                              {"text": "Answer JSON only: {\"isi\": \"what the picture shows, 5 words\"}"}]}],
+                                "generationConfig": {"responseMimeType": "application/json"}})
+        print(f"cek Gemini: status {r.status_code}, {r.text[:300]!r}")
+    except Exception as e:  # noqa: BLE001
+        print(f"cek Gemini gagal: {e}")
+    time.sleep(5)
+
+
 def main():
     from fullmotion import render
     from pipeline.fullmotion import lihat_gambar
@@ -73,15 +102,21 @@ def main():
     rencana = {"judul": "Uji animasi suasana", "sumber": "uji", "musik_luar": True, "ada_gambar_ai": True,
                "animasi_suasana": True, "adegan": adegan}
     if os.environ.get("GEMINI_API_KEY"):
-        lihat_gambar(rencana)
+        cek_gemini(adegan[0]["gambar"])
+        for ronde in range(3):  # scenes Gemini couldn't see (no "_gerak" yet) are tried again after a pause
+            lihat_gambar(rencana)
+            if all(sc.get("_gerak") is not None for sc in adegan):
+                break
+            time.sleep(40)
     for sc in adegan:
-        if not sc.get("_wilayah") and sc["_wilayah_tangan"] and not os.environ.get("GEMINI_API_KEY"):
-            sc["_wilayah"] = sc["_wilayah_tangan"]
+        sc["_dilihat_gemini"] = sc.get("_gerak") is not None
+        if sc.get("_gerak") is None and sc["_wilayah_tangan"]:
+            sc["_wilayah"] = sc["_wilayah_tangan"]  # Gemini couldn't look: the areas set by hand
         if "Senja" in sc["judul_layar"] and not sc.get("_waktu"):
             sc["_waktu"] = "senja"
         if "atas" in sc["judul_layar"] and "_dari_atas" not in sc:
             sc["_dari_atas"] = True
-        print(f"{sc['judul_layar']}: wilayah {sc.get('_wilayah')} waktu {sc.get('_waktu')} "
+        print(f"{sc['judul_layar']} ({'Gemini' if sc['_dilihat_gemini'] else 'tangan'}): wilayah {sc.get('_wilayah')} waktu {sc.get('_waktu')} "
               f"dari atas {sc.get('_dari_atas')}")
     plan = OUT / "rencana.json"
     plan.write_text(json.dumps(rencana, ensure_ascii=False, indent=1))

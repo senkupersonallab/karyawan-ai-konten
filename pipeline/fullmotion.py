@@ -704,6 +704,7 @@ LIHAT = """This is one illustration of a short explainer video. Answer JSON only
    "box_2d": [ymin, xmin, ymax, xmax]}} (0-1000): langit = open sky, laut = open water surface (sea, lake, river),
    bawah_air = the water itself in an underwater view, hutan = trees, forest or jungle, padang = grass field, rice
    field or meadow. Box only the open part: leave out the main subject, people, buildings, text and anything indoors.
+   Only real outdoor scenery: not a ceiling, a painted dome, a view through a window, a picture on a wall or a map.
    [] for indoor rooms, documents, diagrams and maps covered with text.
 7. "waktu": "siang", "senja" (sunrise or sunset light) or "malam".
 8. "dari_atas": true when the picture is seen from high above (aerial view, a map), else false."""
@@ -737,7 +738,19 @@ def lihat_gambar(rencana, log=print):
                                       tempat=json.dumps(tempat, ensure_ascii=False),
                                       objek=json.dumps(nama, ensure_ascii=False)),
                          sc["gambar"], model="gemini-flash-latest", ukuran=1024, utuh=True)
+        if not isinstance(d, dict):  # busy or a broken answer: one more try after a short pause
+            time.sleep(12)
+            d = gemini_lihat(LIHAT.format(labels=json.dumps(labels, ensure_ascii=False),
+                                          tempat=json.dumps(tempat, ensure_ascii=False),
+                                          objek=json.dumps(nama, ensure_ascii=False)),
+                             sc["gambar"], model="gemini-flash-latest", ukuran=1024, utuh=True)
         if not isinstance(d, dict):
+            # without Gemini the open sky at the top of the picture still gets its clouds
+            from fullmotion.suasana import tebak_langit
+
+            sc["_wilayah"] = tebak_langit(sc["gambar"])
+            if sc["_wilayah"]:
+                log(f"adegan {i}: Gemini tidak bisa melihat, langit ditebak dari warna: {sc['_wilayah']}")
             log(f"adegan {i}: gambar tidak bisa dilihat Gemini, objeknya diam")
             continue
         gerak = []

@@ -103,6 +103,32 @@ def rencanakan(adegan, nyala=True):
         sc["_suasana"] = out
 
 
+def tebak_langit(path):
+    """When Gemini can't look: open sky at the top of the picture, found by colour (rows that are smooth and blue,
+    or the warm glow of dusk). [{"jenis": "langit", "kotak": ...}] or []. Careful on purpose: a wall or a ceiling
+    is never blue-smooth across the whole width."""
+    try:
+        im = Image.open(path).convert("RGB")
+        im.thumbnail((64, 112))
+        a = np.asarray(im, np.float32)
+    except Exception:  # noqa: BLE001
+        return []
+    h = a.shape[0]
+    y = 0
+    while y < int(0.6 * h):
+        row = a[y]
+        r, g, b = row.mean(0)
+        rata = row.std(0).mean() < 18
+        biru = b > r + 25 and b > g + 5 and b > 120
+        senja = r > 170 and r > b + 50 and r > g + 25
+        if not (rata and (biru or senja)):
+            break
+        y += 1
+    if y < 0.1 * h:
+        return []
+    return [{"jenis": "langit", "kotak": [0.0, 0.0, 1.0, round(max(0.08, y / h - 0.02), 4)]}]
+
+
 # ------------------------------------------------------------------ colours of the picture
 _warna_cache = {}
 
@@ -184,7 +210,7 @@ def awan(c, K, t, k, rgb, alpha):
         x = K.l - cw + _putar(t * arah, laju, K.w + 2 * cw, (j + _r(q, 4)) / n)
         y = K.t + (0.12 + 0.6 * _r(q, 5)) * K.h
         y = min(y, K.b - ch * 0.6)
-        a = alpha * (0.38 + 0.12 * _r(q, 6)) * K.tepi(x + cw / 2, y, 90 * K.z)
+        a = alpha * (0.5 + 0.15 * _r(q, 6)) * K.tepi(x + cw / 2, y, 90 * K.z)
         if a <= 0.01:
             continue
         bounds = skia.Rect.MakeLTRB(x - ch, y - 1.4 * ch, x + cw + ch, y + ch)
