@@ -49,7 +49,7 @@ ATURAN_GEMINI = """- "prompt_gambar": string kosong.
 """
 GEMINI_RULE = """- "prompt_gambar": isi HANYA di {n} adegan yang paling cocok jadi GAMBAR ILUSTRASI buatan Gemini (proses, penampang,
   suasana zaman dulu, konsep, atau hal yang sulit dicari fotonya); adegan lain "". JANGAN di adegan "tokoh" orang nyata.
-  Bahasa Inggris, rinci: isi gambar, sudut pandang, suasana, komposisi vertikal 9:16, TANPA tulisan/angka di gambar.
+  Bahasa Inggris, rinci: isi gambar, sudut pandang, suasana, komposisi potret 4:5, TANPA tulisan/angka di gambar.
   Adegan yang punya "prompt_gambar" boleh tetap punya "foto"/"objek" sebagai cadangan kalau gambar Gemini tidak dikirim.
 """
 

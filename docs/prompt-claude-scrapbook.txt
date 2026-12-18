@@ -77,7 +77,7 @@ Untuk setiap adegan isi:
 - "aksen": daftar 1-2 kata PENTING yang ADA di narasi adegan itu, untuk diwarnai merah di subtitle (misal ["jenius"]).
 - "prompt_gambar": isi HANYA di 5 adegan yang paling cocok jadi GAMBAR ILUSTRASI buatan Gemini (proses, penampang,
   suasana zaman dulu, konsep, atau hal yang sulit dicari fotonya); adegan lain "". JANGAN di adegan "tokoh" orang nyata.
-  Bahasa Inggris, rinci: isi gambar, sudut pandang, suasana, komposisi vertikal 9:16, TANPA tulisan/angka di gambar.
+  Bahasa Inggris, rinci: isi gambar, sudut pandang, suasana, komposisi potret 4:5, TANPA tulisan/angka di gambar.
   Adegan yang punya "prompt_gambar" boleh tetap punya "foto"/"objek" sebagai cadangan kalau gambar Gemini tidak dikirim.
 
 Tambahan untuk video KOLASE:
@@ -106,14 +106,14 @@ ATURAN TAMBAHAN (WAJIB):
 - Sebelum menjawab, cek: total narasi 135-150 kata (maks 155), dan kalimat pertama adegan 1 berupa pertanyaan/ancaman
   yang memuat kata kunci topik di 6 kata pertama.
 - Balas dengan SATU blok kode JSON dulu (tanpa penjelasan sebelumnya).
-- Setelah JSON, tulis judul "GAMBAR UNTUK GEMINI" lalu 2-3 prompt gambar untuk adegan yang paling sulit dicari fotonya
-  (suasana zaman dulu, peristiwa tanpa foto, konsep abstrak, benda langka). Format tiap prompt:
-  "Adegan N (foto)" atau "Adegan N (objek)", lalu SATU blok kode berisi prompt BAHASA INGGRIS siap salin. Aturan prompt:
-  * (objek) = SATU benda, "isolated on a plain pure white background, centered, studio product photo, no text" (jadi stiker).
-  * (foto) = suasana/tempat/peristiwa, "portrait 4:5, documentary photo style, natural light, no text, no logos".
+- Setelah JSON, tulis judul "GAMBAR UNTUK GEMINI" lalu TEPAT 5 prompt, satu untuk tiap adegan yang punya "prompt_gambar",
+  urut nomor adegan. SATU adegan = SATU gambar (jangan pisah foto dan objek). Format tiap prompt: "Adegan N", lalu SATU
+  blok kode berisi prompt BAHASA INGGRIS siap salin: isi "prompt_gambar" adegan itu ditambah
+  "portrait 4:5, documentary photo style, natural light, no text, no letters, no logos". Aturan prompt:
   * Orang umum: pakai "watercolor sketch illustration", wajah tidak detail. JANGAN wajah realistis tokoh nyata,
     JANGAN adegan tokoh (tokoh hanya memakai foto asli), JANGAN tulisan/huruf, JANGAN peta.
   * JANGAN pakai tanda kurung kurawal di bagian ini.
-  Akhiri dengan satu kalimat: Kirim tiap gambar ke bot dengan caption "adegan N", lalu kirim JSON dengan /naskah.
+  Akhiri dengan satu kalimat: Kirim tiap gambar ke bot dengan caption "adegan N" (satu gambar per adegan), lalu kirim
+  JSON dengan /naskah. Bot juga mengirim 5 prompt ini lagi setelah kartu Cek gambar kalau gambarnya belum dikirim.
 - Tulis JSON dalam bentuk ringkas (boleh satu baris), usahakan di bawah 3.500 karakter supaya muat di 1 pesan Telegram.
 - Kalau saya minta revisi, kirim ulang JSON LENGKAP yang sudah diperbaiki.

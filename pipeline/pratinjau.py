@@ -55,7 +55,8 @@ def lembar(script, items, dest, out):
 
 
 GAYA_GEMINI = ("Style: realistic documentary illustration with natural colours, like a vivid historical photograph or a "
-               "clear explainer picture; one clear subject. Vertical 9:16. No text, no letters, no numbers, no watermark.")
+               "clear explainer picture; one clear subject. Portrait 4:5, documentary photo style, natural light. No text, no letters, "
+               "no numbers, no logos, no watermark.")
 
 
 def kirim_prompt_gemini(script, nomor, log=print):
