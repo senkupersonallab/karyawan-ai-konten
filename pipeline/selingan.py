@@ -390,16 +390,18 @@ def rancang(i, box, ujung, rasio, durasi, aspek, arr=None, dari_atas=False):
         return [0.0, 0.0] if j == "awan" else None
 
     langit_bersih = langit_warna(arr) if (arr is not None and j == "awan") else None
-    for geser in (0.0, -0.08, 0.08, -0.16, 0.16):
-        cx = (x0 + x1) / 2 + geser
-        if tempat == "langit":
-            coba = [min(BAWAH, max(y1, DASAR_LANGIT, ATAS + lo))]
-        else:  # from where Gemini put it (or the middle ground) down, then up, the first spot on its own surface
-            b0 = min(max(y1, TENGAH), BAWAH)
-            coba = [b0 + 0.015 * n for n in range(int((BAWAH - b0) / 0.015) + 1)]
-            coba += [b0 - 0.015 * n for n in range(1, int((b0 - TENGAH) / 0.015) + 1)]
-        for b in coba:
-            kotak = di(cx, b)
+    if tempat == "langit":
+        coba = [min(BAWAH, max(y1, DASAR_LANGIT, ATAS + lo))]
+    else:
+        # Gemini often puts it far away and small; made big enough to see, it must also come nearer (lower), or it
+        # stands like a giant in the distance. From there down, then up, the first spot on its own surface.
+        kurang = max(0.0, lo - (y1 - y0))
+        b0 = min(BAWAH, max(TENGAH, y1 + 2.0 * kurang))
+        coba = [b0 + 0.015 * n for n in range(int((BAWAH - b0) / 0.015) + 1)]
+        coba += [b0 - 0.015 * n for n in range(1, int((b0 - TENGAH) / 0.015) + 1)]
+    for b in coba:
+        for geser in (0.0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3):
+            kotak = di((x0 + x1) / 2 + geser, b)
             # a cloud is wide: only in the rows that are all sky, never over a skyline or a tower
             if j == "awan" and arr is not None and (not langit_bersih or kotak[3] > langit_bersih[1]):
                 continue
