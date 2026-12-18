@@ -9,8 +9,8 @@ dan maskot Diki. Dibuat 1 kali di hari full motion, selalu dengan konfirmasi dar
    - 🔁 **Ide lain**: cari ide full motion lain
    - **Lewati**: hari ini tanpa full motion
    /ide berikutnya di hari yang sama hanya memberi ide biasa.
-2. Setelah **Buat**, bot mengirim ringkasan naskah (jumlah adegan dari `full_motion.jumlah_adegan`, sekarang 10; gambar Gemini baru paling banyak `full_motion.gambar_baru`, bawaan 3), lalu satu pesan per gambar yang perlu dibuat
-   (biasanya 2-3). Salin prompt-nya ke Gemini, lalu **balas (reply) pesan itu dengan gambarnya**.
+2. Setelah **Buat**, bot mengirim ringkasan naskah (jumlah adegan dari `full_motion.jumlah_adegan`, sekarang 10; gambar Gemini baru paling banyak `full_motion.gambar_baru`, sekarang 5), lalu satu pesan per gambar yang perlu dibuat
+   (biasanya 4-5). Salin prompt-nya ke Gemini, lalu **balas (reply) pesan itu dengan gambarnya**.
    Bisa juga kirim gambar dengan caption `fm 3` (untuk adegan 3).
 3. Begitu semua gambar masuk, render mulai sendiri (±10-15 menit). Tombol 🎬 **Render sekarang** memulai render
    tanpa menunggu; adegan yang belum ada gambarnya memakai gambar koleksi.

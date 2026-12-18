@@ -79,7 +79,7 @@ def aturan_adegan(cfg):
                   '"gambar" di semua adegan yang punya latar, kecuali adegan "peta".')
     else:
         aturan = (f'- Adegan yang butuh gambar baru (tipe "gambar" atau latar "gambar") HANYA '
-                  f'{"2 sampai " + str(g) if g > 2 else g}. Sisanya pakai latar koleksi.')
+                  f'{(str(g - 1) if g > 3 else "2") + " sampai " + str(g) if g > 2 else g}. Sisanya pakai latar koleksi.')
     return {"n": n, "kata_min": round(165 / n * 0.85), "kata_maks": round(180 / n * 1.15), "aturan_gambar": aturan}
 
 
@@ -328,8 +328,8 @@ def rapikan(d, cfg):
                 a["tipe"] = "diki"
         if a["tipe"] == "gambar" and not str(a.get("prompt_gambar", "")).strip():
             a["tipe"] = "diki"
-    # new pictures: full_motion.gambar_baru + 1 at most (later ones fall back to the library)
-    batas = maks_gambar_baru(cfg, len(ad)) + 1
+    # new pictures: full_motion.gambar_baru at most (4 when it is 3, as before; later ones fall back to the library)
+    batas = max(maks_gambar_baru(cfg, len(ad)), 4)
     n = 0
     for a in ad:
         if butuh_gambar(a) and str(a.get("prompt_gambar", "")).strip():
