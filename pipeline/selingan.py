@@ -389,6 +389,7 @@ def rancang(i, box, ujung, rasio, durasi, aspek, arr=None, dari_atas=False):
                 jauh *= 0.8
         return [0.0, 0.0] if j == "awan" else None
 
+    langit_bersih = langit_warna(arr) if (arr is not None and j == "awan") else None
     for geser in (0.0, -0.08, 0.08, -0.16, 0.16):
         cx = (x0 + x1) / 2 + geser
         if tempat == "langit":
@@ -399,6 +400,9 @@ def rancang(i, box, ujung, rasio, durasi, aspek, arr=None, dari_atas=False):
             coba += [b0 - 0.015 * n for n in range(1, int((b0 - TENGAH) / 0.015) + 1)]
         for b in coba:
             kotak = di(cx, b)
+            # a cloud is wide: only in the rows that are all sky, never over a skyline or a tower
+            if j == "awan" and arr is not None and (not langit_bersih or kotak[3] > langit_bersih[1]):
+                continue
             if pas(kotak):
                 ke = jalan(kotak)
                 if ke is not None:
