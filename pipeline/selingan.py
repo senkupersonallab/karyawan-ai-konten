@@ -172,7 +172,7 @@ def lihat_jalur(gambar_path, tempat):
     if not isinstance(d, dict):
         return None
     if str(d.get("suasana") or "luar").lower() != "luar":
-        return []
+        return ["bukan luar"]
     out = []
     for j in d.get("jalur") or []:
         try:
@@ -223,6 +223,23 @@ def cocok_tempat(arr, jalur, kotak, jauh, tempat=None):
     elif tempat == "langit":  # sky is bright and not green (blue, white, or orange at sunset)
         ok &= (isi.mean(1) > 110) & (g <= np.maximum(r, b) + 15)
     return float(ok.mean())
+
+
+def langit_warna(arr):
+    """The open sky found by colour, as a stretch [0, top, 1, bottom], or None: the rows below the title that are
+    almost all blue sky or white cloud, down to the first row that isn't (Gemini sometimes misses the sky)."""
+    import numpy as np
+
+    h = arr.shape[0]
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    biru = (b > r + 15) & (b >= g - 5) & (arr.mean(-1) > 110)
+    awan = (arr.mean(-1) > 195) & (arr.max(-1) - arr.min(-1) < 45)
+    baris = (biru | awan).mean(1)
+    y = int(ATAS * h)
+    while y < h and baris[y] > 0.9:
+        y += 1
+    bawah = (y - 1) / h
+    return [0.0, ATAS, 1.0, round(bawah, 3)] if bawah >= DASAR_LANGIT + 0.03 else None
 
 
 def letakkan(i, jalur, acak):
@@ -300,11 +317,18 @@ def pasang(rencana, work, unduh, log=print, kol=None, acak=None):
         if jalur is None:
             log(f"adegan {n}: gambar tidak bisa dilihat Gemini, tanpa selingan")
             continue
+        if jalur == ["bukan luar"]:  # indoors, a map or a close-up: nothing moves on it
+            log(f"adegan {n}: bukan pemandangan luar, tanpa selingan")
+            continue
         acak_n = acak or random.Random(f"{sc['gambar']}{n}")
         try:
             arr = _warna(sc["gambar"])
         except Exception:  # noqa: BLE001
             arr = None
+        if arr is not None and "langit" in tempat and not any(t == "langit" for t, _ in jalur):
+            lw = langit_warna(arr)
+            if lw:
+                jalur.append(("langit", lw))
         pil = []
         for t, kotak in sorted(jalur, key=lambda tk: -(tk[1][2] - tk[1][0]) * (tk[1][3] - tk[1][1])):
             if len(pil) >= mau:
