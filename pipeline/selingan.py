@@ -376,7 +376,7 @@ def rancang(i, box, ujung, rasio, durasi, aspek, arr=None, dari_atas=False):
         miring = 0.3 if tempat == "langit" else 0.6
         dyp = max(-miring * abs(dxp), min(miring * abs(dxp), dyp))
         panjang = math.hypot(dxp, dyp)
-        rencana = 0.04 * aspek * float(durasi or 6) if j == "awan" else CEPAT[j] * h * float(durasi or 6)
+        rencana = 0.012 * aspek * float(durasi or 6) if j == "awan" else CEPAT[j] * h * float(durasi or 6)
         if j != "awan" and panjang > 0.05:
             rencana = min(rencana, max(0.5 * rencana, 1.25 * panjang))  # about the stretch Gemini saw
         for arah in (1, -1):
