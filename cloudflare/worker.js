@@ -7,6 +7,9 @@
 //           (disimpan di data/foto-adegan.json, jadi GITHUB_TOKEN butuh Contents: Read and write).
 //           Video full motion (Selasa & Jumat, lihat config.json "full_motion"): tombol fm:* di Telegram, dan gambar
 //           Gemini dikirim sebagai BALASAN (reply) ke pesan prompt gambar, atau dengan caption "fm 3".
+//           Objek selingan (burung, awan, motor... yang bergerak di gambar adegan): /selingan mengirim prompt Gemini
+//           (data/selingan-prompt.json); gambar yang dikirim sebagai BALASAN ke pesan "🎞️ SELINGAN ..." atau dengan
+//           caption "selingan motor" disimpan di data/selingan.json.
 // Jadwal (Settings -> Triggers -> Cron Triggers): "30 22 * * *" = kirim 5 ide tema jam 05:30 WIB,
 //                                                "15 0 * * *"  = buat video harian jam 07:15 WIB
 // Tempel seluruh isi file ini di Cloudflare Workers (Edit code), lalu Deploy.
@@ -182,6 +185,7 @@ const BANTUAN = `Perintah bot Tau Dikit:
 /fullmotion [topik] — minta ide video full motion kapan saja (atau langsung dengan topik kamu)
 Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot dengan gambarnya, atau kirim dengan caption "fm 3" (latar adegan 3) atau "fm 3.1" (objek bergerak 1 di adegan 3)
 Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut). Kalau video full motion juga menunggu adegan itu, bot bertanya untuk video yang mana. Caption "fm 3" = full motion, "biasa 3" = video biasa
+/selingan [nama] — kirim prompt Gemini untuk objek kecil yang bergerak (burung, awan, motor, perahu, orang...) yang belum ada gambarnya. BALAS tiap pesan prompt dengan gambarnya, atau kirim gambar dengan caption "selingan motor". Video full motion berikutnya menempelkan objek ini di gambar adegan yang cocok
 /foto — lihat gambar adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar adegan yang tersimpan
 /komentar — baca komentar baru YouTube dan Instagram sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
@@ -229,6 +233,9 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     // full motion: a reply to the bot's picture prompt ("... ADEGAN 3 ..." or "... ADEGAN 3 OBJEK 1 ..."),
     // or caption "fm 3" (background of scene 3) / "fm 3.1" (moving object 1 of scene 3)
     const balas = msg.reply_to_message?.text || "";
+    // a small reserve object: a reply to the bot's "🎞️ SELINGAN motor ..." prompt, or caption "selingan motor"
+    const sel = (balas.startsWith("🎞️") && balas.match(/SELINGAN ([a-z0-9-]+)/)) || text.match(/^selingan\s+([a-z0-9 -]+)/i);
+    if (sel) return simpanSelingan(sel[1], gambar, gh, say);
     const fm = (balas.startsWith("🖼️") && balas.match(/ADEGAN (\d{1,2})(?: OBJEK (\d))?/)) || text.match(/^fm\s*(\d{1,2})(?:\s*(?:\.|objek)\s*(\d))?/i);
     if (fm) return fullMotionGambar(Number(fm[1]), gambar, env, say, gh, fm[2] ? Number(fm[2]) : 0);
     const m = text.match(/(?:adegan|biasa)\s*(\d{1,2})/i);
@@ -321,6 +328,7 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     for (let i = 0; i < p.length; i += 4000) await say(p.slice(i, i + 4000));
     return;
   }
+  if (cmd === "selingan") return kirimPromptSelingan(arg, gh, say);
   if (cmd === "foto") {
     const r = await gh(`contents/${FOTO}?ref=main`, { headers: { Accept: "application/vnd.github.raw" } });
     const d = r.status === 200 ? JSON.parse((await r.text()) || "{}") : {};
@@ -388,6 +396,47 @@ async function fullMotionGambar(n, gambar, env, say, gh, objek = 0) {
     return say(r.status === 204 ? `🖼️ Gambar ${nama(kunci)} masuk. Semua gambar lengkap, render dimulai (±10-15 menit).` : `⚠️ Gambar tersimpan, tapi render gagal dimulai (${r.status}). Tekan 🎬 Render sekarang.`);
   }
   return say(`🖼️ Gambar ${nama(kunci)} masuk.` + (kurang.length ? ` Masih kurang: ${kurang.map(nama).join(", ")}.` : ""));
+}
+
+// ------------------------------------------------------------------ small reserve objects (data/selingan.json)
+const SELINGAN = "data/selingan.json";
+const bacaJson = async (gh, path) => {
+  const r = await gh(`contents/${path}?ref=main`, { headers: { Accept: "application/vnd.github.raw" } });
+  if (r.status !== 200) return null;
+  try { return JSON.parse(await r.text()); } catch { return null; }
+};
+
+async function kirimPromptSelingan(arg, gh, say) {
+  const p = await bacaJson(gh, "data/selingan-prompt.json");
+  if (!p) return say("⚠️ Daftar prompt objek selingan tidak terbaca dari GitHub.");
+  const ada = ((await bacaJson(gh, SELINGAN)) || {}).objek || {};
+  const cari = arg.toLowerCase().trim();
+  const semua = p.prompt.filter((x) => !cari || x.id.includes(cari.replace(/\s+/g, "-")) || x.apa.includes(cari) || x.jenis === cari);
+  if (!semua.length) return say(`Objek "${arg}" tidak ada. Pilihan: ${p.prompt.map((x) => x.id).join(", ")}.`);
+  const kurang = semua.filter((x) => !ada[x.id]);
+  if (!kurang.length)
+    return say(`✅ Semua objek${cari ? ` "${arg}"` : ""} sudah ada gambarnya (${Object.keys(ada).length} objek tersimpan). Mau mengganti? Kirim gambar dengan caption "selingan motor" (ganti motor dengan nama objeknya).`);
+  await say(`🎞️ ${kurang.length} objek selingan belum ada gambarnya. Salin tiap prompt ke Gemini, lalu BALAS (reply) pesan prompt itu dengan gambarnya. Tidak harus sekaligus: /selingan lagi mengirim yang belum ada.`);
+  // one message per object, at most 12 per command (the worker may only make ~50 requests per message)
+  for (const x of kurang.slice(0, 12)) await say(`🎞️ SELINGAN ${x.id}: ${x.apa}\n\n${x.prompt}`.slice(0, 4000));
+  if (kurang.length > 12) await say(`Masih ada ${kurang.length - 12} lagi. Ketik /selingan setelah yang ini selesai.`);
+}
+
+async function simpanSelingan(nama, gambar, gh, say) {
+  const p = (await bacaJson(gh, "data/selingan-prompt.json")) || { prompt: [] };
+  const cari = nama.toLowerCase().trim().replace(/\s+/g, "-");
+  const x = p.prompt.find((y) => y.id === cari) || p.prompt.find((y) => y.id.includes(cari) || y.apa.replace(/\s+/g, "-").includes(cari));
+  if (!x) return say(`Objek "${nama}" tidak ada. Pilihan: ${p.prompt.map((y) => y.id).join(", ")}.`);
+  const res = await ubahFoto(gh, (d) => {
+    d.objek = d.objek || {};
+    d.objek[x.id] = { file_id: gambar.file_id, waktu: new Date().toISOString() };
+    return d;
+  }, SELINGAN, `Objek selingan: ${x.id}`);
+  if (res.error === 403 || res.error === 404)
+    return say("⚠️ Gambar tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.");
+  if (res.error) return say(`⚠️ Gambar objek gagal disimpan (${res.error}). Coba kirim lagi.`);
+  const n = Object.keys(res.data.objek).length;
+  return say(`🎞️ ${x.apa} (${x.id}) disimpan. Sekarang ada ${n} dari ${p.prompt.length} objek selingan.`);
 }
 
 // ------------------------------------------------------------------ comment replies (state in data/komentar.json)

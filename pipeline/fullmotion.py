@@ -338,6 +338,7 @@ def tulis_naskah(tema, hook, cfg):
         d, masalah = rapikan(d, cfg)
         if not masalah:
             d["tema"] = tema
+            d["selingan"] = True  # new scripts get small reserve objects moving on their pictures (pipeline/selingan)
             return d
         last = masalah
         print("naskah full motion ditolak:", masalah)
@@ -761,6 +762,23 @@ def lihat_gambar(rencana, log=print):
     return rencana
 
 
+def pasang_selingan(d, rencana, work, log=print, catat=True):
+    """Small reserve objects (birds, clouds, motorbikes...) moving on each scene picture, for scripts written since
+    18 Des (d["selingan"]) or when FM_SELINGAN=1. Never stops the render."""
+    if not (d.get("selingan") or os.environ.get("FM_SELINGAN") == "1"):
+        return []
+    from . import selingan
+
+    try:
+        ids = selingan.pasang(rencana, work, unduh_gambar, log)
+        if catat:
+            selingan.catat_terpakai(ids)
+        return ids
+    except Exception as e:  # noqa: BLE001
+        log(f"selingan gagal dipasang: {e}")
+        return []
+
+
 def kirim_video(d, final, work, vid, cfg, total, gambar, offline=False):
     """meta.json (read by the Posting button through the video-<vid> artifact) and the Telegram message with the
     video, caption and the Posting / Tolak buttons. Returns None when offline (nothing sent)."""
@@ -871,6 +889,7 @@ def tahap_render(offline=False, log=print):
     rencana = buat_rencana(d, sa, gambar)
     if not offline:
         lihat_gambar(rencana, log)
+        pasang_selingan(d, rencana, work, log)
     if bumper_bicara() and not offline:
         rencana["bumper_suara"] = suara_bumper(cfg, work, bumper_eleven(cfg), log)
     plan = work / "rencana.json"
@@ -917,6 +936,7 @@ def tahap_uji(topik, gambar_dir=None, log=print):
     sa = suara(d, cfg, work, log=log)
     rencana = buat_rencana(d, sa, gambar)
     lihat_gambar(rencana, log)
+    pasang_selingan(d, rencana, work, log, catat=False)
     if bumper_bicara():
         rencana["bumper_suara"] = suara_bumper(cfg, work, bumper_eleven(cfg), log)
     save_json(work / "rencana.json", rencana)

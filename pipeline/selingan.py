@@ -1,0 +1,260 @@
+"""Small moving "selingan" objects kept in reserve (ojan, 18 Des): birds, clouds, motorbikes, boats, people walking...
+
+Each object is made ONCE in Gemini as a sprite sheet on magenta (the bot sends the prompts with /selingan and keeps
+the picture ojan sends back in data/selingan.json). When a new full-motion video is rendered, Gemini looks at every
+scene picture and picks up to two objects from this reserve that fit it (a bird in open sky, a motorbike on the road,
+a boat on the water), with the place where each starts; the object is then keyed out and moves across the scene.
+
+  python -m pipeline.selingan        writes data/selingan-prompt.json (read by the worker for /selingan)
+"""
+import datetime as dt
+import json
+import random
+from pathlib import Path
+
+from .common import DATA, ROOT, load_json, save_json
+
+SIMPAN = DATA / "selingan.json"  # {"objek": {id: {"file_id", "waktu"}}}, filled by the worker
+TERPAKAI = DATA / "selingan-terpakai.json"  # {id: when last used}, so the same object doesn't show every video
+PROMPT_FILE = DATA / "selingan-prompt.json"
+FOLDER = ROOT / "assets" / "full-motion" / "selingan"  # objects kept in the repo: <id>.jpg / .png
+
+# where an object belongs, said to Gemini when it picks
+TEMPAT = {
+    "langit": "flies in open sky",
+    "jalan": "drives on a road or street",
+    "tanah": "walks on the ground, a path, a field, a yard or a pavement",
+    "air": "floats on the surface of a sea, river or lake",
+    "bawah_air": "swims underwater",
+    "taman": "flutters near flowers, plants or grass",
+}
+
+# the motion of each kind, as Gemini draws it in 4 poses; kinds in VARIAN are 4 different shapes, not 4 poses
+GERAK = {
+    "burung": "a wing-flap cycle in flight (wings up, wings level, wings down, wings level)",
+    "kendaraan": "driving, the wheels turned a quarter further in each frame",
+    "kapal": "gentle rocking on calm water",
+    "jalan": "a walking cycle (left foot forward, legs passing, right foot forward, legs passing)",
+    "hewan": "a walking cycle (four steps of one stride)",
+    "ikan": "a swimming cycle (tail to one side, tail straight, tail to the other side, tail straight)",
+    "kupu": "a wing-flap cycle (wings wide open, wings half closed, wings closed upright, wings half closed)",
+}
+VARIAN = {"awan", "pesawat"}
+
+# moved per second of the scene, as a share of the picture's width; and the widest each kind may be
+LAJU = {"burung": 0.05, "awan": 0.008, "pesawat": 0.035, "kendaraan": 0.045, "kapal": 0.012, "jalan": 0.012,
+        "hewan": 0.008, "ikan": 0.025, "kupu": 0.02}
+LEBAR = {"burung": 0.14, "awan": 0.45, "pesawat": 0.22, "kendaraan": 0.3, "kapal": 0.45, "jalan": 0.12,
+         "hewan": 0.2, "ikan": 0.16, "kupu": 0.07}
+
+# id, kind, where it belongs, what it is (Indonesian, shown to ojan), the object for the prompt (English)
+KATALOG = [
+    ("burung-camar", "burung", "langit", "burung camar", "a white seagull with grey wings"),
+    ("burung-walet", "burung", "langit", "burung walet kecil", "a small dark blue swallow bird"),
+    ("burung-kawanan", "burung", "langit", "kawanan burung kecil",
+     "a small flock of five little dark birds flying together in a loose V shape"),
+    ("burung-elang", "burung", "langit", "burung elang", "a brown eagle with white head soaring"),
+    ("awan-putih", "awan", "langit", "awan putih tebal", "fluffy white cumulus clouds"),
+    ("awan-tipis", "awan", "langit", "awan tipis memanjang", "long thin wispy white clouds"),
+    ("pesawat", "pesawat", "langit", "pesawat terbang", "small white passenger airplanes seen from the side"),
+    ("motor", "kendaraan", "jalan", "orang naik motor", "a person in a helmet riding a red scooter motorbike"),
+    ("motor-bonceng", "kendaraan", "jalan", "motor berboncengan",
+     "two people on a motorbike, a driver in a green jacket and a passenger behind, both in helmets"),
+    ("mobil", "kendaraan", "jalan", "mobil kecil", "a small white city car"),
+    ("angkot", "kendaraan", "jalan", "angkot", "a small light blue Indonesian minibus van (angkot)"),
+    ("truk-sayur", "kendaraan", "jalan", "mobil bak sayur", "a small orange pickup truck carrying vegetables"),
+    ("sepeda", "kendaraan", "jalan", "anak bersepeda", "a child in a yellow shirt riding a bicycle"),
+    ("becak", "kendaraan", "jalan", "becak", "an Indonesian cycle rickshaw (becak) with the driver pedaling at the back"),
+    ("perahu-nelayan", "kapal", "air", "perahu nelayan", "a small wooden fishing boat with one fisherman"),
+    ("kapal-layar", "kapal", "air", "kapal layar", "a big wooden sailing ship with white sails"),
+    ("kapal-pinisi", "kapal", "air", "kapal pinisi", "a traditional Indonesian pinisi sailing ship with white sails"),
+    ("perahu-dayung", "kapal", "air", "perahu dayung", "a small canoe with one person paddling"),
+    ("orang-pria", "jalan", "tanah", "pria berjalan", "a young man in a light blue shirt and dark trousers walking"),
+    ("orang-wanita", "jalan", "tanah", "wanita berhijab berjalan",
+     "a woman in a long orange dress and a cream hijab walking"),
+    ("anak-lari", "jalan", "tanah", "anak berlari", "a small child in a red shirt running happily"),
+    ("petani", "jalan", "tanah", "petani", "a farmer with a conical straw hat carrying a hoe on his shoulder, walking"),
+    ("kucing", "hewan", "tanah", "kucing", "an orange tabby cat walking"),
+    ("ayam", "hewan", "tanah", "ayam", "a brown hen walking"),
+    ("sapi", "hewan", "tanah", "sapi", "a brown cow walking slowly"),
+    ("kambing", "hewan", "tanah", "kambing", "a white goat walking"),
+    ("ikan-badut", "ikan", "bawah_air", "ikan badut", "a small orange and white clownfish"),
+    ("ikan-kawanan", "ikan", "bawah_air", "kawanan ikan kecil", "a small school of six little silver fish swimming together"),
+    ("penyu", "ikan", "bawah_air", "penyu", "a green sea turtle swimming"),
+    ("kupu-kupu", "kupu", "taman", "kupu-kupu", "a yellow butterfly"),
+]
+KATALOG = [{"id": i, "jenis": j, "tempat": t, "apa": a, "objek": o} for i, j, t, a, o in KATALOG]
+PER_ID = {e["id"]: e for e in KATALOG}
+
+LEMBAR = ("Object: {objek}. A sprite sheet: exactly 4 frames side by side in ONE horizontal row, showing this same "
+          "object 4 times in 4 consecutive poses of {gerak}. Seen from the side, facing and moving to the right in all "
+          "4 frames. ")
+LEMBAR_VARIAN = ("Objects: {objek}. A sprite sheet: exactly 4 DIFFERENT ones side by side in ONE horizontal row, "
+                 "each a separate variation in shape, similar in size. {arah}")
+AKHIR = ("Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, "
+         "nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background "
+         "(#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not "
+         "use pink or magenta in the object itself. Landscape 16:9.")
+
+
+def prompt(e):
+    """The text to paste into Gemini for object e (the style first, as the scene pictures have it)."""
+    from .fullmotion import STYLE
+
+    if e["jenis"] in VARIAN:
+        arah = "Seen from the side, flying to the right. " if e["jenis"] == "pesawat" else ""
+        isi = LEMBAR_VARIAN.format(objek=e["objek"], arah=arah)
+    else:
+        isi = LEMBAR.format(objek=e["objek"], gerak=GERAK[e["jenis"]])
+    return f"{STYLE}\n\n{isi}{AKHIR}"
+
+
+def tulis_file_prompt():
+    save_json(PROMPT_FILE, {"prompt": [{"id": e["id"], "jenis": e["jenis"], "apa": e["apa"], "prompt": prompt(e)}
+                                       for e in KATALOG]})
+    return PROMPT_FILE
+
+
+def koleksi():
+    """{id: {"file_id"} or {"path"}} for every object that has a picture (Telegram or repo)."""
+    kol = {}
+    if FOLDER.exists():  # pose.json: how many poses a repo picture has when it is not 4 (1 = one still object)
+        pose = load_json(FOLDER / "pose.json", {}) or {}
+        for f in sorted(FOLDER.iterdir()):
+            if f.stem in PER_ID and f.suffix.lower() in (".jpg", ".jpeg", ".png"):
+                kol[f.stem] = {"path": str(f), "pose": int(pose.get(f.stem, 4))}
+    for i, v in ((load_json(SIMPAN, {}) or {}).get("objek") or {}).items():
+        if i in PER_ID and v.get("file_id"):  # a picture ojan sent replaces the repo one
+            kol[i] = {"file_id": v["file_id"], "pose": 4}
+    return kol
+
+
+def muat_terpakai():
+    return load_json(TERPAKAI, {}) or {}
+
+
+def catat_terpakai(ids):
+    if not ids:
+        return
+    t = muat_terpakai()
+    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    for i in ids:
+        t[i] = now
+    save_json(TERPAKAI, t)
+
+
+PILIH = """This is the background picture of one scene of a short vertical explainer video. We can add small animated
+objects that move across it, to make the scene feel alive. Choose up to {n} of the objects below that would
+NATURALLY be seen in this exact picture, where they belong ({tempat_info}). Only choose an object when the picture
+clearly has its kind of place: open sky for birds, clouds and planes, a road or street for vehicles, ground or a path
+for people and animals, a water surface for boats, underwater for fish. Prefer two different kinds of object. Choose
+none for an indoor room, a map, a diagram, a close-up or when nothing fits.
+Objects: {daftar}
+For each chosen object give "box_2d": [ymin, xmin, ymax, xmax] (0-1000) where it starts, at a small natural size
+for its distance in the picture: its bottom edge on the road, ground or waterline it moves on (birds, clouds and
+planes in the sky), not covering the picture's main subject and not over the top {atas}% where the title goes. A
+vehicle or person far away is small. Answer JSON only: {{"pilih": [{{"id": "...", "box_2d": [...]}}]}}"""
+
+
+def _kandidat(kol, sudah, terpakai, n=14, acak=None):
+    """Objects with a picture, at most n: those not yet in this video first, least recently used first (ties
+    shuffled); with a small reserve, objects already in this video come after them."""
+    acak = acak or random.Random()
+    ids = list(kol)
+    acak.shuffle(ids)
+    ids.sort(key=lambda i: (i in sudah, terpakai.get(i, "")))
+    return ids[:n]
+
+
+def pilih_untuk(gambar_path, ids, n=2, log=print):
+    """Gemini (flash-lite, quick) picks up to n objects of ids for this picture. Returns [(id, box)] or None."""
+    from .common import gemini_lihat
+
+    if not ids or n <= 0:
+        return []
+    daftar = "; ".join(f"{i} ({PER_ID[i]['apa']}, {PER_ID[i]['tempat']})" for i in ids)
+    tempat_info = ", ".join(f"{k} = {v}" for k, v in TEMPAT.items())
+    d = gemini_lihat(PILIH.format(n=n, tempat_info=tempat_info, daftar=daftar, atas=22), gambar_path,
+                     model="gemini-flash-lite-latest", ukuran=768)
+    if not isinstance(d, dict):
+        return None
+    out = []
+    for p in d.get("pilih") or []:
+        try:
+            i = str(p.get("id"))
+            y0, x0, y1, x1 = [float(v) / 1000 for v in p["box_2d"]]
+        except Exception:  # noqa: BLE001
+            continue
+        if i not in ids or any(i == o[0] for o in out) or not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1):
+            continue
+        if x1 - x0 < 0.02:
+            continue
+        out.append((i, [x0, y0, x1, y1]))
+        if len(out) >= n:
+            break
+    return out
+
+
+def aktor(i, kotak, durasi, k, gambar, pose=4):
+    """The moving actor for object i starting in box kotak, for a scene of `durasi` seconds."""
+    e = PER_ID[i]
+    j = e["jenis"]
+    x0, y0, x1, y1 = kotak
+    lebar = min(x1 - x0, LEBAR[j])
+    tengah = (x0 + x1) / 2
+    # it moves toward the wider side of the picture, so it stays in view longer
+    arah = 1 if tengah < 0.5 else -1
+    jarak = LAJU[j] * max(3.0, float(durasi or 6))
+    dy = -0.15 * jarak if j in ("burung", "pesawat") else 0.0
+    ak = {"jenis": j, "gambar": gambar, "kotak": [round(tengah - lebar / 2, 4), round(y0, 4),
+                                                  round(tengah + lebar / 2, 4), round(y1, 4)],
+          "ke": [round(arah * jarak, 4), round(dy, 4)], "pose_lembar": pose, "titik_y": 0.5, "_k": 20 + k,
+          "_nama": e["apa"], "_selingan": i, "balik": arah < 0}
+    if j in VARIAN and pose >= 2:
+        ak["varian"] = random.Random(f"{i}{k}").randrange(4)
+    return ak
+
+
+def pasang(rencana, work, unduh, log=print, kol=None, acak=None):
+    """Add up to two reserve objects to every scene that has its own picture. unduh(file_id, path) fetches a
+    Telegram picture. Returns the ids used (to record with catat_terpakai)."""
+    kol = koleksi() if kol is None else kol
+    if not kol:
+        log("selingan: belum ada objek cadangan")
+        return []
+    terpakai = muat_terpakai()
+    sudah, file = [], {}
+    for n, sc in enumerate(rencana["adegan"], 1):
+        if not sc.get("gambar"):
+            continue
+        punya = len(sc.get("_aktor") or [])
+        mau = 2 if punya == 0 else 1 if punya == 1 else 0
+        ids = _kandidat(kol, sudah, terpakai, acak=acak)
+        if not mau or not ids:
+            continue
+        pil = pilih_untuk(sc["gambar"], ids, mau, log)
+        if pil is None:
+            log(f"adegan {n}: gambar tidak bisa dilihat Gemini, tanpa selingan")
+            continue
+        baru = []
+        for k, (i, kotak) in enumerate(pil):
+            if i not in file:
+                src = kol[i]
+                try:
+                    file[i] = src.get("path") or str(unduh(src["file_id"], Path(work) / f"selingan-{i}.jpg"))
+                except Exception as e:  # noqa: BLE001
+                    log(f"selingan {i} gagal diunduh: {e}")
+                    continue
+            baru.append(aktor(i, kotak, sc.get("durasi"), punya + k, file[i], kol[i].get("pose", 4)))
+            if i not in sudah:
+                sudah.append(i)
+        if baru:
+            sc["_aktor"] = (sc.get("_aktor") or []) + baru
+            sc["_gerak"] = []  # with objects of its own the background stays still
+        log(f"adegan {n}: selingan {[a['_selingan'] for a in baru] or 'tidak ada yang cocok'}")
+    return sudah
+
+
+if __name__ == "__main__":
+    print(tulis_file_prompt())
+    print(json.dumps(prompt(PER_ID["motor"]), ensure_ascii=False)[:400])
