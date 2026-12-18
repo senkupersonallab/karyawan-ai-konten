@@ -154,8 +154,8 @@ scene.
 Objects (id: what it is, where it belongs), in order of preference when several fit equally well:
 {daftar}
 
-Pick the 1 or 2 objects that fit this picture most naturally (2 when there is room for two in different places) and
-give for each:
+{berapa}
+Give for each:
 - "id"
 - "box_2d": [ymin, xmin, ymax, xmax] (0-1000), where the object is drawn at the start. Its SIZE must match the
   perspective of the picture: as big as a real one would look at that spot next to the people, vehicles, trees,
@@ -166,7 +166,8 @@ give for each:
   surface the whole way: along the road (also when the road runs diagonally), across the water, through the sky.
 
 Rules:
-- Use the middle ground and foreground, where the object is clearly visible; never so far away that it is a dot.
+- Use the middle ground and foreground, where the object is clearly visible; never so far away that it is a dot,
+  never right at the horizon. Something that walks, drives or floats goes between y 520 and y 850.
 - Keep the box and the whole path out of these areas: the top 20% of the picture (y below 200, the title), the bottom
   14% (y above 860, the subtitles), and the lower right corner (x above 600 and y above 680, the presenter).
 - Keep it clear of buildings, trees, cliffs, rocks, people and objects drawn in the picture.
@@ -178,10 +179,16 @@ Rules:
 Answer JSON only: {{"suasana": "luar" | "dalam" | "peta" | "dekat", "dari_atas": true | false, "objek": [...]}}"""
 
 # height on the picture (share of its height) of each kind, at least and at most, so nothing is a dot or a giant
-TINGGI = {"burung": (0.022, 0.07), "awan": (0.05, 0.14), "pesawat": (0.025, 0.07), "kendaraan": (0.055, 0.15),
-          "kapal": (0.055, 0.2), "jalan": (0.085, 0.2), "hewan": (0.06, 0.14), "ikan": (0.03, 0.08),
-          "kupu": (0.025, 0.05)}
-TINGGI_ID = {"kucing": (0.04, 0.08), "ayam": (0.04, 0.08), "burung-kawanan": (0.035, 0.09)}
+TINGGI = {"burung": (0.03, 0.07), "awan": (0.05, 0.14), "pesawat": (0.03, 0.07), "kendaraan": (0.06, 0.15),
+          "kapal": (0.07, 0.2), "jalan": (0.09, 0.2), "hewan": (0.065, 0.14), "ikan": (0.035, 0.08),
+          "kupu": (0.03, 0.05)}
+TINGGI_ID = {"kucing": (0.045, 0.08), "ayam": (0.045, 0.08), "burung-kawanan": (0.045, 0.09)}
+TENGAH = 0.52  # things on the ground or water stand at least this low (the middle ground), never at the horizon
+BERAPA = ("Pick 2 objects that fit this picture naturally: one that flies in the sky, when sky shows, and one that "
+          "walks, drives or floats lower down, when there is open ground, road or water. Pick only 1, or none, when "
+          "nothing else fits.")
+BERAPA_BAWAH = ("Pick 1 object that walks, drives or floats on the open ground, road or water of this picture, "
+                "or none when nothing fits.")
 # how fast each kind moves, in its own heights per second (a person walks about a third of its height a second here)
 CEPAT = {"burung": 0.9, "awan": 0.0, "pesawat": 0.6, "kendaraan": 1.1, "kapal": 0.16, "jalan": 0.3, "hewan": 0.2,
          "ikan": 0.6, "kupu": 0.4}
@@ -302,7 +309,7 @@ def _kandidat(kol, sudah, terpakai, acak=None):
     return ids
 
 
-def tanya_gemini(gambar_path, ids):
+def tanya_gemini(gambar_path, ids, berapa=BERAPA):
     """Gemini (flash) picks objects for the picture and where they go: (suasana, dari_atas, [(id, box, end)]) with
     box = (x0, y0, x1, y1) and end = (x, y) in picture fractions, or None when it can't look."""
     from .common import gemini_lihat
@@ -310,7 +317,7 @@ def tanya_gemini(gambar_path, ids):
     daftar = "\n".join(f"- {i}: {PER_ID[i]['objek']}, {TEMPAT[PER_ID[i]['tempat']]}" for i in ids)
     d = None
     for model in ("gemini-flash-latest", "gemini-flash-lite-latest"):  # the lighter one when flash is busy
-        d = gemini_lihat(PILIH.format(daftar=daftar), gambar_path, model=model, ukuran=1024)
+        d = gemini_lihat(PILIH.format(daftar=daftar, berapa=berapa), gambar_path, model=model, ukuran=1024)
         if isinstance(d, dict):
             break
     if not isinstance(d, dict):
@@ -339,19 +346,37 @@ def rancang(i, box, ujung, rasio, durasi, aspek, arr=None, dari_atas=False):
     j, tempat = e["jenis"], e["tempat"]
     x0, y0, x1, y1 = box
     lo, hi = TINGGI_ID.get(i) or TINGGI[j]
-    h = min(hi, max(lo, y1 - y0))
-    w = h * rasio / aspek  # in fractions of the picture's width
     cx = (x0 + x1) / 2
-    bawah = y1 if tempat != "langit" else min(BAWAH, max(y1, DASAR_LANGIT, ATAS + h))
-    kotak = [cx - w / 2, bawah - h, cx + w / 2, bawah]
-    if kotak[0] < 0.01:  # nudged in from the picture's side
-        kotak = [0.01, kotak[1], 0.01 + w, kotak[3]]
-    if kotak[2] > 0.99:
-        kotak = [0.99 - w, kotak[1], 0.99, kotak[3]]
-    if not aman(kotak):
-        return None
-    if arr is not None and not tempat_pas(arr, tempat, kotak, dari_atas):
-        return None
+
+    def di(bawah):
+        # nearer the viewer (lower), bigger: the least height grows by half from the middle ground to the bottom
+        dekat = 1.0 if tempat == "langit" else 1 + 0.5 * max(0.0, bawah - TENGAH) / (BAWAH - TENGAH)
+        h = min(hi, max(lo * dekat, y1 - y0))
+        w = h * rasio / aspek  # in fractions of the picture's width
+        k = [cx - w / 2, bawah - h, cx + w / 2, bawah]
+        if k[0] < 0.01:  # nudged in from the picture's side
+            k = [0.01, k[1], 0.01 + w, k[3]]
+        if k[2] > 0.99:
+            k = [0.99 - w, k[1], 0.99, k[3]]
+        return k
+
+    if tempat == "langit":
+        kotak = di(min(BAWAH, max(y1, DASAR_LANGIT, ATAS + lo)))
+        if not aman(kotak):
+            return None
+    else:  # from where Gemini put it (or the middle ground) down, the first spot on its own surface
+        kotak = None
+        b = max(y1, TENGAH)
+        while b <= BAWAH + 1e-6:
+            k = di(b)
+            if aman(k) and (arr is None or tempat_pas(arr, tempat, k, dari_atas)):
+                kotak = k
+                break
+            b += 0.015
+        if kotak is None:
+            return None
+        h = kotak[3] - kotak[1]
+    h = kotak[3] - kotak[1]
     # the way it goes: Gemini's direction, kept fairly level, at the kind's pace (clouds drift a fixed small way)
     ex, ey = ujung
     dxp, dyp = (ex - (kotak[0] + kotak[2]) / 2) * aspek, ey - kotak[3]  # in picture heights
@@ -442,6 +467,25 @@ def pasang(rencana, work, unduh, log=print, kol=None, acak=None):
                 alasan.append(i)
                 continue
             baru.append(aktor(i, hasil[0], hasil[1], punya + len(baru), g, kol[i].get("pose", POSE), var))
+        # nothing on the ground or water yet: Gemini is asked once more, for one of those only
+        if len(baru) < mau and not any(PER_ID[a["_selingan"]]["tempat"] != "langit" for a in baru):
+            bawah_ids = [i for i in ids if PER_ID[i]["tempat"] != "langit"]
+            lagi = tanya_gemini(sc["gambar"], bawah_ids, BERAPA_BAWAH) if bawah_ids else None
+            for i, box, ujung in (lagi[2] if lagi and lagi[0] == "luar" else []):
+                if i in [u[0] for u in usul]:
+                    continue
+                try:
+                    g = ambil(i)
+                except Exception as e:  # noqa: BLE001
+                    log(f"selingan {i} gagal diunduh: {e}")
+                    continue
+                hasil = rancang(i, box, ujung, rasio[i][0], dur, aspek, arr, dari_atas)
+                usul = usul + [(i, box, ujung)]
+                if not hasil:
+                    alasan.append(i)
+                    continue
+                baru.append(aktor(i, hasil[0], hasil[1], punya + len(baru), g, kol[i].get("pose", POSE)))
+                break
         # nothing fitted cleanly but there is open sky: a bird or a cloud goes there
         if not baru and arr is not None:
             lw = langit_warna(arr)
