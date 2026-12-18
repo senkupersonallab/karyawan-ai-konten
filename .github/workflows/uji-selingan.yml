@@ -1,0 +1,39 @@
+name: Uji objek selingan
+
+# Uji saja (tanpa suara dan tanpa Telegram): objek kecil cadangan (burung, kapal...) yang dipilih Gemini dan bergerak di gambar contoh.
+# Hasil (video.mp4, lembar.jpg, rencana.json) ke branch uji-selingan-hasil.
+on:
+  push:
+    branches: [selingan]
+    paths: ["fullmotion/**", "tools/uji_selingan.py", ".github/workflows/uji-selingan.yml", "pipeline/fullmotion.py", "pipeline/selingan.py", "assets/full-motion/selingan/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          pip install -q -r requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fontconfig libegl1 libgl1
+          pip install -q skia-python
+          mkdir -p ~/.local/share/fonts && cp assets/fonts/inter/*.otf ~/.local/share/fonts/ && fc-cache -f > /dev/null
+      - name: Render uji
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python -u -m tools.uji_selingan
+      - name: Simpan hasil
+        run: |
+          mkdir -p /tmp/uji && cp out/uji-selingan/video.mp4 out/uji-selingan/lembar.jpg out/uji-selingan/rencana.json /tmp/uji/ && cd /tmp/uji
+          git init -q && git checkout -q -b uji-selingan-hasil && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Uji objek selingan" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" uji-selingan-hasil

@@ -328,12 +328,16 @@ def _gambar_aktor(c, ak, fr, t, D, alpha):
     ke = ak.get("ke") or [0, 0]
     gx = (bx0 + bx1) / 2 + float(ke[0]) * u
     gy = by1 + float(ke[1]) * u
-    if lembar >= 2 and len(poses) > 1:
-        # a sheet of poses: walk, fly and drive loop round; people and ships go back and forth
-        hz = {"burung": 2.6, "jalan": 1.1, "kereta": 2.0, "kapal": 0.45, "orang": 0.7, "salaman": 0.8}.get(j, 0.8)
+    if ak.get("varian") is not None:  # a sheet of different shapes (clouds, planes): one of them, still
+        pic = poses[int(ak["varian"]) % len(poses)]
+    elif lembar >= 2 and len(poses) > 1:
+        # a sheet of poses: walk, fly, swim and drive loop round; people and ships go back and forth
+        hz = {"burung": 2.6, "jalan": 1.1, "kereta": 2.0, "kapal": 0.45, "orang": 0.7, "salaman": 0.8,
+              "ikan": 2.2, "kupu": 6.0}.get(j, 0.8)
         fase = (t * hz * (0.9 + 0.2 * _acak(k, 3)) + _acak(k, 4)) % 1.0
         m = len(poses)
-        urut = list(range(m)) if j in ("burung", "jalan", "kereta") else list(range(m)) + list(range(m - 2, 0, -1))
+        urut = (list(range(m)) if j in ("burung", "jalan", "kereta", "ikan", "kupu")
+                else list(range(m)) + list(range(m - 2, 0, -1)))
         pic = poses[urut[int(fase * len(urut)) % len(urut)]]
     elif j == "burung" and len(poses) > 1:
         fase = (t * (2.6 + 0.4 * _acak(k, 3)) + _acak(k, 4)) % 1.0
@@ -341,13 +345,15 @@ def _gambar_aktor(c, ak, fr, t, D, alpha):
     else:
         pic = poses[min(int(ak.get("pose", 0)), len(poses) - 1)] if j != "burung" else poses[0]
     # every pose of a sheet at the first pose's scale, so the figure keeps its size while it moves
-    skala = (bx1 - bx0) * iw * sc / poses[0].width()
+    skala = (bx1 - bx0) * iw * sc / (pic if ak.get("varian") is not None else poses[0]).width()
     w = pic.width() * skala if lembar >= 2 else (bx1 - bx0) * iw * sc
     h = w * pic.height() / pic.width()
     X, Y = x0 + gx * iw * sc, y0 + gy * ih * sc
     M0 = c.getTotalMatrix()
     c.save()
     c.translate(X, Y)
+    if ak.get("balik"):  # a reserve object is drawn facing right; mirrored when it moves left
+        c.scale(-1, 1)
     if j == "burung":
         c.translate(0, 8 * math.sin(1.2 * t + k) - h / 2)
         c.rotate(3 * math.sin(0.9 * t + k))
@@ -365,6 +371,13 @@ def _gambar_aktor(c, ak, fr, t, D, alpha):
         c.rotate(0.8 * math.sin(math.pi * 1.9 * t + k))
     elif j == "orang":  # talking in place: a slow breath
         c.translate(0, -0.006 * h * (1 + math.sin(math.pi * 1.2 * t + k)))
+    elif j == "ikan":  # swims with a small wave up and down
+        c.translate(0, 0.08 * h * math.sin(1.7 * t + k))
+        c.rotate(3 * math.sin(1.7 * t + k + 1.2))
+    elif j == "kupu":  # flutters about on a wandering path
+        c.translate(0.25 * w * math.sin(1.1 * t + k), 0.5 * h * math.sin(1.7 * t + 2 * k) - 0.2 * h)
+    elif j == "pesawat":
+        c.translate(0, 2 * math.sin(0.8 * t + k))
     elif j == "salaman":  # the joined hands go up and down, the pair leans in a little
         c.translate(0, -2.5 * abs(math.sin(math.pi * 2.2 * t)))
         c.skew(0.012 * math.sin(math.pi * 2.2 * t), 0)

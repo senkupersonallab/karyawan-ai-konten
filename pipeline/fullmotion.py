@@ -159,7 +159,9 @@ VIDEO DIRAKIT DARI TEMPLATE. Untuk tiap adegan pilih "tipe" yang paling cocok de
   "judul_layar" (maks 5 kata), "label" (1-3 objek {{"teks": maks 3 kata, "kata": kata di narasi saat label muncul}}),
   "apa" (1 kalimat bahasa Indonesia: isi gambarnya), "prompt_gambar" (bahasa Inggris, rinci: LATAR adegan saja,
   sudut pandang, komposisi vertikal 9:16, ruang kosong di atas untuk judul; TANPA tulisan/angka di gambar; JANGAN
-  gambar benda yang bergerak di "objek", sisakan tempat kosong untuk mereka), "objek" (lihat di bawah).
+  gambar benda yang bergerak di "objek", sisakan tempat kosong untuk mereka; JANGAN tulis burung, pesawat, perahu, kapal,
+  mobil, motor, bus, hewan, ikan, kupu-kupu atau orang kecil berjalan di latar kecuali benda itu inti topiknya, karena
+  bot menambahkannya nanti sebagai animasi kecil yang bergerak), "objek" (lihat di bawah).
 - "peta": lokasi di Indonesia. Isi "judul_layar", "titik" (1-4 {{"nama", "lon", "lat", "kata"}}, koordinat benar,
   sebaiknya dalam satu wilayah).
 - "angka": satu angka penting. Isi "angka" (digit, contoh "15", "1.757", "9,2"), "satuan" (contoh "menit"),
@@ -338,6 +340,7 @@ def tulis_naskah(tema, hook, cfg):
         d, masalah = rapikan(d, cfg)
         if not masalah:
             d["tema"] = tema
+            d["selingan"] = True  # new scripts get small reserve objects moving on their pictures (pipeline/selingan)
             return d
         last = masalah
         print("naskah full motion ditolak:", masalah)
@@ -363,6 +366,13 @@ def kirim_rencana(d):
     return pesan, butuh
 
 
+# the small moving "selingan" objects (pipeline/selingan) are pasted over the picture later, so the
+# picture itself leaves them out; a still painted bird or boat next to moving ones looks wrong (ojan, 18 Des)
+SELINGAN_KOSONG = (" Do not draw any birds, airplanes, boats, ships, cars, motorbikes, buses, animals, fish,"
+                   " butterflies or small walking people, unless one of them is the main subject of this scene;"
+                   " keep the sky, water, roads and paths empty of them, because they are added later as animation.")
+
+
 def kirim_prompt_gambar(d, nomor):
     """One message per picture to make for scenes `nomor`: each scene's background first, then each of its moving
     objects. Returns ({message_id: key}, [keys])."""
@@ -382,7 +392,9 @@ def kirim_prompt_gambar(d, nomor):
                     f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
                     f"Bisa juga kirim gambar dengan caption \"fm {n}\".\n\n{STYLE}\n\n{x['prompt_gambar']}\n"
                     "Vertical 9:16. Leave calm space in the top third for a title."
-                    + (f" Do not draw these, they are added later as separate animated objects: {tanpa}." if tanpa else ""))
+                    + (f" Do not draw these, they are added later as separate animated objects: {tanpa}." if tanpa else "")
+                    # anything drawn in the picture stays still; the moving reserve objects are added later (ojan, 18 Des)
+                    + (SELINGAN_KOSONG if d.get("selingan") else ""))
             kunci = n
         else:
             teks = (f"🖼️ Gambar {k}/{len(tugas)} ADEGAN {n} OBJEK {i}: {x['apa']} (bergerak, 4 pose)\n\n"
@@ -761,6 +773,23 @@ def lihat_gambar(rencana, log=print):
     return rencana
 
 
+def pasang_selingan(d, rencana, work, log=print, catat=True):
+    """Small reserve objects (birds, clouds, motorbikes...) moving on each scene picture, for scripts written since
+    18 Des (d["selingan"]) or when FM_SELINGAN=1. Never stops the render."""
+    if not (d.get("selingan") or os.environ.get("FM_SELINGAN") == "1"):
+        return []
+    from . import selingan
+
+    try:
+        ids = selingan.pasang(rencana, work, unduh_gambar, log)
+        if catat:
+            selingan.catat_terpakai(ids)
+        return ids
+    except Exception as e:  # noqa: BLE001
+        log(f"selingan gagal dipasang: {e}")
+        return []
+
+
 def kirim_video(d, final, work, vid, cfg, total, gambar, offline=False):
     """meta.json (read by the Posting button through the video-<vid> artifact) and the Telegram message with the
     video, caption and the Posting / Tolak buttons. Returns None when offline (nothing sent)."""
@@ -871,6 +900,7 @@ def tahap_render(offline=False, log=print):
     rencana = buat_rencana(d, sa, gambar)
     if not offline:
         lihat_gambar(rencana, log)
+        pasang_selingan(d, rencana, work, log)
     if bumper_bicara() and not offline:
         rencana["bumper_suara"] = suara_bumper(cfg, work, bumper_eleven(cfg), log)
     plan = work / "rencana.json"
@@ -917,6 +947,7 @@ def tahap_uji(topik, gambar_dir=None, log=print):
     sa = suara(d, cfg, work, log=log)
     rencana = buat_rencana(d, sa, gambar)
     lihat_gambar(rencana, log)
+    pasang_selingan(d, rencana, work, log, catat=False)
     if bumper_bicara():
         rencana["bumper_suara"] = suara_bumper(cfg, work, bumper_eleven(cfg), log)
     save_json(work / "rencana.json", rencana)

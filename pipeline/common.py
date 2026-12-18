@@ -147,11 +147,13 @@ def gemini_lihat(prompt, image_path, model="gemini-flash-lite-latest", ukuran=51
             "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
         })
         if r.status_code != 200:
+            print(f"gemini_lihat {model}: {r.status_code} {r.text[:200]}")
             return None
         parts = r.json()["candidates"][0]["content"]["parts"]
         d = json.loads("".join(p.get("text", "") for p in parts))
         return d if utuh else (d[0] if isinstance(d, list) and d else d)
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        print(f"gemini_lihat {model}: {type(e).__name__} {str(e)[:200]}")
         return None
 
 
