@@ -179,7 +179,7 @@ Rules:
 Answer JSON only: {{"suasana": "luar" | "dalam" | "peta" | "dekat", "dari_atas": true | false, "objek": [...]}}"""
 
 # height on the picture (share of its height) of each kind, at least and at most, so nothing is a dot or a giant
-TINGGI = {"burung": (0.03, 0.07), "awan": (0.05, 0.14), "pesawat": (0.03, 0.07), "kendaraan": (0.06, 0.15),
+TINGGI = {"burung": (0.03, 0.07), "awan": (0.05, 0.14), "pesawat": (0.03, 0.07), "kendaraan": (0.045, 0.15),
           "kapal": (0.07, 0.2), "jalan": (0.09, 0.2), "hewan": (0.065, 0.14), "ikan": (0.035, 0.08),
           "kupu": (0.03, 0.05)}
 TINGGI_ID = {"kucing": (0.045, 0.08), "ayam": (0.045, 0.08), "burung-kawanan": (0.045, 0.09)}
@@ -343,17 +343,16 @@ def tanya_gemini(gambar_path, ids, berapa=BERAPA):
 
 def rancang(i, box, ujung, rasio, durasi, aspek, arr=None, dari_atas=False):
     """The start box and the move [dx, dy] for object i from Gemini's box and end point, with its size kept to its
-    kind's range and its speed to its kind's pace; None when it can't be put there cleanly. aspek = width / height of
-    the picture."""
+    kind's range and its speed to its kind's pace; None when it can't be put there cleanly. When Gemini's spot
+    doesn't pass, a little to either side is tried, and the other way along. aspek = width / height of the picture."""
     import math
 
     e = PER_ID[i]
     j, tempat = e["jenis"], e["tempat"]
     x0, y0, x1, y1 = box
     lo, hi = TINGGI_ID.get(i) or TINGGI[j]
-    cx = (x0 + x1) / 2
 
-    def di(bawah):
+    def di(cx, bawah):
         # nearer the viewer (lower), bigger: the least height grows by half from the middle ground to the bottom
         dekat = 1.0 if tempat == "langit" else 1 + 0.5 * max(0.0, bawah - TENGAH) / (BAWAH - TENGAH)
         h = min(hi, max(lo * dekat, y1 - y0))
@@ -365,38 +364,46 @@ def rancang(i, box, ujung, rasio, durasi, aspek, arr=None, dari_atas=False):
             k = [0.99 - w, k[1], 0.99, k[3]]
         return k
 
-    if tempat == "langit":
-        kotak = di(min(BAWAH, max(y1, DASAR_LANGIT, ATAS + lo)))
-        if not aman(kotak) or (arr is not None and not tempat_pas(arr, tempat, kotak, dari_atas)):
-            return None
-    else:  # from where Gemini put it (or the middle ground) down, then up, the first spot on its own surface
-        b0 = min(max(y1, TENGAH), BAWAH)
-        coba = [b0 + 0.015 * n for n in range(int((BAWAH - b0) / 0.015) + 1)]
-        coba += [b0 - 0.015 * n for n in range(1, int((b0 - TENGAH) / 0.015) + 1)]
-        kotak = next((k for k in map(di, coba)
-                      if aman(k) and (arr is None or tempat_pas(arr, tempat, k, dari_atas))), None)
-        if kotak is None:
-            return None
-    h = kotak[3] - kotak[1]
-    # the way it goes: Gemini's direction, kept fairly level, at the kind's pace (clouds drift a fixed small way)
-    ex, ey = ujung
-    dxp, dyp = (ex - (kotak[0] + kotak[2]) / 2) * aspek, ey - kotak[3]  # in picture heights
-    if abs(dxp) < 1e-3:
-        dxp = 1.0 if (kotak[0] + kotak[2]) / 2 < 0.5 else -1.0
-    miring = 0.3 if tempat == "langit" else 0.6
-    dyp = max(-miring * abs(dxp), min(miring * abs(dxp), dyp))
-    panjang = math.hypot(dxp, dyp)
-    jauh = 0.04 * aspek * float(durasi or 6) if j == "awan" else CEPAT[j] * h * float(durasi or 6)
-    if j != "awan" and panjang > 0.02:
-        jauh = min(jauh, 1.25 * panjang)  # not past the end of the stretch Gemini saw
-    ux, uy = dxp / panjang, dyp / panjang
-    for _ in range(8):  # shorter until the end is clear too
-        dx, dy = ux * jauh / aspek, uy * jauh
-        akhir = [kotak[0] + dx, kotak[1] + dy, kotak[2] + dx, kotak[3] + dy]
-        if aman(akhir) and (arr is None or tempat_pas(arr, tempat, akhir, dari_atas)):
-            return kotak, [dx, dy]
-        jauh *= 0.7
-    return (kotak, [0.0, 0.0]) if j == "awan" else None
+    pas = lambda k: aman(k) and (arr is None or tempat_pas(arr, tempat, k, dari_atas))  # noqa: E731
+
+    def jalan(kotak):
+        # the way it goes: Gemini's direction (or the other way), kept fairly level, at the kind's pace
+        h = kotak[3] - kotak[1]
+        ex, ey = ujung
+        dxp, dyp = (ex - (kotak[0] + kotak[2]) / 2) * aspek, ey - kotak[3]  # in picture heights
+        if abs(dxp) < 1e-3:
+            dxp = 1.0 if (kotak[0] + kotak[2]) / 2 < 0.5 else -1.0
+        miring = 0.3 if tempat == "langit" else 0.6
+        dyp = max(-miring * abs(dxp), min(miring * abs(dxp), dyp))
+        panjang = math.hypot(dxp, dyp)
+        rencana = 0.04 * aspek * float(durasi or 6) if j == "awan" else CEPAT[j] * h * float(durasi or 6)
+        if j != "awan" and panjang > 0.05:
+            rencana = min(rencana, max(0.5 * rencana, 1.25 * panjang))  # about the stretch Gemini saw
+        for arah in (1, -1):
+            ux, uy = arah * dxp / panjang, arah * dyp / panjang
+            jauh = rencana
+            while jauh >= 0.35 * rencana:  # shorter until the end is clear too, but it must really move
+                dx, dy = ux * jauh / aspek, uy * jauh
+                if pas([kotak[0] + dx, kotak[1] + dy, kotak[2] + dx, kotak[3] + dy]):
+                    return [dx, dy]
+                jauh *= 0.8
+        return [0.0, 0.0] if j == "awan" else None
+
+    for geser in (0.0, -0.08, 0.08, -0.16, 0.16):
+        cx = (x0 + x1) / 2 + geser
+        if tempat == "langit":
+            coba = [min(BAWAH, max(y1, DASAR_LANGIT, ATAS + lo))]
+        else:  # from where Gemini put it (or the middle ground) down, then up, the first spot on its own surface
+            b0 = min(max(y1, TENGAH), BAWAH)
+            coba = [b0 + 0.015 * n for n in range(int((BAWAH - b0) / 0.015) + 1)]
+            coba += [b0 - 0.015 * n for n in range(1, int((b0 - TENGAH) / 0.015) + 1)]
+        for b in coba:
+            kotak = di(cx, b)
+            if pas(kotak):
+                ke = jalan(kotak)
+                if ke is not None:
+                    return kotak, ke
+    return None
 
 
 def aktor(i, kotak, ke, k, gambar, pose=POSE, varian=None):
@@ -473,8 +480,6 @@ def pasang(rencana, work, unduh, log=print, kol=None, acak=None):
             bawah_ids = [i for i in ids if PER_ID[i]["tempat"] != "langit"]
             lagi = tanya_gemini(sc["gambar"], bawah_ids, BERAPA_BAWAH) if bawah_ids else None
             for i, box, ujung in (lagi[2] if lagi and lagi[0] == "luar" else []):
-                if i in [u[0] for u in usul]:
-                    continue
                 try:
                     g = ambil(i)
                 except Exception as e:  # noqa: BLE001
