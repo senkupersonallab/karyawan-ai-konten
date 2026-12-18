@@ -2,8 +2,9 @@
 
 Each object is made ONCE in Gemini as a sprite sheet on magenta (the bot sends the prompts with /selingan and keeps
 the picture ojan sends back in data/selingan.json). When a new full-motion video is rendered, Gemini looks at every
-scene picture and picks up to two objects from this reserve that fit it (a bird in open sky, a motorbike on the road,
-a boat on the water), with the place where each starts; the object is then keyed out and moves across the scene.
+scene picture and finds its open stretches of sky, road, ground or water; up to two objects from this reserve that
+belong there (a bird in open sky, a motorbike on the road, a boat on the water) are placed on them,
+keyed out of the magenta and moving along the stretch.
 
   python -m pipeline.selingan        writes data/selingan-prompt.json (read by the worker for /selingan)
 """
@@ -143,17 +144,57 @@ def catat_terpakai(ids):
     save_json(TERPAKAI, t)
 
 
-PILIH = """This is the background picture of one scene of a short vertical explainer video. We can add small animated
-objects that move across it, to make the scene feel alive. Choose up to {n} of the objects below that would
-NATURALLY be seen in this exact picture, where they belong ({tempat_info}). Only choose an object when the picture
-clearly has its kind of place: open sky for birds, clouds and planes, a road or street for vehicles, ground or a path
-for people and animals, a water surface for boats, underwater for fish. Prefer two different kinds of object. Choose
-none for an indoor room, a map, a diagram, a close-up or when nothing fits.
-Objects: {daftar}
-For each chosen object give "box_2d": [ymin, xmin, ymax, xmax] (0-1000) where it starts, at a small natural size
-for its distance in the picture: its bottom edge on the road, ground or waterline it moves on (birds, clouds and
-planes in the sky), not covering the picture's main subject and not over the top {atas}% where the title goes. A
-vehicle or person far away is small. Answer JSON only: {{"pilih": [{{"id": "...", "box_2d": [...]}}]}}"""
+JALUR = """This is the background picture of one scene of a short vertical explainer video. Small animated objects
+will move sideways (left to right) across it. Find the open stretches where they can move, only of these kinds:
+{tempat_info}
+For each stretch give {{"tempat": "<kind>", "box_2d": [ymin, xmin, ymax, xmax]}} (coordinates 0-1000). The box must
+hold ONLY that kind of place: open sky with nothing in it but clouds; open water with no land, rocks or ships in it;
+a road or path that runs left-right across the picture (not one that goes away from the viewer or runs
+diagonally); open ground or pavement with nothing standing on it. Keep the boxes off buildings, trees, cliffs, the
+picture's main subject and people. Give at most 4 stretches, the biggest clear ones. An indoor room, a map, a diagram
+or a close-up has none. Answer JSON only: {{"jalur": [...]}}"""
+
+# usual width of each kind as a share of the picture's width, when near the viewer
+BESAR = {"burung": 0.09, "awan": 0.34, "pesawat": 0.15, "kendaraan": 0.17, "kapal": 0.17, "jalan": 0.07,
+         "hewan": 0.1, "ikan": 0.1, "kupu": 0.05}
+ATAS = 0.2  # the title sits in the top fifth: nothing is placed there
+
+
+def lihat_jalur(gambar_path, tempat):
+    """Gemini (flash-lite, quick) finds the open stretches of the asked kinds of place. [(kind, box)] or None."""
+    from .common import gemini_lihat
+
+    info = "\n".join(f'- "{t}": where an object that {TEMPAT[t]}' for t in tempat)
+    d = gemini_lihat(JALUR.format(tempat_info=info), gambar_path, model="gemini-flash-lite-latest", ukuran=768)
+    if not isinstance(d, dict):
+        return None
+    out = []
+    for j in d.get("jalur") or []:
+        try:
+            t = str(j.get("tempat"))
+            y0, x0, y1, x1 = [float(v) / 1000 for v in j["box_2d"]]
+        except Exception:  # noqa: BLE001
+            continue
+        y0 = max(y0, ATAS)
+        if t in tempat and 0 <= x0 < x1 <= 1 and y0 < y1 <= 1 and x1 - x0 >= 0.25 and y1 - y0 >= 0.03:
+            out.append((t, [x0, y0, x1, y1]))
+    return out
+
+
+def letakkan(i, jalur, acak):
+    """Start box for object i inside its stretch: sky things in its upper part, the rest with their bottom on it;
+    smaller the higher it stands (farther away)."""
+    e = PER_ID[i]
+    x0, y0, x1, y1 = jalur
+    if e["tempat"] in ("langit", "bawah_air", "taman"):
+        bawah = acak.uniform(y0 + 0.4 * (y1 - y0), y0 + 0.9 * (y1 - y0))
+        skala = 1.0
+    else:
+        bawah = acak.uniform(y0 + 0.5 * (y1 - y0), y1)
+        skala = max(0.45, min(1.0, 0.45 + (bawah - 0.35) / 0.6 * 0.55))
+    lebar = min(BESAR[e["jenis"]] * skala, 0.45 * (x1 - x0))
+    tengah = acak.uniform(x0 + lebar / 2, x1 - lebar / 2)
+    return [tengah - lebar / 2, max(0.0, bawah - lebar), tengah + lebar / 2, bawah]
 
 
 def _kandidat(kol, sudah, terpakai, n=14, acak=None):
@@ -166,46 +207,20 @@ def _kandidat(kol, sudah, terpakai, n=14, acak=None):
     return ids[:n]
 
 
-def pilih_untuk(gambar_path, ids, n=2, log=print):
-    """Gemini (flash-lite, quick) picks up to n objects of ids for this picture. Returns [(id, box)] or None."""
-    from .common import gemini_lihat
-
-    if not ids or n <= 0:
-        return []
-    daftar = "; ".join(f"{i} ({PER_ID[i]['apa']}, {PER_ID[i]['tempat']})" for i in ids)
-    tempat_info = ", ".join(f"{k} = {v}" for k, v in TEMPAT.items())
-    d = gemini_lihat(PILIH.format(n=n, tempat_info=tempat_info, daftar=daftar, atas=22), gambar_path,
-                     model="gemini-flash-lite-latest", ukuran=768)
-    if not isinstance(d, dict):
-        return None
-    out = []
-    for p in d.get("pilih") or []:
-        try:
-            i = str(p.get("id"))
-            y0, x0, y1, x1 = [float(v) / 1000 for v in p["box_2d"]]
-        except Exception:  # noqa: BLE001
-            continue
-        if i not in ids or any(i == o[0] for o in out) or not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1):
-            continue
-        if x1 - x0 < 0.02:
-            continue
-        out.append((i, [x0, y0, x1, y1]))
-        if len(out) >= n:
-            break
-    return out
-
-
-def aktor(i, kotak, durasi, k, gambar, pose=4):
+def aktor(i, kotak, durasi, k, gambar, pose=4, batas=None):
     """The moving actor for object i starting in box kotak, for a scene of `durasi` seconds."""
     e = PER_ID[i]
     j = e["jenis"]
     x0, y0, x1, y1 = kotak
     lebar = min(x1 - x0, LEBAR[j])
     tengah = (x0 + x1) / 2
-    # it moves toward the wider side of the picture, so it stays in view longer
-    arah = 1 if tengah < 0.5 else -1
-    jarak = LAJU[j] * max(3.0, float(durasi or 6))
-    dy = -0.15 * jarak if j in ("burung", "pesawat") else 0.0
+    lx0, lx1 = batas or (0.0, 1.0)
+    # it moves toward the roomier side of its stretch, and not past the stretch's end
+    arah = 1 if tengah - lx0 < lx1 - tengah else -1
+    ruang = (lx1 - tengah) if arah > 0 else (tengah - lx0)
+    jarak = min(LAJU[j] * max(3.0, float(durasi or 6)), max(0.03, ruang - lebar / 2)) if batas else \
+        LAJU[j] * max(3.0, float(durasi or 6))
+    dy = 0.0
     ak = {"jenis": j, "gambar": gambar, "kotak": [round(tengah - lebar / 2, 4), round(y0, 4),
                                                   round(tengah + lebar / 2, 4), round(y1, 4)],
           "ke": [round(arah * jarak, 4), round(dy, 4)], "pose_lembar": pose, "titik_y": 0.5, "_k": 20 + k,
@@ -232,12 +247,22 @@ def pasang(rencana, work, unduh, log=print, kol=None, acak=None):
         ids = _kandidat(kol, sudah, terpakai, acak=acak)
         if not mau or not ids:
             continue
-        pil = pilih_untuk(sc["gambar"], ids, mau, log)
-        if pil is None:
+        tempat = sorted({PER_ID[i]["tempat"] for i in ids})
+        jalur = lihat_jalur(sc["gambar"], tempat)
+        if jalur is None:
             log(f"adegan {n}: gambar tidak bisa dilihat Gemini, tanpa selingan")
             continue
+        acak_n = acak or random.Random(f"{sc['gambar']}{n}")
+        pil = []
+        for t, kotak in sorted(jalur, key=lambda tk: -(tk[1][2] - tk[1][0]) * (tk[1][3] - tk[1][1])):
+            if len(pil) >= mau:
+                break
+            cocok = [i for i in ids if PER_ID[i]["tempat"] == t and all(i != p[0] for p in pil)]
+            if cocok and all(PER_ID[p[0]]["tempat"] != t for p in pil):  # one object per kind of place
+                pil.append((cocok[0], letakkan(cocok[0], kotak, acak_n), (kotak[0], kotak[2])))
+        log(f"adegan {n}: tempat terbuka {[t for t, _ in jalur]}")
         baru = []
-        for k, (i, kotak) in enumerate(pil):
+        for k, (i, kotak, batas) in enumerate(pil):
             if i not in file:
                 src = kol[i]
                 try:
@@ -245,7 +270,7 @@ def pasang(rencana, work, unduh, log=print, kol=None, acak=None):
                 except Exception as e:  # noqa: BLE001
                     log(f"selingan {i} gagal diunduh: {e}")
                     continue
-            baru.append(aktor(i, kotak, sc.get("durasi"), punya + k, file[i], kol[i].get("pose", 4)))
+            baru.append(aktor(i, kotak, sc.get("durasi"), punya + k, file[i], kol[i].get("pose", 4), batas))
             if i not in sudah:
                 sudah.append(i)
         if baru:
