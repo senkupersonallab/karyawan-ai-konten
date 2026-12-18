@@ -263,12 +263,17 @@ def _pita(arr, x0, x1, y0, y1):
 
 def tempat_pas(arr, tempat, kotak, dari_atas=False):
     """Is box kotak (x0, y0, x1, y1) on its kind of place, by colour? Water: what is just under the hull is water.
-    Ground: what is under the feet is not water. Things in the sky are left to Gemini (and the safe areas)."""
+    Ground: what is under the feet is not water. Sky: the box is mostly sky colours (anything goes from high
+    above)."""
     import numpy as np
 
     x0, y0, x1, y1 = kotak
-    if tempat in ("langit", "taman"):
+    if tempat == "taman" or (tempat == "langit" and dari_atas):
         return True
+    if tempat == "langit":  # not over a building or a tree: sky colours and almost no drawn lines
+        px = _pita(arr, x0, x1, y0, y1)
+        _, langit = _jenis_warna(px)
+        return float(np.mean(langit)) >= 0.6 and float(np.mean(px.mean(-1) < 120)) <= 0.012
     lebar = x1 - x0
     bawah = _pita(arr, x0 + 0.15 * lebar, x1 - 0.15 * lebar, y1 - 0.004, y1 + 0.018)
     air, _ = _jenis_warna(bawah)
@@ -362,20 +367,16 @@ def rancang(i, box, ujung, rasio, durasi, aspek, arr=None, dari_atas=False):
 
     if tempat == "langit":
         kotak = di(min(BAWAH, max(y1, DASAR_LANGIT, ATAS + lo)))
-        if not aman(kotak):
+        if not aman(kotak) or (arr is not None and not tempat_pas(arr, tempat, kotak, dari_atas)):
             return None
-    else:  # from where Gemini put it (or the middle ground) down, the first spot on its own surface
-        kotak = None
-        b = max(y1, TENGAH)
-        while b <= BAWAH + 1e-6:
-            k = di(b)
-            if aman(k) and (arr is None or tempat_pas(arr, tempat, k, dari_atas)):
-                kotak = k
-                break
-            b += 0.015
+    else:  # from where Gemini put it (or the middle ground) down, then up, the first spot on its own surface
+        b0 = min(max(y1, TENGAH), BAWAH)
+        coba = [b0 + 0.015 * n for n in range(int((BAWAH - b0) / 0.015) + 1)]
+        coba += [b0 - 0.015 * n for n in range(1, int((b0 - TENGAH) / 0.015) + 1)]
+        kotak = next((k for k in map(di, coba)
+                      if aman(k) and (arr is None or tempat_pas(arr, tempat, k, dari_atas))), None)
         if kotak is None:
             return None
-        h = kotak[3] - kotak[1]
     h = kotak[3] - kotak[1]
     # the way it goes: Gemini's direction, kept fairly level, at the kind's pace (clouds drift a fixed small way)
     ex, ey = ujung
@@ -392,7 +393,7 @@ def rancang(i, box, ujung, rasio, durasi, aspek, arr=None, dari_atas=False):
     for _ in range(8):  # shorter until the end is clear too
         dx, dy = ux * jauh / aspek, uy * jauh
         akhir = [kotak[0] + dx, kotak[1] + dy, kotak[2] + dx, kotak[3] + dy]
-        if aman(akhir) and (arr is None or tempat == "langit" or tempat_pas(arr, tempat, akhir, dari_atas)):
+        if aman(akhir) and (arr is None or tempat_pas(arr, tempat, akhir, dari_atas)):
             return kotak, [dx, dy]
         jauh *= 0.7
     return (kotak, [0.0, 0.0]) if j == "awan" else None
