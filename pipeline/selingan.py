@@ -237,12 +237,13 @@ def _warna(path):
 
 
 def _jenis_warna(px):
-    """Per pixel: water, sky, or neither (bool arrays) from colour alone."""
+    """Per pixel: water (clearly blue or teal, also a sunset sea) and sky (blue, white cloud or a warm sunset), from
+    colour alone. A grey-blue road is not water; sand and pavement can look like sky, so sky is only used up high."""
     r, g, b = px[..., 0], px[..., 1], px[..., 2]
     terang = px.mean(-1)
-    air = (b > r + 12) & (b >= g - 30) & (terang < 235)
+    air = (b >= r + 30) & (b >= g - 30) & (terang < 235)
     langit = ((b > r + 15) & (b >= g - 5) & (terang > 110)) | ((terang > 190) & (px.max(-1) - px.min(-1) < 45)) | \
-             ((r > 170) & (r >= b) & (g <= r) & (g >= b - 20) & (terang > 140))  # blue, white cloud, warm sunset
+             ((r > 170) & (r >= b) & (g <= r) & (g >= b - 20) & (terang > 140))
     return air, langit
 
 
@@ -255,21 +256,18 @@ def _pita(arr, x0, x1, y0, y1):
 
 def tempat_pas(arr, tempat, kotak, dari_atas=False):
     """Is box kotak (x0, y0, x1, y1) on its kind of place, by colour? Water: what is just under the hull is water.
-    Ground: what is under the feet is neither water nor sky. Sky: the box is sky (anything goes from high above)."""
+    Ground: what is under the feet is not water. Things in the sky are left to Gemini (and the safe areas)."""
     import numpy as np
 
     x0, y0, x1, y1 = kotak
+    if tempat in ("langit", "taman"):
+        return True
     lebar = x1 - x0
-    if tempat == "langit":
-        if dari_atas:
-            return True
-        air, langit = _jenis_warna(_pita(arr, x0, x1, y0, y1))
-        return float(np.mean(langit)) >= 0.6
     bawah = _pita(arr, x0 + 0.15 * lebar, x1 - 0.15 * lebar, y1 - 0.004, y1 + 0.018)
-    air, langit = _jenis_warna(bawah)
+    air, _ = _jenis_warna(bawah)
     if tempat in ("air", "bawah_air"):
         return float(np.mean(air)) >= 0.7
-    return float(np.mean(~air & ~langit)) >= 0.7
+    return float(np.mean(~air)) >= 0.7
 
 
 def aman(kotak):
@@ -378,11 +376,11 @@ def rancang(i, box, ujung, rasio, durasi, aspek, arr=None, dari_atas=False):
 def aktor(i, kotak, ke, k, gambar, pose=POSE, varian=None):
     """The moving actor for object i starting in box kotak and moving ke = [dx, dy] over the scene."""
     e = PER_ID[i]
-    ak = {"jenis": e["jenis"], "gambar": gambar, "kotak": [round(v, 4) for v in kotak],
-          "ke": [round(ke[0], 4), round(ke[1], 4)], "pose_lembar": pose, "titik_y": 0.5, "_k": 20 + k,
-          "_nama": e["apa"], "_selingan": i, "balik": ke[0] < 0}
+    ak = {"jenis": e["jenis"], "gambar": gambar, "kotak": [round(float(v), 4) for v in kotak],
+          "ke": [round(float(ke[0]), 4), round(float(ke[1]), 4)], "pose_lembar": int(pose), "titik_y": 0.5,
+          "_k": 20 + k, "_nama": e["apa"], "_selingan": i, "balik": bool(ke[0] < 0)}
     if varian is not None:
-        ak["varian"] = varian
+        ak["varian"] = int(varian)
     return ak
 
 
