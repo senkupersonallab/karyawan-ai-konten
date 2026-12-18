@@ -1,29 +1,29 @@
 {
   "tanggal": "2026-12-18",
-  "sumber": "YouTube 24 video, Instagram 24 postingan",
-  "ringkasan": "Halo pemilik akun Tau Dikit! Konten yang membahas fenomena alam yang dekat dengan keseharian serta keunikan geografi atau teritori Indonesia terbukti paling diminati dan mendapat retensi tinggi. Sebaliknya, topik sejarah mikro, hari peringatan seremonial, atau kisah luar negeri cenderung sepi penonton.",
+  "sumber": "YouTube 25 video, Instagram 24 postingan",
+  "ringkasan": "Halo kreator! Analisis performa menunjukkan bahwa audiens 'Tau Dikit' sangat menyukai topik geografi perbatasan wilayah Indonesia dan sains fenomena alam sehari-hari. Sebaliknya, konten tentang sejarah lokal mikro atau hari peringatan seremonial cenderung sepi peminat.",
   "laku": [
-    "Sains praktis dan fenomena alam yang dekat dengan keseharian audiens, contoh: 'Kenapa Gerah Sebelum Hujan? Ternyata Ini Sebabnya! #Shorts' dan 'Fakta Tsunami: Kenapa Gempa Bawah Laut Memicu Gelombang Raksasa? #Shorts'.",
-    "Keunikan wilayah, batas terluar, dan sejarah teritori Indonesia yang memicu rasa penasaran nasional, contoh: 'Deklarasi Djuanda: Dulu Kapal Asing Bebas Lewat Laut Jawa? #Shorts' dan 'Kenapa Pulau Timor Terbagi Dua? #Shorts'."
+    "Geografi teritori, pulau terluar, dan batas wilayah Indonesia yang memicu rasa penasaran nasional, contoh: 'Lebih dekat ke Malaysia, tapi kenapa Natuna masuk Indonesia?' dan 'Kira-kira rumput lapangan sepak bola yang belang itu beneran dicat?'",
+    "Sains praktis dan fenomena alam yang relevan dengan keseharian, contoh: 'Kenapa butiran lada hitam bisa nyasar di hidung mumi Firaun yang hidup ribuan tahun lalu?'"
   ],
   "kurang": [
-    "Sejarah lokal mikro atau migrasi daerah spesifik yang kurang relevan secara luas, contoh: 'Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung? #Shorts'.",
-    "Sejarah hari besar atau peringatan seremonial tanpa misteri yang kuat, contoh: 'Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember? #Shorts'."
+    "Sejarah lokal mikro atau asal-usul nama daerah spesifik yang kurang berdampak luas, contoh: 'Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung?'",
+    "Sejarah hari besar internasional atau peringatan seremonial tanpa misteri yang kuat, contoh: 'Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember?'"
   ],
-  "retensi": "Video dengan rata-rata persentase ditonton di atas 50% hingga 60% (seperti fakta tsunami dan lada hitam mumi) terbukti mendulang views dan interaksi yang jauh lebih stabil dibanding yang retensinya di bawah 30%.",
+  "retensi": "Video dengan retensi di atas 50% hingga 60% (seperti fakta tsunami dan mumi Firaun) mendapatkan views dan durasi tonton rata-rata yang lebih tinggi dibanding video dengan retensi di bawah 30%.",
   "arahan_ide": [
     "Prioritaskan topik geografi, kedaulatan, atau keunikan wilayah Indonesia dengan sudut pandang kontradiksi.",
     "Fokuskan pada sains praktis atau fenomena alam yang dekat dengan keseharian audiens.",
-    "Hindari konten sejarah perusahaan atau kisah sukses tokoh luar negeri.",
+    "Hindari konten sejarah mikro lokal, migrasi daerah spesifik, atau kisah sukses tokoh luar negeri.",
     "Jauhi konten berbasis tanggal merah atau hari peringatan resmi tanpa misteri yang kuat.",
     "Gunakan judul berupa kalimat tanya yang memancing rasa penasaran tinggi."
   ],
   "contoh_laku": [
-    "Kenapa Gerah Sebelum Hujan? Ternyata Ini Sebabnya!",
-    "Fakta Tsunami: Kenapa Gempa Bawah Laut Memicu Gelombang Raksasa?"
+    "Lebih dekat ke Malaysia, tapi kenapa Natuna masuk Indonesia?",
+    "Kira-kira rumput lapangan sepak bola yang belang itu beneran dicat?"
   ],
   "contoh_kurang": [
-    "Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember?",
-    "Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung?"
+    "Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung?",
+    "Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember?"
   ]
 }
