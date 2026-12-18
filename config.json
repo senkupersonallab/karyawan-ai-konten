@@ -65,6 +65,7 @@
     "aktif": true,
     "hari": ["Selasa", "Jumat"],
     "suara": "reyy",
+    "jumlah_adegan": 10,
     "catatan": "Hari video full motion (1 per hari itu, dikonfirmasi dulu lewat tombol). suara: reyy (ElevenLabs, model_elevenlabs) atau ardi; bumper ikut suara narasi"
   },
   "balas_komentar": {

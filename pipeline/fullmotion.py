@@ -4,8 +4,8 @@ Flow (all through Telegram):
   1. tawarkan: on a full-motion day (config "full_motion.hari", default Tuesday and Friday WIB) the first idea
      run of the day (05:30 cron or /ide) also offers ONE full-motion idea with buttons 🎬 Buat / 🔁 Ide lain /
      Lewati. Later /ide runs that day give regular ideas only. /fullmotion [topik] offers one on any day.
-  2. naskah (button 🎬 Buat): Gemini writes an 8-scene script built from the scene templates in fullmotion/adegan.py
-     and marks the 2-4 scenes that need a new picture. Each picture prompt is sent as its own message: ojan makes the
+  2. naskah (button 🎬 Buat): Gemini writes a script of full_motion.jumlah_adegan scenes (default 8) built from the scene templates in
+     fullmotion/adegan.py and marks the scenes that need a new picture (full_motion.gambar_baru, default 3). Each picture prompt is sent as its own message: ojan makes the
      picture in Gemini and replies to that message with it (or sends it with caption "fm 3").
   3. render: starts by itself once every picture is in (the Cloudflare worker checks), or with 🎬 Render sekarang
      (scenes without a picture use the reusable library). Voice: Ardi (edge-tts, exact word times) or Reyy
@@ -51,6 +51,36 @@ def cfg_fm(cfg):
     d = {"aktif": True, "hari": ["Selasa", "Jumat"], "suara": "ardi"}
     d.update(cfg.get("full_motion") or {})
     return d
+
+
+def jumlah_adegan(cfg):
+    """Scenes per full-motion video (config full_motion.jumlah_adegan, 6-12, default 8)."""
+    try:
+        return max(6, min(12, int(cfg_fm(cfg).get("jumlah_adegan") or 8)))
+    except (TypeError, ValueError):
+        return 8
+
+
+def maks_gambar_baru(cfg, n=None):
+    """How many scenes may ask ojan for a new Gemini picture (config full_motion.gambar_baru, default 3)."""
+    n = n or jumlah_adegan(cfg)
+    try:
+        return max(1, min(n, int(cfg_fm(cfg).get("gambar_baru") or 3)))
+    except (TypeError, ValueError):
+        return 3
+
+
+def aturan_adegan(cfg):
+    """Numbers for the script prompt: scene count, words per scene (165-180 words in all), new pictures."""
+    n = jumlah_adegan(cfg)
+    g = maks_gambar_baru(cfg, n)
+    if g >= n - 1:  # (nearly) every scene gets its own picture made in Gemini
+        aturan = (f'- Adegan yang butuh gambar baru (tipe "gambar" atau latar "gambar") boleh sampai {g}: pakai latar '
+                  '"gambar" di semua adegan yang punya latar, kecuali adegan "peta".')
+    else:
+        aturan = (f'- Adegan yang butuh gambar baru (tipe "gambar" atau latar "gambar") HANYA '
+                  f'{"2 sampai " + str(g) if g > 2 else g}. Sisanya pakai latar koleksi.')
+    return {"n": n, "kata_min": round(165 / n * 0.85), "kata_maks": round(180 / n * 1.15), "aturan_gambar": aturan}
 
 
 def hari_full_motion(cfg, today=None):
@@ -146,11 +176,11 @@ Bahasa Indonesia santai tapi sopan, untuk semua umur. Fakta harus BENAR dan dite
 tidak pasti. Narator membaca ±2,3 kata per detik.
 
 ATURAN NASKAH
-- Tepat 8 adegan, total narasi 165-180 kata (jangan lebih dari 185). Tiap adegan 18-26 kata.
+- Tepat {n} adegan, total narasi 165-180 kata (jangan lebih dari 185). Tiap adegan {kata_min}-{kata_maks} kata.
 - Kalimat pertama adegan 1 adalah HOOK: pertanyaan atau ancaman, maks 12 kata, kata kunci topik di 6 kata pertama.
   Jawabannya baru lengkap di akhir. Dilarang hook umum ("tahukah kamu", "fakta menarik", "mengubah dunia").
 - Tulis angka dengan HURUF di narasi kecuali tahun (contoh: "lima belas menit", "tahun 1883").
-- Adegan 8 menutup dengan kesimpulan singkat lalu persis: "{ajakan}"
+- Adegan {n} menutup dengan kesimpulan singkat lalu persis: "{ajakan}"
 
 VIDEO DIRAKIT DARI TEMPLATE. Untuk tiap adegan pilih "tipe" yang paling cocok dengan isinya:
 - "pembuka": judul besar. Isi "teks_besar" (1-3 kata, kata kunci topik), "teks_kecil" (pertanyaan hook, maks 6 kata),
@@ -170,7 +200,7 @@ VIDEO DIRAKIT DARI TEMPLATE. Untuk tiap adegan pilih "tipe" yang paling cocok de
 - "banding": dua hal dibandingkan. Isi "judul_layar", "kiri" dan "kanan" ({{"label": maks 4 kata,
   "nilai": maks 2 kata, "kata"}}), "latar".
 - "diki": maskot Diki menjelaskan. Isi "judul_layar", "pesan" (1-3 {{"teks": maks 4 kata, "kata"}}), "latar", "pose".
-- "penutup": adegan 8 saja. Isi "judul_layar" (kesimpulan maks 6 kata).
+- "penutup": adegan {n} saja. Isi "judul_layar" (kesimpulan maks 6 kata).
 "latar" pilih dari: kota (kota Indonesia yang ramai, ada kendaraan bergerak), gedung (deretan gedung: kantor, apartemen, ruko, rumah,
 masjid, sekolah), pantai (pantai dan bukit), pantai_surut (pantai saat air laut surut), lempeng (penampang lempeng bumi di
 bawah laut), ruang (ruangan di dalam gedung), peta (peta Indonesia buram). Usahakan latar bervariasi antar adegan,
@@ -191,8 +221,8 @@ supaya gerakannya halus. Isi tiap objek:
 Usahakan jenis objek berbeda antar adegan, jangan gerakan yang sama di dua adegan. Maksimal 5 objek per video.
 
 Aturan tipe:
-- Adegan 1 "pembuka", adegan 8 "penutup". Pakai minimal 4 tipe berbeda. Jangan dua adegan berurutan bertipe sama.
-- Adegan yang butuh gambar baru (tipe "gambar" atau latar "gambar") HANYA 2 sampai 3. Sisanya pakai latar koleksi.
+- Adegan 1 "pembuka", adegan {n} "penutup". Pakai minimal 4 tipe berbeda. Jangan dua adegan berurutan bertipe sama.
+{aturan_gambar}
 - Semua "kata" harus kata yang benar-benar ada di narasi adegan itu.
 
 Topik yang sudah pernah dibuat (jangan mirip): {recent}
@@ -267,9 +297,10 @@ def rapikan(d, cfg):
     """Check and repair Gemini's plan. Returns (plan, problems that make it unusable)."""
     masalah = []
     ad = [a for a in (d.get("adegan") or []) if isinstance(a, dict) and str(a.get("narasi", "")).strip()]
-    if len(ad) < 6:
+    n_adegan = jumlah_adegan(cfg)
+    if len(ad) < n_adegan - 2:
         return d, [f"hanya {len(ad)} adegan"]
-    ad = ad[:8]
+    ad = ad[:n_adegan]
     for i, a in enumerate(ad):
         a["narasi"] = re.sub(r"\s+", " ", str(a["narasi"])).strip()
         if a.get("tipe") not in TIPE:
@@ -297,12 +328,13 @@ def rapikan(d, cfg):
                 a["tipe"] = "diki"
         if a["tipe"] == "gambar" and not str(a.get("prompt_gambar", "")).strip():
             a["tipe"] = "diki"
-    # new pictures: 2-4 at most (later ones fall back to the library)
+    # new pictures: full_motion.gambar_baru + 1 at most (later ones fall back to the library)
+    batas = maks_gambar_baru(cfg, len(ad)) + 1
     n = 0
     for a in ad:
         if butuh_gambar(a) and str(a.get("prompt_gambar", "")).strip():
             n += 1
-            if n > 4:
+            if n > batas:
                 if a["tipe"] == "gambar":
                     a["tipe"] = "diki"
                 a["latar"] = "kota"
@@ -330,7 +362,7 @@ def tulis_naskah(tema, hook, cfg):
     ajakan = cfg.get("ajakan_follow") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
     prompt = NASKAH_PROMPT.format(tema=tema, tema_raw=tema.replace('"', "'"), ajakan=ajakan,
                                   hook=f"Contoh hook: {hook}" if hook else "", pose=", ".join(POSE),
-                                  jenis_objek=" | ".join(JENIS_OBJEK),
+                                  jenis_objek=" | ".join(JENIS_OBJEK), **aturan_adegan(cfg),
                                   recent=json.dumps(recent, ensure_ascii=False))
     last = None
     for _ in range(3):
