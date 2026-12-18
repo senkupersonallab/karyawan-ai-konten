@@ -2,37 +2,36 @@
   "tanggal": "2026-12-19",
   "ide": [
     {
-      "tema": "Kenapa Ikan Sembilang Punya Racun Paling Mematikan di Lumpur Indonesia?",
-      "alasan": "Mengikuti pola sains praktis dan wilayah perairan Indonesia yang sangat diminati.",
-      "sumber": "Tema pilihan",
-      "hook": "Dibalik lezatnya sembilang kuah kuning, ada duri beracun yang bisa bikin nelayan lumpuh seketika."
+      "tema": "Kenapa Jam di Banyuwangi dan Bali Beda Satu Jam Padahal Bersebelahan?",
+      "alasan": "Pola batas wilayah dan hal sehari-hari; relevan dengan tren pembagian waktu sholat hari ini.",
+      "sumber": "Google Trends",
+      "hook": "Kamu bisa melihat daratan Bali jelas dari Banyuwangi, tapi jam di HP-mu langsung melompat satu jam lebih cepat."
     },
     {
-      "tema": "Bagaimana Ikan Tembakul Bisa Hidup dan Berjalan di Daratan Lumpur Mangrove?",
-      "alasan": "Mengikuti pola sains alam sehari-hari dan keunikan ekosistem wilayah pesisir Indonesia.",
-      "sumber": "Tema pilihan",
-      "hook": "Ikan ini menolak berenang di air dan memilih nongkrong di atas lumpur bakau bak turis daratan."
+      "tema": "Kenapa Charger yang Dibiarkan Menancap Tetap Menguras Token Listrik?",
+      "alasan": "Pola sains praktis keseharian; terinspirasi dari Shorts viral tentang sedotan token listrik.",
+      "sumber": "Shorts viral",
+      "hook": "Colokan charger HP tanpa ponsel yang tetap nempel di stopkontak ternyata diam-diam memakan daya setiap detik."
     },
     {
-      "tema": "Kenapa Ikan Pora-Pora Danau Toba Bisa Punah Padahal Dulunya Melimpah?",
-      "alasan": "Mengikuti pola geografi dan wilayah perairan Indonesia yang memicu rasa penasaran nasional.",
-      "sumber": "Tema pilihan",
-      "hook": "Raja air tawar endemik Danau Toba ini tiba-tiba lenyap akibat tamu tak diundang dari luar negeri."
+      "tema": "Kenapa Kapal Perang Asing Bebas Lewat di Tengah Laut Indonesia?",
+      "alasan": "Pola kedaulatan laut dan batas maritim Indonesia yang memicu rasa penasaran nasional.",
+      "sumber": "Pola penonton",
+      "hook": "Meski berada di perut kepulauan Indonesia, kapal perang negara lain ternyata legal melintas tanpa izin di jalur ini."
     },
     {
-      "tema": "Kenapa Ikan Buntal Tetap Dimakan Padahal Racunnya Ribuan Kali Lebih Kuat dari Sianida?",
-      "alasan": "Mengikuti pola sains praktis keseharian tentang makanan ekstrem yang memicu rasa penasaran.",
-      "sumber": "Tema pilihan",
-      "hook": "Satu iris salah potong, nyawa taruhannya, tapi kenapa kuliner ikan buntal tetap laris manis?"
+      "tema": "Kenapa Laut Jawa Sangat Dangkal Dibanding Samudra Hindia?",
+      "alasan": "Pola fenomena alam dan geografi wilayah Indonesia dengan sudut kontradiksi unik.",
+      "sumber": "Pola penonton",
+      "hook": "Beda dengan Samudra Hindia yang jurangnya ribuan meter, dasar Laut Jawa dulunya daratan tempat orang berjalan kaki."
     },
     {
-      "tema": "Bagaimana Ikan Raja Laut di Perairan Sulawesi Bisa Lolos dari Kepunahan Dinosaurus?",
-      "alasan": "Mengikuti pola wilayah terluar Indonesia dan fosil hidup purba yang sangat diminati.",
-      "sumber": "Tema pilihan",
-      "hook": "Ikan purba berzirah besi ini sudah dianggap punah bersama dinosaurus, tapi malah nyangkut di jaring nelayan kita."
+      "tema": "Ke Mana Lenyapnya Trofi Piala Dunia Asli yang Terbuat dari Emas Murni?",
+      "alasan": "Pola misteri benda bersejarah; peristiwa pencurian trofi Jules Rimet 19 Desember 1983.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Trofi Piala Dunia yang asli dikabarkan sudah musnah selamanya dan berubah jadi batangan emas di pasar gelap."
     }
   ],
   "shorts_viral": 15,
-  "tema": "ikan unik",
   "pola": "2026-12-18"
 }
