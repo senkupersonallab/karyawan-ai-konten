@@ -1,29 +1,29 @@
 {
   "tanggal": "2026-12-18",
   "sumber": "YouTube 24 video, Instagram 24 postingan",
-  "ringkasan": "Halo tim Tau Dikit! Analisis data YouTube Shorts menunjukkan penonton paling antusias dengan fakta unik seputar wilayah nusantara, batas negara, dan sains di balik fenomena cuaca atau transportasi harian. Sebaliknya, topik sejarah korporasi asing atau peringatan seremonial cenderung sepi penonton.",
+  "ringkasan": "Performa video sangat dipengaruhi oleh topik geografis Indonesia yang unik dan fenomena sains sehari-hari yang memancing rasa penasaran. Sebaliknya, topik sejarah mikro, hari peringatan seremonial, dan kisah korporasi luar negeri cenderung sepi penonton.",
   "laku": [
-    "Topik batas wilayah, kedaulatan, dan fakta geografis Indonesia (contoh: 'Kenapa Pulau Timor Terbagi Dua? #Shorts', 'Deklarasi Djuanda: Dulu Kapal Asing Bebas Lewat Laut Jawa? #Shorts')",
-    "Fakta sains atau logika di balik fenomena cuaca dan fasilitas publik sehari-hari (contoh: 'Kenapa Gerah Sebelum Hujan? Ternyata Ini Sebabnya! #Shorts', 'Fakta Tsunami: Kenapa Gempa Bawah Laut Memicu Gelombang Raksasa? #Shorts')"
+    "Topik keunikan wilayah dan batas terluar Indonesia yang memicu rasa penasaran nasional (contoh: 'Kenapa Pulau Timor Terbagi Dua? #Shorts', 'Deklarasi Djuanda: Dulu Kapal Asing Bebas Lewat Laut Jawa? #Shorts')",
+    "Fakta sains dan logika di balik fenomena alam atau fasilitas publik yang sering dialami (contoh: 'Kenapa Gerah Sebelum Hujan? Ternyata Ini Sebabnya! #Shorts', 'Fakta Tsunami: Kenapa Gempa Bawah Laut Memicu Gelombang Raksasa? #Shorts')"
   ],
   "kurang": [
-    "Sejarah perusahaan atau kisah sukses bisnis luar negeri (contoh: 'Sejarah Rovio: Gagal 51 Kali Sebelum Ciptakan Angry Birds #Shorts')",
-    "Sejarah lokal mikro dan peringatan hari besar seremonial yang kurang memicu rasa penasaran umum (contoh: 'Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung? #Shorts', 'Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember? #Shorts')"
+    "Sejarah lokal mikro atau kisah transmigrasi daerah tertentu yang kurang relevan secara luas (contoh: 'Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung? #Shorts')",
+    "Sejarah hari besar seremonial atau sejarah perusahaan asing yang tidak memicu konflik atau rasa heran (contoh: 'Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember? #Shorts', 'Sejarah Rovio: Gagal 51 Kali Sebelum Ciptakan Angry Birds #Shorts')"
   ],
   "retensi": "",
   "arahan_ide": [
-    "Prioritaskan topik yang mengangkat keunikan wilayah, perbatasan, atau alam Indonesia dengan sudut pandang keheranan.",
-    "Bedah sains dan rumus di balik rutinitas atau fasilitas publik yang sering dialami penonton.",
-    "Hindari konten sejarah perusahaan asing atau kisah tokoh luar yang tidak berkaitan langsung dengan audiens lokal.",
-    "Jauhi konten berbasis tanggal merah atau hari peringatan resmi tanpa adanya misteri atau konflik tajam.",
-    "Gunakan judul berupa kalimat tanya atau kontradiksi yang memancing rasa penasaran alih-alih judul informatif yang kaku."
+    "Prioritaskan topik geografi, kedaulatan, atau keunikan wilayah Indonesia dengan sudut pandang kontradiksi.",
+    "Fokuskan pada sains praktis atau fenomena alam yang dekat dengan keseharian audiens.",
+    "Hindari konten sejarah perusahaan atau kisah sukses tokoh luar negeri.",
+    "Jauhi konten berbasis tanggal merah atau hari peringatan resmi tanpa misteri yang kuat.",
+    "Gunakan judul berupa kalimat tanya yang memancing rasa penasaran tinggi."
   ],
   "contoh_laku": [
     "Kenapa Pulau Timor Terbagi Dua? #Shorts",
     "Kenapa Gerah Sebelum Hujan? Ternyata Ini Sebabnya! #Shorts"
   ],
   "contoh_kurang": [
-    "Sejarah Rovio: Gagal 51 Kali Sebelum Ciptakan Angry Birds #Shorts",
-    "Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember? #Shorts"
+    "Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember? #Shorts",
+    "Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung? #Shorts"
   ]
 }
