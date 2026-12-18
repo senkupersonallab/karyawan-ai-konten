@@ -2,36 +2,37 @@
   "tanggal": "2026-12-18",
   "ide": [
     {
-      "tema": "Kenapa Tiket Kereta Api Bisa Beda Jauh Antar Kelas Padahal Relnya Sama?",
-      "alasan": "Mengikuti pola sains praktis dan keseharian yang sangat diminati, memanfaatkan momentum Google Trends tiket kereta.",
-      "sumber": "Google Trends",
-      "hook": "Duduk di kursi ekonomi atau eksekutif rasanya sama-sama di kereta, tapi kenapa goyangannya bisa beda jauh?"
+      "tema": "Kenapa astronot tidak boleh bersendawa di luar angkasa?",
+      "alasan": "Mengikuti pola sains praktis keseharian yang sangat diminati.",
+      "sumber": "Tema pilihan",
+      "hook": "Di luar angkasa, bersendawa bisa bikin kamu muntah secara tidak sengaja."
     },
     {
-      "tema": "Kenapa Minyak Goreng Cepat Berbuih Saat Dipakai Menggoreng?",
-      "alasan": "Sesuai pola sains praktis sehari-hari yang terbukti paling tinggi views-nya di akun ini.",
-      "sumber": "Pola penonton",
-      "hook": "Pernah gak pas mau goreng tempe, minyaknya mendadak berbusa banyak padahal baru pertama dipakai?"
+      "tema": "Kenapa satelit komunikasi pertama buatan AS bentuknya mirip bola golf raksasa?",
+      "alasan": "Mengikuti pola sains praktis dan teknologi yang menarik perhatian.",
+      "sumber": "Tema pilihan",
+      "hook": "Satelit komunikasi pertama di dunia ternyata memancarkan suara rekaman piring hitam."
     },
     {
-      "tema": "Kenapa Pulau Miangas Lebih Dekat ke Filipina Tapi Masuk Wilayah Indonesia?",
-      "alasan": "Mengikuti pola keunikan wilayah dan batas terluar Indonesia yang selalu memicu rasa penasaran tinggi.",
-      "sumber": "Pola penonton",
-      "hook": "Pulau ini jauh lebih dekat ke negara tetangga, tapi kenapa warganya pakai rupiah dan kibarkan bendera Indonesia?"
+      "tema": "Apa benar matahari itu sebenarnya berwarna putih bukan kuning?",
+      "alasan": "Mengikuti pola sains fenomena alam keseharian yang sering disalahpahami.",
+      "sumber": "Tema pilihan",
+      "hook": "Kita selama ini salah menggambar warna matahari sejak kecil."
     },
     {
-      "tema": "Kenapa Suhu AC Terasa Lebih Dingin Saat Malam Hari Dibanding Siang?",
-      "alasan": "Memanfaatkan rasa penasaran dari fenomena sains sehari-hari yang dialami jutaan penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Padahal suhu remote AC dipasang sama di angka 22 derajat, tapi kenapa tengah malem rasanya kayak di kutub?"
+      "tema": "Kenapa stasiun antariksa internasional ISS mengitari bumi tapi tidak pernah menabrak sampah luar angkasa?",
+      "alasan": "Mengikuti pola geografi dan wilayah terluar yang memicu rasa penasaran.",
+      "sumber": "Tema pilihan",
+      "hook": "Sampah luar angkasa melesat sepuluh kali lebih cepat dari peluru senapan."
     },
     {
-      "tema": "Kenapa Warna Lampu Landasan Pacu Bandara Harus Hijau dan Merah?",
-      "alasan": "Mengangkat fakta sains dan keseharian perjalanan yang memiliki daya tarik visual dan rasa ingin tahu.",
-      "sumber": "Pola penonton",
-      "hook": "Pilot mendaratkan pesawat raksasa ratusan ton di kegelapan hanya berpatokan pada dua warna lampu ini."
+      "tema": "Bagaimana cara astronot menyeduh kopi di gravitasi nol?",
+      "alasan": "Mengikuti pola sains praktis keseharian yang unik dan dekat dengan audiens.",
+      "sumber": "Tema pilihan",
+      "hook": "Minum kopi di stasiun antariksa butuh cangkir khusus tanpa pegangan."
     }
   ],
   "shorts_viral": 15,
+  "tema": "antariksa",
   "pola": "2026-12-18"
 }
