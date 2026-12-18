@@ -1,0 +1,448 @@
+{
+ "judul": "Uji animasi suasana",
+ "sumber": "uji",
+ "musik_luar": true,
+ "ada_gambar_ai": true,
+ "animasi_suasana": true,
+ "adegan": [
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk animasi suasana yang kecil di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan3-latar.jpg",
+   "judul_layar": "Langit, laut, hutan",
+   "label": [],
+   "_wilayah_tangan": [
+    {
+     "jenis": "langit",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.27
+     ]
+    },
+    {
+     "jenis": "laut",
+     "kotak": [
+      0.0,
+      0.3,
+      0.55,
+      0.95
+     ]
+    },
+    {
+     "jenis": "hutan",
+     "kotak": [
+      0.45,
+      0.3,
+      1.0,
+      0.6
+     ]
+    }
+   ],
+   "_wilayah": [
+    {
+     "jenis": "langit",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.29
+     ]
+    },
+    {
+     "jenis": "laut",
+     "kotak": [
+      0.0,
+      0.452,
+      1.0,
+      1.0
+     ]
+    }
+   ],
+   "_waktu": "siang",
+   "_dari_atas": false,
+   "_dilihat_gemini": true
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk animasi suasana yang kecil di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan3.jpg",
+   "judul_layar": "Ada kapal sendiri",
+   "label": [],
+   "_wilayah_tangan": [
+    {
+     "jenis": "langit",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.3
+     ]
+    },
+    {
+     "jenis": "laut",
+     "kotak": [
+      0.0,
+      0.5,
+      1.0,
+      1.0
+     ]
+    }
+   ],
+   "_wilayah": [
+    {
+     "jenis": "langit",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.3371
+     ]
+    }
+   ],
+   "_waktu": "siang",
+   "_dari_atas": false,
+   "_dilihat_gemini": true
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk animasi suasana yang kecil di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan8.jpg",
+   "judul_layar": "Senja",
+   "label": [],
+   "_wilayah_tangan": [
+    {
+     "jenis": "langit",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.33
+     ]
+    },
+    {
+     "jenis": "laut",
+     "kotak": [
+      0.45,
+      0.4,
+      1.0,
+      0.7
+     ]
+    }
+   ],
+   "_wilayah": [
+    {
+     "jenis": "langit",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.387
+     ]
+    },
+    {
+     "jenis": "laut",
+     "kotak": [
+      0.26,
+      0.386,
+      1.0,
+      0.831
+     ]
+    }
+   ],
+   "_waktu": "senja",
+   "_dari_atas": false,
+   "_dilihat_gemini": true
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk animasi suasana yang kecil di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan2.jpg",
+   "judul_layar": "Dilihat dari atas",
+   "label": [],
+   "_wilayah_tangan": [
+    {
+     "jenis": "laut",
+     "kotak": [
+      0.0,
+      0.2,
+      1.0,
+      0.8
+     ]
+    }
+   ],
+   "_wilayah": [
+    {
+     "jenis": "laut",
+     "kotak": [
+      0.0,
+      0.256,
+      1.0,
+      0.5
+     ]
+    },
+    {
+     "jenis": "laut",
+     "kotak": [
+      0.0,
+      0.55,
+      1.0,
+      0.838
+     ]
+    },
+    {
+     "jenis": "langit",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.229
+     ]
+    }
+   ],
+   "_waktu": "siang",
+   "_dari_atas": true,
+   "_dilihat_gemini": true
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk animasi suasana yang kecil di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/out/uji-suasana/bawah_air.jpg",
+   "judul_layar": "Bawah air",
+   "label": [],
+   "_wilayah_tangan": [
+    {
+     "jenis": "bawah_air",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.85
+     ]
+    }
+   ],
+   "_wilayah": [
+    {
+     "jenis": "bawah_air",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.85
+     ]
+    }
+   ],
+   "_waktu": "siang",
+   "_dari_atas": false,
+   "_dilihat_gemini": false
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk animasi suasana yang kecil di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan4-latar.jpg",
+   "judul_layar": "Kota lama",
+   "label": [],
+   "_wilayah_tangan": [
+    {
+     "jenis": "langit",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.25
+     ]
+    }
+   ],
+   "_wilayah": [
+    {
+     "jenis": "langit",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.521
+     ]
+    }
+   ],
+   "_waktu": "siang",
+   "_dari_atas": false,
+   "_dilihat_gemini": true
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk animasi suasana yang kecil di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan1.jpg",
+   "judul_layar": "Pulau dan hutan",
+   "label": [],
+   "_wilayah_tangan": [
+    {
+     "jenis": "langit",
+     "kotak": [
+      0.0,
+      0.0,
+      1.0,
+      0.12
+     ]
+    },
+    {
+     "jenis": "laut",
+     "kotak": [
+      0.0,
+      0.12,
+      1.0,
+      0.3
+     ]
+    }
+   ],
+   "_wilayah": [
+    {
+     "jenis": "langit",
+     "kotak": [
+      0.0,
+      0.047,
+      1.0,
+      0.233
+     ]
+    },
+    {
+     "jenis": "laut",
+     "kotak": [
+      0.0,
+      0.237,
+      1.0,
+      0.483
+     ]
+    },
+    {
+     "jenis": "laut",
+     "kotak": [
+      0.509,
+      0.705,
+      0.998,
+      0.93
+     ]
+    }
+   ],
+   "_waktu": "siang",
+   "_dari_atas": true,
+   "_dilihat_gemini": true
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk animasi suasana yang kecil di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan5.jpg",
+   "judul_layar": "Dalam ruangan",
+   "label": [],
+   "_wilayah_tangan": [],
+   "_wilayah": [],
+   "_waktu": "siang",
+   "_dari_atas": false,
+   "_dilihat_gemini": true
+  }
+ ]
+}
