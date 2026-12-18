@@ -37,6 +37,17 @@ dan maskot Diki. Dibuat 1 kali di hari full motion, selalu dengan konfirmasi dar
 Gambar dari Gemini, gaya garis navy + warna cerah siang hari. Video yang memakai ilustrasi AI menulis
 "Ilustrasi: dibuat dengan AI (Gemini)" di layar penutup dan caption.
 
+## Cadangan latar dari Gemini (18 Des)
+- ojan membuat gambar latar sekali di Gemini untuk dipakai berulang: `/cadangan` di Telegram mengirim prompt
+  (daftar di `pipeline/cadangan.py`, disalin ke `data/cadangan-prompt.json` lewat `python -m pipeline.cadangan`).
+  BALAS tiap pesan prompt dengan gambarnya, atau kirim gambar dengan caption `cadangan laut`. Worker menyimpan
+  file_id-nya di `data/cadangan-latar.json`. Gambar juga bisa ditaruh langsung di `assets/full-motion/cadangan/<suasana>/`.
+- Suasana: langit, laut, pantai, bawah_air, hutan, gunung, sawah, desa, sungai, senja, malam, ruang.
+- Naskah baru (tanda `"cadangan": true`) boleh memilih suasana yang sudah ada gambarnya sebagai `latar`. Saat render,
+  adegan tanpa gambar sendiri memakai cadangan yang cocok (dari latar atau kata di narasi), yang paling lama tidak
+  dipakai dulu, tidak dobel dalam satu video. Latar koleksi beranimasi (kota, gedung, lempeng, pantai_surut, peta)
+  tetap dipakai. Waktu pakai dicatat di `data/cadangan-terpakai.json`.
+
 ## Bagian teknis
 - `pipeline/fullmotion.py`: tahap `tawar`, `naskah`, `render`, `uji`; status di `data/full-motion.json`
 - `fullmotion/`: renderer (skia + ffmpeg, 1080x1920, 30 fps); template adegan di `fullmotion/adegan.py`

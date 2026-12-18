@@ -117,10 +117,12 @@ jobs:
           git config user.email "karyawan-ai@users.noreply.github.com"
           [ -f data/full-motion.json ] && cp data/full-motion.json /tmp/full-motion.json || true
           cp data/history.json /tmp/history-mine.json
+          [ -f data/cadangan-terpakai.json ] && cp data/cadangan-terpakai.json /tmp/cadangan-terpakai.json || true
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
             if [ -f /tmp/full-motion.json ]; then python -m pipeline.fullmotion gabung --file /tmp/full-motion.json && git add data/full-motion.json; fi
             if [ "$TAHAP" = "render" ]; then python -m pipeline.merge_history /tmp/history-mine.json data/history.json && git add data/history.json; fi
+            if [ -f /tmp/cadangan-terpakai.json ]; then cp /tmp/cadangan-terpakai.json data/ && git add data/cadangan-terpakai.json; fi
             git commit -qm "Full motion: $TAHAP" || exit 0
             git push -q && exit 0
             sleep 5

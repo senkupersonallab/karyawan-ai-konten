@@ -27,6 +27,7 @@ import requests
 
 from fullmotion.latar import LATAR as LATAR_KOLEKSI, tebak_latar, teks_adegan
 
+from . import cadangan
 from .common import DATA, ROOT, env, gemini_json, load_config, load_json, save_json, tg, tg_say
 
 WIB = dt.timezone(dt.timedelta(hours=7))
@@ -35,6 +36,7 @@ OUT = ROOT / "out"
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 TIPE = ["pembuka", "gambar", "peta", "angka", "langkah", "banding", "diki", "penutup"]
 LATAR = ["kota", "gedung", "pantai", "pantai_surut", "lempeng", "ruang", "peta", "gambar"]
+LATAR += [j for j in cadangan.JENIS if j not in LATAR]  # backup backgrounds from Gemini (pipeline/cadangan.py)
 POSE = ["diam", "menjelaskan", "jempol", "ide", "mencari", "menyapa", "terkejut", "kaget", "berpikir", "angkat_kanan"]
 STYLE = ("STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft "
          "cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to "
@@ -171,7 +173,7 @@ VIDEO DIRAKIT DARI TEMPLATE. Untuk tiap adegan pilih "tipe" yang paling cocok de
 - "penutup": adegan 8 saja. Isi "judul_layar" (kesimpulan maks 6 kata).
 "latar" pilih dari: kota (kota Indonesia yang ramai, ada kendaraan bergerak), gedung (deretan gedung: kantor, apartemen, ruko, rumah,
 masjid, sekolah), pantai (pantai dan bukit), pantai_surut (pantai saat air laut surut), lempeng (penampang lempeng bumi di
-bawah laut), ruang (ruangan di dalam gedung), peta (peta Indonesia buram). Usahakan latar bervariasi antar adegan,
+bawah laut), ruang (ruangan di dalam gedung), peta (peta Indonesia buram){latar_cadangan}. Usahakan latar bervariasi antar adegan,
 atau gambar (lalu isi "apa" dan "prompt_gambar" seperti tipe gambar).
 "pose" Diki pilih dari: {pose}.
 
@@ -328,7 +330,7 @@ def tulis_naskah(tema, hook, cfg):
     ajakan = cfg.get("ajakan_follow") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
     prompt = NASKAH_PROMPT.format(tema=tema, tema_raw=tema.replace('"', "'"), ajakan=ajakan,
                                   hook=f"Contoh hook: {hook}" if hook else "", pose=", ".join(POSE),
-                                  jenis_objek=" | ".join(JENIS_OBJEK),
+                                  jenis_objek=" | ".join(JENIS_OBJEK), latar_cadangan=latar_cadangan(),
                                   recent=json.dumps(recent, ensure_ascii=False))
     last = None
     for _ in range(3):
@@ -338,6 +340,7 @@ def tulis_naskah(tema, hook, cfg):
         d, masalah = rapikan(d, cfg)
         if not masalah:
             d["tema"] = tema
+            d["cadangan"] = True  # scripts written from now on may use the backup backgrounds
             return d
         last = masalah
         print("naskah full motion ditolak:", masalah)
@@ -657,8 +660,54 @@ def suara(d, cfg, work, offline=False, log=print):
     return out
 
 
-def buat_rencana(d, suara_adegan, gambar):
+def latar_cadangan():
+    """The backup background kinds that have pictures, for the script writer (empty when there are none)."""
+    try:
+        ada = cadangan.jenis_tersedia()
+    except Exception:  # noqa: BLE001
+        ada = []
+    baru = [j for j in ada if j not in ("pantai", "ruang")]  # pantai and ruang are already in the list
+    return "".join(f", {j} ({cadangan.JENIS[j][0]})" for j in baru)
+
+
+def pasang_cadangan(sc, a, kol, sudah, terpakai, work, log=print):
+    """Give a scene with no picture of its own a backup background from Gemini, when one fits: the kind the script
+    named, or one its words point to. Library backgrounds with their own animation (city traffic, plates, receding
+    sea, map) stay. Returns the backup picture's id or None."""
+    if sc.get("gambar") or sc.get("tipe") == "peta" or not kol:
+        return None
+    tersedia = set(cadangan.jenis_tersedia(kol))
+    j = sc.get("latar")
+    if j in LATAR_KOLEKSI and j not in cadangan.GANTI_KOLEKSI:
+        return None
+    if j not in tersedia:
+        j = cadangan.tebak(teks_adegan(a), tersedia) if j not in LATAR_KOLEKSI else None
+    k = cadangan.pilih(j, kol, sudah, terpakai) if j else None
+    if not k:
+        return None
+    v = kol[k]
+    try:
+        if v.get("repo"):
+            path = str(ROOT / v["repo"])
+        else:
+            path = str(unduh_gambar(v["file_id"], work / f"cadangan-{len(sudah) + 1}.jpg"))
+    except Exception as e:  # noqa: BLE001
+        log(f"gambar cadangan {k} gagal diunduh: {e}")
+        return None
+    sc["gambar"], sc["latar"], sc["_cadangan"] = path, "gambar", k
+    sudah.add(k)
+    log(f"latar cadangan {k} ({v['jenis']})")
+    return k
+
+
+def buat_rencana(d, suara_adegan, gambar, work=None, log=print):
     adegan = []
+    kol, sudah, terpakai = {}, set(), {}
+    if work is not None and d.get("cadangan"):  # only scripts written after the backups came (not older revisions)
+        try:
+            kol, terpakai = cadangan.koleksi(), cadangan.muat_terpakai()
+        except Exception as e:  # noqa: BLE001
+            log(f"cadangan latar tidak terbaca: {e}")
     for i, (a, (path, wt, dur)) in enumerate(zip(d["adegan"], suara_adegan)):
         sc = json.loads(json.dumps({k: v for k, v in a.items() if k not in ("prompt_gambar", "apa", "objek")}))
         sc.update({"wt": wt, "durasi": dur, "suara": path, "gambar": gambar.get(i + 1)})
@@ -673,6 +722,7 @@ def buat_rencana(d, suara_adegan, gambar):
                               "pose_lembar": 4, "titik_y": 0.5, "_k": k, "_nama": o.get("apa"), "_dari_objek": True})
         if aktor:
             sc["_aktor"] = (sc.get("_aktor") or []) + aktor
+        pasang_cadangan(sc, a, kol, sudah, terpakai, Path(work) if work is not None else None, log)
         if not sc["gambar"] and sc.get("latar") not in LATAR_KOLEKSI:
             # no picture of its own and no library background named: the closest library background
             sc["latar"] = tebak_latar(teks_adegan(a))
@@ -868,7 +918,7 @@ def tahap_render(offline=False, log=print):
     if bumper_bicara():
         tanpa_ajakan(d)
     sa = suara(d, cfg, work, offline, log)
-    rencana = buat_rencana(d, sa, gambar)
+    rencana = buat_rencana(d, sa, gambar, work, log)
     if not offline:
         lihat_gambar(rencana, log)
     if bumper_bicara() and not offline:
@@ -881,6 +931,9 @@ def tahap_render(offline=False, log=print):
     total = duration(final)
     ffmpeg("-ss", "1.2", "-i", str(final), "-frames:v", "1", "-q:v", "3", str(work / "thumb.jpg"))
     log(f"video full motion jadi: {total:.1f} detik")
+    dipakai = [sc["_cadangan"] for sc in rencana["adegan"] if sc.get("_cadangan")]
+    if dipakai and not offline:
+        cadangan.catat_terpakai(dipakai)  # the next videos take the backups used longest ago
 
     if kirim_video(d, final, work, vid, cfg, total, bool(gambar), offline) is None:
         return final
@@ -915,7 +968,7 @@ def tahap_uji(topik, gambar_dir=None, log=print):
     if bumper_bicara():
         tanpa_ajakan(d)
     sa = suara(d, cfg, work, log=log)
-    rencana = buat_rencana(d, sa, gambar)
+    rencana = buat_rencana(d, sa, gambar, work, log)
     lihat_gambar(rencana, log)
     if bumper_bicara():
         rencana["bumper_suara"] = suara_bumper(cfg, work, bumper_eleven(cfg), log)

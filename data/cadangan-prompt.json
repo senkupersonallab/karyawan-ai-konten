@@ -1,0 +1,148 @@
+{
+ "prompt": [
+  {
+   "id": "langit-1",
+   "jenis": "langit",
+   "apa": "langit biru berawan dengan burung di kejauhan",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nBright blue tropical sky with big soft white cumulus clouds, a few small birds flying far away, a thin line of green hills and calm sea along the very bottom.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "langit-2",
+   "jenis": "langit",
+   "apa": "langit biru berawan dengan burung di kejauhan",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nWide view from a grassy hilltop: layered fluffy clouds drifting over a valley, distant islands on the horizon, a small flock of birds, sunlight from the upper right.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "laut-1",
+   "jenis": "laut",
+   "apa": "laut lepas dengan ombak dan kapal di kejauhan",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nOpen Indonesian sea seen from a low angle: rolling turquoise waves, a traditional wooden sailing ship (pinisi) small on the horizon, a few clouds, seagulls far away.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "laut-2",
+   "jenis": "laut",
+   "apa": "laut lepas dengan ombak dan kapal di kejauhan",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nCalm sea from above at a slight angle: deep blue water with gentle wave lines, a small green island with white sand, two small fishing boats leaving white wakes.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "pantai-1",
+   "jenis": "pantai",
+   "apa": "pantai tropis dengan pohon kelapa",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nTropical beach: white sand curving to the right, leaning coconut palms, clear shallow water turning from turquoise to blue, a small outrigger boat pulled up on the sand.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "pantai-2",
+   "jenis": "pantai",
+   "apa": "pantai tropis dengan pohon kelapa",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nRocky coast with a green headland, waves breaking softly on the rocks, a small lighthouse far away, warm sand in the foreground.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "bawah_air-1",
+   "jenis": "bawah_air",
+   "apa": "bawah laut dengan terumbu karang dan ikan",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nUnderwater coral reef: colourful corals and sea fans along the bottom, a few small tropical fish, sunbeams coming down through blue water, bubbles.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "bawah_air-2",
+   "jenis": "bawah_air",
+   "apa": "bawah laut dengan terumbu karang dan ikan",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nOpen blue water under the sea: a sea turtle and a school of small silver fish in the distance, sandy sea floor with seagrass, soft light rays from the surface.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "hutan-1",
+   "jenis": "hutan",
+   "apa": "hutan hujan tropis yang lebat",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nDense tropical rainforest: tall trees with buttress roots, hanging vines, ferns and big leaves, misty light falling between the trees, a hornbill perched far away.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "hutan-2",
+   "jenis": "hutan",
+   "apa": "hutan hujan tropis yang lebat",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nRainforest seen from above the canopy: rounded green tree crowns down to the horizon, mist in the valleys, a river glinting between the trees, birds far away.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "gunung-1",
+   "jenis": "gunung",
+   "apa": "pegunungan hijau dengan gunung api",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nGreen volcanic mountain with a thin plume of white steam, terraced slopes and forest at its foot, blue sky with clouds.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "gunung-2",
+   "jenis": "gunung",
+   "apa": "pegunungan hijau dengan gunung api",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nMountain range at sunrise: layered blue-green ridges fading into the distance, a small winding road, morning mist in the valleys.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "sawah-1",
+   "jenis": "sawah",
+   "apa": "sawah bertingkat dan desa",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nBalinese-style rice terraces in bright green steps, coconut palms, a small bamboo hut, a mountain in the distance under a blue sky.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "sawah-2",
+   "jenis": "sawah",
+   "apa": "sawah bertingkat dan desa",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nFlat golden rice field ready for harvest, a narrow dirt path between the paddies, a scarecrow, a village with red-tiled roofs far away.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "desa-1",
+   "jenis": "desa",
+   "apa": "jalan desa dengan rumah-rumah kampung",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nQuiet Indonesian village street: small houses with red-tiled roofs and wooden porches, banana trees, a bicycle leaning on a fence, a mosque dome in the distance.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "desa-2",
+   "jenis": "desa",
+   "apa": "jalan desa dengan rumah-rumah kampung",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nTraditional stilt houses by a calm river, wooden walkways, potted plants, a small boat tied to a post, palm trees behind.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "sungai-1",
+   "jenis": "sungai",
+   "apa": "sungai berkelok di tengah hutan",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nA wide brown-green river winding through rainforest, seen from a riverbank, a long wooden boat in the middle distance, tall trees on both sides.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "sungai-2",
+   "jenis": "sungai",
+   "apa": "sungai berkelok di tengah hutan",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nClear mountain stream with smooth rocks and a small waterfall, ferns and mossy stones, sunlight through the leaves.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "senja-1",
+   "jenis": "senja",
+   "apa": "pemandangan senja jingga di tepi laut",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nSunset over the sea: orange and pink sky, the sun low on the horizon, a silhouette of a small island and a sailing boat, gentle reflections on the water.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "senja-2",
+   "jenis": "senja",
+   "apa": "pemandangan senja jingga di tepi laut",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nEvening view of a coastal town from a hill: warm orange sky, rooftops and palm trees in soft silhouette, first lights in the windows.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "malam-1",
+   "jenis": "malam",
+   "apa": "langit malam berbintang di atas bukit",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nStarry night sky over a quiet hill, the Milky Way across the sky, a crescent moon, a few trees in dark blue silhouette. Night palette: navy, indigo and soft gold, still the same clean line style.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "malam-2",
+   "jenis": "malam",
+   "apa": "langit malam berbintang di atas bukit",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nCalm sea at night under a full moon, moonlight path on the water, a small fishing boat with a lantern, stars above. Night palette: navy, indigo and soft gold.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "ruang-1",
+   "jenis": "ruang",
+   "apa": "ruang kerja atau kelas yang terang",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nBright, tidy classroom: rows of wooden desks, a blank green chalkboard, windows with daylight and plants on the sill. The chalkboard must stay empty.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  },
+  {
+   "id": "ruang-2",
+   "jenis": "ruang",
+   "apa": "ruang kerja atau kelas yang terang",
+   "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nCozy modern work room: a desk with a laptop seen from behind, bookshelves, a globe, a window with a city view, warm daylight.\nVertical 9:16. Leave calm open space in the top third for a title and keep the lower right corner simple for a small mascot. A background only: no people in the foreground, no close-up animals."
+  }
+ ]
+}
