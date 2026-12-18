@@ -714,7 +714,7 @@ window, a picture on a wall or a map. [] for indoor rooms, documents and diagram
 "waktu": senja = sunrise or sunset light. "dari_atas": true when seen from high above (aerial view or map)."""
 
 
-def lihat_suasana(sc, log=print, model="gemini-flash-latest"):
+def lihat_suasana(sc, log=print, model="gemini-flash-lite-latest"):
     """Where the scene's picture has sky, sea, underwater, forest or field, for the ambient animations. Without Gemini
     (no key, busy) the open sky at the top is found by colour."""
     from fullmotion.suasana import tebak_langit, wilayah_sah
