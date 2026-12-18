@@ -1,34 +1,29 @@
 {
-  "tanggal": "2026-12-13",
-  "sumber": "YouTube 11 video, Instagram 11 postingan",
-  "ringkasan": "Topik kedaulatan wilayah Indonesia dan sains di balik rutinitas sehari-hari terbukti paling menarik penonton dengan tembusan mendekati 1.000 hingga 1.200 views. Sebaliknya, video bertema seremoni hari peringatan dan judul berawalan 'Sejarah [X]' dengan topik lokal/asing masih sangat sepi penonton. Data di Instagram belum menunjukkan pola kontras karena sebaran likes masih merata rendah.",
+  "tanggal": "2026-12-18",
+  "sumber": "YouTube 24 video, Instagram 24 postingan",
+  "ringkasan": "Halo tim Tau Dikit! Analisis data YouTube Shorts menunjukkan penonton paling antusias dengan fakta unik seputar wilayah nusantara, batas negara, dan sains di balik fenomena cuaca atau transportasi harian. Sebaliknya, topik sejarah korporasi asing atau peringatan seremonial cenderung sepi penonton.",
   "laku": [
-    "Kedaulatan dan fakta mengejutkan seputar batas wilayah Indonesia (contoh: 'Kenapa Pulau Timor Terbagi Dua? #Shorts' dan 'Deklarasi Djuanda: Dulu Kapal Asing Bebas Lewat Laut Jawa? #Shorts')",
-    "Peristiwa dunia masif yang punya dampak langsung ke kemerdekaan RI (contoh: 'Sejarah Bom Atom Hiroshima Nagasaki & Hubungannya dengan RI #Shorts')",
-    "Sains/matematika di balik pengalaman umum sehari-hari (contoh: 'Jadwal Pesawat Tepat Waktu: Kok Pakai Rumus Matematika? #Shorts')"
+    "Topik batas wilayah, kedaulatan, dan fakta geografis Indonesia (contoh: 'Kenapa Pulau Timor Terbagi Dua? #Shorts', 'Deklarasi Djuanda: Dulu Kapal Asing Bebas Lewat Laut Jawa? #Shorts')",
+    "Fakta sains atau logika di balik fenomena cuaca dan fasilitas publik sehari-hari (contoh: 'Kenapa Gerah Sebelum Hujan? Ternyata Ini Sebabnya! #Shorts', 'Fakta Tsunami: Kenapa Gempa Bawah Laut Memicu Gelombang Raksasa? #Shorts')"
   ],
   "kurang": [
-    "Peringatan hari besar seremonial tanpa urgensi personal penonton (contoh: 'Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember? #Shorts')",
-    "Fakta lokal/mikro dengan awalan judul 'Sejarah [X]' yang kurang familiar bagi publik umum (contoh: 'Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung? #Shorts' dan 'Sejarah Rovio: Gagal 51 Kali Sebelum Ciptakan Angry Birds #Shorts')",
-    "Istilah sains teknis yang terasa jauh dari kehidupan harian (contoh: 'Gelombang Kelvin: Hubungan Satuan Suhu dan Hujan di Jawa #Shorts')"
+    "Sejarah perusahaan atau kisah sukses bisnis luar negeri (contoh: 'Sejarah Rovio: Gagal 51 Kali Sebelum Ciptakan Angry Birds #Shorts')",
+    "Sejarah lokal mikro dan peringatan hari besar seremonial yang kurang memicu rasa penasaran umum (contoh: 'Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung? #Shorts', 'Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember? #Shorts')"
   ],
   "retensi": "",
   "arahan_ide": [
-    "Pilih topik yang menyentuh batas wilayah, kedaulatan, atau alam Indonesia dengan sudut ancaman/keheranan yang kuat.",
-    "Bongkar rahasia sains atau logika di balik rutinitas modern yang dialami banyak orang (transportasi, fasilitas publik).",
-    "Hubungkan sejarah internasional hanya jika punya benang merah langsung dan krusial bagi Indonesia.",
-    "Hindari ketergantungan pada kalender hari peringatan resmi bila tidak ada konflik atau misteri tajam.",
-    "Hindari membedah sejarah perusahaan asing atau nama daerah mikro yang kurang dikenal luas di Indonesia.",
-    "Jangan gunakan formula judul kaku seperti 'Sejarah X:'; gantikan dengan kalimat tanya atau kontradiksi yang memancing rasa penasaran."
+    "Prioritaskan topik yang mengangkat keunikan wilayah, perbatasan, atau alam Indonesia dengan sudut pandang keheranan.",
+    "Bedah sains dan rumus di balik rutinitas atau fasilitas publik yang sering dialami penonton.",
+    "Hindari konten sejarah perusahaan asing atau kisah tokoh luar yang tidak berkaitan langsung dengan audiens lokal.",
+    "Jauhi konten berbasis tanggal merah atau hari peringatan resmi tanpa adanya misteri atau konflik tajam.",
+    "Gunakan judul berupa kalimat tanya atau kontradiksi yang memancing rasa penasaran alih-alih judul informatif yang kaku."
   ],
   "contoh_laku": [
-    "Kenapa Pulau Timor Terbagi Dua?",
-    "Jadwal Pesawat Tepat Waktu: Kok Pakai Rumus Matematika?",
-    "Deklarasi Djuanda: Dulu Kapal Asing Bebas Lewat Laut Jawa?"
+    "Kenapa Pulau Timor Terbagi Dua? #Shorts",
+    "Kenapa Gerah Sebelum Hujan? Ternyata Ini Sebabnya! #Shorts"
   ],
   "contoh_kurang": [
-    "Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember?",
-    "Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung?",
-    "Sejarah Rovio: Gagal 51 Kali Sebelum Ciptakan Angry Birds"
+    "Sejarah Rovio: Gagal 51 Kali Sebelum Ciptakan Angry Birds #Shorts",
+    "Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember? #Shorts"
   ]
 }
