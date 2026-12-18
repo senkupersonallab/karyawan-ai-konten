@@ -72,15 +72,16 @@ def cek_gemini(path):
     im.thumbnail((512, 512))
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=80)
+    t0 = time.time()
     try:
-        r = requests.post(GEMINI_URL.format(model="gemini-flash-latest"), timeout=120,
+        r = requests.post(GEMINI_URL.format(model="gemini-flash-lite-latest"), timeout=60,
                           headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"].strip()},
                           json={"contents": [{"role": "user", "parts": [
                               {"inline_data": {"mime_type": "image/jpeg",
                                                "data": base64.b64encode(buf.getvalue()).decode()}},
                               {"text": "Answer JSON only: {\"isi\": \"what the picture shows, 5 words\"}"}]}],
                                 "generationConfig": {"responseMimeType": "application/json"}})
-        print(f"cek Gemini: status {r.status_code}, {r.text[:300]!r}")
+        print(f"cek Gemini ({time.time() - t0:.1f} s): status {r.status_code}, {r.text[:300]!r}")
     except Exception as e:  # noqa: BLE001
         print(f"cek Gemini gagal: {e}")
     time.sleep(5)
@@ -88,8 +89,6 @@ def cek_gemini(path):
 
 def main():
     from fullmotion import render
-    from pipeline.fullmotion import lihat_gambar
-
     OUT.mkdir(parents=True, exist_ok=True)
     adegan = []
     for k, (nama, judul, wil) in enumerate(ADEGAN):
@@ -103,15 +102,16 @@ def main():
                "animasi_suasana": True, "adegan": adegan}
     if os.environ.get("GEMINI_API_KEY"):
         cek_gemini(adegan[0]["gambar"])
-        for ronde in range(3):  # scenes Gemini couldn't see (no "_gerak" yet) are tried again after a pause
-            lihat_gambar(rencana)
-            if all(sc.get("_gerak") is not None for sc in adegan):
-                break
-            time.sleep(40)
+        from pipeline.fullmotion import lihat_suasana
+
+        for sc in adegan:  # only the ambient look (the light model), timed: the main look is unchanged
+            t0 = time.time()
+            lihat_suasana(sc)
+            print(f"  {time.time() - t0:.1f} s")
     for sc in adegan:
-        sc["_dilihat_gemini"] = sc.get("_gerak") is not None
-        if sc.get("_gerak") is None and sc["_wilayah_tangan"]:
-            sc["_wilayah"] = sc["_wilayah_tangan"]  # Gemini couldn't look: the areas set by hand
+        sc["_dilihat_gemini"] = sc.get("_wilayah") is not None and bool(os.environ.get("GEMINI_API_KEY"))
+        if sc.get("_wilayah") is None and sc["_wilayah_tangan"]:
+            sc["_wilayah"] = sc["_wilayah_tangan"]  # no key: the areas set by hand
         if "Senja" in sc["judul_layar"] and not sc.get("_waktu"):
             sc["_waktu"] = "senja"
         if "atas" in sc["judul_layar"] and "_dari_atas" not in sc:

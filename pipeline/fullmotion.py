@@ -698,16 +698,49 @@ LIHAT = """This is one illustration of a short explainer video. Answer JSON only
 5. "tempat_objek": for each of these things that will be animated on top of the picture, in order, the box
    [ymin, xmin, ymax, xmax] (0-1000) where it fits naturally at a sensible size: its bottom edge on the ground, road
    or waterline it stands on (birds in open sky), not covering the picture's main subject and not in the top third.
-   null when it fits nowhere: {objek}
-6. "wilayah": up to 3 large open areas where small background animation can play (drifting clouds, a flock of
-   birds, glints on water, fish, falling leaves). Each {{"jenis": "langit|laut|bawah_air|hutan|padang",
-   "box_2d": [ymin, xmin, ymax, xmax]}} (0-1000): langit = open sky, laut = open water surface (sea, lake, river),
-   bawah_air = the water itself in an underwater view, hutan = trees, forest or jungle, padang = grass field, rice
-   field or meadow. Box only the open part: leave out the main subject, people, buildings, text and anything indoors.
-   Only real outdoor scenery: not a ceiling, a painted dome, a view through a window, a picture on a wall or a map.
-   [] for indoor rooms, documents, diagrams and maps covered with text.
-7. "waktu": "siang", "senja" (sunrise or sunset light) or "malam".
-8. "dari_atas": true when the picture is seen from high above (aerial view, a map), else false."""
+   null when it fits nowhere: {objek}"""
+
+
+# A second, small look just for the ambient animations (fullmotion/suasana.py), with the light model: kept apart from
+# LIHAT so the main look stays as fast as before.
+LIHAT_SUASANA = """This is one illustration of a short explainer video. Answer JSON only:
+{"wilayah": [...], "waktu": "siang|senja|malam", "dari_atas": true|false}
+"wilayah": up to 3 large open areas where small background animation can play (drifting clouds, birds, glints on
+water, fish, falling leaves): {"jenis": "langit|laut|bawah_air|hutan|padang", "box_2d": [ymin, xmin, ymax, xmax]}
+(0-1000). langit = open sky, laut = open water surface (sea, lake, river), bawah_air = the water in an underwater view,
+hutan = trees, forest or jungle, padang = grass field, rice field or meadow. Box only the open part: leave out the
+main subject, people, buildings and text. Only real outdoor scenery: not a ceiling, a painted dome, a view through a
+window, a picture on a wall or a map. [] for indoor rooms, documents and diagrams.
+"waktu": senja = sunrise or sunset light. "dari_atas": true when seen from high above (aerial view or map)."""
+
+
+def lihat_suasana(sc, log=print):
+    """Where the scene's picture has sky, sea, underwater, forest or field, for the ambient animations. Without Gemini
+    (no key, busy) the open sky at the top is found by colour."""
+    from fullmotion.suasana import tebak_langit, wilayah_sah
+
+    from .common import gemini_lihat
+
+    d = gemini_lihat(LIHAT_SUASANA, sc["gambar"], model="gemini-flash-lite-latest", ukuran=512, utuh=True)
+    if not isinstance(d, dict):
+        sc["_wilayah"] = tebak_langit(sc["gambar"])
+        sc["_waktu"], sc["_dari_atas"] = "siang", False
+        log(f"suasana: Gemini tidak bisa melihat, langit ditebak dari warna: {sc['_wilayah']}")
+        return
+    wil = []
+    for w in (d.get("wilayah") or [])[:6]:
+        try:
+            y0, x0, y1, x1 = [float(v) / 1000 for v in w["box_2d"]]
+        except Exception:  # noqa: BLE001
+            continue
+        w = wilayah_sah({"jenis": w.get("jenis"), "kotak": [x0, y0, x1, y1]})
+        if w:
+            wil.append(w)
+    sc["_wilayah"] = wil
+    sc["_waktu"] = str(d.get("waktu") or "siang").lower()
+    sc["_dari_atas"] = d.get("dari_atas") is True
+    log(f"suasana: {[(w['jenis'], w['kotak']) for w in wil]} ({sc['_waktu']}"
+        f"{', dari atas' if sc['_dari_atas'] else ''})")
 
 
 def _yx(p):
@@ -726,6 +759,11 @@ def lihat_gambar(rencana, log=print):
     for i, sc in enumerate(rencana["adegan"], 1):
         if not sc.get("gambar") or sc.get("_gerak") is not None:
             continue
+        if sc.get("_wilayah") is None and rencana.get("animasi_suasana", True) is not False:
+            try:
+                lihat_suasana(sc, lambda m, i=i: log(f"adegan {i} {m}"))
+            except Exception as e:  # noqa: BLE001 - the ambient animations are never worth a failed render
+                log(f"suasana adegan {i} dilewati: {e}")
         items = (sc.get("label") if sc.get("tipe") == "gambar" else sc.get("pesan")) or []
         labels = [str((x or {}).get("teks") if isinstance(x, dict) else x) for x in items[:3]]
         sisi = [sc.get("kiri") or {}, sc.get("kanan") or {}] if sc.get("tipe") == "banding" else []
@@ -738,19 +776,7 @@ def lihat_gambar(rencana, log=print):
                                       tempat=json.dumps(tempat, ensure_ascii=False),
                                       objek=json.dumps(nama, ensure_ascii=False)),
                          sc["gambar"], model="gemini-flash-latest", ukuran=1024, utuh=True)
-        if not isinstance(d, dict):  # busy or a broken answer: one more try after a short pause
-            time.sleep(12)
-            d = gemini_lihat(LIHAT.format(labels=json.dumps(labels, ensure_ascii=False),
-                                          tempat=json.dumps(tempat, ensure_ascii=False),
-                                          objek=json.dumps(nama, ensure_ascii=False)),
-                             sc["gambar"], model="gemini-flash-latest", ukuran=1024, utuh=True)
         if not isinstance(d, dict):
-            # without Gemini the open sky at the top of the picture still gets its clouds
-            from fullmotion.suasana import tebak_langit
-
-            sc["_wilayah"] = tebak_langit(sc["gambar"])
-            if sc["_wilayah"]:
-                log(f"adegan {i}: Gemini tidak bisa melihat, langit ditebak dari warna: {sc['_wilayah']}")
             log(f"adegan {i}: gambar tidak bisa dilihat Gemini, objeknya diam")
             continue
         gerak = []
@@ -776,28 +802,11 @@ def lihat_gambar(rencana, log=print):
             lebar = min(x1 - x0, LEBAR_MAKS.get(ak["jenis"], 0.3))
             tengah = (x0 + x1) / 2
             ak["kotak"] = [round(tengah - lebar / 2, 4), round(y0, 4), round(tengah + lebar / 2, 4), round(y1, 4)]
-        # areas for the code-drawn ambient life (fullmotion/suasana.py): sky, sea, underwater, forest, field
-        from fullmotion.suasana import wilayah_sah
-
-        wil = []
-        for w in (d.get("wilayah") or [])[:6]:
-            try:
-                y0, x0, y1, x1 = [float(v) / 1000 for v in w["box_2d"]]
-            except Exception:  # noqa: BLE001
-                continue
-            w = wilayah_sah({"jenis": w.get("jenis"), "kotak": [x0, y0, x1, y1]})
-            if w:
-                wil.append(w)
-        sc["_wilayah"] = wil
-        sc["_waktu"] = str(d.get("waktu") or "siang").lower()
-        sc["_dari_atas"] = d.get("dari_atas") is True
         if labels:
             sc["_titik_label"] = [_yx(p) if p else None for p in (d.get("label") or [])][:len(labels)]
         if sisi:
             tt = [_yx(p) if p else None for p in (d.get("tempat") or [])] + [None, None]
             sc["_titik"] = {"kiri": tt[0], "kanan": tt[1], "pusat": _yx(d.get("pusat")) if d.get("pusat") else None}
-        log(f"adegan {i}: suasana {[w['jenis'] for w in wil]} ({sc['_waktu']}"
-            f"{', dari atas' if sc['_dari_atas'] else ''})")
         log(f"adegan {i}: {len(gerak)} objek bergerak, titik label {sc.get('_titik_label')}, tempat {sc.get('_titik')}")
     return rencana
 

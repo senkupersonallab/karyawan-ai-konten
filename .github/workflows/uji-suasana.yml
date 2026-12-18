@@ -14,7 +14,7 @@ permissions:
 jobs:
   uji:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,7 +29,7 @@ jobs:
       - name: Render uji
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python -m tools.uji_suasana
+        run: python -u -m tools.uji_suasana
       - name: Simpan hasil
         run: |
           mkdir -p /tmp/uji && cp out/uji-suasana/video.mp4 out/uji-suasana/lembar.jpg out/uji-suasana/detail*.jpg out/uji-suasana/rencana.json /tmp/uji/ && cd /tmp/uji
