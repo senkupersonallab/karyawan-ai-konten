@@ -383,7 +383,9 @@ def kirim_prompt_gambar(d, nomor):
                     f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
                     f"Bisa juga kirim gambar dengan caption \"fm {n}\".\n\n{STYLE}\n\n{x['prompt_gambar']}\n"
                     "Vertical 9:16. Leave calm space in the top third for a title."
-                    + (f" Do not draw these, they are added later as separate animated objects: {tanpa}." if tanpa else ""))
+                    + (f" Do not draw these, they are added later as separate animated objects: {tanpa}." if tanpa else "")
+                    # birds drawn in the picture stay still; the moving reserve ones are added later (ojan, 18 Des)
+                    + (" No birds or airplanes in the sky." if d.get("selingan") else ""))
             kunci = n
         else:
             teks = (f"🖼️ Gambar {k}/{len(tugas)} ADEGAN {n} OBJEK {i}: {x['apa']} (bergerak, 4 pose)\n\n"

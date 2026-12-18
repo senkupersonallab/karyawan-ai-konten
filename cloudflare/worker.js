@@ -413,9 +413,9 @@ async function kirimPromptSelingan(arg, gh, say) {
   const cari = arg.toLowerCase().trim();
   const semua = p.prompt.filter((x) => !cari || x.id.includes(cari.replace(/\s+/g, "-")) || x.apa.includes(cari) || x.jenis === cari);
   if (!semua.length) return say(`Objek "${arg}" tidak ada. Pilihan: ${p.prompt.map((x) => x.id).join(", ")}.`);
-  const kurang = semua.filter((x) => !ada[x.id]);
+  const kurang = semua.filter((x) => !ada[x.id] && !x.ada); // x.ada: its picture is already kept in the repo
   if (!kurang.length)
-    return say(`✅ Semua objek${cari ? ` "${arg}"` : ""} sudah ada gambarnya (${Object.keys(ada).length} objek tersimpan). Mau mengganti? Kirim gambar dengan caption "selingan motor" (ganti motor dengan nama objeknya).`);
+    return say(`✅ Semua objek${cari ? ` "${arg}"` : ""} sudah ada gambarnya (${p.prompt.filter((x) => ada[x.id] || x.ada).length} objek tersimpan). Mau mengganti? Kirim gambar dengan caption "selingan motor" (ganti motor dengan nama objeknya).`);
   await say(`🎞️ ${kurang.length} objek selingan belum ada gambarnya. Salin tiap prompt ke Gemini, lalu BALAS (reply) pesan prompt itu dengan gambarnya. Tidak harus sekaligus: /selingan lagi mengirim yang belum ada.`);
   // one message per object, at most 12 per command (the worker may only make ~50 requests per message)
   for (const x of kurang.slice(0, 12)) await say(`🎞️ SELINGAN ${x.id}: ${x.apa}\n\n${x.prompt}`.slice(0, 4000));
