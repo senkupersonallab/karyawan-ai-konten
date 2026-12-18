@@ -151,8 +151,10 @@ For each stretch give {{"tempat": "<kind>", "box_2d": [ymin, xmin, ymax, xmax]}}
 hold ONLY that kind of place: open sky with nothing in it but clouds; open water with no land, rocks or ships in it;
 a road or path that runs left-right across the picture (not one that goes away from the viewer or runs
 diagonally); open ground or pavement with nothing standing on it. Keep the boxes off buildings, trees, cliffs, the
-picture's main subject and people. Give at most 4 stretches, the biggest clear ones. An indoor room, a map, a diagram
-or a close-up has none. Answer JSON only: {{"jalur": [...]}}"""
+picture's main subject and people. Give at most 4 stretches, the biggest clear ones.
+Also say what the picture is: "suasana": "luar" (an outdoor view: landscape, street, town, sea), "dalam" (indoors),
+"peta" (a map or diagram) or "dekat" (a close-up of things on a table or in hands). Only "luar" has stretches.
+Answer JSON only: {{"suasana": "...", "jalur": [...]}}"""
 
 # usual width of each kind as a share of the picture's width, when near the viewer
 BESAR = {"burung": 0.09, "awan": 0.34, "pesawat": 0.15, "kendaraan": 0.17, "kapal": 0.17, "jalan": 0.07,
@@ -168,6 +170,8 @@ def lihat_jalur(gambar_path, tempat):
     d = gemini_lihat(JALUR.format(tempat_info=info), gambar_path, model="gemini-flash-lite-latest", ukuran=768)
     if not isinstance(d, dict):
         return None
+    if str(d.get("suasana") or "luar").lower() != "luar":
+        return []
     out = []
     for j in d.get("jalur") or []:
         try:
@@ -179,6 +183,43 @@ def lihat_jalur(gambar_path, tempat):
         if t in tempat and 0 <= x0 < x1 <= 1 and y0 < y1 <= 1 and x1 - x0 >= 0.25 and y1 - y0 >= 0.03:
             out.append((t, [x0, y0, x1, y1]))
     return out
+
+
+def _warna(path):
+    """The picture small, as an RGB float array, for the colour check of a place."""
+    import numpy as np
+    from PIL import Image
+
+    im = Image.open(path).convert("RGB")
+    im.thumbnail((360, 640))
+    return np.asarray(im, np.float32)
+
+
+def cocok_tempat(arr, jalur, kotak, jauh, tempat=None):
+    """Share of the area the object covers on its way (its box widened by how far it moves) that has the main colour
+    of its stretch: low when the stretch Gemini gave also holds an island, a cliff or a desk."""
+    import numpy as np
+
+    h, w = arr.shape[:2]
+    lx0, ly0, lx1, ly1 = jalur
+    x0, _, x1, y1 = kotak
+    tinggi = (x1 - x0) * w / h * 0.6  # a sprite is about 0.6 as tall as wide
+    pot = lambda a, b, n: (int(max(0, a) * n), max(int(max(0, a) * n) + 1, int(min(1, b) * n)))
+    ya, yb = pot(ly0, ly1, h)
+    xa, xb = pot(lx0, lx1, w)
+    utama = np.median(arr[ya:yb, xa:xb].reshape(-1, 3), 0)
+    ya, yb = pot(y1 - tinggi, y1, h)
+    xa, xb = pot(max(lx0, x0 - jauh), min(lx1, x1 + jauh), w)
+    isi = arr[ya:yb, xa:xb].reshape(-1, 3)
+    if not len(isi):
+        return 0.0
+    ok = np.sqrt(((isi - utama) ** 2).sum(-1)) < 70
+    r, g, b = isi[:, 0], isi[:, 1], isi[:, 2]
+    if tempat in ("air", "bawah_air"):  # water is blue or teal, never green land or sand
+        ok &= (b >= r - 5) & (b >= g - 25)
+    elif tempat == "langit":  # sky is bright and not green (blue, white, or orange at sunset)
+        ok &= (isi.mean(1) > 110) & (g <= np.maximum(r, b) + 15)
+    return float(ok.mean())
 
 
 def letakkan(i, jalur, acak):
@@ -253,13 +294,25 @@ def pasang(rencana, work, unduh, log=print, kol=None, acak=None):
             log(f"adegan {n}: gambar tidak bisa dilihat Gemini, tanpa selingan")
             continue
         acak_n = acak or random.Random(f"{sc['gambar']}{n}")
+        try:
+            arr = _warna(sc["gambar"])
+        except Exception:  # noqa: BLE001
+            arr = None
         pil = []
         for t, kotak in sorted(jalur, key=lambda tk: -(tk[1][2] - tk[1][0]) * (tk[1][3] - tk[1][1])):
             if len(pil) >= mau:
                 break
             cocok = [i for i in ids if PER_ID[i]["tempat"] == t and all(i != p[0] for p in pil)]
-            if cocok and all(PER_ID[p[0]]["tempat"] != t for p in pil):  # one object per kind of place
-                pil.append((cocok[0], letakkan(cocok[0], kotak, acak_n), (kotak[0], kotak[2])))
+            if not cocok or any(PER_ID[p[0]]["tempat"] == t for p in pil):  # one object per kind of place
+                continue
+            i = cocok[0]
+            jauh = LAJU[PER_ID[i]["jenis"]] * max(3.0, float(sc.get("durasi") or 6))
+            # a few tries for a spot whose surroundings really are the stretch's sky, water or road
+            for _ in range(10):
+                kt = letakkan(i, kotak, acak_n)
+                if arr is None or cocok_tempat(arr, kotak, kt, jauh, t) >= 0.6:
+                    pil.append((i, kt, (kotak[0], kotak[2])))
+                    break
         log(f"adegan {n}: tempat terbuka {[t for t, _ in jalur]}")
         baru = []
         for k, (i, kotak, batas) in enumerate(pil):
