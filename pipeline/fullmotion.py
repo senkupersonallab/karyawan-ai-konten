@@ -159,7 +159,9 @@ VIDEO DIRAKIT DARI TEMPLATE. Untuk tiap adegan pilih "tipe" yang paling cocok de
   "judul_layar" (maks 5 kata), "label" (1-3 objek {{"teks": maks 3 kata, "kata": kata di narasi saat label muncul}}),
   "apa" (1 kalimat bahasa Indonesia: isi gambarnya), "prompt_gambar" (bahasa Inggris, rinci: LATAR adegan saja,
   sudut pandang, komposisi vertikal 9:16, ruang kosong di atas untuk judul; TANPA tulisan/angka di gambar; JANGAN
-  gambar benda yang bergerak di "objek", sisakan tempat kosong untuk mereka), "objek" (lihat di bawah).
+  gambar benda yang bergerak di "objek", sisakan tempat kosong untuk mereka; JANGAN tulis burung, pesawat, perahu, kapal,
+  mobil, motor, bus, hewan, ikan, kupu-kupu atau orang kecil berjalan di latar kecuali benda itu inti topiknya, karena
+  bot menambahkannya nanti sebagai animasi kecil yang bergerak), "objek" (lihat di bawah).
 - "peta": lokasi di Indonesia. Isi "judul_layar", "titik" (1-4 {{"nama", "lon", "lat", "kata"}}, koordinat benar,
   sebaiknya dalam satu wilayah).
 - "angka": satu angka penting. Isi "angka" (digit, contoh "15", "1.757", "9,2"), "satuan" (contoh "menit"),
@@ -364,6 +366,13 @@ def kirim_rencana(d):
     return pesan, butuh
 
 
+# the small moving "selingan" objects (pipeline/selingan) are pasted over the picture later, so the
+# picture itself leaves them out; a still painted bird or boat next to moving ones looks wrong (ojan, 18 Des)
+SELINGAN_KOSONG = (" Do not draw any birds, airplanes, boats, ships, cars, motorbikes, buses, animals, fish,"
+                   " butterflies or small walking people, unless one of them is the main subject of this scene;"
+                   " keep the sky, water, roads and paths empty of them, because they are added later as animation.")
+
+
 def kirim_prompt_gambar(d, nomor):
     """One message per picture to make for scenes `nomor`: each scene's background first, then each of its moving
     objects. Returns ({message_id: key}, [keys])."""
@@ -384,8 +393,8 @@ def kirim_prompt_gambar(d, nomor):
                     f"Bisa juga kirim gambar dengan caption \"fm {n}\".\n\n{STYLE}\n\n{x['prompt_gambar']}\n"
                     "Vertical 9:16. Leave calm space in the top third for a title."
                     + (f" Do not draw these, they are added later as separate animated objects: {tanpa}." if tanpa else "")
-                    # birds drawn in the picture stay still; the moving reserve ones are added later (ojan, 18 Des)
-                    + (" No birds or airplanes in the sky." if d.get("selingan") else ""))
+                    # anything drawn in the picture stays still; the moving reserve objects are added later (ojan, 18 Des)
+                    + (SELINGAN_KOSONG if d.get("selingan") else ""))
             kunci = n
         else:
             teks = (f"🖼️ Gambar {k}/{len(tugas)} ADEGAN {n} OBJEK {i}: {x['apa']} (bergerak, 4 pose)\n\n"
