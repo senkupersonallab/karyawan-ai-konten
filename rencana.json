@@ -1,0 +1,367 @@
+{
+ "judul": "Uji objek selingan",
+ "sumber": "uji",
+ "musik_luar": true,
+ "ada_gambar_ai": true,
+ "adegan": [
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk objek kecil yang bergerak di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan3-latar.jpg",
+   "judul_layar": "Langit dan laut",
+   "label": [],
+   "_gerak": [],
+   "_aktor": [
+    {
+     "jenis": "burung",
+     "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/selingan/burung-camar.jpg",
+     "kotak": [
+      0.2146,
+      0.29,
+      0.3134,
+      0.346
+     ],
+     "ke": [
+      0.4291,
+      -0.0724
+     ],
+     "pose_lembar": 6,
+     "titik_y": 0.5,
+     "_k": 20,
+     "_nama": "burung camar",
+     "_selingan": "burung-camar",
+     "balik": false
+    },
+    {
+     "jenis": "kapal",
+     "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/selingan/perahu-nelayan.jpg",
+     "kotak": [
+      0.2311,
+      0.5612,
+      0.3899,
+      0.644
+     ],
+     "ke": [
+      -0.1009,
+      -0.0341
+     ],
+     "pose_lembar": 6,
+     "titik_y": 0.5,
+     "_k": 21,
+     "_nama": "perahu nelayan",
+     "_selingan": "perahu-nelayan",
+     "balik": true
+    }
+   ]
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk objek kecil yang bergerak di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan8.jpg",
+   "judul_layar": "Senja di laut",
+   "label": [],
+   "_gerak": [],
+   "_aktor": [
+    {
+     "jenis": "burung",
+     "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/selingan/burung-camar.jpg",
+     "kotak": [
+      0.1641,
+      0.305,
+      0.2169,
+      0.335
+     ],
+     "ke": [
+      0.1869,
+      -0.0315
+     ],
+     "pose_lembar": 6,
+     "titik_y": 0.5,
+     "_k": 20,
+     "_nama": "burung camar",
+     "_selingan": "burung-camar",
+     "balik": false
+    },
+    {
+     "jenis": "kapal",
+     "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/selingan/perahu-nelayan.jpg",
+     "kotak": [
+      0.63,
+      0.5307,
+      0.782,
+      0.61
+     ],
+     "ke": [
+      -0.0967,
+      0.0326
+     ],
+     "pose_lembar": 6,
+     "titik_y": 0.5,
+     "_k": 21,
+     "_nama": "perahu nelayan",
+     "_selingan": "perahu-nelayan",
+     "balik": true
+    }
+   ]
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk objek kecil yang bergerak di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/pantai.jpg",
+   "judul_layar": "Pantai",
+   "label": [],
+   "_gerak": [],
+   "_aktor": [
+    {
+     "jenis": "burung",
+     "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/selingan/burung-camar.jpg",
+     "kotak": [
+      0.5898,
+      0.238,
+      0.6992,
+      0.3
+     ],
+     "ke": [
+      -0.4949,
+      -0.0189
+     ],
+     "pose_lembar": 6,
+     "titik_y": 0.5,
+     "_k": 20,
+     "_nama": "burung camar",
+     "_selingan": "burung-camar",
+     "balik": true
+    },
+    {
+     "jenis": "kapal",
+     "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/selingan/perahu-nelayan.jpg",
+     "kotak": [
+      0.1702,
+      0.6106,
+      0.3398,
+      0.699
+     ],
+     "ke": [
+      0.1248,
+      -0.0086
+     ],
+     "pose_lembar": 6,
+     "titik_y": 0.5,
+     "_k": 21,
+     "_nama": "perahu nelayan",
+     "_selingan": "perahu-nelayan",
+     "balik": false
+    }
+   ]
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk objek kecil yang bergerak di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/kota.jpg",
+   "judul_layar": "Kota",
+   "label": [],
+   "_gerak": [],
+   "_aktor": [
+    {
+     "jenis": "kendaraan",
+     "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/selingan/angkot.jpg",
+     "kotak": [
+      0.3483,
+      0.7925,
+      0.5567,
+      0.86
+     ],
+     "ke": [
+      -0.2981,
+      -0.08
+     ],
+     "pose_lembar": 6,
+     "titik_y": 0.5,
+     "_k": 20,
+     "_nama": "angkot",
+     "_selingan": "angkot",
+     "balik": true
+    }
+   ]
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk objek kecil yang bergerak di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan4-latar.jpg",
+   "judul_layar": "Kota lama",
+   "label": [],
+   "_gerak": [],
+   "_aktor": [
+    {
+     "jenis": "jalan",
+     "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/selingan/orang-pria.jpg",
+     "kotak": [
+      0.4207,
+      0.6521,
+      0.5203,
+      0.776
+     ],
+     "ke": [
+      -0.2119,
+      0.0715
+     ],
+     "pose_lembar": 6,
+     "titik_y": 0.5,
+     "_k": 20,
+     "_nama": "pria berjalan",
+     "_selingan": "orang-pria",
+     "balik": true
+    }
+   ]
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk objek kecil yang bergerak di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan1.jpg",
+   "judul_layar": "Pulau",
+   "label": [],
+   "_gerak": [],
+   "_aktor": [
+    {
+     "jenis": "burung",
+     "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/selingan/burung-camar.jpg",
+     "kotak": [
+      0.0903,
+      0.254,
+      0.2137,
+      0.324
+     ],
+     "ke": [
+      0.2682,
+      -0.0453
+     ],
+     "pose_lembar": 6,
+     "titik_y": 0.5,
+     "_k": 20,
+     "_nama": "burung camar",
+     "_selingan": "burung-camar",
+     "balik": false
+    },
+    {
+     "jenis": "kapal",
+     "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/selingan/perahu-nelayan.jpg",
+     "kotak": [
+      0.0266,
+      0.5702,
+      0.1874,
+      0.654
+     ],
+     "ke": [
+      0.1143,
+      -0.019
+     ],
+     "pose_lembar": 6,
+     "titik_y": 0.5,
+     "_k": 21,
+     "_nama": "perahu nelayan",
+     "_selingan": "perahu-nelayan",
+     "balik": false
+    }
+   ]
+  },
+  {
+   "tipe": "gambar",
+   "narasi": "ini adegan uji untuk objek kecil yang bergerak di latar",
+   "durasi": 5.0,
+   "wt": [
+    0.3,
+    0.74,
+    1.18,
+    1.62,
+    2.06,
+    2.5,
+    2.94,
+    3.38,
+    3.82,
+    4.26
+   ],
+   "gambar": "/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/assets/full-motion/gambar/pulau-christmas/adegan5.jpg",
+   "judul_layar": "Dalam ruangan",
+   "label": [],
+   "_gerak": []
+  }
+ ]
+}
