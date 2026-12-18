@@ -76,7 +76,8 @@ def aturan_adegan(cfg):
     g = maks_gambar_baru(cfg, n)
     if g >= n - 1:  # (nearly) every scene gets its own picture made in Gemini
         aturan = (f'- Adegan yang butuh gambar baru (tipe "gambar" atau latar "gambar") boleh sampai {g}: pakai latar '
-                  '"gambar" di semua adegan yang punya latar, kecuali adegan "peta".')
+                  '"gambar" (gambar baru dari Gemini) di semua adegan yang punya latar, KECUALI adegan "peta" dan adegan '
+                  'yang isinya benar-benar cocok dengan latar koleksi (stok lama) di atas, yang memakai latar koleksi itu.')
     else:
         aturan = (f'- Adegan yang butuh gambar baru (tipe "gambar" atau latar "gambar") HANYA '
                   f'{(str(g - 1) if g > 3 else "2") + " sampai " + str(g) if g > 2 else g}. Sisanya pakai latar koleksi.')
