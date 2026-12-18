@@ -310,7 +310,11 @@ def tanya_gemini(gambar_path, ids):
     from .common import gemini_lihat
 
     daftar = "\n".join(f"- {i}: {PER_ID[i]['objek']}, {TEMPAT[PER_ID[i]['tempat']]}" for i in ids)
-    d = gemini_lihat(PILIH.format(daftar=daftar), gambar_path, model="gemini-flash-latest", ukuran=1024)
+    d = None
+    for model in ("gemini-flash-latest", "gemini-flash-lite-latest"):  # the lighter one when flash is busy
+        d = gemini_lihat(PILIH.format(daftar=daftar), gambar_path, model=model, ukuran=1024)
+        if isinstance(d, dict):
+            break
     if not isinstance(d, dict):
         return None
     out = []
