@@ -2,36 +2,37 @@
   "tanggal": "2026-12-19",
   "ide": [
     {
-      "tema": "Kenapa Jam di Banyuwangi dan Bali Beda Satu Jam Padahal Bersebelahan?",
-      "alasan": "Pola batas wilayah dan hal sehari-hari; relevan dengan tren pembagian waktu sholat hari ini.",
-      "sumber": "Google Trends",
-      "hook": "Kamu bisa melihat daratan Bali jelas dari Banyuwangi, tapi jam di HP-mu langsung melompat satu jam lebih cepat."
+      "tema": "Kenapa Racun Ikan Buntal 1.200 Kali Lebih Mematikan dari Sianida?",
+      "alasan": "Pola sains praktis dan bahaya tersembunyi satwa laut konsumsi Indonesia.",
+      "sumber": "Tema pilihan",
+      "hook": "Satu ekor ikan lucu yang mengembang ini punya racun yang sanggup membunuh tiga puluh manusia dewasa sekaligus!"
     },
     {
-      "tema": "Kenapa Charger yang Dibiarkan Menancap Tetap Menguras Token Listrik?",
-      "alasan": "Pola sains praktis keseharian; terinspirasi dari Shorts viral tentang sedotan token listrik.",
-      "sumber": "Shorts viral",
-      "hook": "Colokan charger HP tanpa ponsel yang tetap nempel di stopkontak ternyata diam-diam memakan daya setiap detik."
+      "tema": "Kenapa Muntahan Paus Sperma Bisa Dihargai Miliaran Rupiah?",
+      "alasan": "Pola fenomena unik laut Indonesia yang sering viral ditemukan nelayan.",
+      "sumber": "Tema pilihan",
+      "hook": "Bongkahan bau busuk yang mengapung di laut ini bisa bikin nelayan Indonesia mendadak jadi miliarder!"
     },
     {
-      "tema": "Kenapa Kapal Perang Asing Bebas Lewat di Tengah Laut Indonesia?",
-      "alasan": "Pola kedaulatan laut dan batas maritim Indonesia yang memicu rasa penasaran nasional.",
-      "sumber": "Pola penonton",
-      "hook": "Meski berada di perut kepulauan Indonesia, kapal perang negara lain ternyata legal melintas tanpa izin di jalur ini."
+      "tema": "Kenapa Ikan Purba Coelacanth Masih Hidup Bebas di Laut Sulawesi?",
+      "alasan": "Pola misteri wilayah laut Indonesia dan satwa purba yang mengejutkan dunia.",
+      "sumber": "Tema pilihan",
+      "hook": "Dikira punah bareng dinosaurus, ikan berkaki purba ini justru ditemukan masih santai berenang di Manado!"
     },
     {
-      "tema": "Kenapa Laut Jawa Sangat Dangkal Dibanding Samudra Hindia?",
-      "alasan": "Pola fenomena alam dan geografi wilayah Indonesia dengan sudut kontradiksi unik.",
-      "sumber": "Pola penonton",
-      "hook": "Beda dengan Samudra Hindia yang jurangnya ribuan meter, dasar Laut Jawa dulunya daratan tempat orang berjalan kaki."
+      "tema": "Kenapa Teripang Sengaja Memuntahkan Ususnya Saat Bertemu Musuh?",
+      "alasan": "Pola sains biologi unik biota laut yang bernilai ekonomis tinggi.",
+      "sumber": "Tema pilihan",
+      "hook": "Hewan lembek tanpa mata ini punya cara kabur paling ekstrem: menembakkan organ tubuhnya sendiri ke musuh!"
     },
     {
-      "tema": "Ke Mana Lenyapnya Trofi Piala Dunia Asli yang Terbuat dari Emas Murni?",
-      "alasan": "Pola misteri benda bersejarah; peristiwa pencurian trofi Jules Rimet 19 Desember 1983.",
-      "sumber": "Sejarah hari ini",
-      "hook": "Trofi Piala Dunia yang asli dikabarkan sudah musnah selamanya dan berubah jadi batangan emas di pasar gelap."
+      "tema": "Kenapa Pari Manta Raksasa Punya Antrean Khusus di Labuan Bajo?",
+      "alasan": "Pola perilaku unik satwa dan kekayaan kawasan laut wisata Indonesia.",
+      "sumber": "Tema pilihan",
+      "hook": "Pari raksasa selebar tujuh meter ternyata punya salon pembersih langganan di bawah laut perairan NTT!"
     }
   ],
   "shorts_viral": 15,
+  "tema": "hewan laut",
   "pola": "2026-12-18"
 }
