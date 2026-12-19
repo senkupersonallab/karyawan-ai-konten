@@ -1,29 +1,37 @@
 {
-  "tanggal": "2026-12-18",
-  "sumber": "YouTube 25 video, Instagram 24 postingan",
-  "ringkasan": "Halo kreator! Analisis performa menunjukkan bahwa audiens 'Tau Dikit' sangat menyukai topik geografi perbatasan wilayah Indonesia dan sains fenomena alam sehari-hari. Sebaliknya, konten tentang sejarah lokal mikro atau hari peringatan seremonial cenderung sepi peminat.",
+  "tanggal": "2026-12-20",
+  "sumber": "YouTube 29 video, Instagram 29 postingan",
+  "ringkasan": "Performa video kamu paling moncer saat mengangkat kedaulatan maritim Indonesia atau sains fenomena alam yang dialami langsung oleh audiens. Sebaliknya, konten peringatan hari formal, istilah sains yang terlalu teknis, serta sejarah mikro lokal masih kesulitan menarik perhatian penonton.",
   "laku": [
-    "Geografi teritori, pulau terluar, dan batas wilayah Indonesia yang memicu rasa penasaran nasional, contoh: 'Lebih dekat ke Malaysia, tapi kenapa Natuna masuk Indonesia?' dan 'Kira-kira rumput lapangan sepak bola yang belang itu beneran dicat?'",
-    "Sains praktis dan fenomena alam yang relevan dengan keseharian, contoh: 'Kenapa butiran lada hitam bisa nyasar di hidung mumi Firaun yang hidup ribuan tahun lalu?'"
+    "Geopolitik perbatasan, hukum laut, dan kedaulatan maritim Indonesia dengan sudut pandang rasa penasaran nasional, seperti 'Deklarasi Djuanda: Dulu Kapal Asing Bebas Lewat Laut Jawa?' dan 'Selat Malaka Ramai, Kenapa Indonesia Dilarang Tarik Tol?'",
+    "Sains fenomena alam dan fakta unik objek populer yang memicu rasa ingin tahu harian, seperti 'Kenapa Gerah Sebelum Hujan? Ternyata Ini Sebabnya!' dan 'Rumput Lapangan GBK Belang: Ternyata Bukan Dicat!'",
+    "Koneksi sejarah dunia dengan misteri rempah/kebudayaan Nusantara, contohnya 'Lada Hitam di Hidung Mumi Firaun: Bukti Jalur Rempah Nusantara Kuno'"
   ],
   "kurang": [
-    "Sejarah lokal mikro atau asal-usul nama daerah spesifik yang kurang berdampak luas, contoh: 'Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung?'",
-    "Sejarah hari besar internasional atau peringatan seremonial tanpa misteri yang kuat, contoh: 'Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember?'"
+    "Peringatan hari formal/seremonial atau sejarah kelembagaan yang kaku tanpa elemen misteri, seperti 'Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember?' dan 'Asal-Usul Jaksa Indonesia'",
+    "Sains dengan terminologi fisika/meteorologi yang abstrak dan kurang membumi, contohnya 'Gelombang Kelvin: Hubungan Satuan Suhu dan Hujan di Jawa'",
+    "Fakta umum/klise yang sudah terlalu sering dibahas di internet dan gagal mengikat audiens di detik awal, seperti 'Kenapa Jendela Pesawat Harus Bulat, Bukan Kotak?' dan 'Kenapa Kucing Selalu Jatuh Berdiri Tanpa Pijakan?'"
   ],
-  "retensi": "Video dengan retensi di atas 50% hingga 60% (seperti fakta tsunami dan mumi Firaun) mendapatkan views dan durasi tonton rata-rata yang lebih tinggi dibanding video dengan retensi di bawah 30%.",
+  "retensi": "Video dengan retensi di atas 50% atau durasi tonton rata-rata di atas 30 detik (seperti Fakta Tsunami 60,8% dan Lada Hitam Mumi 57,9%) konsisten menembus 1.100+ views dan menyumbang penambahan subscriber terbanyak.",
   "arahan_ide": [
-    "Prioritaskan topik geografi, kedaulatan, atau keunikan wilayah Indonesia dengan sudut pandang kontradiksi.",
-    "Fokuskan pada sains praktis atau fenomena alam yang dekat dengan keseharian audiens.",
-    "Hindari konten sejarah mikro lokal, migrasi daerah spesifik, atau kisah sukses tokoh luar negeri.",
-    "Jauhi konten berbasis tanggal merah atau hari peringatan resmi tanpa misteri yang kuat.",
-    "Gunakan judul berupa kalimat tanya yang memancing rasa penasaran tinggi."
+    "Prioritaskan topik geopolitik kelautan, pulau perbatasan, atau aturan wilayah maritim Indonesia.",
+    "Angkat fenomena alam dan sains keseharian dengan bahasa awam, hindari istilah teknis yang kaku di judul.",
+    "Hubungkan artefak atau peristiwa sejarah internasional dengan pengaruh Nusantara.",
+    "Hindari topik seputar hari peringatan resmi (HAM, dll.) dan sejarah kelembagaan formal.",
+    "Pastikan 3 detik pertama memiliki hook kuat yang belum klise agar retensi awal tidak jatuh di bawah 30%."
   ],
   "contoh_laku": [
-    "Lebih dekat ke Malaysia, tapi kenapa Natuna masuk Indonesia?",
-    "Kira-kira rumput lapangan sepak bola yang belang itu beneran dicat?"
+    "Kenapa Gerah Sebelum Hujan?",
+    "Deklarasi Djuanda: Kapal Asing Bebas Lewat Laut Jawa?",
+    "Lada Hitam di Hidung Mumi Firaun",
+    "Fakta Tsunami: Gempa Bawah Laut",
+    "Selat Malaka Ramai, Dilarang Tarik Tol?"
   ],
   "contoh_kurang": [
-    "Sejarah Transmigrasi: Kenapa Ada Nama Bagelen di Lampung?",
-    "Sejarah Hari HAM Sedunia: Kenapa Diperingati 10 Desember?"
+    "Sejarah Hari HAM Sedunia",
+    "Gelombang Kelvin & Hujan di Jawa",
+    "Sejarah Transmigrasi Bagelen Lampung",
+    "Kenapa Jendela Pesawat Bulat",
+    "Kenapa Kucing Jatuh Berdiri"
   ]
 }
