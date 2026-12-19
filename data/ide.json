@@ -1,38 +1,37 @@
 {
-  "tanggal": "2026-12-19",
+  "tanggal": "2026-12-20",
   "ide": [
     {
-      "tema": "Kenapa masakan khas Jawa Tengah rasanya cenderung manis?",
-      "alasan": "Mengikuti permintaan khusus tentang masakan Jawa Tengah manis dengan fakta sejarah ekonomi.",
-      "sumber": "Tema pilihan",
-      "hook": "Gara-gara sistem tanam paksa era kolonial, makanan tradisional di Jawa Tengah jadi manis mencolok."
+      "tema": "Kenapa Pulau Miangas Lebih Dekat ke Filipina tapi Milik Indonesia?",
+      "alasan": "Ikuti pola terpopuler: batas terluar Indonesia dengan sudut kontradiksi jarak geografis.",
+      "sumber": "Pola penonton",
+      "hook": "Pulau ini cuma 80 kilometer dari Filipina, tapi kenapa benderanya tetap Merah Putih?"
     },
     {
-      "tema": "Sejarah Gula Jawa di Balik Cita Rasa Manis Kuliner Jawa Tengah",
-      "alasan": "Mengikuti permintaan khusus, membahas akar sejarah penggunaan gula kelapa/merah di Jawa Tengah.",
-      "sumber": "Tema pilihan",
-      "hook": "Kenapa gudeg dan tongseng di Jawa Tengah harus selalu dominan rasa manisnya?"
+      "tema": "Kenapa Matahari Bulan Desember Bikin Bayangan Kita Miring ke Utara?",
+      "alasan": "Momentum Solstice Desember; fenomena sains alam nyata di khatulistiwa Indonesia.",
+      "sumber": "Hari peringatan",
+      "hook": "Kalau kamu berdiri di luar jam 12 siang hari ini, kenapa bayanganmu malah condong miring ke utara?"
     },
     {
-      "tema": "Kenapa Masakan Jawa Tengah Manis Padahal Daerah Lain Gurih?",
-      "alasan": "Mengikuti permintaan khusus, membandingkan profil rasa kuliner Nusantara.",
-      "sumber": "Tema pilihan",
-      "hook": "Bukan cuma kebiasaan, ini alasan ilmiah dan historis kenapa kuliner Jawa Tengah rasanya manis."
+      "tema": "Kenapa Dispenser Air Galon Diam-diam Boros Listrik Dibanding Kulkas?",
+      "alasan": "Inspirasi shorts token listrik; sains praktis konsumsi energi alat rumah tangga harian.",
+      "sumber": "Shorts viral",
+      "hook": "Bentuknya simpel dan jarang bunyi, tapi kenapa mesin pemanas air galon ini bikin token listrik jebol?"
     },
     {
-      "tema": "Misteri Dibalik Dominasi Rasa Manis pada Kuliner Tradisional Jawa Tengah",
-      "alasan": "Mengikuti permintaan khusus, membahas filosofi dan ketersediaan bahan pangan masa lalu.",
-      "sumber": "Tema pilihan",
-      "hook": "Dulu gula adalah barang mewah, tapi kenapa masakan Jawa Tengah justru sangat manis?"
+      "tema": "Kenapa Penghapus Bisa Menghilangkan Pensil tapi Gagal di Tinta Pulpen?",
+      "alasan": "Inspirasi shorts viral; sains gesekan dan kimia praktis benda yang dipegang tiap hari.",
+      "sumber": "Shorts viral",
+      "hook": "Sama-sama menempel di kertas, kenapa karet penghapus cuma bisa ngangkat pensil tanpa merusak kertas?"
     },
     {
-      "tema": "Asal-Usul Tradisi Kuliner Serba Manis di Wilayah Jawa Tengah",
-      "alasan": "Mengikuti permintaan khusus, mengulas resep turun-temurun dan pengaruh sejarah lokal.",
-      "sumber": "Tema pilihan",
-      "hook": "Lidah orang luar sering kaget waktu pertama kali nyobain masakan khas Jawa Tengah yang manis banget."
+      "tema": "Kenapa Kapal Feri Penyeberangan Paling Gampang Terbalik di Laut?",
+      "alasan": "Peringatan Doña Paz 20 Des; fisika stabilitas kapal laut penyeberangan antarpulau RI.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Membawa ribuan orang dan kendaraan, kenapa desain geladak kapal feri justru membuatnya gampang oleng?"
     }
   ],
   "shorts_viral": 15,
-  "tema": "masakan jawa tengah manis",
   "pola": "2026-12-18"
 }
