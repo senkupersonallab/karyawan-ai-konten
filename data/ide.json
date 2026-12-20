@@ -1,37 +1,38 @@
 {
-  "tanggal": "2026-12-20",
+  "tanggal": "2026-12-21",
   "ide": [
     {
-      "tema": "Sengketa Pulau Miangas: Kenapa Masuk Indonesia Meski Nempel Filipina?",
-      "alasan": "Ikuti pola wilayah pulau perbatasan yang terbukti hasilkan views tertinggi di akun.",
-      "sumber": "Pola penonton",
-      "hook": "Secara geografis pulau ini cuma empat jam dari Filipina, tapi kenapa KTP penduduknya berlogo Garuda Pancasila?"
+      "tema": "Kenapa Komodo Cuma Bisa Hidup Alami di NTT, Bukan Seluruh Indonesia?",
+      "alasan": "Pola wilayah Indonesia & sains hewan; fenomena biogeografi endemik yang bikin penasaran.",
+      "sumber": "Tema pilihan",
+      "hook": "Bisa berenang nyeberang laut, tapi kenapa kadal purba ini menolak kabur dari pulau asalnya di NTT?"
     },
     {
-      "tema": "Rahasia Kertas Rupiah BI: Kenapa Nggak Rusak Saat Tercuci di Mesin Cuci?",
-      "alasan": "Tren penukaran uang BI Nataru diubah jadi sains benda sehari-hari sesuai pola akun.",
-      "sumber": "Google Trends",
-      "hook": "Pernah kepikiran nggak, kenapa uang kertas di kantong celana kita tetap utuh meski sudah digilas mesin cuci berkali-kali?"
+      "tema": "Rahasia Darah Biru Belangkas Laut Jawa yang Harganya Ratusan Juta",
+      "alasan": "Pola hewan laut Nusantara & sains medis populer; bernilai fantastis dan sangat dekat.",
+      "sumber": "Tema pilihan",
+      "hook": "Hewan mirip helm baja di pantai kita ini darahnya biru dan diburu laboratorium dunia seharga ratusan juta."
     },
     {
-      "tema": "Sains di Balik ATM: Kenapa Kartu Selalu Keluar Duluan Sebelum Uang Tunai?",
-      "alasan": "Cocok pola hal sehari-hari yang dialami banyak orang dengan penjelasan rekayasa perilaku.",
-      "sumber": "Shorts viral",
-      "hook": "Semua mesin ATM di dunia sengaja dirancang menahan uangmu sampai kamu mencabut kartunya terlebih dahulu karena satu alasan fatal."
+      "tema": "Kelelawar Buah: Alasan Pohon Durian di Kebun Kita Bisa Berbuah Manis",
+      "alasan": "Pola sains keseharian & buah populer Indonesia; simbiosis tak terduga yang dialami orang.",
+      "sumber": "Tema pilihan",
+      "hook": "Kalau nggak ada hewan malam yang sering ditakuti ini, pohon durian di kebun nggak akan pernah berbuah."
     },
     {
-      "tema": "Sains Musim Hujan: Kenapa Aspal Mulus Tiba-Tiba Bolong Usai Terendam Air?",
-      "alasan": "Ikuti pola fenomena alam dan sains keseharian Desember yang dialami pengguna jalan.",
-      "sumber": "Pola penonton",
-      "hook": "Jalanan aspal yang tebal dan padat bisa hancur berlubang cuma dalam hitungan hari tiap kali musim hujan datang."
+      "tema": "Burung Maleo Sulawesi: Spesies Unik yang Menetaskan Telur Pakai Panas Bumi",
+      "alasan": "Pola kekayaan satwa unik Indonesia; perilaku bertahan hidup ekstrem yang memicu rasa ingin tahu.",
+      "sumber": "Tema pilihan",
+      "hook": "Satu-satunya burung di bumi yang nggak mengerami telurnya, melainkan menimbunnya di dalam pasir gunung berapi."
     },
     {
-      "tema": "Jejak Portugis: Kenapa Flores Dilepas ke Belanda Tapi Timor Leste Bertahan?",
-      "alasan": "Kaitkan momen penyerahan Makau 20 Des dengan kedaulatan kepulauan bersejarah Nusantara.",
-      "sumber": "Sejarah hari ini",
-      "hook": "Sebelum menyerahkan Makau hari ini pada 1999, Portugis ternyata pernah menukar Pulau Flores ke Belanda hanya gara-gara masalah utang."
+      "tema": "Ikan Gelodok Hutan Bakau: Ikan Asli Pesisir yang Malah Takut Tenggelam",
+      "alasan": "Pola hewan pesisir lokal & sains adaptasi unik; paradoks perilaku hewan yang mengikat retensi.",
+      "sumber": "Tema pilihan",
+      "hook": "Punya insang dan sirip, tapi ikan di lumpur bakau kita ini justru bisa tewas kalau dipaksa berenang."
     }
   ],
   "shorts_viral": 15,
+  "tema": "hewan",
   "pola": "2026-12-20"
 }
