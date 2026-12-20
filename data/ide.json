@@ -2,37 +2,36 @@
   "tanggal": "2026-12-21",
   "ide": [
     {
-      "tema": "Kenapa Komodo Cuma Bisa Hidup Alami di NTT, Bukan Seluruh Indonesia?",
-      "alasan": "Pola wilayah Indonesia & sains hewan; fenomena biogeografi endemik yang bikin penasaran.",
-      "sumber": "Tema pilihan",
-      "hook": "Bisa berenang nyeberang laut, tapi kenapa kadal purba ini menolak kabur dari pulau asalnya di NTT?"
+      "tema": "Pulau Sebatik: Kenapa Satu Pulau Dibelah Dua Negara?",
+      "alasan": "Cocok pola perbatasan wilayah RI yang selalu viral dan memicu rasa penasaran.",
+      "sumber": "Pola penonton",
+      "hook": "Ruang tamunya ada di Indonesia, tapi begitu melangkah ke dapur ternyata sudah masuk wilayah Malaysia."
     },
     {
-      "tema": "Rahasia Darah Biru Belangkas Laut Jawa yang Harganya Ratusan Juta",
-      "alasan": "Pola hewan laut Nusantara & sains medis populer; bernilai fantastis dan sangat dekat.",
-      "sumber": "Tema pilihan",
-      "hook": "Hewan mirip helm baja di pantai kita ini darahnya biru dan diburu laboratorium dunia seharga ratusan juta."
+      "tema": "Rahasia Alur Laut ALKI: Aturan Kapal Asing Lewat Indonesia",
+      "alasan": "Sesuai pola hukum laut dan kedaulatan maritim Nusantara yang terbukti ramai views.",
+      "sumber": "Pola penonton",
+      "hook": "Kapal perang asing ternyata bebas melintas di tengah perairan Indonesia tanpa perlu izin diplomatik."
     },
     {
-      "tema": "Kelelawar Buah: Alasan Pohon Durian di Kebun Kita Bisa Berbuah Manis",
-      "alasan": "Pola sains keseharian & buah populer Indonesia; simbiosis tak terduga yang dialami orang.",
-      "sumber": "Tema pilihan",
-      "hook": "Kalau nggak ada hewan malam yang sering ditakuti ini, pohon durian di kebun nggak akan pernah berbuah."
+      "tema": "Sains Pirolisis: Cara Mengubah Ban Bekas Menjadi Bahan Bakar",
+      "alasan": "Mengangkat rasa penasaran dari video Shorts daur ulang ban viral lewat sains awam.",
+      "sumber": "Shorts viral",
+      "hook": "Tumpukan ban motor bekas di bengkel ternyata bisa disuling jadi minyak solar lewat teknik kedap udara."
     },
     {
-      "tema": "Burung Maleo Sulawesi: Spesies Unik yang Menetaskan Telur Pakai Panas Bumi",
-      "alasan": "Pola kekayaan satwa unik Indonesia; perilaku bertahan hidup ekstrem yang memicu rasa ingin tahu.",
-      "sumber": "Tema pilihan",
-      "hook": "Satu-satunya burung di bumi yang nggak mengerami telurnya, melainkan menimbunnya di dalam pasir gunung berapi."
+      "tema": "Fisika Efek Magnus: Kenapa Bola Sepak Bisa Melengkung Tajam?",
+      "alasan": "Memanfaatkan ramainya tren La Liga dengan sains gerakan bola yang dekat keseharian.",
+      "sumber": "Google Trends",
+      "hook": "Bola tendangan kencang bisa tiba-tiba meliuk di udara karena gesekan angin di permukaannya tidak seimbang."
     },
     {
-      "tema": "Ikan Gelodok Hutan Bakau: Ikan Asli Pesisir yang Malah Takut Tenggelam",
-      "alasan": "Pola hewan pesisir lokal & sains adaptasi unik; paradoks perilaku hewan yang mengikat retensi.",
-      "sumber": "Tema pilihan",
-      "hook": "Punya insang dan sirip, tapi ikan di lumpur bakau kita ini justru bisa tewas kalau dipaksa berenang."
+      "tema": "Kepanikan 21 Desember 2012: Misteri Akhir Kalender Maya",
+      "alasan": "Sejarah 21 Des 2012, meluruskan heboh mitos kiamat secara astronomi dan arkeologi.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Tepat 21 Desember 2012 dunia sempat panik kiamat, padahal suku Maya cuma kehabisan lembar kalendernya."
     }
   ],
   "shorts_viral": 15,
-  "tema": "hewan",
   "pola": "2026-12-20"
 }
