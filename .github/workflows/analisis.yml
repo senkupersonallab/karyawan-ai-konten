@@ -8,11 +8,11 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: analisis
+  group: statistik-detail
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   analisis:
@@ -24,37 +24,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests
-      - name: Baca statistik, rangkum pola, kirim ke Telegram
+      - name: Statistik per video (sekali pakai, hanya baca, hasil dienkripsi)
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-        run: python -m pipeline.analisis
-      - name: Simpan pola (dibaca /ide)
         run: |
-          git config user.name "karyawan-ai"
-          git config user.email "karyawan-ai@users.noreply.github.com"
-          cp data/pola.json /tmp/pola.json
-          for i in 1 2 3; do
-            git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/pola.json data/pola.json && git add data/pola.json
-            git commit -qm "Pola statistik $(date +%F)" || exit 0
-            git push -q && exit 0
-            sleep 5
-          done
-          exit 1
-      - name: Kabari kalau gagal
-        if: failure()
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          T=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); C=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
-          curl -s "https://api.telegram.org/bot${T#bot}/sendMessage" --data-urlencode "chat_id=${C}" \
-            --data-urlencode "text=⚠️ Analisis statistik mingguan gagal. /ide tetap memakai pola terakhir. Cek log di tab Actions." > /dev/null
+          python -m tools.statistik_detail > /tmp/out.json
+          K=$(openssl rand -hex 32)
+          echo "DATA:$(openssl enc -aes-256-cbc -pbkdf2 -pass pass:$K -in /tmp/out.json | base64 -w0)"
+          echo "KUNCI:$(printf %s "$K" | openssl pkeyutl -encrypt -pubin -inkey tools/statistik-detail-pub.pem | base64 -w0)"
