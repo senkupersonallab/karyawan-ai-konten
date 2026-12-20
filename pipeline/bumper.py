@@ -42,17 +42,30 @@ def sambung(video, cfg, work, eleven, durasi):
     from .fullmotion import suara_bumper
     from .generate import ffmpeg
 
+    from .kredit_ai import lapisan, pengaturan
+
     suara = suara_bumper(cfg, work, eleven)
     d = durasi(video)
     off = max(0.0, d - SAMBUNG)
     out = work / "video_bumper.mp4"
+    # ojan 20 Des: the clip says the video was made with AI Gemini ("Gemini Plus"), bottom left, fading in at 0.4 s
+    aktif, teks, label = pengaturan(cfg)
+    ins, kredit = [], ""
+    if aktif:
+        png = work / "kredit_gemini.png"
+        lapisan(teks, label).save(png)
+        ins = ["-loop", "1", "-t", "10", "-i", str(png)]
+        kredit = "[3:v]format=rgba,fade=in:st=0.4:d=0.5:alpha=1[k];[v1][k]overlay=0:0:format=auto,format=yuv420p[v1k];"
+    v1 = "[v1k]" if aktif else "[v1]"
     fc = (f"[0:v]fps=30,scale=1080:1920,setsar=1,format=yuv420p[v0];"
           f"[1:v]fps=30,scale=1080:1920:flags=lanczos,setsar=1,format=yuv420p[v1];"
-          f"[v0][v1]xfade=transition=fade:duration={SAMBUNG}:offset={off:.3f}[v];"
+          f"{kredit}"
+          f"[v0]{v1}xfade=transition=fade:duration={SAMBUNG}:offset={off:.3f}[v];"
           f"[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{off:.3f}[a0];"
           f"[2:a]aresample=48000,aformat=channel_layouts=stereo[a1];"
           f"[a0][a1]concat=n=2:v=0:a=1[a]")
-    ffmpeg("-i", str(video), "-i", str(KLIP), "-i", str(suara), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "192k", str(out))
+    ffmpeg("-i", str(video), "-i", str(KLIP), "-i", str(suara), *ins, "-filter_complex", fc, "-map", "[v]",
+           "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "192k",
+           str(out))
     print(f"bumper penutup disambung: {d:.1f} s + 10 s, suara {'ElevenLabs' if eleven and not cfg.get('_suara_gagal') else 'Ardi'} (sama dengan narasi)")
     return out

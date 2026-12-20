@@ -1352,19 +1352,42 @@ def penutup_bicara(R, c, s, t, tc, a3):
     baris = []
     if R.d.get("sumber"):
         baris += [(b, z) for b, z in baris_sumber("Sumber: " + R.d["sumber"], 28, W - 52 * 2 - 56)]
-    if R.d.get("ada_gambar_ai"):
-        baris.append(("Ilustrasi: dibuat dengan AI (Gemini)", 25))
-    if not baris:
+    kredit = kartu_gemini()  # ojan 20 Des: "dibuat dengan AI Gemini" + "Gemini Plus" (replaces the old Ilustrasi line)
+    if not baris and kredit is None:
         return
     ka = a3 * prog(t, tc + 0.4, 0.5)
-    lebar = max(mg_core.text_width(b, z, 600, "Inter") for b, z in baris)
-    h = 30 + 42 * len(baris)
-    kot = skia.Rect.MakeLTRB(52, 1812 - h, 52 + lebar + 56, 1812)
-    c.drawRRect(skia.RRect.MakeRectXY(kot, 28, 28), fillp(NAVY, 0.72 * ka))
-    y = kot.top() + 50
-    for b, z in baris:
-        draw_text(c, b, 80, y, z, 600, WHITE, ka, align="left", family="Inter")
-        y += 42
+    bawah = 1812
+    if baris:
+        lebar = max(mg_core.text_width(b, z, 600, "Inter") for b, z in baris)
+        h = 30 + 42 * len(baris)
+        kot = skia.Rect.MakeLTRB(52, 1812 - h, 52 + lebar + 56, 1812)
+        c.drawRRect(skia.RRect.MakeRectXY(kot, 28, 28), fillp(NAVY, 0.72 * ka))
+        y = kot.top() + 50
+        for b, z in baris:
+            draw_text(c, b, 80, y, z, 600, WHITE, ka, align="left", family="Inter")
+            y += 42
+        bawah = kot.top() - 14
+    if kredit is not None and ka > 0.002:
+        p = skia.Paint()
+        p.setAlphaf(ka)
+        c.drawImage(kredit, 52, bawah - kredit.height(), skia.SamplingOptions(skia.FilterMode.kLinear), p)
+
+
+_KREDIT = {}
+
+
+def kartu_gemini():
+    """The "dibuat dengan AI Gemini / Gemini Plus" card (pipeline.kredit_ai, the same picture the normal videos use),
+    as a skia image; None when config kredit_gemini.aktif is false."""
+    if "im" not in _KREDIT:
+        import numpy as np
+        from pipeline.common import load_config
+        from pipeline.kredit_ai import kartu, pengaturan
+        aktif, teks, label = pengaturan(load_config())
+        _KREDIT["im"] = (skia.Image.fromarray(np.ascontiguousarray(np.array(kartu(teks, label))),
+                                              colorType=skia.kRGBA_8888_ColorType,
+                                              alphaType=skia.kUnpremul_AlphaType) if aktif else None)
+    return _KREDIT["im"]
 
 
 def penutup_bumper(R, c, s, t, tc, a3):

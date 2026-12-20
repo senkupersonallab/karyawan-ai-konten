@@ -36,6 +36,7 @@
   ],
   "video_otomatis": false,
   "bumper_penutup": true,
+  "kredit_gemini": {"aktif": true, "teks": "Video ini dibuat dengan AI Gemini", "label": "Gemini Plus"},
   "pratinjau_gambar": true,
   "gaya_video": "kolase",
   "latar": "otomatis",
