@@ -177,3 +177,39 @@ def tg_say(text):
         print("[telegram dilewati]", text[:200])
         return
     tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=text[:4000])
+
+
+# ------------------------------------------------------------------ fast opening
+HOOK_MAKS_KATA = 9  # ~3-4 s of narration: viewers drop most at seconds 5-10 (stats 21 Dec), so the first picture changes early
+
+
+def pendekkan_pembuka(adegan, maks=HOOK_MAKS_KATA):
+    """Scene 1 keeps only the hook so the second picture comes at about second 3-4. When scene 1 runs longer than
+    `maks` words and has more than one sentence, the sentences after the hook move to the start of scene 2 (narration
+    and subtitle accents only; pictures stay). One long sentence is left alone. Returns the words moved (0 = no change)."""
+    if not isinstance(adegan, list) or len(adegan) < 2:
+        return 0
+    a, b = adegan[0], adegan[1]
+    teks = re.sub(r"\s+", " ", str(a.get("narasi") or "")).strip()
+    if len(teks.split()) <= maks:
+        return 0
+    kal = [k for k in re.split(r"(?<=[.!?…])\s+", teks) if k]
+    if len(kal) < 2 or len(kal[0].split()) > maks + 4:
+        return 0
+    simpan = [kal[0]]
+    for k in kal[1:]:
+        if len(" ".join(simpan + [k]).split()) > maks:
+            break
+        simpan.append(k)
+    pindah = " ".join(kal[len(simpan):])
+    a["narasi"] = " ".join(simpan)
+    b["narasi"] = f"{pindah} {str(b.get('narasi') or '').strip()}".strip()
+    aksen = a.get("aksen")
+    if isinstance(aksen, list):
+        tetap = [x for x in aksen if str(x).lower() in a["narasi"].lower()]
+        ikut = [x for x in aksen if x not in tetap and str(x).lower() in pindah.lower()]
+        a["aksen"] = tetap
+        if ikut:
+            lama = b.get("aksen") if isinstance(b.get("aksen"), list) else ([b["aksen"]] if b.get("aksen") else [])
+            b["aksen"] = (ikut + lama)[:3]
+    return len(pindah.split())

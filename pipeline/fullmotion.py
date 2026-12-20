@@ -27,7 +27,7 @@ import requests
 
 from fullmotion.latar import LATAR as LATAR_KOLEKSI, tebak_latar, teks_adegan
 
-from .common import DATA, ROOT, env, gemini_json, load_config, load_json, save_json, tg, tg_say
+from .common import DATA, ROOT, env, gemini_json, load_config, load_json, pendekkan_pembuka, save_json, tg, tg_say
 
 WIB = dt.timezone(dt.timedelta(hours=7))
 STATE = DATA / "full-motion.json"
@@ -81,7 +81,8 @@ def aturan_adegan(cfg):
     else:
         aturan = (f'- Adegan yang butuh gambar baru (tipe "gambar" atau latar "gambar") HANYA '
                   f'{(str(g - 1) if g > 3 else "2") + " sampai " + str(g) if g > 2 else g}. Sisanya pakai latar koleksi.')
-    return {"n": n, "kata_min": round(165 / n * 0.85), "kata_maks": round(180 / n * 1.15), "aturan_gambar": aturan}
+    # scene 1 is the hook only (max 9 words), the other scenes share the rest of the 165-180 words
+    return {"n": n, "kata_min": round(157 / (n - 1) * 0.85), "kata_maks": round(171 / (n - 1) * 1.15), "aturan_gambar": aturan}
 
 
 def hari_full_motion(cfg, today=None):
@@ -177,8 +178,9 @@ Bahasa Indonesia santai tapi sopan, untuk semua umur. Fakta harus BENAR dan dite
 tidak pasti. Narator membaca ±2,3 kata per detik.
 
 ATURAN NASKAH
-- Tepat {n} adegan, total narasi 165-180 kata (jangan lebih dari 185). Tiap adegan {kata_min}-{kata_maks} kata.
-- Kalimat pertama adegan 1 adalah HOOK: pertanyaan atau ancaman, maks 12 kata, kata kunci topik di 6 kata pertama.
+- Tepat {n} adegan, total narasi 165-180 kata (jangan lebih dari 185). Adegan 1 maks 9 kata, adegan lain {kata_min}-{kata_maks} kata.
+- Adegan 1 HANYA berisi HOOK: SATU kalimat pertanyaan atau ancaman, maks 9 kata (sekitar 3-4 detik, supaya gambar
+  pertama cepat berganti), kata kunci topik di 6 kata pertama. Penjelasan dimulai di adegan 2.
   Jawabannya baru lengkap di akhir. Dilarang hook umum ("tahukah kamu", "fakta menarik", "mengubah dunia").
 - Tulis angka dengan HURUF di narasi kecuali tahun (contoh: "lima belas menit", "tahun 1883").
 - Adegan {n} menutup dengan kesimpulan singkat lalu persis: "{ajakan}"
@@ -310,6 +312,7 @@ def rapikan(d, cfg):
             a["latar"] = None
         if a.get("pose") not in POSE:
             a.pop("pose", None)
+    pendekkan_pembuka(ad)  # hook only in scene 1: the second picture comes at about second 3-4
     ad[0]["tipe"] = "pembuka"
     ad[-1]["tipe"] = "penutup"
     for a in ad[1:-1]:

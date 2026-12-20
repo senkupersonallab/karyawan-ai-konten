@@ -18,7 +18,7 @@ import wave
 from pathlib import Path
 
 from . import ide, seo
-from .common import DATA, ROOT, env, gemini_json, load_config, load_json, request_with_retry, save_json, tg, tg_say
+from .common import DATA, ROOT, env, gemini_json, load_config, load_json, pendekkan_pembuka, request_with_retry, save_json, tg, tg_say
 
 W, H, FPS = 1080, 1920, 30
 OUT = ROOT / "out"
@@ -40,7 +40,7 @@ Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_
 
 Aturan naskah:
 - Total narasi {cfg['durasi_detik']} detik jika dibacakan (125-140 kata, JANGAN lebih dari 145 kata; suara narator membaca sekitar 2,2 kata per detik; video jadinya sekitar 75 detik karena ada klip penutup 10 detik).
-- Adegan pertama adalah HOOK yang bikin penasaran dalam 1 kalimat pendek.{(chr(10) + "- Untuk video INI, hook WAJIB memakai pola: " + cfg["_pola_hook"]) if cfg.get("_pola_hook") else ""}
+- Adegan pertama HANYA berisi HOOK yang bikin penasaran: SATU kalimat, maksimal 9 kata (sekitar 3-4 detik), supaya gambar pertama cepat berganti. Penjelasan dimulai di adegan 2.{(chr(10) + "- Untuk video INI, hook WAJIB memakai pola: " + cfg["_pola_hook"]) if cfg.get("_pola_hook") else ""}
 Aturan hook & retensi:
 - Adegan 1 (HOOK) WAJIB salah satu pola: pertanyaan yang jawabannya baru muncul di akhir,
   fakta mengejutkan yang spesifik, atau hubungan tak terduga dengan Indonesia/kehidupan sehari-hari.
@@ -55,7 +55,7 @@ Aturan hook & retensi:
   (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 8-10 hashtag. Tulis nama daerah persis dan benar.
 {PENUTUP_BUMPER if cfg.get('_bumper') else f'''- Adegan terakhir WAJIB diakhiri kalimat persis ini: "{cfg.get('ajakan_follow', 'Follow untuk fakta unik lainnya!')}"
   (boleh didahului satu kalimat penutup singkat).'''}
-- Tepat {cfg['jumlah_adegan']} adegan, tiap adegan 1-2 kalimat (sekitar {round(125 / int(cfg['jumlah_adegan']))}-{round(140 / int(cfg['jumlah_adegan']))} kata per adegan, satu adegan kira-kira {round(132 / 2.2 / int(cfg['jumlah_adegan']))} detik).
+- Tepat {cfg['jumlah_adegan']} adegan. Adegan 1 maksimal 9 kata (hook). Adegan lain 1-2 kalimat (sekitar {round(117 / (int(cfg['jumlah_adegan']) - 1))}-{round(132 / (int(cfg['jumlah_adegan']) - 1))} kata per adegan, satu adegan kira-kira {round(124 / 2.2 / (int(cfg['jumlah_adegan']) - 1))} detik).
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
 
 Untuk setiap adegan buat juga prompt gambar dalam BAHASA INGGRIS yang menggambarkan adegan itu secara visual
@@ -637,6 +637,11 @@ def main():
     script = manual if manual else fake_script(cfg) if a.offline else write_script(
         cfg, history, a.topic or ide.ide_hari_ini(), motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style, kolase=kolase_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
+    pindah = pendekkan_pembuka(script.get("adegan"))  # first picture changes at ~3-4 s (manual and automatic scripts)
+    if pindah:
+        print(f"adegan 1 dipendekkan: {pindah} kata pindah ke adegan 2")
+        if manual and not lanjut:
+            tg_say(f"✂️ Adegan 1 dipendekkan jadi hook saja ({pindah} kata pindah ke adegan 2), supaya gambar pertama berganti di detik 3-4.")
     if cfg.get("_bumper"):
         bumper.tanpa_ajakan(script)
         cfg["_bumper_eleven"] = gaya_suara(cfg, gaya) and not a.offline  # bumper lines in the narration's voice
