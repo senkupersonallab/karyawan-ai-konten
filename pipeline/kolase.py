@@ -415,16 +415,21 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
             script.setdefault("_milik_ditolak", []).append(i + 1)
             own = None
         if own:
-            from .foto_kiriman import latar_putih
+            from .foto_kiriman import klip, latar_putih
 
+            k = klip(own)
             own = Path(shutil.copy(own, dest / own.name))
-
-            wh = cutout_sticker(own, dest / f"kiriman{i}.png", log) if latar_putih(own) else None
+            if k:  # a clip ojan sent: plays inside the photo frame like a stock clip
+                k = Path(shutil.copy(k, dest / k.name))
+                item["foto"] = {"src": f"work/{own.name}", "w": _size(own)[0], "h": _size(own)[1], "klip": f"work/{k.name}"}
+                q = ""
+                log(f"  adegan {i + 1}: video kiriman dipakai sebagai klip")
+            wh = None if k else cutout_sticker(own, dest / f"kiriman{i}.png", log) if latar_putih(own) else None
             if wh:  # object on white: becomes the moving sticker, the photo slot still uses the normal sources
                 item["objek"] = {"src": f"work/kiriman{i}.png", "w": wh[0], "h": wh[1]}
                 o = ""
                 log(f"  adegan {i + 1}: gambar kiriman dipakai sebagai objek")
-            else:
+            elif not k:
                 item["foto"] = {"src": f"work/{own.name}", "w": _size(own)[0], "h": _size(own)[1]}
                 q = ""
                 log(f"  adegan {i + 1}: gambar kiriman dipakai sebagai foto")

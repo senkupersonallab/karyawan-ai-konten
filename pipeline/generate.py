@@ -740,7 +740,7 @@ def main():
         f"🎬 Video baru siap dicek ({total:.0f} detik)\n\n"
         f"📌 {script['judul']}\n"
         + (f"▶️ Judul YouTube: {seo_out['judul_youtube']}\n" if seo_out else "")
-        + (f"🖼️ Gambar kamu dipakai di adegan {', '.join(str(i + 1) for i in sorted(script['_milik']))}. "
+        + (f"🖼️ Gambar/video kamu dipakai di adegan {', '.join(str(i + 1) for i in sorted(script['_milik']))}. "
            "Kalau gambarnya realistis, centang label AI saat posting manual (TikTok).\n" if script.get("_milik") else "")
         + (f"⚠️ Gambar adegan {', '.join(map(str, script['_milik_ditolak']))} tidak dipakai: adegan tokoh nyata hanya memakai foto asli.\n"
            if script.get("_milik_ditolak") else "")

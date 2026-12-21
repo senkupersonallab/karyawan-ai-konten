@@ -127,6 +127,13 @@ def tahap_dua(dest, buang, log=print):
         if isinstance(sc.get("tokoh"), dict) and (sc["tokoh"].get("nama") or "").strip():
             script.setdefault("_milik_ditolak", []).append(i + 1)
             continue
+        k = foto_kiriman.klip(own)
+        if k:  # a clip ojan sent: moving picture in the photo frame
+            items[i]["foto"] = {"src": f"work/{own.name}", "w": kolase._size(own)[0], "h": kolase._size(own)[1],
+                                "klip": f"work/{k.name}"}
+            items[i]["ilustrasi"] = False
+            log(f"  adegan {i + 1}: video kiriman dipakai")
+            continue
         wh = kolase.cutout_sticker(own, dest / f"kiriman{i}.png", log) if foto_kiriman.latar_putih(own) else None
         if wh:
             items[i]["objek"] = {"src": f"work/kiriman{i}.png", "w": wh[0], "h": wh[1]}

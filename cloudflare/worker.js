@@ -5,6 +5,8 @@
 //           "💬 ..." dengan teks lain = kirim teks itu sebagai balasan (workflow komentar.yml, data/komentar.json).
 //           Foto/gambar dengan caption "adegan 3" = dipakai di adegan 3 video /naskah berikutnya
 //           (disimpan di data/foto-adegan.json, jadi GITHUB_TOKEN butuh Contents: Read and write).
+//           Video pendek dengan caption "adegan 3" (atau "biasa 3") = klip bergerak di bingkai foto adegan 3 video biasa
+//           (maks 20 MB, batas unduhan bot Telegram; tersimpan dengan "jenis": "video").
 //           Video full motion (Selasa & Jumat, lihat config.json "full_motion"): tombol fm:* di Telegram, dan gambar
 //           Gemini dikirim sebagai BALASAN (reply) ke pesan prompt gambar, atau dengan caption "fm 3".
 //           Objek selingan (burung, awan, motor... yang bergerak di gambar adegan): /selingan mengirim prompt Gemini
@@ -185,9 +187,10 @@ const BANTUAN = `Perintah bot Tau Dikit:
 /fullmotion [topik] — minta ide video full motion kapan saja (atau langsung dengan topik kamu)
 Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot dengan gambarnya, atau kirim dengan caption "fm 3" (latar adegan 3) atau "fm 3.1" (objek bergerak 1 di adegan 3)
 Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut). Kalau video full motion juga menunggu adegan itu, bot bertanya untuk video yang mana. Caption "fm 3" = full motion, "biasa 3" = video biasa
+Kirim VIDEO pendek dengan caption "adegan 3" — klipnya diputar tanpa suara di bingkai foto adegan 3 video biasa (cukup beberapa detik, maksimal 20 MB). Bisa juga sebagai BALASAN ke pesan prompt gambar "📸 ... ADEGAN 3". Video belum bisa untuk full motion dan objek selingan
 /selingan [nama] — kirim prompt Gemini untuk objek kecil yang bergerak (burung, awan, motor, perahu, orang...) yang belum ada gambarnya. BALAS tiap pesan prompt dengan gambarnya, atau kirim gambar dengan caption "selingan motor". Video full motion berikutnya menempelkan objek ini di gambar adegan yang cocok
-/foto — lihat gambar adegan yang sudah tersimpan
-/hapusfoto — hapus semua gambar adegan yang tersimpan
+/foto — lihat gambar dan video adegan yang sudah tersimpan
+/hapusfoto — hapus semua gambar dan video adegan yang tersimpan
 /komentar — baca komentar baru YouTube dan Instagram sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
 /bantuan — daftar perintah ini`;
 
@@ -220,12 +223,18 @@ async function ubahFoto(gh, fn, FOTO = "data/foto-adegan.json", pesan = "Foto ad
   return { error: 409 };
 }
 const daftarFoto = (d) => Object.keys(d.adegan || {}).map(Number).sort((a, b) => a - b);
+// "adegan 2, 3 (video), 5" for the bot's messages
+const daftarIsi = (d) => "adegan " + daftarFoto(d).map((n) => (d.adegan[n]?.jenis === "video" ? `${n} (video)` : `${n}`)).join(", ");
 
 async function handleMessage(msg, env, tg, gh, generate, token) {
   const chat = msg.chat?.id;
   if (String(chat) !== String(env.TELEGRAM_CHAT_ID).trim()) return;
   const say = (text) => tg("sendMessage", { chat_id: chat, text });
   let text = (msg.text || msg.caption || "").trim();
+
+  // a short video clip for a regular video's scene: video, GIF-like animation or video sent as file, caption "adegan 3"
+  const video = msg.video || msg.animation || ((msg.document?.mime_type || "").startsWith("video/") ? msg.document : null);
+  if (video) return terimaVideo(msg, video, text, gh, say);
 
   // an image for a scene: photo (or image sent as file) with caption "adegan 3"
   const gambar = msg.photo ? msg.photo[msg.photo.length - 1] : (msg.document?.mime_type || "").startsWith("image/") ? msg.document : null;
@@ -263,6 +272,20 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
   return handleTeks(msg, text, chat, env, tg, gh, generate, token, say);
 }
 
+// Telegram lets a bot download files up to 20 MB only (getFile); a bigger clip is refused right away.
+const MAKS_VIDEO = 20 * 1024 * 1024;
+async function terimaVideo(msg, video, text, gh, say) {
+  const balas = msg.reply_to_message?.text || "";
+  if (/^fm\s*\d/i.test(text) || /^selingan/i.test(text) || balas.startsWith("🖼️") || balas.startsWith("🎞️"))
+    return say("⚠️ Video belum bisa dipakai untuk full motion atau objek selingan, hanya untuk video biasa. Kirim gambar untuk yang itu.");
+  const vb = balas.startsWith("📸") && balas.match(/ADEGAN (\d{1,2})/);
+  const m = vb || text.match(/(?:adegan|biasa)\s*(\d{1,2})/i);
+  if (!m) return say('Video diterima, tapi untuk adegan berapa? Kirim ulang dengan caption, misal: adegan 3');
+  if ((video.file_size || 0) > MAKS_VIDEO)
+    return say(`⚠️ Video terlalu besar (${(video.file_size / 1048576).toFixed(1)} MB). Bot Telegram hanya bisa mengunduh sampai 20 MB. Potong jadi beberapa detik saja, lalu kirim lagi.`);
+  return simpanFotoBiasa(Number(m[1]), video, gh, say, true);
+}
+
 // is the full-motion job waiting for a picture for scene n?
 async function fmMenunggu(gh, n) {
   const r = await gh(`contents/${FM}?ref=main`);
@@ -273,17 +296,18 @@ async function fmMenunggu(gh, n) {
   } catch { return false; }
 }
 
-async function simpanFotoBiasa(n, gambar, gh, say) {
+async function simpanFotoBiasa(n, gambar, gh, say, video = false) {
     if (n < 1 || n > 14) return say("Nomor adegan harus 1 sampai 14.");
+    const apa = video ? "Video" : "Gambar";
     const res = await ubahFoto(gh, (d) => {
       d.adegan = d.adegan || {};
-      d.adegan[n] = { file_id: gambar.file_id, waktu: new Date().toISOString() };
+      d.adegan[n] = { file_id: gambar.file_id, waktu: new Date().toISOString(), ...(video ? { jenis: "video" } : {}) };
       return d;
     });
     if (res.error === 403 || res.error === 404)
-      return say("⚠️ Gambar tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.");
-    if (res.error) return say(`⚠️ Gambar gagal disimpan (${res.error}). Coba kirim lagi.`);
-    return say(`🖼️ Gambar adegan ${n} disimpan untuk video biasa. Tersimpan: adegan ${daftarFoto(res.data).join(", ")}.\nSetelah semua gambar terkirim, kirim naskahnya dengan /naskah, atau tekan ✅ Lanjut render di kartu Cek gambar.`);
+      return say(`⚠️ ${apa} tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.`);
+    if (res.error) return say(`⚠️ ${apa} gagal disimpan (${res.error}). Coba kirim lagi.`);
+    return say(`${video ? "🎬" : "🖼️"} ${apa} adegan ${n} disimpan untuk video biasa. Tersimpan: ${daftarIsi(res.data)}.\nSetelah semua terkirim, kirim naskahnya dengan /naskah, atau tekan ✅ Lanjut render di kartu Cek gambar.`);
 }
 
 async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
@@ -336,11 +360,11 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     const r = await gh(`contents/${FOTO}?ref=main`, { headers: { Accept: "application/vnd.github.raw" } });
     const d = r.status === 200 ? JSON.parse((await r.text()) || "{}") : {};
     const n = daftarFoto(d);
-    return say(n.length ? `🖼️ Gambar tersimpan untuk adegan: ${n.join(", ")}. Dipakai di video /naskah berikutnya.` : "Belum ada gambar adegan tersimpan.");
+    return say(n.length ? `🖼️ Gambar/video tersimpan untuk ${daftarIsi(d)}. Dipakai di video /naskah berikutnya.` : "Belum ada gambar adegan tersimpan.");
   }
   if (cmd === "hapusfoto") {
     const res = await ubahFoto(gh, () => ({}));
-    return say(res.error ? `⚠️ Gagal menghapus (${res.error}).` : "🗑️ Semua gambar adegan dihapus.");
+    return say(res.error ? `⚠️ Gagal menghapus (${res.error}).` : "🗑️ Semua gambar dan video adegan dihapus.");
   }
   if (cmd === "komentar") {
     const res = await gh("actions/workflows/komentar.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { aksi: "baca", manual: "1" } }) });
