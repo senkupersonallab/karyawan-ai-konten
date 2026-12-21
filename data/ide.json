@@ -2,36 +2,37 @@
   "tanggal": "2026-12-21",
   "ide": [
     {
-      "tema": "Pulau Sebatik: Kenapa Satu Pulau Dibelah Dua Negara?",
-      "alasan": "Cocok pola perbatasan wilayah RI yang selalu viral dan memicu rasa penasaran.",
-      "sumber": "Pola penonton",
-      "hook": "Ruang tamunya ada di Indonesia, tapi begitu melangkah ke dapur ternyata sudah masuk wilayah Malaysia."
+      "tema": "Kenapa Tahu Sumedang Selalu Dijual Panas-Panas Pakai Cabai Rawit Hijau?",
+      "alasan": "Masuk kelompok hal sehari-hari yang dialami banyak orang dengan rasa penasaran pangan.",
+      "sumber": "Tema pilihan",
+      "hook": "Kenapa pedagang Tahu Sumedang selalu mewajibkan cabai rawit hijau mentah, bukan saus cabai botolan?"
     },
     {
-      "tema": "Rahasia Alur Laut ALKI: Aturan Kapal Asing Lewat Indonesia",
-      "alasan": "Sesuai pola hukum laut dan kedaulatan maritim Nusantara yang terbukti ramai views.",
-      "sumber": "Pola penonton",
-      "hook": "Kapal perang asing ternyata bebas melintas di tengah perairan Indonesia tanpa perlu izin diplomatik."
+      "tema": "Sejarah Unik Kerupuk Kaleng Legendaris di Warteg: Kenapa Selalu Renyah?",
+      "alasan": "Mengikuti pola hal sehari-hari yang dekat dengan kebiasaan makan masyarakat Indonesia.",
+      "sumber": "Tema pilihan",
+      "hook": "Bukan cuma soal rasa, ada rahasia fisika di balik kaleng kerupuk warteg yang bikin tetangga sebelah iri."
     },
     {
-      "tema": "Sains Pirolisis: Cara Mengubah Ban Bekas Menjadi Bahan Bakar",
-      "alasan": "Mengangkat rasa penasaran dari video Shorts daur ulang ban viral lewat sains awam.",
-      "sumber": "Shorts viral",
-      "hook": "Tumpukan ban motor bekas di bengkel ternyata bisa disuling jadi minyak solar lewat teknik kedap udara."
+      "tema": "Asal-Usul Roti Buaya di Pernikahan Betawi: Kenapa Harus Buaya Setia?",
+      "alasan": "Mengikuti pola budaya Nusantara dengan sudut pandang fakta unik kuliner tradisional.",
+      "sumber": "Tema pilihan",
+      "hook": "Kenapa seserahan pernikahan adat Betawi harus pakai roti berbentuk buaya yang sama sekali tidak manis?"
     },
     {
-      "tema": "Fisika Efek Magnus: Kenapa Bola Sepak Bisa Melengkung Tajam?",
-      "alasan": "Memanfaatkan ramainya tren La Liga dengan sains gerakan bola yang dekat keseharian.",
-      "sumber": "Google Trends",
-      "hook": "Bola tendangan kencang bisa tiba-tiba meliuk di udara karena gesekan angin di permukaannya tidak seimbang."
+      "tema": "Kenapa Sambal Terasi Mentah Indonesia Punya Aroma Kuat yang Bikin Ketagihan?",
+      "alasan": "Masuk kelompok hal sehari-hari dan kuliner yang sangat akrab di lidah penonton lokal.",
+      "sumber": "Tema pilihan",
+      "hook": "Di balik bau menyengat terasi yang sering diprotes tetangga, ada reaksi kimia unik yang bikin nafsu makan naik."
     },
     {
-      "tema": "Kepanikan 21 Desember 2012: Misteri Akhir Kalender Maya",
-      "alasan": "Sejarah 21 Des 2012, meluruskan heboh mitos kiamat secara astronomi dan arkeologi.",
-      "sumber": "Sejarah hari ini",
-      "hook": "Tepat 21 Desember 2012 dunia sempat panik kiamat, padahal suku Maya cuma kehabisan lembar kalendernya."
+      "tema": "Rahasia di Balik Legitnya Gula Jawa Tradisional yang Dicetak Pakai Batok Kelapa",
+      "alasan": "Mengikuti pola hal sehari-hari dan kearifan lokal proses pembuatan pangan di Indonesia.",
+      "sumber": "Tema pilihan",
+      "hook": "Kenapa gula merah asli cetakan batok kelapa rasanya jauh lebih legit dibanding gula pasir pabrikan?"
     }
   ],
   "shorts_viral": 15,
+  "tema": "makanan unik indonesia",
   "pola": "2026-12-20"
 }
