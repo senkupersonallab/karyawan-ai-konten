@@ -1,5 +1,7 @@
-"""Images ojan sends to the Telegram bot with caption "adegan N" (e.g. made in Gemini).
-The Cloudflare worker stores their Telegram file_id in data/foto-adegan.json; a /naskah video uses them for those scenes."""
+"""Images ojan sends to the Telegram bot with caption "adegan N" (e.g. made in Gemini), and short video clips with the
+same caption (stored with "jenis": "video"; ojan 21 Des). The Cloudflare worker stores their Telegram file_id in
+data/foto-adegan.json; a /naskah video uses them for those scenes. A clip becomes a silent loop (kirimanN.mp4) played
+inside the photo frame, like a stock clip, with a poster frame (kirimanN.jpg) as the still."""
 import datetime as dt
 import json
 from pathlib import Path
@@ -31,19 +33,59 @@ def muat(max_jam=48):
     return out
 
 
+def _video_ids():
+    """file_ids that ojan sent as a video clip."""
+    try:
+        d = json.loads(FILE.read_text())
+    except (OSError, ValueError):
+        return set()
+    return {v.get("file_id") for v in (d.get("adegan") or {}).values() if isinstance(v, dict) and v.get("jenis") == "video"}
+
+
+KLIP_DETIK = 15  # a scene is ~6-8 s; the loop is longer so it never runs out
+
+
+def siapkan_klip(raw, p, log=print):
+    """Sent clip -> silent 720-wide loop p.with_suffix('.mp4') + poster p (jpg). Returns True when it worked."""
+    from .sumber_video import potong
+
+    wh = potong(raw, p.with_suffix(".mp4"), p, secs=KLIP_DETIK)
+    if not wh:
+        raise RuntimeError("video tidak bisa dibaca")
+    log(f"  klip kiriman {p.stem}: {wh[0]}x{wh[1]}")
+    return True
+
+
+def klip(path):
+    """The moving clip that belongs to a downloaded scene picture, or None when it is a plain image."""
+    k = Path(path).with_suffix(".mp4")
+    return k if k.exists() else None
+
+
 def unduh(ids, dest, log=print):
-    """Download the images; returns {scene index: path} and remembers which file_ids were used."""
+    """Download the images (and clips); returns {scene index: path} and remembers which file_ids were used.
+    For a clip the path is its poster frame; klip(path) gives the clip itself."""
     token = env("TELEGRAM_BOT_TOKEN")
+    video = _video_ids()
     got = {}
     for i, fid in sorted(ids.items()):
         try:
             p = dest / f"kiriman{i}.jpg"
+            p.with_suffix(".mp4").unlink(missing_ok=True)
             for coba in range(3):  # Telegram downloads sometimes reset mid-way
                 try:
                     f = tg("getFile", file_id=fid)
                     r = requests.get(f"https://api.telegram.org/file/bot{token}/{f['file_path']}", timeout=120)
                     r.raise_for_status()
-                    Image.open(__import__("io").BytesIO(r.content)).convert("RGB").save(p, quality=92)
+                    if fid in video:
+                        raw = dest / f"kiriman{i}_raw"
+                        raw.write_bytes(r.content)
+                        try:
+                            siapkan_klip(raw, p, log)
+                        finally:
+                            raw.unlink(missing_ok=True)
+                    else:
+                        Image.open(__import__("io").BytesIO(r.content)).convert("RGB").save(p, quality=92)
                     break
                 except Exception:  # noqa: BLE001
                     if coba == 2:
