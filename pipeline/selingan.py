@@ -441,7 +441,7 @@ def pasang(rencana, work, unduh, log=print, kol=None, acak=None):
         return file[i]
 
     for n, sc in enumerate(rencana["adegan"], 1):
-        if not sc.get("gambar"):
+        if not sc.get("gambar") or sc.get("video"):  # a video background already moves by itself
             continue
         punya = len(sc.get("_aktor") or [])
         mau = 2 - punya

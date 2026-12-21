@@ -12,7 +12,7 @@ import skia
 from PIL import Image, ImageFilter
 
 from .mg_core import clamp
-from .seni import SAMP, _to_skia, cover, img
+from .seni import SAMP, _to_skia, cover, img, klip_latar
 
 _cache = {}
 _MAKS = 2800
@@ -184,6 +184,12 @@ def gambar(c, sc, t, D=None, kam=None, alpha=1.0):
     zoom, dx, dy = kamera(kam or sc.get("_kamera") or "maju", t / D)
     gerak = sc.get("_gerak") or []
     base, sprites = None, []
+    if sc.get("video"):  # ojan's own moving background (video or GIF from Gemini): it moves by itself
+        try:
+            base = klip_latar(sc["video"], t)
+        except Exception:  # noqa: BLE001 - a clip that can't be read falls back to its still poster
+            base = None
+        gerak = []
     if gerak:
         try:
             base, sprites = _siapkan(sc["gambar"], gerak)

@@ -7,6 +7,8 @@
 //           (disimpan di data/foto-adegan.json, jadi GITHUB_TOKEN butuh Contents: Read and write).
 //           Video pendek dengan caption "adegan 3" (atau "biasa 3") = klip bergerak di bingkai foto adegan 3 video biasa
 //           (maks 20 MB, batas unduhan bot Telegram; tersimpan dengan "jenis": "video").
+//           Video/GIF full motion: BALASAN ke pesan prompt gambar latar "🖼️ ... LATAR ADEGAN 3" atau caption "fm 3" =
+//           latar bergerak adegan 3 (data/full-motion.json, "jenis": "video"; objek bergerak adegan itu tidak ditunggu lagi).
 //           Video full motion (Selasa & Jumat, lihat config.json "full_motion"): tombol fm:* di Telegram, dan gambar
 //           Gemini dikirim sebagai BALASAN (reply) ke pesan prompt gambar, atau dengan caption "fm 3".
 //           Objek selingan (burung, awan, motor... yang bergerak di gambar adegan): /selingan mengirim prompt Gemini
@@ -118,11 +120,12 @@ async function proses(update, env, tg, token) {
       if (terlambat(await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Disimpan…" }))) return;
       await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
       const foto = cq.message.reply_to_message || {};
-      const gambar = foto.photo ? foto.photo[foto.photo.length - 1] : (foto.document?.mime_type || "").startsWith("image/") ? foto.document : null;
+      const klip = foto.video || foto.animation || ((foto.document?.mime_type || "").startsWith("video/") ? foto.document : null);
+      const gambar = klip || (foto.photo ? foto.photo[foto.photo.length - 1] : (foto.document?.mime_type || "").startsWith("image/") ? foto.document : null);
       const n = Number((cq.data || "").split(":")[2]);
       if (!gambar || !n) return say("⚠️ Gambarnya tidak ketemu. Kirim ulang dengan caption \"fm 3\" untuk full motion atau \"biasa 3\" untuk video biasa.");
-      if (videoId === "fm") await fullMotionGambar(n, gambar, env, say, gh);
-      else await simpanFotoBiasa(n, gambar, gh, say);
+      if (videoId === "fm") await fullMotionGambar(n, gambar, env, say, gh, 0, !!klip);
+      else await simpanFotoBiasa(n, gambar, gh, say, !!klip);
       return;
     }
     if (action === "ide") {
@@ -187,7 +190,8 @@ const BANTUAN = `Perintah bot Tau Dikit:
 /fullmotion [topik] — minta ide video full motion kapan saja (atau langsung dengan topik kamu)
 Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot dengan gambarnya, atau kirim dengan caption "fm 3" (latar adegan 3) atau "fm 3.1" (objek bergerak 1 di adegan 3)
 Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut). Kalau video full motion juga menunggu adegan itu, bot bertanya untuk video yang mana. Caption "fm 3" = full motion, "biasa 3" = video biasa
-Kirim VIDEO pendek dengan caption "adegan 3" — klipnya diputar tanpa suara di bingkai foto adegan 3 video biasa (cukup beberapa detik, maksimal 20 MB). Bisa juga sebagai BALASAN ke pesan prompt gambar "📸 ... ADEGAN 3". Video belum bisa untuk full motion dan objek selingan
+Kirim VIDEO pendek dengan caption "adegan 3" — klipnya diputar tanpa suara di bingkai foto adegan 3 video biasa (cukup beberapa detik, maksimal 20 MB). Bisa juga sebagai BALASAN ke pesan prompt gambar "📸 ... ADEGAN 3"
+Video full motion: BALAS pesan prompt gambar latar "🖼️ ... LATAR ADEGAN 3" dengan VIDEO atau GIF dari Gemini (tegak 9:16, maks 20 MB), atau kirim dengan caption "fm 3". Video jadi latar bergerak satu layar penuh tanpa suara, diulang sampai adegannya selesai. Objek bergerak dan selingan tetap pakai gambar
 /selingan [nama] — kirim prompt Gemini untuk objek kecil yang bergerak (burung, awan, motor, perahu, orang...) yang belum ada gambarnya. BALAS tiap pesan prompt dengan gambarnya, atau kirim gambar dengan caption "selingan motor". Video full motion berikutnya menempelkan objek ini di gambar adegan yang cocok
 /foto — lihat gambar dan video adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar dan video adegan yang tersimpan
@@ -234,7 +238,7 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
 
   // a short video clip for a regular video's scene: video, GIF-like animation or video sent as file, caption "adegan 3"
   const video = msg.video || msg.animation || ((msg.document?.mime_type || "").startsWith("video/") ? msg.document : null);
-  if (video) return terimaVideo(msg, video, text, gh, say);
+  if (video) return terimaVideo(msg, video, text, gh, say, tg);
 
   // an image for a scene: photo (or image sent as file) with caption "adegan 3"
   const gambar = msg.photo ? msg.photo[msg.photo.length - 1] : (msg.document?.mime_type || "").startsWith("image/") ? msg.document : null;
@@ -274,16 +278,30 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
 
 // Telegram lets a bot download files up to 20 MB only (getFile); a bigger clip is refused right away.
 const MAKS_VIDEO = 20 * 1024 * 1024;
-async function terimaVideo(msg, video, text, gh, say) {
+async function terimaVideo(msg, video, text, gh, say, tg) {
   const balas = msg.reply_to_message?.text || "";
-  if (/^fm\s*\d/i.test(text) || /^selingan/i.test(text) || balas.startsWith("🖼️") || balas.startsWith("🎞️"))
-    return say("⚠️ Video belum bisa dipakai untuk full motion atau objek selingan, hanya untuk video biasa. Kirim gambar untuk yang itu.");
+  if (/^selingan/i.test(text) || balas.startsWith("🎞️"))
+    return say("⚠️ Objek selingan harus berupa gambar (lembar 6 pose), bukan video.");
+  // full motion: a reply to the bot's "🖼️ ... LATAR ADEGAN 3" prompt, or caption "fm 3"
+  const fm = (balas.startsWith("🖼️") && balas.match(/ADEGAN (\d{1,2})(?: OBJEK (\d))?/)) || text.match(/^fm\s*(\d{1,2})(?:\s*(?:\.|objek)\s*(\d))?/i);
+  if (fm && fm[2]) return say("⚠️ Objek bergerak harus berupa gambar (lembar pose). Video hanya untuk latar adegan: balas pesan prompt LATAR ADEGAN, atau caption \"fm 3\".");
   const vb = balas.startsWith("📸") && balas.match(/ADEGAN (\d{1,2})/);
-  const m = vb || text.match(/(?:adegan|biasa)\s*(\d{1,2})/i);
-  if (!m) return say('Video diterima, tapi untuk adegan berapa? Kirim ulang dengan caption, misal: adegan 3');
+  const m = fm || vb || text.match(/(?:adegan|biasa)\s*(\d{1,2})/i);
+  if (!m) return say('Video diterima, tapi untuk adegan berapa? Kirim ulang dengan caption, misal: adegan 3 (video biasa) atau fm 3 (full motion)');
   if ((video.file_size || 0) > MAKS_VIDEO)
     return say(`⚠️ Video terlalu besar (${(video.file_size / 1048576).toFixed(1)} MB). Bot Telegram hanya bisa mengunduh sampai 20 MB. Potong jadi beberapa detik saja, lalu kirim lagi.`);
-  return simpanFotoBiasa(Number(m[1]), video, gh, say, true);
+  const n = Number(m[1]);
+  if (fm) return fullMotionGambar(n, video, null, say, gh, 0, true);
+  // "adegan 3" while a full-motion video also waits for scene 3: ask which video it is for (as for a picture)
+  const keBiasa = vb || balas.includes("Cek gambar") || /^biasa\s*\d/i.test(text);
+  if (!keBiasa && (await fmMenunggu(gh, n)))
+    return tg("sendMessage", {
+      chat_id: msg.chat.id,
+      text: `Video adegan ${n} ini untuk video yang mana? Video full motion juga sedang menunggu adegan ${n}.`,
+      reply_parameters: { message_id: msg.message_id },
+      reply_markup: { inline_keyboard: [[{ text: "🎞️ Full motion", callback_data: `pg:fm:${n}` }, { text: "📹 Video biasa", callback_data: `pg:vb:${n}` }]] },
+    });
+  return simpanFotoBiasa(n, video, gh, say, true);
 }
 
 // is the full-motion job waiting for a picture for scene n?
@@ -399,30 +417,33 @@ async function fullMotionTombol(aksi, cq, env, tg, gh) {
   return say(aksi === "lewat" ? "Oke, hari ini tanpa video full motion. /ide berikutnya memberi ide biasa." : "❌ Video full motion dibatalkan.");
 }
 
-async function fullMotionGambar(n, gambar, env, say, gh, objek = 0) {
-  if (n < 1 || n > 8) return say("Nomor adegan full motion harus 1 sampai 8.");
+async function fullMotionGambar(n, gambar, env, say, gh, objek = 0, video = false) {
+  if (n < 1 || n > 14) return say("Nomor adegan full motion harus 1 sampai 14.");
   const kunci = objek ? `${n}.${objek}` : String(n);
   const nama = (k) => (String(k).includes(".") ? `adegan ${String(k).replace(".", " objek ")}` : `adegan ${k}`);
   let mulai = false;
   const res = await ubahFoto(gh, (d) => {
     d.gambar = d.gambar || {};
-    d.gambar[kunci] = { file_id: gambar.file_id, waktu: new Date().toISOString() };
+    d.gambar[kunci] = { file_id: gambar.file_id, waktu: new Date().toISOString(), ...(video ? { jenis: "video" } : {}) };
+    // a moving background needs no moving objects drawn on it: stop waiting for that scene's object pictures
+    if (video && Array.isArray(d.butuh)) d.butuh = d.butuh.filter((k) => !String(k).startsWith(`${n}.`));
     const butuh = d.butuh || [];
     mulai = d.status === "menunggu_gambar" && butuh.length > 0 && butuh.every((k) => d.gambar[k]);
     if (mulai) d.status = "render";
     return d;
-  }, FM, `Full motion: gambar ${nama(kunci)}`);
+  }, FM, `Full motion: ${video ? "video" : "gambar"} ${nama(kunci)}`);
   if (res.error === 403 || res.error === 404)
     return say("⚠️ Gambar tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.");
   if (res.error) return say(`⚠️ Gambar gagal disimpan (${res.error}). Coba kirim lagi.`);
   const d = res.data;
-  if (!d.naskah) return say(`🖼️ Gambar ${nama(kunci)} disimpan, tapi belum ada naskah full motion. Ketik /fullmotion untuk mulai.`);
+  const apa = video ? "🎬 Video" : "🖼️ Gambar";
+  if (!d.naskah) return say(`${apa} ${nama(kunci)} disimpan, tapi belum ada naskah full motion. Ketik /fullmotion untuk mulai.`);
   const kurang = (d.butuh || []).filter((k) => !d.gambar[k]);
   if (mulai) {
     const r = await fmDispatch(gh, "render");
-    return say(r.status === 204 ? `🖼️ Gambar ${nama(kunci)} masuk. Semua gambar lengkap, render dimulai (±10-15 menit).` : `⚠️ Gambar tersimpan, tapi render gagal dimulai (${r.status}). Tekan 🎬 Render sekarang.`);
+    return say(r.status === 204 ? `${apa} ${nama(kunci)} masuk. Semua gambar lengkap, render dimulai (±10-15 menit).` : `⚠️ ${video ? "Video" : "Gambar"} tersimpan, tapi render gagal dimulai (${r.status}). Tekan 🎬 Render sekarang.`);
   }
-  return say(`🖼️ Gambar ${nama(kunci)} masuk.` + (kurang.length ? ` Masih kurang: ${kurang.map(nama).join(", ")}.` : ""));
+  return say(`${apa} ${nama(kunci)} masuk.` + (kurang.length ? ` Masih kurang: ${kurang.map(nama).join(", ")}.` : ""));
 }
 
 // ------------------------------------------------------------------ small reserve objects (data/selingan.json)

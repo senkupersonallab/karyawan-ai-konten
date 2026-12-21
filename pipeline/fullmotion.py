@@ -426,7 +426,8 @@ def kirim_prompt_gambar(d, nomor):
             tanpa = ", ".join(o["prompt"].split(",")[0] for o in x.get("objek") or [])
             teks = (f"🖼️ Gambar {k}/{len(tugas)} LATAR ADEGAN {n}: {x.get('apa') or x.get('judul_layar') or ''}\n\n"
                     f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
-                    f"Bisa juga kirim gambar dengan caption \"fm {n}\".\n\n{STYLE}\n\n{x['prompt_gambar']}\n"
+                    f"Bisa juga kirim gambar dengan caption \"fm {n}\". Mau bergerak? Jadikan video atau GIF tegak "
+                    f"9:16 di Gemini, lalu balas pesan ini dengan video itu (maks 20 MB).\n\n{STYLE}\n\n{x['prompt_gambar']}\n"
                     "Vertical 9:16. Leave calm space in the top third for a title."
                     + (f" Do not draw these, they are added later as separate animated objects: {tanpa}." if tanpa else "")
                     # anything drawn in the picture stays still; the moving reserve objects are added later (ojan, 18 Des)
@@ -520,6 +521,45 @@ def mulai_render_sendiri():
 
 
 # ------------------------------------------------------------------ 3. render
+VIDEO_EXT = (".mp4", ".mov", ".webm", ".gif", ".m4v", ".mkv")
+KLIP_MAKS = 10  # seconds kept of a sent clip (Gemini makes ~8 s); a longer scene loops it
+
+
+def siapkan_video_latar(src, out):
+    """A sent clip (video or GIF) -> 1080x1920 silent 30 fps mp4 `out`, cropped to fill the screen, plus its poster
+    frame out.with_suffix('.jpg') (Gemini looks at it for labels; blurred backgrounds use it). Returns str(out)."""
+    out = Path(out)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-t", str(KLIP_MAKS), "-an", "-vf",
+                    "scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps=30,format=yuv420p",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(out)], check=True, timeout=300)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "0.5", "-i", str(out), "-frames:v", "1", "-q:v", "2",
+                    str(out.with_suffix(".jpg"))], check=True, timeout=60)
+    if not out.with_suffix(".jpg").exists():  # a clip shorter than half a second: its first frame
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out), "-frames:v", "1", "-q:v", "2",
+                        str(out.with_suffix(".jpg"))], check=True, timeout=60)
+    return str(out)
+
+
+def unduh_video(file_id, out):
+    """A clip ojan sent to the bot -> siapkan_video_latar()."""
+    token = env("TELEGRAM_BOT_TOKEN")
+    raw = Path(out).with_name(Path(out).stem + "_raw")
+    for coba in range(3):
+        try:
+            f = tg("getFile", file_id=file_id)
+            r = requests.get(f"https://api.telegram.org/file/bot{token}/{f['file_path']}", timeout=180)
+            r.raise_for_status()
+            raw.write_bytes(r.content)
+            try:
+                return siapkan_video_latar(raw, out)
+            finally:
+                raw.unlink(missing_ok=True)
+        except Exception:  # noqa: BLE001
+            if coba == 2:
+                raise
+            time.sleep(3 * (coba + 1))
+
+
 def unduh_gambar(file_id, path):
     token = env("TELEGRAM_BOT_TOKEN")
     from PIL import Image
@@ -710,13 +750,16 @@ def buat_rencana(d, suara_adegan, gambar):
     for i, (a, (path, wt, dur)) in enumerate(zip(d["adegan"], suara_adegan)):
         sc = json.loads(json.dumps({k: v for k, v in a.items() if k not in ("prompt_gambar", "apa", "objek")}))
         sc.update({"wt": wt, "durasi": dur, "suara": path, "gambar": gambar.get(i + 1)})
+        if sc["gambar"] and str(sc["gambar"]).lower().endswith(".mp4"):  # a moving background ojan sent
+            sc["video"] = sc["gambar"]
+            sc["gambar"] = str(Path(sc["video"]).with_suffix(".jpg"))
         for ak in sc.get("_aktor") or []:  # objects placed by hand point at pictures kept in the repo
             if ak.get("gambar") and not os.path.isabs(ak["gambar"]):
                 ak["gambar"] = str(ROOT / ak["gambar"])
         aktor = []
         for k, o in enumerate(a.get("objek") or [], 1):
             g = gambar.get(f"{i + 1}.{k}")
-            if g and sc["gambar"]:  # an object only moves over its own scene's background
+            if g and sc["gambar"] and not sc.get("video"):  # an object only moves over its own still background
                 aktor.append({"jenis": o["jenis"], "gambar": g, "kotak": o["posisi"], "ke": o.get("ke") or [0, 0],
                               "pose_lembar": 4, "titik_y": 0.5, "_k": k, "_nama": o.get("apa"), "_dari_objek": True})
         if aktor:
@@ -788,7 +831,7 @@ def lihat_gambar(rencana, log=print):
                     and (x1 - x0) * (y1 - y0) < 0.3:
                 gerak.append({"jenis": j, "kotak": [round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4)]})
         # with objects of its own the background stays still, so no cut-out boxes of birds or people show
-        sc["_gerak"] = [] if aktor else gerak
+        sc["_gerak"] = [] if aktor or sc.get("video") else gerak
         for ak, kt in zip(letak, d.get("tempat_objek") or []):
             try:
                 y0, x0, y1, x1 = [float(v) / 1000 for v in kt]
@@ -920,6 +963,11 @@ def tahap_render(offline=False, log=print):
             if v.get("repo") and (ROOT / v["repo"]).exists():  # a picture kept in the repo, not on Telegram
                 gambar[kunci] = str(ROOT / v["repo"])
                 continue
+            if v.get("jenis") == "video" and "." not in str(n):  # a moving background (video or GIF)
+                out = work / f"latar{n}.mp4"
+                gambar[kunci] = (siapkan_video_latar(v["path"], out) if offline and v.get("path")
+                                 else unduh_video(v["file_id"], out))
+                continue
             gambar[kunci] = str(v["path"]) if offline and v.get("path") else str(unduh_gambar(v["file_id"], p))
         except Exception as e:  # noqa: BLE001
             log(f"gambar {n} gagal diunduh: {e}")
@@ -976,7 +1024,9 @@ def tahap_uji(topik, gambar_dir=None, log=print):
     if gambar_dir:
         for f in sorted(Path(gambar_dir).glob("adegan*.*")):
             m = re.match(r"adegan(\d+)", f.stem)
-            if m:
+            if m and f.suffix.lower() in VIDEO_EXT:  # a moving background to test
+                gambar[int(m.group(1))] = siapkan_video_latar(f, work / f"latar{m.group(1)}.mp4")
+            elif m:
                 gambar[int(m.group(1))] = str(f.resolve())
     if bumper_bicara():
         tanpa_ajakan(d)

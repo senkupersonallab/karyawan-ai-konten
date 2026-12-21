@@ -412,6 +412,30 @@ def _frame(path, mulai, tt):
     return b["last"][1]
 
 
+KLIP_FPS = 30
+_latar = {}
+
+
+def klip_latar(path, tt):
+    """Frame of a scene's own moving background (a 1080x1920 clip ojan made in Gemini, ojan 21 Des) at tt seconds,
+    looped, as a skia image. The frames are kept as JPEG bytes and decoded one at a time."""
+    if path not in _latar:
+        import subprocess, tempfile, glob
+        d = tempfile.mkdtemp(prefix="latar_")
+        subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", f"fps={KLIP_FPS}", "-q:v", "4",
+                        os.path.join(d, "%04d.jpg")], check=True)
+        fs = sorted(glob.glob(os.path.join(d, "*.jpg")))
+        _latar[path] = {"f": [open(f, "rb").read() for f in fs], "last": (None, None)}
+        subprocess.run(["rm", "-rf", d])
+    b = _latar[path]
+    if not b["f"]:
+        return None
+    k = int(max(tt, 0.0) * KLIP_FPS) % len(b["f"])
+    if b["last"][0] != k:
+        b["last"] = (k, skia.Image.MakeFromEncoded(skia.Data.MakeWithCopy(b["f"][k])))
+    return b["last"][1]
+
+
 def bumper(tt):
     return _frame(BUMPER, BUMPER_MULAI, tt)
 
