@@ -2,36 +2,37 @@
   "tanggal": "2026-12-21",
   "ide": [
     {
-      "tema": "Kenapa Kaki Harus Duluan Saat Masuk Sungai?",
-      "alasan": "Mengikuti pola sains keseharian yang ramai views, mengadaptasi tren Shorts viral tentang keselamatan sungai.",
-      "sumber": "Shorts viral",
-      "hook": "Niatnya mau keren terjun kepala duluan ke sungai, tapi kenapa para ahli justru melarang keras dan menyuruh kaki yang masuk pertama?"
+      "tema": "Kenapa Jet Tempur F-16 Indonesia Punya Rem Khusus di Ekornya?",
+      "alasan": "Masuk kelompok hal sehari-hari/objek populer berkat kaitan langsung dengan alutsista Indonesia",
+      "sumber": "Tema pilihan",
+      "hook": "Bukan buat ngerem di udara, benda aneh di ekor F-16 TNI AU ini baru mengembang pas roda udah nyentuh tanah."
     },
     {
-      "tema": "Pulau Nipah: Daratan Pasir Kecil Penjaga Batas Singapura",
-      "alasan": "Masuk kelompok geopolitik perbatasan dan wilayah maritim Indonesia yang selalu jadi primadona penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Kalau pulau kecil ini sampai tenggelam karena pasirnya disedot tetangga, batas wilayah laut Indonesia otomatis mundur jauh ke daratan Sumatra."
+      "tema": "Rahasia Kokpit F-16: Kenapa Kursi Pilot Bisa Melontar ke Atas Sendiri?",
+      "alasan": "Masuk kelompok sains/objek populer yang memicu rasa ingin tahu tinggi dengan bahasa awam",
+      "sumber": "Tema pilihan",
+      "hook": "Pilot pesawat tempur Amerika ini bakal hancur jadi bubur kalau nekat narik tuas kursi lontar di bawah kecepatan tertentu."
     },
     {
-      "tema": "Rahasia Pasir Pantai Bali yang Tidak Pernah Habis",
-      "alasan": "Fakta unik objek populer yang memicu rasa ingin tahu harian, masuk kategori sains keseharian yang sangat diminati.",
-      "sumber": "Pola penonton",
-      "hook": "Setiap hari ribuan turis membawa pulang pasir pantai Bali di celana dan sandal mereka, tapi kenapa pantainya tidak pernah kehabisan pasir?"
+      "tema": "Kenapa Kaca Depan Jet Tempur F-16 Buatan AS Tidak Memantulkan Cahaya Matahari?",
+      "alasan": "Masuk kelompok sains objek populer yang mengungkap misteri teknologi di balik kendaraan taktis",
+      "sumber": "Tema pilihan",
+      "hook": "Pilot pesawat tempur Amerika gak bakal kelihatan musuh dari bawah karena lapisan emas tipis di kaca kokpitnya."
     },
     {
-      "tema": "Kenapa Suara Kereta Api Terdengar Berbeda Saat Lewat Jembatan?",
-      "alasan": "Fakta sains akustik keseharian yang dialami jutaan orang, mengikuti pola akun yang terbukti paling tinggi views-nya.",
-      "sumber": "Pola penonton",
-      "hook": "Coba dengar suara roda kereta api saat di rel biasa dan saat melintasi jembatan besi, kenapa bunyinya berubah jadi nada yang berbeda?"
+      "tema": "Kenapa Bahan Bakar Jet Tempur F-16 Bisa Disiram Api Rokok Tapi Nggak Meledak?",
+      "alasan": "Masuk kelompok sains keseharian dan fakta unik objek populer yang mematahkan mitos umum",
+      "sumber": "Tema pilihan",
+      "hook": "Jangan kaget, bahan bakar jet tempur andalan Amerika ini justru bakal memadamkan api kalau kamu coba nyalain pakai korek."
     },
     {
-      "tema": "Amphibious Assault Ship KRI Makassar dan Rahasia Sumurnya",
-      "alasan": "Menyoroti alutsista dan kedaulatan maritim Indonesia dengan sudut pandang rasa penasaran nasional yang tinggi.",
-      "sumber": "Pola penonton",
-      "hook": "Kapal perang raksasa milik TNI AL ini punya bagian lambung yang sengaja ditenggelamkan di tengah laut agar bisa menelan kapal lain dari dalam perutnya."
+      "tema": "Kenapa Pilot Pesawat Tempur F-16 Amerika Wajib Pakai Baju Ketat Anti-Pingsan?",
+      "alasan": "Masuk kelompok fakta unik objek populer dan sains tubuh manusia yang dialami pilot saat bermanuver",
+      "sumber": "Tema pilihan",
+      "hook": "Tanpa baju khusus ini, pilot F-16 pasti langsung pingsan dan bikin pesawatnya jatuh dalam hitungan detik."
     }
   ],
   "shorts_viral": 15,
+  "tema": "pesawat tempur dari amerika",
   "pola": "2026-12-20"
 }
