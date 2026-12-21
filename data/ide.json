@@ -1,38 +1,37 @@
 {
-  "tanggal": "2026-12-21",
+  "tanggal": "2026-12-22",
   "ide": [
     {
-      "tema": "Kenapa Jet Tempur F-16 Indonesia Punya Rem Khusus di Ekornya?",
-      "alasan": "Masuk kelompok hal sehari-hari/objek populer berkat kaitan langsung dengan alutsista Indonesia",
-      "sumber": "Tema pilihan",
-      "hook": "Bukan buat ngerem di udara, benda aneh di ekor F-16 TNI AU ini baru mengembang pas roda udah nyentuh tanah."
+      "tema": "Misteri Tsunami Selat Sunda 2018 Tanpa Gempa",
+      "alasan": "Masuk pola fenomena alam maritim Indonesia dan tepat peringatan tragedi 22 Des.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Pesisir Banten dan Lampung tersapu gelombang raksasa tanpa didahului getaran gempa bumi satu detik pun."
     },
     {
-      "tema": "Rahasia Kokpit F-16: Kenapa Kursi Pilot Bisa Melontar ke Atas Sendiri?",
-      "alasan": "Masuk kelompok sains/objek populer yang memicu rasa ingin tahu tinggi dengan bahasa awam",
-      "sumber": "Tema pilihan",
-      "hook": "Pilot pesawat tempur Amerika ini bakal hancur jadi bubur kalau nekat narik tuas kursi lontar di bawah kecepatan tertentu."
+      "tema": "Pulau Miangas: Lebih Dekat ke Filipina, Kenapa Jadi Milik Indonesia?",
+      "alasan": "Pola terbukti paling ramai: geopolitik perbatasan dan kedaulatan pulau terluar.",
+      "sumber": "Pola penonton",
+      "hook": "Jaraknya cuma sepelemparan batu ke Filipina dan warganya belanja pakai Peso, tapi pulau ini sah milik Indonesia."
     },
     {
-      "tema": "Kenapa Kaca Depan Jet Tempur F-16 Buatan AS Tidak Memantulkan Cahaya Matahari?",
-      "alasan": "Masuk kelompok sains objek populer yang mengungkap misteri teknologi di balik kendaraan taktis",
-      "sumber": "Tema pilihan",
-      "hook": "Pilot pesawat tempur Amerika gak bakal kelihatan musuh dari bawah karena lapisan emas tipis di kaca kokpitnya."
+      "tema": "Rahasia Kabel Bawah Laut yang Menghidupkan Google di HP Kita",
+      "alasan": "Masuk pola hal sehari-hari dan kedaulatan kabel laut, merespons Google down.",
+      "sumber": "Google Trends",
+      "hook": "Saat layanan Google mendadak lumpuh, penyebab utamanya bukan satelit luar angkasa, melainkan kabel rapuh di dasar laut kita."
     },
     {
-      "tema": "Kenapa Bahan Bakar Jet Tempur F-16 Bisa Disiram Api Rokok Tapi Nggak Meledak?",
-      "alasan": "Masuk kelompok sains keseharian dan fakta unik objek populer yang mematahkan mitos umum",
-      "sumber": "Tema pilihan",
-      "hook": "Jangan kaget, bahan bakar jet tempur andalan Amerika ini justru bakal memadamkan api kalau kamu coba nyalain pakai korek."
+      "tema": "Kenapa Tiap Akhir Desember Waktu Maghrib di Jawa Jadi Lebih Molor?",
+      "alasan": "Ikuti pola sains fenomena alam sehari-hari dan tren jadwal salat 22 Desember.",
+      "sumber": "Hari peringatan",
+      "hook": "Sadar nggak kalau tepat tanggal 22 Desember posisi matahari bergeser ekstrem dan mengubah jam buka puasa kita?"
     },
     {
-      "tema": "Kenapa Pilot Pesawat Tempur F-16 Amerika Wajib Pakai Baju Ketat Anti-Pingsan?",
-      "alasan": "Masuk kelompok fakta unik objek populer dan sains tubuh manusia yang dialami pilot saat bermanuver",
-      "sumber": "Tema pilihan",
-      "hook": "Tanpa baju khusus ini, pilot F-16 pasti langsung pingsan dan bikin pesawatnya jatuh dalam hitungan detik."
+      "tema": "Sengketa Hak Cipta Foto Selfie Monyet Sulawesi",
+      "alasan": "Ikuti pola koneksi sengketa hukum global dengan satwa endemik unik Indonesia.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Seekor monyet dari pedalaman Sulawesi pernah bikin geger pengadilan Amerika Serikat gara-gara menuntut royalti foto selfie miliknya."
     }
   ],
   "shorts_viral": 15,
-  "tema": "pesawat tempur dari amerika",
   "pola": "2026-12-20"
 }
