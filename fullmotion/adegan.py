@@ -1345,32 +1345,43 @@ def baris_sumber(src, size, maxw, maks=3):
 
 def penutup_bicara(R, c, s, t, tc, a3):
     """ojan's talking closing clip, whole, from its start: its own words and button are right, so only the sources
-    and the AI credit go on top (sources above the Follow button, AI credit bottom centre)."""
+    and the AI credit go on top (AI credit bottom centre, sources right above it)."""
     c.saveLayerAlpha(None, int(255 * a3))
     c.drawImageRect(bumper2(t - tc), skia.Rect.MakeWH(W, H), skia.SamplingOptions(skia.FilterMode.kLinear))
     c.restore()
+    kredit = kartu_gemini()  # ojan 20 Des: "dibuat dengan AI Gemini" + "Gemini Plus" (replaces the old Ilustrasi line)
+    from pipeline.kredit_ai import BAWAH_KARTU
+    # ojan 22 Des: the Gemini card at the bottom centre, the sources straight above it ("sumber juga di atasnya gemini"),
+    # centred, no wider than the card, text inside its outline
+    lebar_maks = max(kredit.width() if kredit is not None else 0, 520) - 56
     baris = []
     if R.d.get("sumber"):
-        baris += [(b, z) for b, z in baris_sumber("Sumber: " + R.d["sumber"], 28, 460)]  # left of Diki
-    kredit = kartu_gemini()  # ojan 20 Des: "dibuat dengan AI Gemini" + "Gemini Plus" (replaces the old Ilustrasi line)
+        baris += [(b, z) for b, z in baris_sumber("Sumber: " + R.d["sumber"], 26, lebar_maks)]
     if not baris and kredit is None:
         return
     ka = a3 * prog(t, tc + 0.4, 0.5)
-    from pipeline.kredit_ai import BAWAH, BAWAH_KARTU  # sources: above the clip's Follow button (ojan 22 Des)
-    if baris:
-        lebar = max(mg_core.text_width(b, z, 600, "Inter") for b, z in baris)
-        h = 30 + 42 * len(baris)
-        kot = skia.Rect.MakeLTRB(52, BAWAH - h, 52 + lebar + 56, BAWAH)
-        c.drawRRect(skia.RRect.MakeRectXY(kot, 28, 28), fillp(NAVY, 0.72 * ka))
-        y = kot.top() + 50
-        for b, z in baris:
-            draw_text(c, b, 80, y, z, 600, WHITE, ka, align="left", family="Inter")
-            y += 42
-    if kredit is not None and ka > 0.002:  # ojan 22 Des: the Gemini card back at the bottom, centred
+    if ka <= 0.002:
+        return
+    atas = BAWAH_KARTU
+    if kredit is not None:
+        atas = BAWAH_KARTU - kredit.height()
         p = skia.Paint()
         p.setAlphaf(ka)
-        c.drawImage(kredit, (W - kredit.width()) // 2, BAWAH_KARTU - kredit.height(),
-                    skia.SamplingOptions(skia.FilterMode.kLinear), p)
+        c.drawImage(kredit, (W - kredit.width()) // 2, atas, skia.SamplingOptions(skia.FilterMode.kLinear), p)
+        atas -= 12
+    if baris:
+        lebar = max(mg_core.text_width(b, z, 600, "Inter") for b, z in baris) + 56
+        if kredit is not None:
+            lebar = max(lebar, kredit.width())
+        h = 26 + 38 * len(baris)
+        kot = skia.Rect.MakeLTRB((W - lebar) / 2, atas - h, (W + lebar) / 2, atas)
+        rr = skia.RRect.MakeRectXY(kot, 28, 28)
+        c.drawRRect(rr, fillp(NAVY, 0.78 * ka))
+        c.drawRRect(rr, stroke_paint(WHITE, 0.43 * ka, 2))
+        y = kot.top() + 45
+        for b, z in baris:
+            draw_text(c, b, W / 2, y, z, 600, WHITE, ka, align="center", family="Inter")
+            y += 38
 
 
 _KREDIT = {}

@@ -14,12 +14,11 @@ from PIL import Image, ImageDraw, ImageFont
 from .common import ROOT
 
 W, H = 1080, 1920
-KIRI = 52          # left edge of the sources box in full motion
-# Bottom line of the sources box in full motion: just above the clip's Follow button (top at about 1262), clear of the
-# apps' caption (ojan 22 Des).
-BAWAH = 1240
+KIRI = 52
+BAWAH = 1240  # old spot above the clip's Follow button (22 Des morning); no longer used for the card or the sources
 # ojan 22 Des (second ask): the Gemini card goes back to the bottom, centred, "seperti awal", and must not spread past
 # its outline: a narrow card with a thin border, both lines centred inside it with equal margins, clear of Diki.
+# In full motion the sources box sits right above it, same width (ojan: sumber juga di atasnya gemini).
 BAWAH_KARTU = 1812
 TEKS = "Video ini dibuat dengan AI Gemini"
 LABEL = "Gemini Plus"
