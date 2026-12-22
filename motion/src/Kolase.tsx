@@ -595,10 +595,10 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const oy = both ? c.y + fh / 2 - 40 : card ? c.y + 230 : c.y;
   // ojan 22 Des (papyrus scene 8): a scene with no photo, sticker or name card piled the title, label, number card and
   // map on top of each other. Now the map (if any) becomes the main item in the middle, with the title and label above
-  // it and the number card on its lower right; without a map the number card sits under the label.
+  // it and the number card under it, right of the place name; without a map the number card sits under the label.
   const kosong = !s.foto && !s.objek && !s.kartu;
   const petaUtama = kosong && !!s.lokasi;
-  const topY = s.foto ? fy - fh / 2 : card ? c.y - (s.objek ? 220 : 0) - 190 : s.objek ? oy - oh / 2 : petaUtama ? c.y - 120 : c.y - 170;
+  const topY = s.foto ? fy - fh / 2 : card ? c.y - (s.objek ? 220 : 0) - 190 : s.objek ? oy - oh / 2 : petaUtama ? c.y - 290 : c.y - 170;
   // free slots around the main item so extras never pile up on each other
   const bottom = c.y + Math.min(Math.max(fh, oh) / 2, 430);
   const BL = { x: c.x - 250, y: Math.min(bottom - 60, c.y + 300) };
@@ -615,7 +615,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const scrAt = scrAt0 === TOP ? TOP : { x: scrAt0.x, y: naik(scrAt0.y + 40, 110) - 40 };
   // the map (300 px) and its place name under it; with a number card too the map moves up the left side, so the card
   // (lower right, now lifted) doesn't cover the place name
-  const labelY = card ? c.y - (s.objek ? 220 : 0) + 175 : petaUtama ? topY + (s.judul ? 80 : 10) : topY + (s.judul ? 110 : 20);
+  const labelY = card ? c.y - (s.objek ? 220 : 0) + 175 : petaUtama ? topY + (s.judul ? 75 : 10) : topY + (s.judul ? 110 : 20);
   const petaY = Math.max(naik(BL.y, 185) - (angkaAt ? 260 : 0), s.label ? labelY + 40 + 150 : -1e9); // below the label tag
   // safe area: what the camera shows of this group, also after the mid-scene push-in (zoom ~1.2, pan right on photo+object scenes)
   const LO = c.x - (both ? 310 : 390);
@@ -656,7 +656,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {kosong && s.angka && (
-        <Paste x={fitX(petaUtama ? c.x + 120 : c.x, nW + 20, LO, HI)} y={petaUtama ? c.y + 130 : c.y + 60} w={nW + 20} rot={-2}
+        <Paste x={fitX(petaUtama ? c.x + 120 : c.x, nW + 20, LO, HI)} y={petaUtama ? c.y + 238 : c.y + 60} w={nW + 20} rot={-2}
           delay={petaUtama ? (numAt ?? at(0.45)) : from} z={5}>
           <div style={{ textAlign: "center" }}><NumberCard text={s.angka} size={nSize} /></div>
         </Paste>
@@ -677,7 +677,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {s.lokasi && (
-        <Paste x={petaUtama ? c.x : fitX(BL.x, 460, LO, HI)} y={petaUtama ? c.y + 40 : petaY} w={400} rot={-5}
+        <Paste x={petaUtama ? c.x : fitX(BL.x, 460, LO, HI)} y={petaUtama ? c.y - 40 : petaY} w={400} rot={-5}
           delay={petaUtama ? from : at(0.32)} z={4} from="left">
           <PaperMap lok={s.lokasi} delay={at(0.32)} />
         </Paste>
