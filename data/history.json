@@ -438,5 +438,13 @@
     "judul": "Catatan Ibnu Fadlan Bertemu Suku Viking",
     "tema": "naskah manual",
     "status": "menunggu"
+  },
+  {
+    "id": "20261222-2140",
+    "judul": "22 Mobil",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "pertanyaan-penonton",
+    "rencana": "2026-12-23-pagi"
   }
 ]
