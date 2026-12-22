@@ -30,7 +30,7 @@ from .mg_core import (AMBER, CORAL, H, ICE, ICE_DEEP, ICE_MID, ICE_LIGHT, NAVY, 
                       kinetic_chars, kinetic_words, lerp, poly_path, prog, rgba, stroke_paint, text_width)
 from . import hidup
 from .latar import jenis_latar, teks_adegan
-from .seni import (NAVY_, BUMPER2_LAMA, ada_bumper, ada_bumper2, arrow, bumper, bumper2, cover, diki, fillp, hero, img, jalan_kota, kota, lin, peta_px, pin, tint,
+from .seni import (NAVY_, BUMPER2_LAMA, ada_bumper, ada_bumper2, arrow, bumper, bumper2, cover, diki, fillp, hero, img, jalan_kota, kota, lin, peta_px, pin, pin_gaya, tint,
                    vignette)
 
 mg_core.TEXT_SHADOW = 0.45
@@ -683,6 +683,10 @@ def t_gambar(R, i, c, s, t, T, D):
          pop=(times[0] + 0.2) if times else None, t=t)
 
 
+# map pin look (ojan 22 Des): kilap | lencana | suar, see seni.pin_gaya; FM_PIN overrides it for preview stills
+PIN_GAYA = os.environ.get("FM_PIN") or "kilap"
+
+
 def t_peta(R, i, c, s, t, T, D):
     sc = R.sc[i]
     cover(c, img("peta.jpg", 18), zoom=1.0, focus=(1400, 800))
@@ -705,7 +709,7 @@ def t_peta(R, i, c, s, t, T, D):
         kotak = []
         for lo, la in lonlat:
             x, y = pm.px(lo, la)
-            kotak += [(x - 55, y - 110, x + 55, y + 15), (x - 170, y + 15, x + 170, y + 110)]
+            kotak += [(x - 60, y - 150, x + 60, y + 20), (x - 170, y + 15, x + 170, y + 110)]
         pm.selesai(kotak)
         sc["_peta"] = pm
     pm = sc["_peta"]
@@ -732,12 +736,9 @@ def t_peta(R, i, c, s, t, T, D):
         ha = ease_out_back(prog(t, st, 0.5), 2)
         if ha <= 0:
             continue
-        for j in range(3):
-            ph = (t * 0.7 + j / 3) % 1
-            c.drawCircle(x, y, 20 + ph * 90, stroke_paint(CORAL, (1 - ph) * 0.8 * clamp(ha), 4))
-        pin(c, x, y, clamp(ha))
         if abs(lx - x) > 60:  # a label moved aside points back at its pin
             c.drawLine(x, y - 46, lx + (-1 if lx > x else 1) * 40, ly + 32, stroke_paint(WHITE, 0.7 * clamp(ha), 3))
+        pin_gaya(c, x, y, clamp(ha), t, PIN_GAYA)
         chip(c, s, lx, ly, str(pt.get("nama", ""))[:28], clamp(ha), WHITE, 32, 800, 64, 0.5)
     hero(c, diki("menjelaskan", t, bicara(R, i, t)), 190, 1700, 330, alpha=prog(t, 0.3, 0.4), t=t)
 
@@ -745,14 +746,14 @@ def t_peta(R, i, c, s, t, T, D):
 def letak_label(xy, nama, h=64):
     """Where each map label goes (centre x, top y): under its pin if there is room, else above it, else beside it,
     never over another pin or label (ojan 17 Des: the Bali and Lombok labels were stacked on each other)."""
-    pins = [(x - 36, y - 96, x + 36, y + 4) for x, y in xy]
+    pins = [(x - 46, y - 140, x + 46, y + 8) for x, y in xy]
     dipakai, out = [], []
 
     def kena(r):
         return any(r[0] < q[2] + 10 and q[0] < r[2] + 10 and r[1] < q[3] + 8 and q[1] < r[3] + 8 for q in dipakai)
     for k, ((x, y), n) in enumerate(zip(xy, nama)):
         w = text_width(n, fit(n, 32, 940, 800, "Inter"), 800, "Inter") + 76
-        calon = [(x, y + 26), (x, y - 116 - h), (x - w / 2 - 50, y - 46 - h / 2), (x + w / 2 + 50, y - 46 - h / 2),
+        calon = [(x, y + 26), (x, y - 160 - h), (x - w / 2 - 50, y - 46 - h / 2), (x + w / 2 + 50, y - 46 - h / 2),
                  (x, y + 26 + h + 16), (x, y - 132 - 2 * h)]
         if y >= 1200:  # near the panel's foot: above first
             calon[0], calon[1] = calon[1], calon[0]

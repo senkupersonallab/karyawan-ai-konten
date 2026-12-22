@@ -442,3 +442,96 @@ def bumper(tt):
 
 def bumper2(tt):
     return _frame(BUMPER2, 0.0, tt)
+
+
+# ------------------------------------------------------------------ map pins, new looks (ojan 22 Des: "pilih icon yg bagus")
+def _rg(cx, cy, r, cols, pos=None):
+    return skia.GradientShader.MakeRadial(skia.Point(cx, cy), r, [rgba(cc) for cc in cols], pos)
+
+
+def _bayang(c, x, y, w, a):
+    p = skia.Paint(AntiAlias=True, Color=rgba("#000000", 0.35 * a))
+    p.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 6))
+    c.drawOval(skia.Rect.MakeLTRB(x - w, y - w * 0.3, x + w, y + w * 0.3), p)
+
+
+def pin_gaya(c, x, y, a, t, gaya="kilap"):
+    """A map pin standing on (x, y). gaya: kilap (glossy 3D drop), lencana (round badge with a tail),
+    suar (beacon: glowing ball on a stick with ripples)."""
+    from .mg_core import stroke_paint
+
+    if a <= 0.002:
+        return
+    s = a
+    if gaya == "lencana":
+        for j in range(2):
+            ph = (t * 0.6 + j / 2) % 1
+            c.drawOval(skia.Rect.MakeLTRB(x - (20 + ph * 70), y - (6 + ph * 22), x + 20 + ph * 70, y + 6 + ph * 22),
+                       stroke_paint("#ffc861", (1 - ph) * 0.9 * a, 4))
+        _bayang(c, x, y, 26 * s, a)
+        R, cy = 46 * s, y - 92 * s
+        tail = skia.Path()
+        tail.moveTo(x - 22 * s, cy + 30 * s)
+        tail.lineTo(x, y - 4 * s)
+        tail.lineTo(x + 22 * s, cy + 30 * s)
+        tail.close()
+        c.drawPath(tail, fillp(WHITE, a))
+        c.drawCircle(x, cy, R + 7 * s, fillp(WHITE, a))
+        p = skia.Paint(AntiAlias=True)
+        p.setShader(_rg(x - R * 0.3, cy - R * 0.4, R * 1.5, ["#ffd36b", "#ff9a3c", "#e2552b"], [0, 0.55, 1]))
+        p.setAlphaf(a)
+        c.drawCircle(x, cy, R, p)
+        # a small white map-marker glyph inside the badge
+        g = skia.Path()
+        gx, gy, gr = x, cy - 6 * s, 15 * s
+        g.addCircle(gx, gy, gr)
+        g2 = skia.Path()
+        g2.moveTo(gx - gr * 0.85, gy + gr * 0.5)
+        g2.lineTo(gx, gy + gr * 2.1)
+        g2.lineTo(gx + gr * 0.85, gy + gr * 0.5)
+        g2.close()
+        c.drawPath(g, fillp(WHITE, a))
+        c.drawPath(g2, fillp(WHITE, a))
+        c.drawCircle(gx, gy, gr * 0.42, fillp("#e2552b", a))
+        return
+    if gaya == "suar":
+        for j in range(3):
+            ph = (t * 0.7 + j / 3) % 1
+            c.drawOval(skia.Rect.MakeLTRB(x - (14 + ph * 90), y - (5 + ph * 28), x + 14 + ph * 90, y + 5 + ph * 28),
+                       stroke_paint("#7fe3f5", (1 - ph) * 0.9 * a, 4))
+        c.drawOval(skia.Rect.MakeLTRB(x - 14 * s, y - 5 * s, x + 14 * s, y + 5 * s), fillp("#7fe3f5", 0.8 * a))
+        top = y - 104 * s
+        stick = skia.Paint(AntiAlias=True)
+        stick.setShader(lin(x, top, x, y, ["#ffffff", "#7fe3f5"]))
+        stick.setAlphaf(a)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(x - 4 * s, top, x + 4 * s, y), 4, 4), stick)
+        glow = skia.Paint(AntiAlias=True, Color=rgba("#ff5a7a", 0.55 * a * (0.75 + 0.25 * math.sin(t * 6))))
+        glow.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 18))
+        c.drawCircle(x, top, 40 * s, glow)
+        p = skia.Paint(AntiAlias=True)
+        p.setShader(_rg(x - 10 * s, top - 12 * s, 40 * s, ["#ffe1e6", "#ff5a7a", "#c81e4a"], [0, 0.45, 1]))
+        p.setAlphaf(a)
+        c.drawCircle(x, top, 27 * s, p)
+        c.drawCircle(x, top, 27 * s, stroke_paint(WHITE, 0.9 * a, 3))
+        c.drawCircle(x - 9 * s, top - 10 * s, 7 * s, fillp(WHITE, 0.85 * a))
+        return
+    # kilap: glossy 3D drop with a white ring and a soft shadow
+    for j in range(2):
+        ph = (t * 0.7 + j / 2) % 1
+        c.drawOval(skia.Rect.MakeLTRB(x - (16 + ph * 80), y - (5 + ph * 25), x + 16 + ph * 80, y + 5 + ph * 25),
+                   stroke_paint("#ff7a66", (1 - ph) * 0.85 * a, 4))
+    _bayang(c, x, y, 24 * s, a)
+    p = skia.Path()
+    p.moveTo(x, y)
+    p.cubicTo(x - 40 * s, y - 50 * s, x - 38 * s, y - 108 * s, x, y - 108 * s)
+    p.cubicTo(x + 38 * s, y - 108 * s, x + 40 * s, y - 50 * s, x, y)
+    f = skia.Paint(AntiAlias=True)
+    f.setShader(_rg(x - 14 * s, y - 86 * s, 70 * s, ["#ff9b8a", "#f2394f", "#a8132e"], [0, 0.5, 1]))
+    f.setAlphaf(a)
+    c.drawPath(p, f)
+    c.drawPath(p, stroke_paint(WHITE, a, 4))
+    c.drawCircle(x, y - 70 * s, 15 * s, fillp(WHITE, a))
+    c.drawCircle(x, y - 70 * s, 7 * s, fillp("#a8132e", a))
+    sh = skia.Path()
+    sh.addOval(skia.Rect.MakeXYWH(x - 26 * s, y - 100 * s, 14 * s, 26 * s))
+    c.drawPath(sh, fillp(WHITE, 0.45 * a))
