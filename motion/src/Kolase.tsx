@@ -1,0 +1,1093 @@
+import React, { useMemo } from "react";
+import {
+  AbsoluteFill, Audio, Img, interpolate, interpolateColors, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig,
+} from "remotion";
+import { geoGraticule, geoMercator, geoPath } from "d3-geo";
+import { feature } from "topojson-client";
+import land50 from "world-atlas/land-50m.json";
+import { Word } from "./Video";
+import { Diki } from "./Diki";
+import { Latar, isTema, temaTerang } from "./Latar";
+import { StikerVektor } from "./Stiker";
+import { AKSI, Aksi, DikiEvent, DikiHidup } from "./DikiHidup";
+
+// "Kolase / scrapbook" style: textured paper board, archival B&W photos with white borders, cut-out objects
+// with sticker outline, black tape headlines, typewriter labels, red handwritten notes and circles, small paper
+// maps. The camera glides over one big board from one pasted group to the next.
+
+const SERIF = "'DM Serif Display', Georgia, serif";
+const TYPE = "'Special Elite', 'Courier New', monospace";
+const HAND = "'Permanent Marker', 'Caveat', cursive";
+const SANS = "Inter, 'DejaVu Sans', sans-serif";
+const RED = "#D7263D";
+// modern palette (brand): gradient per act
+// colour themes: every video gets a "varian" so no two uploads look identical (brand colours stay recognisable)
+const PALETTES: { grads: [string, string][]; shapes: string[]; blobs: [string, string] }[] = [
+  { grads: [["#2EC4B6", "#3A6BFF"], ["#FF6B6B", "#FF9F45"], ["#5B3FD6", "#1F2A5C"]], shapes: ["#FFC93C", "#FF6B6B", "#ffffff", "#2EC4B6", "#1F2A5C"], blobs: ["#FFC93C", "#FF6B6B"] },
+  { grads: [["#FF9F45", "#FF5E7E"], ["#FFC93C", "#FF7A3C"], ["#8E3FD6", "#2B1F5C"]], shapes: ["#ffffff", "#1F2A5C", "#2EC4B6", "#FFC93C", "#8E3FD6"], blobs: ["#FFE08A", "#FF5E7E"] },
+  { grads: [["#16A085", "#2EC4B6"], ["#3A6BFF", "#5B3FD6"], ["#1F2A5C", "#0E1435"]], shapes: ["#FFC93C", "#ffffff", "#FF6B6B", "#9BF6E8", "#3A6BFF"], blobs: ["#9BF6E8", "#FFC93C"] },
+  { grads: [["#FF6B9E", "#B23FD6"], ["#3A6BFF", "#2EC4B6"], ["#FF6B6B", "#1F2A5C"]], shapes: ["#FFC93C", "#ffffff", "#2EC4B6", "#1F2A5C", "#FF9EC4"], blobs: ["#FFC93C", "#9BF6E8"] },
+];
+let SEED = 0; // set from props.varian at the start of each render
+const pal = () => PALETTES[SEED % PALETTES.length];
+const POP = "'Poppins', 'Inter', sans-serif";
+const YEL = "#FFC93C";
+const NAVY = "#1F2A5C";
+const SPOT_DY = 1150;
+// ojan 22 Des: the subtitles moved up out of the apps' caption area (SUB_BAWAH), so the collage sits higher (its centre
+// was at y 930) and tall photos are a little shorter (was 900), keeping the number and scribble tags clear of them.
+const CAM_Y = 870;
+const FOTO_MAKS = 860;
+
+type Pic = { src: string; w: number; h: number; klip?: string };
+export type KolaseScene = {
+  start: number;
+  end: number;
+  babak: number;
+  judul?: string;
+  foto?: Pic | null;
+  objek?: Pic | null;
+  label?: string;
+  coretan?: string;
+  lingkari?: "foto" | "objek" | "";
+  gerak?: string;
+  angka?: string;
+  lokasi?: { nama: string; lat: number; lon: number } | null;
+  aksen: string[];
+  // real person without a verified photo: honest name card instead of someone else's picture
+  kartu?: { nama: string; ket: string } | null;
+  // AI drawing of a person (never a photo): shown with an "ILUSTRASI" tag
+  ilustrasi?: boolean;
+  pose?: string;
+  // vector stickers (motion/public/stiker/<nama>.svg), picked per scene by pipeline/latar.py
+  stiker?: string[];
+};
+export type KolaseProps = {
+  tanpaCta?: boolean;
+  title: string;
+  handle: string;
+  audio: string;
+  music: string | null;
+  musicVolume: number;
+  amp: number[];
+  scenes: KolaseScene[];
+  words: Word[];
+  duration: number;
+  varian?: number;
+  fakta?: string;
+  /** animated Diki (frame-swapped Gemini drawings) as on-screen host (bottom-left) instead of the static PNG poses */
+  dikiHidup?: boolean;
+  // background theme (see Latar.tsx); "" / "warna" = the colourful gradient board
+  latar?: string;
+};
+
+const Fonts: React.FC = () => (
+  <style>{`
+    @font-face { font-family: 'DM Serif Display'; src: url(${staticFile("fonts/DMSerifDisplay.woff2")}); }
+    @font-face { font-family: 'Special Elite'; src: url(${staticFile("fonts/SpecialElite.woff2")}); }
+    @font-face { font-family: 'Permanent Marker'; src: url(${staticFile("fonts/PermanentMarker.woff2")}); }
+    @font-face { font-family: Poppins; font-weight: 800; src: url(${staticFile("fonts/Poppins-800.ttf")}); }
+    @font-face { font-family: Poppins; font-weight: 700; src: url(${staticFile("fonts/Poppins-700.ttf")}); }
+    @font-face { font-family: Inter; font-weight: 800; src: url(${staticFile("fonts/Inter-800.ttf")}); }
+    @font-face { font-family: Inter; font-weight: 700; src: url(${staticFile("fonts/Inter-700.ttf")}); }
+  `}</style>
+);
+
+// deterministic pseudo random
+const rnd = (n: number) => {
+  const x = Math.sin((n + SEED * 7.31) * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+const SIDES = [0, -1, 1, 0, 1, -1, 0, -1, 1];
+const spot = (k: number) => ({ x: 540 + SIDES[(k + SEED) % SIDES.length] * 150, y: 900 + k * SPOT_DY });
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/* ---------------- board decoration */
+const Clippings: React.FC<{ n: number; dark: boolean }> = ({ n, dark }) => (
+  <>
+    {Array.from({ length: n * 3 }).map((_, i) => {
+      const x = rnd(i + 1) * 900 - 100;
+      const y = rnd(i + 50) * (n * SPOT_DY + 600) - 300;
+      const w = 260 + rnd(i + 9) * 260;
+      const h = 200 + rnd(i + 19) * 340;
+      const lines = Math.floor(h / 26);
+      return (
+        <div key={i} style={{
+          position: "absolute", left: x, top: y, width: w, height: h, transform: `rotate(${(rnd(i + 3) - 0.5) * 14}deg)`,
+          background: dark ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.45)", padding: 18, boxSizing: "border-box",
+          boxShadow: "0 2px 6px rgba(0,0,0,.08)",
+        }}>
+          {Array.from({ length: lines }).map((__, l) => (
+            <div key={l} style={{
+              height: 7, margin: "0 0 12px", width: `${70 + rnd(i * 31 + l) * 30}%`,
+              background: dark ? "rgba(255,255,255,.07)" : "rgba(60,50,40,.13)",
+            }} />
+          ))}
+        </div>
+      );
+    })}
+  </>
+);
+
+const TINTS = ["#F2B5A0", "#9FC7C9", "#F4D58D", "#B7A8D9", "#A8D5A2"];
+const Decor: React.FC<{ n: number }> = ({ n }) => (
+  <>
+    {Array.from({ length: n * 2 }).map((_, i) => {
+      const x = rnd(i + 700) * 1000 - 200;
+      const y = rnd(i + 800) * (n * SPOT_DY + 400) - 200;
+      const w = 380 + rnd(i + 900) * 380;
+      const h = 160 + rnd(i + 950) * 220;
+      return (
+        <div key={`t${i}`} style={{
+          position: "absolute", left: x, top: y, width: w, height: h, background: TINTS[i % TINTS.length], opacity: 0.55,
+          transform: `rotate(${(rnd(i + 990) - 0.5) * 30}deg)`,
+          clipPath: "polygon(0 6%, 8% 0, 22% 5%, 37% 1%, 55% 6%, 71% 0, 86% 4%, 100% 0, 98% 30%, 100% 62%, 97% 100%, 80% 95%, 62% 100%, 44% 95%, 27% 100%, 12% 96%, 0 100%, 3% 55%)",
+        }} />
+      );
+    })}
+    {Array.from({ length: n }).map((_, i) => (
+      <svg key={`c${i}`} width={260} height={260} style={{ position: "absolute", left: rnd(i + 60) * 820, top: 400 + i * SPOT_DY + rnd(i + 61) * 500, opacity: 0.35 }}>
+        <circle cx={130} cy={130} r={100} fill="none" stroke="#8A5A2B" strokeWidth={10} strokeDasharray="520 60" />
+        <circle cx={130} cy={130} r={92} fill="none" stroke="#8A5A2B" strokeWidth={3} opacity={0.5} />
+      </svg>
+    ))}
+    {Array.from({ length: n * 2 }).map((_, i) => (
+      <div key={`d${i}`} style={{
+        position: "absolute", left: rnd(i + 30) * 980, top: rnd(i + 31) * (n * SPOT_DY), fontFamily: HAND, fontSize: 70,
+        color: "rgba(40,30,25,.22)", transform: `rotate(${(rnd(i + 32) - 0.5) * 40}deg)`,
+      }}>{["✶", "?", "!", "→", "✕", "★", "~"][i % 7]}</div>
+    ))}
+  </>
+);
+
+// soft shadow of window blinds drifting over the desk
+const Blinds: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{
+      mixBlendMode: "multiply", opacity: 0.22,
+      background: `repeating-linear-gradient(115deg, rgba(60,40,20,0) 0px, rgba(60,40,20,0) 70px, rgba(60,40,20,.9) 110px, rgba(60,40,20,0) 150px)`,
+      backgroundPosition: `${f * 0.8}px 0px`, filter: "blur(18px)",
+    }} />
+  );
+};
+
+const Grain: React.FC = () => (
+  <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: 0.35, mixBlendMode: "multiply" }}>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves={4} seed={7} />
+      <feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .9 0" /></filter>
+    <rect width="100%" height="100%" filter="url(#paper)" />
+    <filter id="fine"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={2} /></filter>
+    <rect width="100%" height="100%" filter="url(#fine)" opacity={0.5} />
+  </svg>
+);
+
+/* ---------------- pasted items */
+const useSlap = (delay: number) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: f - delay, fps, config: { damping: 13, stiffness: 140 } });
+  return { s, on: f >= delay, scale: 1.25 - 0.25 * s, op: Math.min(1, s * 3) };
+};
+
+const Paste: React.FC<{
+  x: number; y: number; w: number; rot: number; delay: number; children: React.ReactNode; z?: number; idle?: number;
+  hits?: number[]; from?: "left" | "right" | "drop";
+}> = ({ x, y, w, rot, delay, children, z = 1, idle = 1, hits = [], from = "drop" }) => {
+  const f = useCurrentFrame();
+  const { on, s: sp, scale, op } = useSlap(delay);
+  if (!on) return null;
+  const seed = (x * 7 + y * 3) % 100;
+  const sw = Math.sin((f + seed) / 34) * 1.8 * idle; // paper breathing on the board
+  const bob = Math.sin((f + seed) / 26) * 7 * idle;
+  const slide = from === "drop" ? 0 : (1 - sp) * (from === "left" ? -700 : 700);
+  // a quick "thump" every time an important word is spoken
+  const bump = hits.reduce((m, h) => (f >= h && f < h + 14 ? Math.max(m, Math.sin(((f - h) / 14) * Math.PI)) : m), 0);
+  return (
+    <div style={{
+      position: "absolute", left: x - w / 2, top: y, width: w, zIndex: z, opacity: from === "drop" ? op : 1,
+      transform: `translate(${slide}px, calc(-50% + ${bob}px)) rotate(${rot + sw + (from === "drop" ? 0 : (1 - sp) * 25)}deg) scale(${(from === "drop" ? scale : 1) * (1 + bump * 0.09)})`,
+    }}>
+      {children}
+    </div>
+  );
+};
+
+const PhotoTape: React.FC<{ left: boolean }> = ({ left }) => (
+  <div style={{
+    position: "absolute", top: -22, [left ? "left" : "right"]: -26, width: 130, height: 44, zIndex: 2,
+    background: left ? "rgba(255,201,60,.85)" : "rgba(255,107,107,.8)", transform: `rotate(${left ? -38 : 38}deg)`, boxShadow: "0 2px 4px rgba(0,0,0,.15)",
+  }} />
+);
+
+// colour photo with a slow Ken Burns zoom/pan inside the white frame
+const Photo: React.FC<{ pic: Pic; w: number; delay: number; tag?: string; hias?: Hias }> = ({ pic, w, delay, tag, hias = "lup" }) => {
+  const f = useCurrentFrame();
+  const t = Math.max(0, f - delay);
+  const h = Math.min((w - 28) * (pic.h / pic.w), FOTO_MAKS);
+  const z = 1.04 + Math.min(t, 240) / 240 * 0.14;
+  const dx = Math.sin(delay) * 18 * Math.min(t, 240) / 240;
+  return (
+    <div style={{ position: "relative", background: "#fff", padding: 14, borderRadius: 14, boxShadow: `22px 22px 0 ${YEL}, 0 24px 40px rgba(0,0,0,.3)` }}>
+      <div style={{ width: w - 28, height: h - 16, overflow: "hidden", borderRadius: 8 }}>
+        <div style={{ position: "relative", width: "100%", height: "100%", transform: `scale(${z}) translateX(${dx}px)` }}>
+          <Img src={staticFile(pic.src)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block", filter: "saturate(1.2) contrast(1.06)" }} />
+          {pic.klip && (
+            <Sequence from={delay} layout="none">
+              <OffthreadVideo src={staticFile(pic.klip)} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "saturate(1.15) contrast(1.05)" }} />
+            </Sequence>
+          )}
+        </div>
+      </div>
+      <PhotoTape left />
+      <PhotoTape left={false} />
+      {t > 30 && !tag && !pic.klip && <HiasFoto jenis={hias} t={t - 30} w={w} h={h} />}
+      {tag && (
+        <div style={{ position: "absolute", right: 26, bottom: 26, zIndex: 4, background: "rgba(31,42,92,.88)", color: "#fff",
+          fontFamily: "Poppins", fontWeight: 700, fontSize: 30, letterSpacing: 3, padding: "6px 16px", borderRadius: 8 }}>{tag}</div>
+      )}
+    </div>
+  );
+};
+
+// ID-card style name card with a neutral silhouette, used when no verified photo of the person exists
+const NameCard: React.FC<{ nama: string; ket: string }> = ({ nama, ket }) => (
+  <div style={{ position: "relative", background: "#FFF8E7", padding: "34px 36px", borderRadius: 18, display: "flex", gap: 30, alignItems: "center",
+    boxShadow: `22px 22px 0 ${YEL}, 0 24px 40px rgba(0,0,0,.3)`, border: "4px solid #1F2A5C" }}>
+    <svg width="190" height="230" viewBox="0 0 190 230" style={{ flexShrink: 0, background: "#DCE3F0", borderRadius: 12 }}>
+      <circle cx="95" cy="88" r="46" fill="#1F2A5C" opacity=".85" />
+      <path d="M15 230 C 20 160, 60 140, 95 140 C 130 140, 170 160, 175 230 Z" fill="#1F2A5C" opacity=".85" />
+      <text x="95" y="100" textAnchor="middle" fontSize="54" fontFamily="Poppins" fontWeight="700" fill="#FFC93C">?</text>
+    </svg>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ fontFamily: TYPE, fontSize: 28, color: "#FF6B6B", letterSpacing: 2 }}>TOKOH</div>
+      <div style={{ fontFamily: SERIF, fontSize: nama.length > 22 ? 50 : 62, lineHeight: 1.05, color: "#1F2A5C", margin: "6px 0 12px" }}>{nama}</div>
+      {ket && <div style={{ fontFamily: TYPE, fontSize: 30, color: "#2B2522", lineHeight: 1.25 }}>{ket}</div>}
+    </div>
+    <PhotoTape left />
+  </div>
+);
+
+// a magnifying glass slowly sliding over the photo
+const Lens: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const x = 40 + ((Math.sin(t / 45) + 1) / 2) * (w - 260);
+  const y = 40 + ((Math.cos(t / 60) + 1) / 2) * Math.max(h - 260, 0);
+  const o = Math.min(1, t / 12);
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: 170, height: 170, opacity: o, zIndex: 3 }}>
+      <div style={{ width: 150, height: 150, borderRadius: "50%", border: "12px solid #2B2522", boxShadow: "0 10px 18px rgba(0,0,0,.45), inset 0 0 30px rgba(255,255,255,.55)", background: "radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), rgba(255,255,255,.05) 60%)", backdropFilter: "contrast(1.2) saturate(1.3)" }} />
+      <div style={{ position: "absolute", left: 128, top: 128, width: 90, height: 26, borderRadius: 10, background: "#3A2C25", transform: "rotate(45deg)", transformOrigin: "0 50%" }} />
+    </div>
+  );
+};
+
+// ojan 22 Des: the magnifying glass was on every photo, so each photo scene now gets one of several small
+// decorations that take turns (order shuffled per video by varian): magnifier, shine + sparkles, camera viewfinder,
+// spotlight, pointing glove, yellow marker circle. All stay inside the photo frame, so never over subtitles or Diki.
+export type Hias = "lup" | "kilau" | "bidik" | "sorot" | "tunjuk" | "spidol";
+const HIAS: Hias[] = ["lup", "kilau", "bidik", "sorot", "tunjuk", "spidol"];
+export const pilihHias = (k: number, seed: number, tanpa: Hias[] = []): Hias => {
+  // deterministic shuffle per video, then walk it scene by scene, so neighbouring photo scenes never repeat
+  const urut = HIAS.map((h, j) => ({ h, r: Math.sin((seed + 3) * 12.9898 + j * 78.233) * 43758.5453 % 1 })).sort((a, b) => a.r - b.r).map((o) => o.h);
+  for (let d = 0; d < urut.length; d++) {
+    const h = urut[(k + d) % urut.length];
+    if (!tanpa.includes(h)) return h;
+  }
+  return "lup";
+};
+
+// eased 0..1 inside [a, b]
+const ez = (t: number, a: number, b: number) => {
+  const u = Math.min(1, Math.max(0, (t - a) / Math.max(1, b - a)));
+  return u * u * (3 - 2 * u);
+};
+// a few calm points inside the photo (fractions of the inner area), different per photo
+const titik = (w: number, h: number, n: number) => {
+  const r = (j: number) => Math.abs(Math.sin((w * 7 + h * 3 + j) * 12.9898) * 43758.5453) % 1;
+  return [0, 1, 2, 3].map((j) => ({ x: 0.25 + r(j + n) * 0.5, y: 0.28 + r(j + n + 9) * 0.44 }));
+};
+
+const Dalam: React.FC<{ w: number; h: number; children: React.ReactNode }> = ({ w, h, children }) => (
+  <div style={{ position: "absolute", left: 14, top: 14, width: w - 28, height: h - 16, overflow: "hidden", borderRadius: 8, zIndex: 3, pointerEvents: "none" }}>
+    {children}
+  </div>
+);
+
+const Bintang: React.FC<{ x: number; y: number; s: number; c?: string }> = ({ x, y, s, c = "#fff" }) => (
+  <svg width={s * 2} height={s * 2} viewBox="-1 -1 2 2" style={{ position: "absolute", left: x - s, top: y - s, overflow: "visible", filter: `drop-shadow(0 0 ${s * 0.35}px ${YEL})` }}>
+    <path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z" fill={c} />
+  </svg>
+);
+
+// a band of light sweeps across the photo every ~3 s, with sparkles twinkling at the corners
+const Kilau: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const iw = w - 28, ih = h - 16;
+  const u = (t % 96) / 96;
+  const x = -0.55 * iw + ez(u, 0, 0.42) * 1.9 * iw;
+  const o = Math.min(1, t / 10);
+  const spots = [[0.1, 0.13, 0], [0.88, 0.22, 17], [0.78, 0.84, 34], [0.16, 0.78, 51], [0.52, 0.1, 68]];
+  return (
+    <Dalam w={w} h={h}>
+      <div style={{ position: "absolute", left: x, top: -ih * 0.5, width: iw * 0.3, height: ih * 2, transform: "rotate(22deg)", opacity: o,
+        background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55) 45%, rgba(255,250,220,.8) 50%, rgba(255,255,255,.55) 55%, rgba(255,255,255,0))" }} />
+      {spots.map(([sx, sy, ph], j) => {
+        const k = Math.max(0, Math.sin((t + ph) / 11));
+        return k > 0.02 ? <Bintang key={j} x={sx * iw} y={sy * ih} s={10 + 26 * k} c={j % 2 ? "#FFF3B0" : "#fff"} /> : null;
+      })}
+    </Dalam>
+  );
+};
+
+// camera viewfinder: corner brackets lock onto a spot, hold, then open up and find the next one; REC blinks
+const Bidik: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const iw = w - 28, ih = h - 16;
+  const SEG = 105;
+  const seg = Math.floor(t / SEG), l = t % SEG;
+  const p = titik(w, h, 3)[seg % 4];
+  const lock = ez(l, 0, 18) * (1 - ez(l, SEG - 14, SEG));
+  const bw = iw - 40 - lock * (iw - 40 - Math.min(iw, ih) * 0.42), bh = ih - 40 - lock * (ih - 40 - Math.min(iw, ih) * 0.42);
+  const cx = iw / 2 + (p.x * iw - iw / 2) * lock, cy = ih / 2 + (p.y * ih - ih / 2) * lock;
+  const x0 = Math.min(Math.max(cx - bw / 2, 12), iw - 12 - bw), y0 = Math.min(Math.max(cy - bh / 2, 12), ih - 12 - bh);
+  const snap = l > 16 && l < 26;
+  const col = snap ? YEL : "#fff";
+  const L = 54;
+  const corner = (x: number, y: number, sx: number, sy: number) => `M${x} ${y + sy * L} L${x} ${y} L${x + sx * L} ${y}`;
+  const o = Math.min(1, t / 8);
+  return (
+    <Dalam w={w} h={h}>
+      <div style={{ position: "absolute", inset: 0, boxShadow: "inset 0 0 90px rgba(0,0,0,.45)", opacity: o }} />
+      <svg width={iw} height={ih} style={{ position: "absolute", left: 0, top: 0, opacity: o, filter: "drop-shadow(0 2px 3px rgba(0,0,0,.6))" }}>
+        <g fill="none" stroke={col} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round">
+          <path d={corner(x0, y0, 1, 1)} /><path d={corner(x0 + bw, y0, -1, 1)} />
+          <path d={corner(x0, y0 + bh, 1, -1)} /><path d={corner(x0 + bw, y0 + bh, -1, -1)} />
+          <path d={`M${x0 + bw / 2 - 16} ${y0 + bh / 2} h32 M${x0 + bw / 2} ${y0 + bh / 2 - 16} v32`} strokeWidth={4} opacity={0.85} />
+        </g>
+      </svg>
+      <div style={{ position: "absolute", left: 22, top: 18, display: "flex", alignItems: "center", gap: 10, opacity: o,
+        fontFamily: POP, fontWeight: 800, fontSize: 28, color: "#fff", textShadow: "0 2px 4px rgba(0,0,0,.6)", letterSpacing: 2 }}>
+        <div style={{ width: 20, height: 20, borderRadius: "50%", background: "#FF3B3B", opacity: Math.floor(t / 15) % 2 ? 0.25 : 1, boxShadow: "0 0 10px #FF3B3B" }} />REC
+      </div>
+    </Dalam>
+  );
+};
+
+// spotlight: the photo dims except a soft round light that drifts slowly around
+const Sorot: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const iw = w - 28, ih = h - 16;
+  const x = iw * (0.5 + 0.28 * Math.sin(t / 50)), y = ih * (0.5 + 0.22 * Math.sin(t / 37 + 1));
+  const r = Math.min(iw, ih) * 0.36;
+  const o = Math.min(1, t / 14);
+  return (
+    <Dalam w={w} h={h}>
+      <div style={{ position: "absolute", inset: 0, opacity: o,
+        background: `radial-gradient(circle at ${x}px ${y}px, rgba(255,240,200,.12) 0px, rgba(0,0,0,0) ${r * 0.72}px, rgba(8,10,28,.62) ${r}px)` }} />
+    </Dalam>
+  );
+};
+
+// white cartoon glove (like Diki's) pointing up-left; its fingertip is at the top-left of the box
+const Sarung: React.FC<{ s?: number }> = ({ s = 1 }) => (
+  <svg width={150 * s} height={170 * s} viewBox="0 0 150 170" style={{ overflow: "visible", filter: "drop-shadow(0 8px 8px rgba(0,0,0,.35))" }}>
+    <g transform="rotate(-32 20 8)" stroke={NAVY} strokeWidth={6} strokeLinejoin="round" fill="#fff">
+      <rect x={6} y={6} width={30} height={92} rx={15} />
+      <path d="M2 82 C -4 70, 4 58, 14 66 L26 76 L30 70 C 34 64, 48 62, 52 70 C 58 62, 72 62, 76 72 C 84 66, 98 70, 96 84 L96 116 C 96 136, 82 148, 60 148 L36 148 C 16 148, 6 132, 6 114 Z" />
+      <path d="M52 72 L52 92 M76 74 L76 94" fill="none" strokeWidth={4} />
+      <rect x={18} y={146} width={70} height={26} rx={8} fill={YEL} />
+    </g>
+  </svg>
+);
+
+// the glove points at a spot, taps twice (with a ripple), then glides to the next spot
+const Tunjuk: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const iw = w - 28, ih = h - 16;
+  const SEG = 100;
+  const seg = Math.floor(t / SEG), l = t % SEG;
+  const ps = titik(w, h, 5).map((q) => ({ x: 14 + Math.min(q.x, 0.62) * iw, y: 14 + Math.min(q.y, 0.6) * Math.max(ih - 120, ih * 0.5) }));
+  const a = ps[(seg + 3) % 4], b = ps[seg % 4];
+  const m = ez(l, 0, 24);
+  const x = a.x + (b.x - a.x) * m, y = a.y + (b.y - a.y) * m;
+  const tap = l > 26 && l < 70 ? Math.abs(Math.sin((l - 26) / 7)) : 0;
+  const ripple = l > 26 && l < 80 ? ((l - 26) % 22) / 22 : -1;
+  const o = Math.min(1, t / 10);
+  const sz = Math.min(1, Math.max(0.7, ih / 520));
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, zIndex: 3, opacity: o, pointerEvents: "none" }}>
+      {ripple >= 0 && (
+        <div style={{ position: "absolute", left: x - 10 - 40 * ripple, top: y - 10 - 40 * ripple, width: 20 + 80 * ripple, height: 20 + 80 * ripple,
+          borderRadius: "50%", border: `6px solid ${YEL}`, opacity: 1 - ripple }} />
+      )}
+      <div style={{ position: "absolute", left: x + 6 + tap * 10, top: y + 2 + tap * 12 }}>
+        <Sarung s={sz} />
+      </div>
+    </div>
+  );
+};
+
+// yellow marker: a rough circle draws itself around a spot, stays a moment, fades, then marks another spot
+const Spidol: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const iw = w - 28, ih = h - 16;
+  const SEG = 110;
+  const seg = Math.floor(t / SEG), l = t % SEG;
+  const p = titik(w, h, 11)[seg % 4];
+  const rx = Math.min(iw * 0.22, 170), ry = Math.min(ih * 0.2, 120);
+  const cx = Math.min(Math.max(p.x * iw, rx + 20), iw - rx - 20), cy = Math.min(Math.max(p.y * ih, ry + 20), ih - ry - 20);
+  const draw = ez(l, 0, 22);
+  const o = 1 - ez(l, SEG - 16, SEG);
+  // slightly open, overshooting loop like a quick pen stroke
+  const d = `M${cx - rx * 0.9} ${cy - ry * 0.35} C ${cx - rx * 0.7} ${cy - ry * 1.25}, ${cx + rx * 1.15} ${cy - ry * 1.15}, ${cx + rx * 1.02} ${cy + ry * 0.1}
+    C ${cx + rx * 0.9} ${cy + ry * 1.2}, ${cx - rx * 1.2} ${cy + ry * 1.15}, ${cx - rx * 1.04} ${cy - ry * 0.05} C ${cx - rx * 0.95} ${cy - ry * 0.7}, ${cx - rx * 0.4} ${cy - ry * 1.0}, ${cx + rx * 0.05} ${cy - ry * 1.08}`;
+  return (
+    <Dalam w={w} h={h}>
+      <svg width={iw} height={ih} style={{ position: "absolute", left: 0, top: 0, opacity: o, overflow: "visible", filter: "drop-shadow(0 3px 3px rgba(0,0,0,.45))" }}>
+        <path d={d} fill="none" stroke={YEL} strokeWidth={11} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
+        {draw > 0.98 && [0, 1, 2].map((j) => {
+          const k = ez(l, 22 + j * 3, 32 + j * 3);
+          const ang = -0.9 + j * 0.45;
+          const r0 = rx * 1.15, r1 = rx * 1.15 + 34 * k;
+          return <line key={j} x1={cx + Math.cos(ang) * r0} y1={cy - ry * 0.9 + Math.sin(ang) * 20} x2={cx + Math.cos(ang) * r1} y2={cy - ry * 0.9 + Math.sin(ang) * 20 - 26 * k}
+            stroke={YEL} strokeWidth={8} strokeLinecap="round" opacity={k} />;
+        })}
+      </svg>
+    </Dalam>
+  );
+};
+
+const HiasFoto: React.FC<{ jenis: Hias; t: number; w: number; h: number }> = ({ jenis, ...p }) =>
+  jenis === "kilau" ? <Kilau {...p} /> : jenis === "bidik" ? <Bidik {...p} /> : jenis === "sorot" ? <Sorot {...p} /> :
+  jenis === "tunjuk" ? <Tunjuk {...p} /> : jenis === "spidol" ? <Spidol {...p} /> : <Lens {...p} />;
+
+export type Gerak = "melayang" | "putar" | "goyang" | "denyut" | "geser" | "lompat";
+// colour cut-out that keeps moving (float / spin / wobble / pulse / slide / hop)
+const Cutout: React.FC<{ pic: Pic; w: number; delay: number; gerak?: string }> = ({ pic, w, delay, gerak }) => {
+  const f = useCurrentFrame();
+  const t = Math.max(0, f - delay);
+  const h = Math.min(w * (pic.h / pic.w), 820);
+  let tr = `translateY(${Math.sin(t / 18) * 14}px) rotate(${Math.sin(t / 26) * 4}deg)`; // melayang
+  if (gerak === "putar") tr = `rotate(${Math.sin(t / 22) * 14}deg) scale(${1 + Math.sin(t / 15) * 0.03})`;
+  if (gerak === "goyang") tr = `rotate(${Math.sin(t / 6) * 6 * Math.max(0.3, Math.abs(Math.sin(t / 40)))}deg)`;
+  if (gerak === "denyut") tr = `scale(${1 + Math.max(0, Math.sin(t / 9)) * 0.08})`;
+  if (gerak === "geser") tr = `translateX(${Math.sin(t / 34) * 46}px) rotate(${Math.sin(t / 34) * 5}deg)`;
+  if (gerak === "lompat") tr = `translateY(${-Math.abs(Math.sin(t / 11)) * 40}px) rotate(${Math.sin(t / 11) * 3}deg)`;
+  const lift = Math.sin(t / 18) * 6;
+  return (
+    <Img src={staticFile(pic.src)} style={{
+      width: w, height: h, objectFit: "contain", display: "block", transform: tr, transformOrigin: "50% 80%",
+      filter: `saturate(1.1) drop-shadow(0 ${16 + lift}px ${16 + lift}px rgba(0,0,0,.4))`,
+    }} />
+  );
+};
+
+// hand-drawn red arrow that draws itself toward the item
+const Arrow: React.FC<{ delay: number; flip?: boolean }> = ({ delay, flip }) => {
+  const f = useCurrentFrame();
+  const p = interpolate(f - delay, [0, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  if (p <= 0) return null;
+  return (
+    <svg width={170} height={120} style={{ overflow: "visible", transform: flip ? "scaleX(-1)" : undefined }}>
+      <path d="M10 100 C 50 30, 110 20, 150 40" fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round"
+        strokeDasharray={200} strokeDashoffset={200 * (1 - p)} />
+      {p > 0.9 && <path d="M128 22 L152 40 L126 56" fill="none" stroke="#fff" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />}
+    </svg>
+  );
+};
+
+// rough text widths (Poppins bold ~0.62em per char) so stickers can be kept inside the frame
+const textW = (text: string, size: number) => text.length * size * 0.62;
+const fitSize = (text: string, size: number, maxW: number) => Math.max(26, Math.min(size, maxW / Math.max(1, text.length * 0.62)));
+const tapeW = (text: string, size: number) => textW(text.toUpperCase(), size * 0.85) + 68;
+const labelW = (text: string, size = 36) => textW(text, size) + 60;
+const numW = (text: string, size = 84) => textW(text, size) + 76;
+// the number card's font size before the safe-area fit (only its height matters for keeping it above the subtitles)
+const nSizeOf = (s: { angka?: string }) => (s.angka ? 84 : 0);
+// keep a box of width w centred near x inside [lo, hi]
+const fitX = (x: number, w: number, lo: number, hi: number) => (w >= hi - lo ? (lo + hi) / 2 : Math.min(Math.max(x, lo + w / 2), hi - w / 2));
+
+const Tape: React.FC<{ text: string; size?: number }> = ({ text, size = 70 }) => (
+  <div style={{
+    display: "inline-block", background: NAVY, color: "#fff", fontFamily: POP, fontWeight: 800, fontSize: size * 0.85, lineHeight: 1.1,
+    padding: "12px 30px 14px", borderRadius: 16, boxShadow: `8px 8px 0 ${YEL}`, whiteSpace: "nowrap", textTransform: "uppercase",
+  }}>{text}</div>
+);
+
+const Label: React.FC<{ text: string; size?: number }> = ({ text, size = 36 }) => (
+  <div style={{
+    display: "inline-block", background: "#fff", color: NAVY, fontFamily: POP, fontWeight: 700, fontSize: size, padding: "8px 22px",
+    borderRadius: 40, boxShadow: "0 6px 14px rgba(0,0,0,.2)", whiteSpace: "nowrap", border: `4px solid ${NAVY}`,
+  }}>{text}</div>
+);
+
+const Scribble: React.FC<{ text: string; delay: number; size?: number }> = ({ text, delay, size = 64 }) => {
+  const f = useCurrentFrame();
+  const p = interpolate(f - delay, [0, 14], [0, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <div style={{
+      fontFamily: HAND, color: "#fff", fontSize: size, whiteSpace: "nowrap", clipPath: `inset(-20% ${100 - p}% -20% 0)`,
+      WebkitTextStroke: `3px ${NAVY}`, paintOrder: "stroke fill", textShadow: `4px 4px 0 ${NAVY}`,
+    }}>{text}</div>
+  );
+};
+
+const Circle: React.FC<{ w: number; h: number; delay: number }> = ({ w, h, delay }) => {
+  const f = useCurrentFrame();
+  const p = interpolate(f - delay, [0, 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  if (p <= 0) return null;
+  const L = Math.PI * (w + h) * 1.1;
+  return (
+    <svg width={w + 80} height={h + 80} style={{ position: "absolute", left: -40, top: -40, overflow: "visible", zIndex: 5 }}>
+      <ellipse cx={(w + 80) / 2} cy={(h + 80) / 2} rx={w / 2 + 22 + Math.sin(f / 7) * 5} ry={h / 2 + 22 + Math.cos(f / 8) * 5} fill="none" stroke={YEL} strokeWidth={9}
+        strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - p)} transform={`rotate(-8 ${(w + 80) / 2} ${(h + 80) / 2})`} />
+    </svg>
+  );
+};
+
+const land = feature(land50 as never, (land50 as never as { objects: { land: never } }).objects.land) as never;
+
+const PaperMap: React.FC<{ lok: NonNullable<KolaseScene["lokasi"]>; delay: number }> = ({ lok, delay }) => {
+  const W = 400, H = 300;
+  const path = useMemo(() => {
+    const proj = geoMercator().center([lok.lon, lok.lat]).scale(1400).translate([W / 2, H / 2]);
+    return { d: geoPath(proj)(land) ?? "", g: geoPath(proj)(geoGraticule().step([5, 5])()) ?? "", pin: proj([lok.lon, lok.lat]) ?? [W / 2, H / 2] };
+  }, [lok.lat, lok.lon]);
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const drop = spring({ frame: f - delay - 10, fps, config: { damping: 9 } });
+  return (
+    <div style={{ position: "relative", width: W, filter: "drop-shadow(0 12px 14px rgba(0,0,0,.35))" }}>
+      <svg width={W} height={H} style={{ display: "block", clipPath: "polygon(2% 4%, 30% 0, 62% 3%, 98% 1%, 100% 40%, 97% 96%, 60% 100%, 25% 97%, 0 100%, 3% 55%)" }}>
+        <rect width={W} height={H} fill="#B9CBC9" />
+        <path d={path.g} fill="none" stroke="rgba(70,90,90,.35)" strokeWidth={1} />
+        <path d={path.d} fill="#E3D2AE" stroke="#7A6A4C" strokeWidth={1.4} />
+        <rect width={W} height={H} fill="rgba(120,90,40,.12)" />
+        <g transform={`translate(${path.pin[0]} ${path.pin[1]}) scale(${drop})`}>
+          <circle r={16 + ((f % 36) / 36) * 34} fill="none" stroke={RED} strokeWidth={4} opacity={1 - (f % 36) / 36} />
+          <circle r={16} fill="none" stroke={RED} strokeWidth={4} />
+          <circle r={7} fill={RED} />
+        </g>
+      </svg>
+      <div style={{ position: "absolute", left: 10, bottom: -54, transform: "rotate(-4deg)" }}>
+        <Scribble text={lok.nama} delay={delay + 14} size={40} />
+      </div>
+    </div>
+  );
+};
+
+const NumberCard: React.FC<{ text: string; size?: number }> = ({ text, size = 84 }) => (
+  <div style={{
+    display: "inline-block", background: YEL, padding: "14px 34px 16px", fontFamily: POP, fontWeight: 800, fontSize: size, color: NAVY,
+    borderRadius: 22, boxShadow: `8px 8px 0 ${NAVY}`, whiteSpace: "nowrap",
+  }}>{text}</div>
+);
+
+const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hits: number[]; numAt: number | null }> = ({ s, k, from, dur, hits, numAt }) => {
+  const c = spot(k);
+  // elements arrive one after another while the narration runs, not all at once
+  const at = (q: number) => from + Math.round(dur * q);
+  const rot = (rnd(k + 5) - 0.5) * 8;
+  const both = !!(s.foto && s.objek);
+  const fw = both ? 660 : 780;
+  const fh = s.foto ? Math.min((fw - 28) * (s.foto.h / s.foto.w), FOTO_MAKS) + 44 : 0;
+  const fx = both ? c.x - 70 : c.x;
+  const fy = both ? c.y - 90 : c.y;
+  const card = !s.foto && !!s.kartu;
+  const ow = both ? 460 : s.foto ? 0 : card ? 420 : 700;
+  const oh = s.objek ? Math.min(ow * (s.objek.h / s.objek.w), 820) : 0;
+  const ox = both ? c.x + 190 : card ? c.x + 200 : c.x;
+  const oy = both ? c.y + fh / 2 - 40 : card ? c.y + 230 : c.y;
+  const topY = s.foto ? fy - fh / 2 : card ? c.y - (s.objek ? 220 : 0) - 190 : s.objek ? oy - oh / 2 : c.y - 120;
+  // free slots around the main item so extras never pile up on each other
+  const bottom = c.y + Math.min(Math.max(fh, oh) / 2, 430);
+  const BL = { x: c.x - 250, y: Math.min(bottom - 60, c.y + 300) };
+  const BR = { x: c.x + 230, y: Math.min(bottom - 20, c.y + 360) };
+  const TOP = { x: c.x + 170, y: topY - (s.judul ? 120 : 70) };
+  const free = [both ? null : BR, s.lokasi ? null : BL].filter(Boolean) as { x: number; y: number }[];
+  // ojan 22 Des (papyrus video): the subtitles covered the number card and the map. On screen a point at c.y + D lands at
+  // CAM_Y + zoom * (D -/+ 90) during the mid-scene push-in (zoom up to ~1.21), and the subtitle box starts about 110 px
+  // above SUB_BAWAH, so the lower extras are lifted until their bottom edge stays above the subtitles.
+  const naik = (y: number, half: number) => Math.min(y, c.y + (SUB_BAWAH - 110 - 14 - CAM_Y) / 1.21 - half + (both ? 90 : -90));
+  const angkaAt0 = s.angka ? (free.shift() ?? { x: c.x + 250, y: c.y - 30 }) : null;
+  const angkaAt = angkaAt0 ? { x: angkaAt0.x, y: naik(angkaAt0.y, (nSizeOf(s) * 1.2 + 40) / 2) } : null;
+  const scrAt0 = free.shift() ?? TOP;
+  const scrAt = scrAt0 === TOP ? TOP : { x: scrAt0.x, y: naik(scrAt0.y + 40, 110) - 40 };
+  // the map (300 px) and its place name under it; with a number card too the map moves up the left side, so the card
+  // (lower right, now lifted) doesn't cover the place name
+  const labelY = card ? c.y - (s.objek ? 220 : 0) + 175 : topY + (s.judul ? 110 : 20);
+  const petaY = Math.max(naik(BL.y, 185) - (angkaAt ? 260 : 0), s.label ? labelY + 40 + 150 : -1e9); // below the label tag
+  // safe area: what the camera shows of this group, also after the mid-scene push-in (zoom ~1.2, pan right on photo+object scenes)
+  const LO = c.x - (both ? 310 : 390);
+  const HI = c.x + (both ? 430 : 390);
+  const SAFE = HI - LO;
+  const tapeSize = s.judul ? fitSize(s.judul.toUpperCase(), (s.judul.length > 16 ? 58 : 72) * 0.85, SAFE - 80) / 0.85 : 0;
+  const tW = s.judul ? tapeW(s.judul, tapeSize) : 0;
+  const lSize = s.label ? fitSize(s.label, 36, SAFE - 80) : 36;
+  const lW = s.label ? labelW(s.label, lSize) : 0;
+  const nSize = s.angka ? fitSize(s.angka, 84, SAFE - 100) : 84;
+  const nW = s.angka ? numW(s.angka, nSize) : 0;
+  const scrW = Math.max(380, (s.coretan?.length ?? 0) * 46);
+  // the scribble sits top-right when no other slot is free: then the label moves to the photo's top-left corner
+  const labelLeft = !!s.coretan && scrAt0 === TOP;
+  const circleOn = s.lingkari === "objek" && s.objek ? "objek" : s.lingkari ? (s.foto ? "foto" : s.objek ? "objek" : "") : "";
+  return (
+    <>
+      {s.foto && (
+        <Paste x={fx} y={fy} w={fw} rot={rot} delay={from} hits={both ? [] : hits}>
+          <div style={{ position: "relative" }}>
+            <Photo pic={s.foto} w={fw} delay={from} tag={s.ilustrasi ? "ILUSTRASI" : undefined}
+              hias={pilihHias(k, SEED, circleOn === "foto" ? ["spidol"] : [])} />
+            {circleOn === "foto" && <Circle w={fw} h={fh} delay={at(0.62)} />}
+          </div>
+        </Paste>
+      )}
+      {s.objek && ow > 0 && (
+        <Paste x={ox} y={oy} w={ow} rot={-rot * 0.8} delay={s.foto ? at(0.22) : from} z={3} idle={0} hits={hits} from="right">
+          <div style={{ position: "relative" }}>
+            <Cutout pic={s.objek} w={ow} delay={from} gerak={s.gerak} />
+            {circleOn === "objek" && <Circle w={ow} h={oh} delay={at(0.62)} />}
+          </div>
+        </Paste>
+      )}
+      {!s.foto && s.kartu && (
+        <Paste x={s.objek ? c.x - 40 : c.x} y={s.objek ? c.y - 220 : c.y} w={860} rot={rot} delay={from} hits={hits}>
+          <NameCard nama={s.kartu.nama} ket={s.kartu.ket} />
+        </Paste>
+      )}
+      {!s.foto && !s.objek && !s.kartu && s.angka && (
+        <Paste x={fitX(c.x, nW + 20, LO, HI)} y={c.y} w={nW + 20} rot={-2} delay={from}>
+          <div style={{ textAlign: "center" }}><NumberCard text={s.angka} size={nSize} /></div>
+        </Paste>
+      )}
+      {s.judul && (
+        <Paste x={fitX(fx - 20, tW + 30, LO, HI)} y={topY - 10} w={tW + 30} rot={-3} delay={from + 5} z={4}>
+          <div style={{ textAlign: "center" }}><Tape text={s.judul} size={tapeSize} /></div>
+        </Paste>
+      )}
+      {s.label && (
+        <Paste x={fitX(s.foto ? (labelLeft ? fx - fw / 2 + 30 + lW / 2 : fx + fw / 2 - 30 - lW / 2) : c.x + 240 - lW / 2, lW + 20, LO, HI)} y={labelY} w={lW + 20} rot={4} delay={at(0.12)} z={4}>
+          <div style={{ textAlign: "center" }}><Label text={s.label} size={lSize} /></div>
+        </Paste>
+      )}
+      {s.angka && (s.foto || s.objek) && angkaAt && (
+        <Paste x={fitX(angkaAt.x, nW + 20, LO, HI)} y={angkaAt.y} w={nW + 20} rot={-4} delay={numAt ?? at(0.45)} z={5} hits={[(numAt ?? at(0.45)) + 12]}>
+          <div style={{ textAlign: "center" }}><NumberCard text={s.angka} size={nSize} /></div>
+        </Paste>
+      )}
+      {s.lokasi && (
+        <Paste x={fitX(BL.x, 460, LO, HI)} y={petaY} w={400} rot={-5} delay={at(0.32)} z={4} from="left">
+          <PaperMap lok={s.lokasi} delay={at(0.32)} />
+        </Paste>
+      )}
+      {s.coretan && (
+        <div style={{ position: "absolute", left: fitX(scrAt.x + 30, scrW, LO, HI - 40) - scrW / 2, top: scrAt.y - 40, width: scrW, textAlign: "center", transform: "rotate(-7deg)", zIndex: 6 }}>
+          <Scribble text={s.coretan} delay={at(0.55)} />
+          <div style={{ marginLeft: scrAt.x > c.x ? 0 : 200, marginTop: -6 }}>
+            <Arrow delay={at(0.55) + 12} flip={scrAt.x > c.x} />
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+const Dust: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {Array.from({ length: 26 }).map((_, k) => {
+        const x = (rnd(k + 400) * 1080 + Math.sin((f + k * 40) / 60) * 40) % 1080;
+        const y = ((rnd(k + 500) * 1920 - f * (0.6 + rnd(k) * 1.2)) % 1920 + 1920) % 1920;
+        const r = 2 + rnd(k + 9) * 4;
+        return <div key={k} style={{ position: "absolute", left: x, top: y, width: r, height: r, borderRadius: r, background: "rgba(255,248,230,.55)", filter: "blur(.6px)" }} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+
+// graph-paper grid drifting slowly
+const PATTERNS = [
+  { img: "linear-gradient(rgba(255,255,255,.9) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.9) 2px, transparent 2px)", size: "72px 72px", op: 0.18 },
+  { img: "radial-gradient(rgba(255,255,255,.95) 4px, transparent 5px)", size: "56px 56px", op: 0.22 },
+  { img: "repeating-linear-gradient(45deg, rgba(255,255,255,.9) 0 3px, transparent 3px 40px)", size: "auto", op: 0.12 },
+  { img: "linear-gradient(rgba(255,255,255,.9) 2px, transparent 2px)", size: "100% 64px", op: 0.2 },
+];
+const Grid: React.FC = () => {
+  const f = useCurrentFrame();
+  const pt = PATTERNS[Math.floor(SEED / PALETTES.length) % PATTERNS.length];
+  return (
+    <AbsoluteFill style={{
+      opacity: pt.op, backgroundImage: pt.img,
+      backgroundSize: pt.size, backgroundPosition: `${f * 0.4}px ${f * 0.7}px`,
+    }} />
+  );
+};
+
+// big soft colour blobs moving behind everything
+const Blobs: React.FC = () => {
+  const f = useCurrentFrame();
+  const b = (x: number, y: number, r: number, c: string) => (
+    <div style={{ position: "absolute", left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: "50%", background: c, filter: "blur(60px)", opacity: 0.55 }} />
+  );
+  return (
+    <AbsoluteFill>
+      {b(200 + Math.sin(f / 60) * 120, 300 + Math.cos(f / 70) * 100, 320, pal().blobs[0])}
+      {b(900 + Math.cos(f / 55) * 100, 1500 + Math.sin(f / 65) * 140, 380, pal().blobs[1])}
+      {b(800 + Math.sin(f / 80) * 80, 700 + Math.cos(f / 50) * 120, 260, "#ffffff")}
+    </AbsoluteFill>
+  );
+};
+
+// stickers & shapes pasted on the board (move with the camera), each one gently spinning
+const Shapes: React.FC<{ n: number }> = ({ n }) => {
+  const f = useCurrentFrame();
+  return (
+    <>
+      {Array.from({ length: n * 7 }).map((_, i) => {
+        const x = rnd(i + 700) * 1180 - 50;
+        const y = rnd(i + 800) * (n * SPOT_DY + 600) - 300;
+        const c = pal().shapes[i % pal().shapes.length];
+        const sz = 50 + rnd(i + 900) * 110;
+        const kind = i % 6;
+        const spin = (rnd(i + 3) - 0.5) * 2;
+        const style: React.CSSProperties = {
+          position: "absolute", left: x, top: y + Math.sin((f + i * 20) / 40) * 12, width: sz, height: sz,
+          transform: `rotate(${f * spin + i * 30}deg)`, opacity: 0.9,
+        };
+        if (kind === 0) return <div key={i} style={{ ...style, borderRadius: "50%", background: c }} />;
+        if (kind === 1) return <div key={i} style={{ ...style, borderRadius: "50%", border: `${sz / 7}px solid ${c}`, boxSizing: "border-box" }} />;
+        if (kind === 2) return <svg key={i} viewBox="-50 -50 100 100" style={style}><path d="M0-48 L12-12 L48 0 L12 12 L0 48 L-12 12 L-48 0 L-12-12Z" fill={c} /></svg>;
+        if (kind === 3) return <svg key={i} viewBox="0 0 120 40" style={{ ...style, height: sz / 3 }}><path d="M5 20 Q20 0 35 20 T65 20 T95 20 T115 20" fill="none" stroke={c} strokeWidth={9} strokeLinecap="round" /></svg>;
+        if (kind === 4) return <div key={i} style={{ ...style, width: sz * 1.8, height: sz * 0.9, borderRadius: 18, background: c, opacity: 0.35 }} />;
+        return <svg key={i} viewBox="-50 -50 100 100" style={style}><path d="M-10-40h20v30h30v20h-30v30h-20v-30h-30v-20h30z" fill={c} /></svg>;
+      })}
+    </>
+  );
+};
+
+const Sparkles: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {Array.from({ length: 14 }).map((_, k) => {
+        const period = 50 + Math.floor(rnd(k + 3) * 40);
+        const ph = ((f + k * 17) % period) / period;
+        const x = rnd(k + 400 + Math.floor((f + k * 17) / period)) * 1040;
+        const y = rnd(k + 500 + Math.floor((f + k * 17) / period)) * 1800;
+        const sc = Math.sin(ph * Math.PI);
+        return (
+          <svg key={k} viewBox="-50 -50 100 100" width={44} height={44} style={{ position: "absolute", left: x, top: y, transform: `scale(${sc}) rotate(${ph * 90}deg)` }}>
+            <path d="M0-48 L10-10 L48 0 L10 10 L0 48 L-10 10 L-48 0 L-10-10Z" fill={k % 2 ? "#fff" : "#FFC93C"} />
+          </svg>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+// top header: brand pill + title + progress dots (fills the top of the frame)
+const Header: React.FC<{ title: string; i: number; n: number; terang?: boolean }> = ({ title, i, n, terang }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: f - 4, fps, config: { damping: 14 } });
+  return (
+    <div style={{ position: "absolute", top: 120, left: 0, width: 1080, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, transform: `translateY(${(1 - s) * -200}px)` }}>
+      <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+        <div style={{ background: "#FFC93C", color: "#1F2A5C", fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: 30, padding: "6px 20px", borderRadius: 30, transform: `rotate(${Math.sin(f / 30) * 3}deg)` }}>TAU DIKIT</div>
+        <div style={{ display: "flex", gap: 8 }}>
+          {Array.from({ length: n }).map((_, k) => (
+            <div key={k} style={{ width: k === i ? 40 : 14, height: 14, borderRadius: 7, background: terang ? (k <= i ? NAVY : "rgba(31,42,92,.3)") : (k <= i ? "#fff" : "rgba(255,255,255,.35)") }} />
+          ))}
+        </div>
+      </div>
+      <div style={{
+        maxWidth: 940, textAlign: "center", fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: title.length > 26 ? 52 : 62,
+        lineHeight: 1.1, color: terang ? NAVY : "#fff", textShadow: terang ? "3px 3px 0 rgba(255,201,60,.8)" : "4px 4px 0 rgba(31,42,92,.55)",
+      }}>{title}</div>
+    </div>
+  );
+};
+
+/* ---------------- subtitles */
+const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const SUB_BAWAH = 1500;
+const Subs: React.FC<{ words: Word[]; aksen: string[] }> = ({ words, aksen }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = f / fps;
+  const groups = useMemo(() => {
+    const g: Word[][] = [];
+    let cur: Word[] = [];
+    words.forEach((w, i) => {
+      cur.push(w);
+      const gap = i + 1 < words.length ? words[i + 1].start - w.end : 1;
+      if (cur.length >= 4 || /[.,!?;:]$/.test(w.text) || gap > 0.35) { g.push(cur); cur = []; }
+    });
+    if (cur.length) g.push(cur);
+    return g;
+  }, [words]);
+  const grp = groups.find((g, i) => t >= g[0].start - 0.05 && (t < (groups[i + 1]?.[0].start ?? g[g.length - 1].end + 0.6)));
+  if (!grp) return null;
+  const pop = spring({ frame: f - Math.round(grp[0].start * fps), fps, config: { damping: 12, stiffness: 200 } });
+  const keys = new Set(aksen.flatMap((a) => a.split(/\s+/)).map(norm).filter(Boolean));
+  return (
+    // Safe zone for TikTok, Reels, Shorts and Facebook: the caption and account name cover about the bottom 500 px and the
+    // like/comment buttons the right 120 px, so the box ends at y SUB_BAWAH and stays inside x 130..950 (a second line grows upward).
+    <AbsoluteFill style={{ top: SUB_BAWAH - 200, height: 200, alignItems: "center", justifyContent: "flex-end" }}>
+      <div style={{
+        background: NAVY, borderRadius: 14, padding: "12px 26px 16px", maxWidth: 780, textAlign: "center", fontFamily: SANS, fontWeight: 800,
+        fontSize: 46, lineHeight: 1.2, color: "#F7F2E8", boxShadow: "0 8px 18px rgba(0,0,0,.35)",
+        transform: `scale(${0.85 + 0.15 * pop}) rotate(${(1 - pop) * -2}deg)`,
+      }}>
+        {grp.map((w, i) => (
+          <span key={i} style={{ color: keys.has(norm(w.text)) || /\d/.test(w.text) ? YEL : undefined }}>
+            {w.text}{i < grp.length - 1 ? " " : ""}
+          </span>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const Cta: React.FC<{ handle: string; from: number; rig?: boolean; amp?: number[] }> = ({ handle, from, rig, amp = [] }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: f - from, fps, config: { damping: 12 } });
+  const dk = spring({ frame: f - from - 6, fps, config: { damping: 11 } });
+  if (f < from) return null;
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", top: -160, background: `rgba(0,0,0,${0.35 * s})` }}>
+      <div style={{ transform: `rotate(-3deg) scale(${1.3 - 0.3 * s})`, opacity: Math.min(1, s * 3), textAlign: "center" }}>
+        <div style={{ background: "#fff", padding: "34px 60px 40px", borderRadius: 30, boxShadow: `14px 14px 0 ${YEL}, 0 20px 40px rgba(0,0,0,.35)` }}>
+          <div style={{ fontFamily: HAND, color: "#FF6B6B", fontSize: 56 }}>jangan lupa</div>
+          <div style={{ fontFamily: POP, fontWeight: 800, fontSize: 120, color: NAVY, lineHeight: 1 }}>FOLLOW</div>
+          <div style={{ fontFamily: POP, fontWeight: 700, fontSize: 44, color: "#fff", background: "#FF6B6B", borderRadius: 40, padding: "6px 26px", marginTop: 16 }}>{handle}</div>
+        </div>
+      </div>
+      <div style={{ position: "absolute", right: 30, bottom: 330, transform: `translateX(${(1 - dk) * 500}px) rotate(${(1 - dk) * 30}deg)` }}>
+        {rig ? (
+          <DikiHidup events={[{ at: from + 6, aksi: "menyapa" }, { at: from + 45, aksi: "jempol" }]} amp={amp} height={600} />
+        ) : (
+          <Diki pose={f - from < 45 ? "menyapa" : "jempol"} talk={0} height={560} since={f - from < 45 ? from + 6 : from + 45} />
+        )}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+
+/* ---------------- animated host: Diki (Gemini frames) in the bottom-left corner reacting to the story */
+const ROTASI: Aksi[] = ["menjelaskan", "mencari", "berpikir", "ide", "jempol", "menjelaskan"];
+export const hostEvents = (scenes: KolaseScene[], fps: number, numAt: (sc: KolaseScene) => number | null): DikiEvent[] => {
+  const ev: DikiEvent[] = [];
+  const last = scenes.length - 1;
+  scenes.forEach((sc, k) => {
+    const at = Math.round(sc.start * fps) + (k === 0 ? 18 : 8);
+    const want = String(sc.pose || "").toLowerCase();
+    let aksi: Aksi = k === 0 ? "menyapa" : (AKSI as string[]).includes(want) && want !== "diam" ? (want as Aksi) : want === "lari" ? "menjelaskan" : ROTASI[(k - 1) % ROTASI.length];
+    if (k === last && aksi === "terkejut") aksi = "menjelaskan";
+    if (aksi === "berpikir") {
+      // hand on the chin hides the mouth: think for a moment, then keep talking
+      ev.push({ at, aksi: "berpikir" }, { at: at + 50, aksi: "diam" });
+    } else if (aksi === "terkejut") {
+      // a whole scene of surprise is too much: react, then go back to explaining
+      ev.push({ at, aksi: "terkejut" }, { at: at + 40, aksi: "menjelaskan" });
+    } else if (aksi === "menyapa") {
+      ev.push({ at, aksi: "menyapa" }, { at: at + 60, aksi: "menjelaskan" });
+    } else ev.push({ at, aksi });
+    // big number / date spoken: Diki is surprised for a moment
+    const n = numAt(sc);
+    if (n !== null && aksi !== "terkejut" && n > at + 12 && n < Math.round(sc.end * fps) - 30) {
+      ev.push({ at: n, aksi: "terkejut" }, { at: n + 36, aksi: k === 0 || aksi === "menyapa" ? "menjelaskan" : aksi === "berpikir" ? "diam" : aksi });
+    }
+  });
+  return ev.sort((a, b) => a.at - b.at);
+};
+
+const Host: React.FC<{ events: DikiEvent[]; amp: number[]; hideFrom: number }> = ({ events, amp, hideFrom }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const inS = spring({ frame: f - 14, fps, config: { damping: 13, stiffness: 120 } });
+  const out = spring({ frame: f - hideFrom, fps, config: { damping: 14 } });
+  const y = (1 - inS) * 520 + out * 560;
+  if (f < 14 || out > 0.99) return null;
+  return (
+    <div style={{ position: "absolute", left: -14, bottom: 6, transform: `translateY(${y}px)` }}>
+      <DikiHidup events={events} amp={amp} height={400} />
+    </div>
+  );
+};
+
+// cover / thumbnail: big title, first photo, Diki. Also flashed in the first frames so IG/FB pick it as cover.
+export const Cover: React.FC<{ p: KolaseProps }> = ({ p }) => {
+  const sc = p.scenes.find((x) => x.foto) ?? p.scenes[0];
+  const pic = sc?.foto ?? sc?.objek ?? null;
+  const words = p.title.split(/\s+/);
+  const key = norm((p.scenes[0]?.aksen?.[0] ?? "").split(/\s+/)[0] ?? "");
+  const hi = Math.max(0, words.findIndex((w) => norm(w) === key));
+  return (
+    <AbsoluteFill style={{ background: `linear-gradient(165deg, ${pal().grads[0][0]}, ${pal().grads[0][1]})`, overflow: "hidden" }}>
+      <Fonts />
+      {isTema(p.latar) ? <Latar tema={p.latar} i={0} from={-100} lok={p.scenes.find((x) => x.lokasi)?.lokasi} /> : <>
+        <Grid />
+        <Blobs />
+        <AbsoluteFill><div style={{ position: "absolute", inset: 0 }}><Shapes n={2} /></div></AbsoluteFill>
+      </>}
+      {pic && (
+        <div style={{ position: "absolute", left: 120, top: 760, width: 840, transform: "rotate(-4deg)" }}>
+          <div style={{ background: "#fff", padding: 16, borderRadius: 16, boxShadow: `26px 26px 0 ${YEL}, 0 30px 50px rgba(0,0,0,.35)` }}>
+            <Img src={staticFile(pic.src)} style={{ width: 808, height: 620, objectFit: sc?.foto ? "cover" : "contain", display: "block", borderRadius: 10, background: "#fff" }} />
+          </div>
+        </div>
+      )}
+      <div style={{ position: "absolute", top: 150, left: 0, width: 1080, display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
+        <div style={{ background: YEL, color: NAVY, fontFamily: POP, fontWeight: 800, fontSize: 40, padding: "8px 28px", borderRadius: 40, transform: "rotate(-3deg)" }}>TAU DIKIT</div>
+        <div style={{ width: 980, textAlign: "center", fontFamily: POP, fontWeight: 800, fontSize: p.title.length > 30 ? 86 : 104, lineHeight: 1.05, color: temaTerang(p.latar) ? NAVY : "#fff", textShadow: `6px 6px 0 ${temaTerang(p.latar) ? YEL : NAVY}`, textTransform: "uppercase" }}>
+          {words.map((w, k) => (
+            <span key={k} style={k === hi ? { color: YEL } : undefined}>{w}{k < words.length - 1 ? " " : ""}</span>
+          ))}
+        </div>
+      </div>
+      <div style={{ position: "absolute", right: 10, bottom: 120 }}>
+        <Diki pose="terkejut" talk={0} height={620} since={-30} />
+      </div>
+      <div style={{ position: "absolute", left: 60, bottom: 200, background: NAVY, color: "#fff", fontFamily: POP, fontWeight: 800, fontSize: 46, padding: "12px 30px", borderRadius: 18, transform: "rotate(-4deg)", boxShadow: `8px 8px 0 ${YEL}` }}>
+        TAHUKAH KAMU?
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// 4:5 photo post for the Facebook Page: one striking fact, a different photo than the video cover, Diki explaining
+export const FaktaCard: React.FC<KolaseProps> = (p) => {
+  SEED = Math.max(0, Math.floor(p.varian ?? 0));
+  const withPic = p.scenes.filter((x) => x.foto || x.objek);
+  const sc = withPic[1] ?? withPic[0];
+  const pic = sc?.foto ?? sc?.objek ?? null;
+  const txt = p.fakta || p.title;
+  const g = pal().grads[1];
+  return (
+    <AbsoluteFill style={{ background: `linear-gradient(160deg, ${g[0]}, ${g[1]})`, overflow: "hidden" }}>
+      <Fonts />
+      <Grid />
+      <Blobs />
+      <AbsoluteFill><div style={{ position: "absolute", inset: 0 }}><Shapes n={1} /></div></AbsoluteFill>
+      <div style={{ position: "absolute", top: 70, left: 0, width: 1080, display: "flex", justifyContent: "center" }}>
+        <div style={{ background: NAVY, color: "#fff", fontFamily: POP, fontWeight: 800, fontSize: 44, padding: "10px 34px", borderRadius: 40, transform: "rotate(-2deg)", boxShadow: `6px 6px 0 ${YEL}` }}>
+          FAKTA TAU DIKIT
+        </div>
+      </div>
+      <div style={{ position: "absolute", top: 190, left: 70, width: 940, background: "#FFF8E7", borderRadius: 24, padding: "46px 50px",
+        boxShadow: `18px 18px 0 ${YEL}, 0 24px 40px rgba(0,0,0,.3)`, transform: "rotate(-1deg)" }}>
+        <div style={{ fontFamily: SERIF, fontSize: txt.length > 110 ? 56 : txt.length > 70 ? 66 : 78, lineHeight: 1.12, color: NAVY }}>{txt}</div>
+        <div style={{ marginTop: 22, fontFamily: TYPE, fontSize: 30, color: "#FF6B6B" }}>{p.title}</div>
+      </div>
+      {pic && (
+        <div style={{ position: "absolute", left: 70, bottom: 90, width: 560, transform: "rotate(-5deg)" }}>
+          <div style={{ background: "#fff", padding: 12, borderRadius: 14, boxShadow: "0 20px 36px rgba(0,0,0,.35)" }}>
+            <Img src={staticFile(pic.src)} style={{ width: 536, height: 400, objectFit: sc?.foto ? "cover" : "contain", display: "block", borderRadius: 8, background: "#fff" }} />
+          </div>
+          <PhotoTape left />
+        </div>
+      )}
+      <div style={{ position: "absolute", right: 0, bottom: 40 }}>
+        <Diki pose="menjelaskan" talk={0} height={520} since={-30} />
+      </div>
+      <div style={{ position: "absolute", right: 40, bottom: 26, fontFamily: POP, fontWeight: 700, fontSize: 30, color: "rgba(255,255,255,.9)" }}>{p.handle}</div>
+    </AbsoluteFill>
+  );
+};
+
+export const KolaseThumb: React.FC<KolaseProps> = (p) => {
+  SEED = Math.max(0, Math.floor(p.varian ?? 0));
+  return <Cover p={p} />;
+};
+
+export const Kolase: React.FC<KolaseProps> = (p) => {
+  SEED = Math.max(0, Math.floor(p.varian ?? 0));
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = f / fps;
+  const n = p.scenes.length;
+  const last = n - 1;
+  let i = 0;
+  for (let k = last; k >= 0; k--) if (t >= p.scenes[k].start) { i = k; break; }
+  const s = p.scenes[i];
+  const sFrom = Math.round(s.start * fps);
+  // camera glides from the previous group to this one, then slowly pushes in
+  const move = ease(interpolate(f - sFrom, [0, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const a = spot(Math.max(0, i - 1));
+  const b = spot(i);
+  // mid-scene the camera pushes in on a detail, so the framing keeps changing
+  const sEndF = Math.round(s.end * fps);
+  const punch = ease(interpolate(f, [sFrom + (sEndF - sFrom) * 0.45, sFrom + (sEndF - sFrom) * 0.45 + 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const both = !!(s.foto && s.objek);
+  const px = (both ? 120 : 40 * (i % 2 ? 1 : -1)) * punch;
+  const py = (both ? 90 : -90) * punch;
+  const camX = (i === 0 ? b.x : a.x + (b.x - a.x) * move) + px;
+  const camY = (i === 0 ? b.y : a.y + (b.y - a.y) * move) + py;
+  const hitsFor = (sc: KolaseScene) => {
+    const keys = new Set((sc.aksen ?? []).flatMap((x) => x.split(/\s+/)).map(norm).filter(Boolean));
+    return p.words.filter((w) => w.start >= sc.start && w.start < sc.end && keys.has(norm(w.text))).map((w) => Math.round(w.start * fps));
+  };
+  const numFor = (sc: KolaseScene) => {
+    const w = p.words.find((x) => x.start >= sc.start && x.start < sc.end && /\d|ribu|juta|ratus|puluh/i.test(x.text));
+    return w ? Math.round(w.start * fps) : null;
+  };
+  const sEnd = Math.round(s.end * fps);
+  const zoom = 1 + 0.045 * interpolate(f, [sFrom, sEnd], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) + 0.16 * punch;
+  const sway = Math.sin(f / 50) * 6;
+  const speed = i === 0 ? 0 : Math.abs(Math.sin(Math.PI * interpolate(f - sFrom, [0, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })));
+  const tilt = speed * (i % 2 ? 2.5 : -2.5);
+  const zoomBump = 1 - speed * 0.08;
+  // paper colour follows the act (babak)
+  const prevB = p.scenes[Math.max(0, i - 1)].babak ?? 1;
+  const curB = s.babak ?? 1;
+  const g0 = interpolateColors(move, [0, 1], [pal().grads[(prevB - 1) % 3][0], pal().grads[(curB - 1) % 3][0]]);
+  const g1 = interpolateColors(move, [0, 1], [pal().grads[(prevB - 1) % 3][1], pal().grads[(curB - 1) % 3][1]]);
+  const bg = `linear-gradient(${160 + Math.sin(f / 80) * 12}deg, ${g0}, ${g1})`;
+  const dark = false;
+  const ctaWord = p.words.findIndex((w) => /^follow/i.test(w.text) && w.start >= p.scenes[last].start);
+  // tanpaCta: the talking closing bumper (pipeline/bumper.py) is appended after the render and asks for the follow itself
+  const ctaFrom = p.tanpaCta ? Math.round(p.duration * fps) + 30 : Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
+  const events = useMemo(() => (p.dikiHidup ? hostEvents(p.scenes, fps, numFor) : []), [p.dikiHidup, p.scenes, fps]);
+  const amp = p.amp ?? [];
+  const tema = isTema(p.latar) ? p.latar : null;
+  const lokAt = (k: number) => {
+    for (let j = k; j >= 0; j--) if (p.scenes[j].lokasi) return p.scenes[j].lokasi;
+    return null;
+  };
+  return (
+    <AbsoluteFill style={{ background: tema ? "#000" : bg, overflow: "hidden" }}>
+      <Fonts />
+      {tema ? <Latar tema={tema} i={i} from={sFrom} lok={lokAt(i)} prevLok={lokAt(i - 1)} /> : <><Grid /><Blobs /></>}
+      <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)", maskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)" }}>
+      <div style={{
+        position: "absolute", left: 0, top: 0, width: 1080, height: n * SPOT_DY + 1400,
+        transform: `translate(540px, ${CAM_Y}px) rotate(${tilt}deg) scale(${zoom * zoomBump}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
+        filter: speed > 0.05 ? `blur(${speed * 5}px)` : undefined,
+      }}>
+        {!tema && <Shapes n={n} />}
+        {p.scenes.map((sc, k) => (Math.abs(k - i) <= 1 ? (
+          <Group key={k} s={sc} k={k} from={Math.round(sc.start * fps) + (k === 0 ? 0 : 6)}
+            dur={Math.round((sc.end - sc.start) * fps)} hits={hitsFor(sc)} numAt={numFor(sc)} />
+        ) : null))}
+      </div>
+      </AbsoluteFill>
+      {(!tema || tema === "malam" || tema === "bola") && <Sparkles />}
+      <Header title={p.title} i={i} n={n} terang={temaTerang(tema ?? "")} />
+      {p.dikiHidup && <Host events={events} amp={amp} hideFrom={ctaFrom - 4} />}
+      <Subs words={p.words} aksen={s.aksen ?? []} />
+      {f < ctaFrom - 6 && (s.stiker ?? []).slice(0, 2).map((nm, j) => {
+        // vector stickers live in the free screen areas (never over photos, cut-outs, title, subtitles or Diki):
+        // one in the top band just under the title (left/right alternating per scene), one bottom-right under the subtitles
+        const pos = j === 0 ? { x: i % 2 ? 940 : 140, y: 400 } : { x: 800, y: 1765 };
+        const dur = Math.round((s.end - s.start) * fps);
+        return <StikerVektor key={`${i}-${nm}`} nama={nm} x={pos.x} y={pos.y} size={j === 0 ? 170 : 150} delay={sFrom + Math.round(dur * (j === 0 ? 0.2 : 0.45))} rot={j === 0 ? (i % 2 ? 8 : -8) : 6} />;
+      })}
+      <Cta handle={p.handle} from={ctaFrom} rig={!!p.dikiHidup} amp={amp} />
+      <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: temaTerang(tema ?? "") ? "rgba(31,42,92,.75)" : "rgba(255,255,255,.8)" }}>
+        {p.handle}
+      </div>
+      {f < 15 && <Cover p={p} />}
+      <Audio src={staticFile(p.audio)} />
+      {p.music && <Audio src={staticFile(p.music)} volume={p.musicVolume} loop />}
+    </AbsoluteFill>
+  );
+};

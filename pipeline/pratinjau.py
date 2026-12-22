@@ -1,0 +1,177 @@
+"""Scene picture preview (kolase): stage 1 finds the photos/stickers, sends a contact sheet with buttons to Telegram and
+stops (no voice, no render). Stage 2 (button "Lanjut", generate.yml input lanjut=<run id>) reuses those pictures, drops the
+scenes ojan marked 🗑, applies images ojan sent meanwhile ("adegan N"), then voices and renders."""
+import json
+import os
+import shutil
+import textwrap
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+from .common import env, tg
+
+BAHAN = Path("out/bahan")  # uploaded as artifact "bahan" by generate.yml
+
+
+def _font(size):
+    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"):
+        if os.path.exists(f):
+            return ImageFont.truetype(f, size)
+    return ImageFont.load_default()
+
+
+def lembar(script, items, dest, out):
+    """Contact sheet: one tile per scene with its photo (left) and sticker (right) and the start of the narration."""
+    tw, th, cols = 540, 470, 2
+    rows = (len(items) + cols - 1) // cols
+    sheet = Image.new("RGB", (tw * cols, th * rows), (31, 42, 92))
+    d = ImageDraw.Draw(sheet)
+    big, small = _font(34), _font(20)
+    for i, (sc, it) in enumerate(zip(script["adegan"], items)):
+        x, y = (i % cols) * tw, (i // cols) * th
+        d.rectangle([x + 6, y + 6, x + tw - 6, y + th - 6], outline=(255, 201, 60), width=2)
+        d.text((x + 18, y + 14), str(i + 1), font=big, fill=(255, 201, 60))
+        baris = textwrap.wrap(sc.get("narasi", ""), 38)
+        for k, t in enumerate(baris[:2]):
+            d.text((x + 70, y + 16 + k * 26), t + ("…" if k == 1 and len(baris) > 2 else ""), font=small, fill="white")
+        slots = [("foto", (x + 14, y + 80, 330, 370)), ("objek", (x + 350, y + 80, 176, 370))]
+        if it.get("kartu") and not it.get("foto"):
+            d.text((x + 24, y + 200), f"Kartu nama:\n{it['kartu']['nama']}", font=small, fill="white")
+        for key, (px, py, bw, bh) in slots:
+            if not it.get(key):
+                continue
+            im = Image.open(dest / Path(it[key]["src"]).name).convert("RGBA")
+            im.thumbnail((bw, bh))
+            bg = Image.new("RGBA", im.size, (200, 200, 200, 255) if key == "objek" else (0, 0, 0, 255))
+            bg.alpha_composite(im)
+            sheet.paste(bg.convert("RGB"), (px + (bw - im.width) // 2, py + (bh - im.height) // 2))
+            if it[key].get("klip"):
+                d.text((px + 8, py + 8), "▶ klip video", font=small, fill=(255, 201, 60))
+        if not it.get("foto") and not it.get("objek") and not it.get("kartu"):
+            d.text((x + 24, y + 200), "(kosong)", font=big, fill=(255, 107, 107))
+    sheet.save(out, quality=85)
+    return out
+
+
+GAYA_GEMINI = ("Style: realistic documentary illustration with natural colours, like a vivid historical photograph or a "
+               "clear explainer picture; one clear subject. Portrait 4:5, documentary photo style, natural light. No text, no letters, "
+               "no numbers, no logos, no watermark.")
+
+
+def kirim_prompt_gemini(script, nomor, log=print):
+    """One Telegram message per scene that should get a picture made by ojan in Gemini (ojan 18 Des: 5 per video).
+    He replies to the message with the picture; the worker saves it as "adegan N" for this regular video."""
+    for k, n in enumerate(nomor, 1):
+        sc = script["adegan"][n - 1]
+        teks = (f"📸 Gambar {k}/{len(nomor)} VIDEO BIASA ADEGAN {n}: {sc.get('narasi', '')[:160]}\n\n"
+                f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
+                f"Bisa juga kirim gambar dengan caption \"biasa {n}\". Setelah semua masuk, tekan ✅ Lanjut render.\n\n"
+                f"{sc['prompt_gambar'].strip()}\n{GAYA_GEMINI}")
+        tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=teks[:4000])
+    if nomor:
+        log(f"prompt Gemini terkirim untuk adegan {', '.join(map(str, nomor))}")
+
+
+def tahap_satu(script, items, kredit, dest, log=print, gemini=()):
+    """Save the pictures for stage 2 and send the preview with buttons (and the Gemini prompts, if any)."""
+    BAHAN.mkdir(parents=True, exist_ok=True)
+    if dest.resolve() != BAHAN.resolve():
+        for f in dest.iterdir():
+            if f.is_file():
+                shutil.copy(f, BAHAN / f.name)
+    bersih = {k: v for k, v in script.items() if not k.startswith("_")}
+    (BAHAN / "naskah.json").write_text(json.dumps(bersih, ensure_ascii=False))
+    (BAHAN / "aset.json").write_text(json.dumps({"items": items, "kredit": kredit}, ensure_ascii=False))
+    sheet = lembar(script, items, dest, BAHAN / "_lembar.jpg")
+    run = env("GITHUB_RUN_ID")
+    n = len(items)
+    kb = [[{"text": f"✓ {k}", "callback_data": f"bb:{k}"} for k in range(r, min(r + 4, n + 1))] for r in range(1, n + 1, 4)]
+    kb.append([{"text": "✅ Lanjut render", "callback_data": f"ln:{run}"}, {"text": "❌ Batal", "callback_data": f"bt:{run}"}])
+    teks = (f"🖼️ Cek gambar \"{script['judul']}\" sebelum dirender.\n"
+            "• Gambar salah? Tekan nomor adegannya sampai jadi 🗑 (gambarnya dibuang).\n"
+            "• Mau ganti? Kirim gambar Gemini dengan caption \"adegan N\".\n"
+            + (f"• Stiker milikmu dipakai: {', '.join(f'adegan {n} ({nm})' for n, nm in sorted(script['_stiker_milik'].items()))}.\n"
+               if script.get("_stiker_milik") else "")
+            + (f"• Adegan {', '.join(map(str, gemini))} menunggu gambar Gemini: prompt-nya dikirim sesudah pesan ini.\n"
+               if gemini else "")
+            + "Setelah itu tekan ✅ Lanjut render.")
+    with open(sheet, "rb") as f:
+        tg("sendPhoto", chat_id=env("TELEGRAM_CHAT_ID"), caption=teks, reply_markup={"inline_keyboard": kb},
+           files={"photo": ("pratinjau.jpg", f, "image/jpeg")})
+    log("pratinjau gambar terkirim ke Telegram")
+    kirim_prompt_gemini(script, list(gemini), log)
+
+
+def pakai_stiker_milik(script, items, dest, buang=(), log=print):
+    """ojan's saved stickers ("stiker jam pasir") also on a render from preview pictures picked before the sticker was
+    saved (22 Des papyrus video: the Pixabay hourglass stayed). A sticker already chosen from the saved ones stays,
+    so the render shows what the preview showed; scenes dropped with 🗑 get nothing."""
+    from . import kolase, stiker_milik
+
+    try:
+        simpanan = stiker_milik.muat()
+        objek = {i: (sc.get("objek") or "").strip() for i, sc in enumerate(script["adegan"])
+                 if i < len(items) and (sc.get("objek") or "").strip() and (i + 1) not in buang
+                 and not str((items[i].get("objek") or {}).get("src", "")).startswith(("work/milik-", "work/kiriman"))}
+        pas = stiker_milik.pasangkan(objek, simpanan, log) if simpanan and objek else {}
+    except Exception as e:  # noqa: BLE001
+        log(f"  stiker milikmu tidak terbaca: {e}")
+        return
+    for i, k in pas.items():
+        got = stiker_milik.ambil(k, simpanan[k], dest, kolase.cutout_sticker, log)
+        if got:
+            items[i]["objek"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
+            log(f"  adegan {i + 1}: stiker milikmu '{simpanan[k]['nama']}' dipakai")
+
+
+def tahap_dua(dest, buang, log=print, buang_stiker=()):
+    """Load stage-1 pictures into dest. Returns (script, items, kredit).
+    buang: scenes whose pictures are all dropped (🗑 buttons); buang_stiker: scenes that only lose the cut-out sticker
+    (the photo stays; a saved sticker of ojan's for that object takes its place, if there is one)."""
+    from . import foto_kiriman, kolase
+
+    dest.mkdir(parents=True, exist_ok=True)
+    for f in BAHAN.iterdir():
+        if f.is_file() and not f.name.startswith("_") and f.suffix != ".json":
+            shutil.copy(f, dest / f.name)
+    script = json.loads((BAHAN / "naskah.json").read_text())
+    a = json.loads((BAHAN / "aset.json").read_text())
+    items, kredit = a["items"], a["kredit"]
+    for n in buang:
+        if 1 <= n <= len(items):
+            it = items[n - 1]
+            it["foto"] = None
+            it["objek"] = None
+            log(f"  adegan {n}: gambar dibuang (dari tombol 🗑)")
+    for n in buang_stiker:
+        if 1 <= n <= len(items) and n not in buang:
+            items[n - 1]["objek"] = None
+            log(f"  adegan {n}: stiker dibuang, foto tetap")
+    pakai_stiker_milik(script, items, dest, set(buang), log)
+    ids = foto_kiriman.muat()
+    milik = foto_kiriman.unduh(ids, dest) if ids else {}
+    for i, own in milik.items():
+        if i >= len(items):
+            continue
+        sc = script["adegan"][i]
+        if isinstance(sc.get("tokoh"), dict) and (sc["tokoh"].get("nama") or "").strip():
+            script.setdefault("_milik_ditolak", []).append(i + 1)
+            continue
+        k = foto_kiriman.klip(own)
+        if k:  # a clip ojan sent: moving picture in the photo frame
+            items[i]["foto"] = {"src": f"work/{own.name}", "w": kolase._size(own)[0], "h": kolase._size(own)[1],
+                                "klip": f"work/{k.name}"}
+            items[i]["ilustrasi"] = False
+            log(f"  adegan {i + 1}: video kiriman dipakai")
+            continue
+        wh = kolase.cutout_sticker(own, dest / f"kiriman{i}.png", log) if foto_kiriman.latar_putih(own) else None
+        if wh:
+            items[i]["objek"] = {"src": f"work/kiriman{i}.png", "w": wh[0], "h": wh[1]}
+        else:
+            items[i]["foto"] = {"src": f"work/{own.name}", "w": kolase._size(own)[0], "h": kolase._size(own)[1]}
+            items[i]["ilustrasi"] = False
+        log(f"  adegan {i + 1}: gambar kiriman dipakai")
+    if milik:
+        script["_milik"] = milik
+    return script, items, kredit

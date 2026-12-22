@@ -1,0 +1,25 @@
+name: Kirim contoh musik
+on:
+  workflow_dispatch:
+    inputs:
+      pola:
+        description: "file (glob)"
+        default: "ceria-pop-*.mp3"
+jobs:
+  kirim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kirim ke Telegram
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          T=$(echo -n "$TOKEN" | tr -d '\r\n '); C=$(echo -n "$CHAT" | tr -d '\r\n ')
+          n=1
+          for f in assets/music/${{ github.event.inputs.pola }}; do
+            n=$(basename "$f" .mp3 | grep -oE "[0-9]+$" || echo $n)
+            curl -sf -F chat_id="$C" -F audio=@"$f" --form-string title="Musik baru $n" --form-string caption="🎵 Contoh musik latar baru nomor $n" "https://api.telegram.org/bot$T/sendAudio" > /dev/null
+            n=$((n+1))
+          done

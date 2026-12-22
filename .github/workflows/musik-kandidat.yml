@@ -1,0 +1,43 @@
+name: Musik kandidat (Kevin MacLeod CC-BY)
+on:
+  workflow_dispatch:
+    inputs:
+      judul:
+        description: "judul dipisah koma"
+        default: "Carefree,Life of Riley,Wallpaper,Happy Alley,Fluffing a Duck"
+permissions:
+  contents: write
+jobs:
+  ambil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Unduh, buat contoh 40 detik, kirim ke Telegram
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          T=$(echo -n "$TOKEN" | tr -d '\r\n '); C=$(echo -n "$CHAT" | tr -d '\r\n ')
+          mkdir -p assets/music/kandidat
+          n=1
+          IFS=',' read -ra DAFTAR <<< "${{ github.event.inputs.judul }}"
+          for judul in "${DAFTAR[@]}"; do
+            f=$(echo "$judul" | tr ' ' '_' | tr 'A-Z' 'a-z')
+            url="https://incompetech.com/music/royalty-free/mp3-royaltyfree/$(echo "$judul" | sed 's/ /%20/g').mp3"
+            if curl -sfL -A "Mozilla/5.0" -o "/tmp/$f.mp3" "$url"; then
+              ffmpeg -y -loglevel error -i "/tmp/$f.mp3" -t 40 -af "afade=t=out:st=37:d=3" -b:a 128k "assets/music/kandidat/$n-$f.mp3"
+              curl -sf -F chat_id="$C" -F audio=@"assets/music/kandidat/$n-$f.mp3" --form-string title="Pilihan musik $n: $judul" \
+                --form-string caption="🎵 Pilihan $n: $judul (Kevin MacLeod, bebas royalti)" "https://api.telegram.org/bot$T/sendAudio" > /dev/null || echo "telegram gagal $n"
+              cp "/tmp/$f.mp3" "assets/music/kandidat/full-$f.mp3"
+              echo "OK $n $judul"
+            else
+              echo "GAGAL unduh $judul"
+            fi
+            n=$((n+1))
+          done
+      - name: Simpan
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/music/kandidat && git commit -qm "Musik kandidat (Kevin MacLeod, CC-BY 4.0)" && git push -q || echo "tidak ada perubahan"

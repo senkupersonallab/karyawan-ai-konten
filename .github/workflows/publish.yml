@@ -1,0 +1,80 @@
+name: Cek persetujuan & posting
+
+on:
+  workflow_dispatch:
+    inputs:
+      youtube_only_id:
+        description: "Kosongkan. (Isi ID video untuk upload ulang ke YouTube saja)"
+        required: false
+      action:
+        description: "Diisi otomatis oleh Cloudflare (ok / no / redo)"
+        required: false
+      video_id:
+        description: "Diisi otomatis oleh Cloudflare"
+        required: false
+      publish_id:
+        description: "Kosongkan. (Isi ID video untuk langsung diposting tanpa tombol)"
+        required: false
+      only_platform:
+        description: "Kosongkan, atau isi facebook / instagram / youtube untuk posting ulang ke satu platform saja"
+        required: false
+      yt_thumb:
+        description: "Kosongkan. (<id video>:<id YouTube> untuk pasang ulang thumbnail)"
+        required: false
+      fb_video_id:
+        description: "Kosongkan. (ID reel Facebook: Instagram mengambil video dari sana kalau upload langsung gagal)"
+        required: false
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q -r requirements.txt
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Proses tombol Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YOUTUBE_ONLY_ID: ${{ github.event.inputs.youtube_only_id }}
+          PUBLISH_ID: ${{ github.event.inputs.publish_id }}
+          ONLY_PLATFORM: ${{ github.event.inputs.only_platform }}
+          FB_VIDEO_ID: ${{ github.event.inputs.fb_video_id }}
+          YT_THUMB: ${{ github.event.inputs.yt_thumb }}
+          ACTION: ${{ github.event.inputs.action }}
+          VIDEO_ID: ${{ github.event.inputs.video_id }}
+        run: python -m pipeline.publish
+      - name: Simpan status
+        run: |
+          git config user.name "karyawan-ai"
+          git config user.email "karyawan-ai@users.noreply.github.com"
+          cp data/history.json /tmp/history-mine.json
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -m pipeline.merge_history /tmp/history-mine.json data/history.json
+            git add data/history.json
+            git commit -qm "Update status posting" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
+          exit 1

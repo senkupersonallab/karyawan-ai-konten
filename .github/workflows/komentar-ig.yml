@@ -1,0 +1,21 @@
+name: Komentar Instagram
+on:
+  workflow_dispatch:
+    inputs:
+      balasan:
+        description: "Kosongkan untuk membaca. Isi JSON {id_komentar: teks} untuk membalas."
+        required: false
+jobs:
+  ig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests && python tools/komentar_ig.py
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          KIRIM_BALASAN: ${{ github.event.inputs.balasan }}

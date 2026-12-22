@@ -1,0 +1,214 @@
+{
+  "prompt": [
+    {
+      "id": "burung-camar",
+      "jenis": "burung",
+      "apa": "burung camar",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a white seagull with grey wings. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a wing-flap cycle in flight (wings fully up, wings half up, wings level, wings half down, wings fully down, wings rising back to level). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "burung-walet",
+      "jenis": "burung",
+      "apa": "burung walet kecil",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a small dark blue swallow bird. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a wing-flap cycle in flight (wings fully up, wings half up, wings level, wings half down, wings fully down, wings rising back to level). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "burung-kawanan",
+      "jenis": "burung",
+      "apa": "kawanan burung kecil",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a small flock of five little dark birds flying together in a loose V shape. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a wing-flap cycle in flight (wings fully up, wings half up, wings level, wings half down, wings fully down, wings rising back to level). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "burung-elang",
+      "jenis": "burung",
+      "apa": "burung elang",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a brown eagle with white head soaring. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a wing-flap cycle in flight (wings fully up, wings half up, wings level, wings half down, wings fully down, wings rising back to level). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "awan-putih",
+      "jenis": "awan",
+      "apa": "awan putih tebal",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObjects: fluffy white cumulus clouds. A sprite sheet: exactly 6 DIFFERENT ones side by side in ONE horizontal row, each a separate variation in shape, similar in size. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "awan-tipis",
+      "jenis": "awan",
+      "apa": "awan tipis memanjang",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObjects: long thin wispy white clouds. A sprite sheet: exactly 6 DIFFERENT ones side by side in ONE horizontal row, each a separate variation in shape, similar in size. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "pesawat",
+      "jenis": "pesawat",
+      "apa": "pesawat terbang",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObjects: small white passenger airplanes seen from the side. A sprite sheet: exactly 6 DIFFERENT ones side by side in ONE horizontal row, each a separate variation in shape, similar in size. Seen from the side, flying to the right. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "motor",
+      "jenis": "kendaraan",
+      "apa": "orang naik motor",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a person in a helmet riding a red scooter motorbike. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of driving, the wheels turned a sixth further in each frame. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "motor-bonceng",
+      "jenis": "kendaraan",
+      "apa": "motor berboncengan",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: two people on a motorbike, a driver in a green jacket and a passenger behind, both in helmets. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of driving, the wheels turned a sixth further in each frame. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "mobil",
+      "jenis": "kendaraan",
+      "apa": "mobil kecil",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a small white city car. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of driving, the wheels turned a sixth further in each frame. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "angkot",
+      "jenis": "kendaraan",
+      "apa": "angkot",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a small light blue Indonesian minibus van (angkot). A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of driving, the wheels turned a sixth further in each frame. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "truk-sayur",
+      "jenis": "kendaraan",
+      "apa": "mobil bak sayur",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a small orange pickup truck carrying vegetables. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of driving, the wheels turned a sixth further in each frame. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "sepeda",
+      "jenis": "kendaraan",
+      "apa": "anak bersepeda",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a child in a yellow shirt riding a bicycle. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of driving, the wheels turned a sixth further in each frame. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "becak",
+      "jenis": "kendaraan",
+      "apa": "becak",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: an Indonesian cycle rickshaw (becak) with the driver pedaling at the back. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of driving, the wheels turned a sixth further in each frame. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "perahu-nelayan",
+      "jenis": "kapal",
+      "apa": "perahu nelayan",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a small wooden fishing boat with one fisherman. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of gentle rocking on calm water (tilted slightly back, less, level, tilted slightly forward, less, level), flags and sails shifting a little in the wind. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "kapal-layar",
+      "jenis": "kapal",
+      "apa": "kapal layar",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a big wooden sailing ship with white sails. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of gentle rocking on calm water (tilted slightly back, less, level, tilted slightly forward, less, level), flags and sails shifting a little in the wind. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "kapal-pinisi",
+      "jenis": "kapal",
+      "apa": "kapal pinisi",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a traditional Indonesian pinisi sailing ship with white sails. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of gentle rocking on calm water (tilted slightly back, less, level, tilted slightly forward, less, level), flags and sails shifting a little in the wind. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "perahu-dayung",
+      "jenis": "kapal",
+      "apa": "perahu dayung",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a small canoe with one person paddling. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of gentle rocking on calm water (tilted slightly back, less, level, tilted slightly forward, less, level), flags and sails shifting a little in the wind. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "orang-pria",
+      "jenis": "jalan",
+      "apa": "pria berjalan",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a young man in a light blue shirt and dark trousers walking. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a walking cycle (left foot forward, body lowest, legs passing, right foot forward, body lowest, legs passing). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "orang-wanita",
+      "jenis": "jalan",
+      "apa": "wanita berhijab berjalan",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a woman in a long orange dress and a cream hijab walking. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a walking cycle (left foot forward, body lowest, legs passing, right foot forward, body lowest, legs passing). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "anak-lari",
+      "jenis": "jalan",
+      "apa": "anak berlari",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a small child in a red shirt running happily. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a walking cycle (left foot forward, body lowest, legs passing, right foot forward, body lowest, legs passing). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "petani",
+      "jenis": "jalan",
+      "apa": "petani",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a farmer with a conical straw hat carrying a hoe on his shoulder, walking. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a walking cycle (left foot forward, body lowest, legs passing, right foot forward, body lowest, legs passing). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "kucing",
+      "jenis": "hewan",
+      "apa": "kucing",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: an orange tabby cat walking. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a walking cycle of one full stride in six even steps. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "ayam",
+      "jenis": "hewan",
+      "apa": "ayam",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a brown hen walking. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a walking cycle of one full stride in six even steps. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "sapi",
+      "jenis": "hewan",
+      "apa": "sapi",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a brown cow walking slowly. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a walking cycle of one full stride in six even steps. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "kambing",
+      "jenis": "hewan",
+      "apa": "kambing",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a white goat walking. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a walking cycle of one full stride in six even steps. Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "ikan-badut",
+      "jenis": "ikan",
+      "apa": "ikan badut",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a small orange and white clownfish. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a swimming cycle (tail far to one side, tail halfway, tail straight, tail halfway to the other side, tail far to the other side, tail halfway back). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "ikan-kawanan",
+      "jenis": "ikan",
+      "apa": "kawanan ikan kecil",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a small school of six little silver fish swimming together. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a swimming cycle (tail far to one side, tail halfway, tail straight, tail halfway to the other side, tail far to the other side, tail halfway back). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "penyu",
+      "jenis": "ikan",
+      "apa": "penyu",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a green sea turtle swimming. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a swimming cycle (tail far to one side, tail halfway, tail straight, tail halfway to the other side, tail far to the other side, tail halfway back). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    },
+    {
+      "id": "kupu-kupu",
+      "jenis": "kupu",
+      "apa": "kupu-kupu",
+      "prompt": "STYLE: clean flat 2.5D vector illustration, crisp dark navy line art (#1b2b55) with even line weight, soft cel shading with one light source from the upper right, bright daytime palette (sky blue #7fd0fb to #2c6ccc, fresh green #2fd08a, warm sand #f2d28b, coral accent #ff7a6b, sunflower yellow #ffd34d), clean edges, gentle gradients, no grain, no photorealism, no 3D render look, friendly and modern explainer-video style. Absolutely no text, letters, numbers, signs with words, logos or watermarks anywhere in the image.\n\nObject: a yellow butterfly. A sprite sheet: exactly 6 frames side by side in ONE horizontal row, showing this same object 6 times in 6 consecutive poses of a wing-flap cycle (wings wide open, wings two-thirds open, wings half closed, wings closed upright, wings half closed, wings two-thirds open). Seen from the side, facing and moving to the right in all 6 frames. Every frame is the same size and the same scale, evenly spaced with a wide empty gap between frames, nothing touching or overlapping, the whole object inside each frame. Plain flat solid magenta background (#FF00FF) everywhere, no shadow, no ground, no floor line, no water, no scenery, no frame borders. Do not use pink or magenta in the object itself. Wide landscape image, 21:9.",
+      "ada": true
+    }
+  ]
+}

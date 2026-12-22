@@ -1,0 +1,64 @@
+name: Cari ide tema
+
+# Dijalankan tiap pagi oleh Cloudflare Worker (cron) atau lewat /ide di Telegram.
+on:
+  workflow_dispatch:
+    inputs:
+      tema:
+        description: "Tema khusus (opsional), misalnya Mesir. Kosong = ide yang ramai hari ini"
+        required: false
+        default: ""
+
+concurrency:
+  group: ide
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  ide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Cari 5 ide dan kirim ke Telegram (Selasa/Jumat juga 1 ide full motion)
+        env:
+          PYTHONUNBUFFERED: "1"  # show progress in the log as it happens, not only at the end
+          TEMA_KHUSUS: ${{ inputs.tema }}  # optional theme, e.g. Mesir
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m pipeline.ide
+      - name: Simpan ide (dibaca tombol Telegram)
+        run: |
+          git config user.name "karyawan-ai"
+          git config user.email "karyawan-ai@users.noreply.github.com"
+          cp data/ide.json /tmp/ide.json
+          # only when this run offered a full-motion idea (the file changed); the worker also writes this file
+          if [ -n "$(git status --porcelain data/full-motion.json)" ]; then cp data/full-motion.json /tmp/full-motion.json; fi
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/ide.json data/ide.json && git add data/ide.json
+            if [ -f /tmp/full-motion.json ]; then python -m pipeline.fullmotion gabung --file /tmp/full-motion.json && git add data/full-motion.json; fi
+            git commit -qm "Ide tema $(date +%F)" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Kabari kalau gagal
+        # cancelled() too: a run stopped by timeout-minutes is "cancelled", not "failure"
+        if: failure() || cancelled()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ job.status }}" = "cancelled" ]; then PESAN="⚠️ Pencarian ide tema berhenti karena terlalu lama (batas 10 menit). Coba /ide lagi nanti."; else PESAN="⚠️ Pencarian ide tema gagal. Coba /ide lagi nanti."; fi
+          T=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); C=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
+          curl -s "https://api.telegram.org/bot${T#bot}/sendMessage" --data-urlencode "chat_id=${C}" \
+            --data-urlencode "text=${PESAN}" > /dev/null

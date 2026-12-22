@@ -1,0 +1,81 @@
+{
+  "bahasa": "Bahasa Indonesia santai tapi sopan, cocok untuk semua umur",
+  "tema": [
+    "fakta unik hewan",
+    "fakta tubuh manusia",
+    "luar angkasa dan planet",
+    "sejarah dunia yang jarang diketahui",
+    "sains sehari-hari",
+    "geografi dan negara-negara unik",
+    "teknologi dan penemuan",
+    "fakta unik Indonesia"
+  ],
+  "jumlah_adegan": 10,
+  "gambar_gemini_biasa": 5,
+  "durasi_detik": "60 sampai 65",
+  "gaya_gambar": "3D animated cartoon style, cute, vibrant colors, soft cinematic lighting, highly detailed, no text, no letters, no watermark",
+  "suara": "id-ID-ArdiNeural",
+  "kecepatan_suara": "+8%",
+  "hashtag_tetap": [
+    "#faktaunik",
+    "#pengetahuanumum",
+    "#tahukahkamu"
+  ],
+  "volume_musik": 0.7,
+  "musik_duck_ratio": 1.6,
+  "suara_lufs": -17,
+  "musik_lufs": -16,
+  "suara_gain_db": 3,
+  "ajakan_follow": "Follow Tau Dikit Aja biar makin tahu banyak hal!",
+  "ajakan_follow_variasi": [
+    "Follow Tau Dikit Aja biar makin tahu banyak hal!",
+    "Follow Tau Dikit Aja buat fakta seru berikutnya!",
+    "Follow Tau Dikit Aja, besok ada fakta yang lebih bikin kaget!",
+    "Follow Tau Dikit Aja biar nggak ketinggalan cerita kayak gini!",
+    "Follow Tau Dikit Aja, biar tiap hari tahu sedikit hal baru!"
+  ],
+  "video_otomatis": false,
+  "bumper_penutup": true,
+  "kredit_gemini": {"aktif": true, "teks": "Video ini dibuat dengan AI Gemini", "label": "Gemini Plus"},
+  "pratinjau_gambar": true,
+  "gaya_video": "kolase",
+  "latar": "otomatis",
+  "stiker_vektor": true,
+  "diki_hidup": true,
+  "handle": "@taudikit.aja",
+  "fal_model": "fal-ai/flux-2/klein/4b",
+  "maks_gambar_ai": 8,
+  "classai_model": "flux-2-klein",
+  "elevenlabs_untuk": [
+    "kolase"
+  ],
+  "suara_elevenlabs": "Reyy",
+  "suara_elevenlabs_cadangan": ["Pandu", "Mahaputra", "Pramoedya Chandra"],
+  "suara_elevenlabs_id": "lib:05d6ea70005484ee4b7eafbb982ebf091409a1d10e00dcd4cef93e22ed7e0fda:wMKUNhmaI6q0edIyjs4l",
+  "model_elevenlabs": "elevenlabs-v4-turbo",
+  "model_elevenlabs_cadangan": ["elevenlabs-flash"],
+  "bumper_semangat": {"stability": 0.3, "similarity_boost": 0.8, "style": 0.65, "use_speaker_boost": true, "speed": 1.2, "naik_nada": 1.05},
+  "maks_gambar_ai_kolase": 2,
+  "ilustrasi_tokoh_ai": true,
+  "sosmed": {
+    "youtube": {"nama": "YouTube", "emoji": "▶️", "handle": "@taudikit_aja", "link": "https://www.youtube.com/@taudikit_aja"},
+    "instagram": {"nama": "Instagram", "emoji": "📸", "handle": "@taudikit.aja", "link": "https://instagram.com/taudikit.aja"},
+    "tiktok": {"nama": "TikTok", "emoji": "🎵", "handle": "@taudikit.aja", "link": "https://tiktok.com/@taudikit.aja"},
+    "facebook": {"nama": "Facebook", "emoji": "📘", "handle": "Tau Dikit", "link": "https://www.facebook.com/profile.php?id=61597421607147"}
+  },
+  "full_motion": {
+    "aktif": true,
+    "hari": ["Selasa", "Jumat"],
+    "suara": "reyy",
+    "jumlah_adegan": 10,
+    "gambar_baru": 10,
+    "catatan": "Hari video full motion (1 per hari itu, dikonfirmasi dulu lewat tombol). suara: reyy (ElevenLabs, model_elevenlabs) atau ardi; bumper ikut suara narasi"
+  },
+  "balas_komentar": {
+    "mode": "telegram",
+    "maks_per_jalan": 15,
+    "maks_umur_hari": 14,
+    "platform": ["youtube", "instagram"],
+    "catatan": "mode: telegram = semua draf dicek dulu di Telegram (pilihan ojan 16 Des); campuran = komentar ringan langsung dibalas, yang perlu dicek masuk Telegram; otomatis = semua langsung dibalas. TikTok belum bisa (API resmi TikTok untuk komentar butuh persetujuan TikTok), jadi dibalas manual. Lihat README bagian Balas komentar."
+  }
+}

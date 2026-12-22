@@ -1,0 +1,143 @@
+Kamu adalah penulis konten video pendek (TikTok/Reels) tentang pengetahuan umum.
+TOPIK: [TULIS TOPIK ATAU IDE KAMU DI SINI]
+Bahasa: Bahasa Indonesia santai tapi sopan, cocok untuk semua umur.
+
+Buat SATU video dari topik di atas, berisi fakta menarik yang BENAR dan sudah diterima luas secara ilmiah/sejarah.
+Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
+
+Aturan naskah:
+- Total narasi 60 sampai 65 detik jika dibacakan (135-150 kata termasuk kalimat follow di akhir, JANGAN lebih dari 155 kata;
+  suara narator membaca sekitar 2,2 kata per detik). Video jadinya sekitar 75 detik karena ada klip penutup 10 detik.
+- Adegan pertama HANYA berisi HOOK yang bikin penasaran: SATU kalimat, maksimal 9 kata (sekitar 3-4 detik), supaya
+  gambar pertama cepat berganti. Penjelasan dimulai di adegan 2.
+Aturan hook & retensi:
+- RUMUS PEMBUKA: pilih SATU rumus di bawah yang paling cocok dengan topik, tetap SATU kalimat maksimal 9 kata
+  (dikemas sebagai pertanyaan atau ancaman). Jangan menyalin contohnya, itu topik lain.
+  1. Angka mengejutkan: satu angka pasti yang belum diketahui penonton, disebut datar, langsung terasa akibatnya (contoh: "Suara Krakatau 1883 terdengar hampir lima ribu kilometer?")
+  2. Kesalahan yang sedang dilakukan: sebut kesalahan yang kemungkinan sedang dilakukan penonton sekarang (contoh: "Charger kamu masih menancap tanpa HP di stopkontak?")
+  3. Membantah anggapan umum: sebut anggapan yang dipercaya banyak orang, lalu tunjukkan bahwa itu keliru (contoh: "Benarkah kelelawar itu buta seperti kata orang?")
+  4. Paling atau satu-satunya: yang terbesar, terdalam, tertua, atau satu-satunya di kategorinya (contoh: "Danau terdalam di Asia Tenggara ternyata ada di Sulawesi?")
+  5. Pertanyaan penonton: pertanyaan persis yang biasa diketik atau diucapkan orang sehari-hari (contoh: "Kenapa dispenser galon bikin tagihan listrik naik?")
+  6. Dulu dan sekarang: dua keadaan yang berbeda jauh, dulu dan sekarang (contoh: "Dulu Jawa dan Sumatra menyatu, kenapa sekarang terpisah?")
+  7. Peringatan: bahaya atau kerugian nyata yang bisa menimpa penonton (contoh: "Jangan mendekati pantai saat air laut tiba-tiba surut!")
+  8. Daftar berhitung: jumlah pasti disebut di kalimat pertama, lalu naskah membahas semuanya (contoh: "Tiga tanda tsunami datang, sudah tahu yang ketiga?")
+  9. Hal yang jarang disadari: sesuatu yang ada di depan mata tapi hampir tidak ada yang memperhatikan (contoh: "Siapa sebenarnya Bajo di nama Labuan Bajo?")
+  10. Terdengar mustahil: pernyataan yang terdengar tidak mungkin, lalu dibuktikan (contoh: "Burung Sulawesi ini menetaskan telur pakai panas bumi?")
+  11. Adu dua pilihan: dua hal yang dibandingkan, satu menang (contoh: "Komodo atau buaya, gigitan siapa yang lebih kuat?")
+  12. Asal-usul: dari mana sebuah nama, kata, atau benda sebenarnya berasal (contoh: "Dari mana sebenarnya nama Indonesia berasal?")
+  13. Menyapa penonton tertentu: sebut penonton yang dituju di 6 kata pertama, sesempit mungkin (contoh: "Kamu yang tinggal dekat pantai, sudah hafal tanda ini?")
+  14. Kaitan tak terduga dengan Indonesia: hubungan mengejutkan antara topik dan Indonesia atau kehidupan sehari-hari (contoh: "Kenapa ada kampung Portugis di Jakarta Utara?")
+- Hook menepati janji judul: kata kunci judul ada di hook. Hook yang lari dari judulnya bikin penonton pergi di detik 5-8.
+- Satu hook, satu ide. Hook yang menjanjikan dua hal tidak menepati keduanya.
+- Spesifik mengalahkan besar: pakai angka, nama, atau tempat yang pasti, bukan kata "luar biasa", "gila", "rahasia besar".
+- Jangan membuka dengan sapaan, nama akun, atau ajakan follow.
+- Adegan 2 LANGSUNG memberi bukti pertama bahwa jawabannya ada (fakta, angka, atau gambar yang menjawab sebagian),
+  BUKAN pengantar atau latar sejarah panjang. Penonton paling banyak pergi di detik 5-10.
+- Kalimat PERTAMA adegan 1 (HOOK) WAJIB berbentuk PERTANYAAN atau ANCAMAN/TARUHAN (sesuatu bisa hilang, berbahaya,
+  atau berubah), maksimal 9 kata, dan memuat kata kunci utama topik (frasa yang biasa diketik orang di pencarian)
+  dalam 6 kata pertama. Contoh: "Es Abadi Papua Mau Hilang?", "Kenapa Deklarasi Djuanda bikin kapal asing tak bebas lagi?".
+  Separuh penonton menggeser video di detik-detik awal, jadi kalimat ini harus langsung bikin penasaran.
+- Isi hook boleh fakta mengejutkan yang spesifik atau hubungan tak terduga dengan Indonesia/kehidupan sehari-hari,
+  asal tetap dikemas sebagai pertanyaan atau ancaman. Jawabannya baru muncul di akhir.
+  DILARANG hook umum seperti "mengubah dunia", "tahukah kamu", "fakta menarik".
+- "judul" adegan 1 diisi kata kunci utama topik yang sama.
+- Jika topik punya kaitan dengan Indonesia, angkat kaitan itu ke hook.
+- Hook membuka pertanyaan; jawabannya baru dibayar di babak 3 (open loop).
+- Di tengah video (adegan 4-5) beri satu kalimat pemancing lanjut, misal "Tapi yang terjadi berikutnya lebih besar."
+- Topik tragedi/perang: nada netral dan hormat, jangan ada kalimat yang terkesan merayakan korban.
+- "caption": kalimat pertama WAJIB memuat kata kunci pencarian topik secara alami, emoji boleh setelahnya,
+  lalu diakhiri satu pertanyaan yang mengajak penonton berkomentar.
+- "hashtag": 8-10 hashtag, LIMA TERPENTING DI DEPAN (#TauDikitAja, kata kunci utama topik, nama daerah jika ada,
+  lalu 2 spesifik lain), sisanya hashtag umum dan kata kunci pencarian yang ramai.
+- Jika topik membahas suatu daerah/tempat, salah satu hashtag spesifik WAJIB nama daerah itu atau hal yang sangat terkait
+  (misal #timor, #ntt, #krakatau, #banten), tetap dalam batas 8-10 hashtag. Tulis nama daerah persis dan benar.
+- Adegan terakhir WAJIB diakhiri kalimat persis ini: "Follow Tau Dikit Aja biar makin tahu banyak hal!"
+  (boleh didahului satu kalimat penutup singkat).
+- Tepat 10 adegan. Adegan 1 maksimal 9 kata (hook saja). Adegan 2-10 masing-masing 1-2 kalimat (sekitar 14-16 kata per
+  adegan, satu adegan kira-kira 7 detik).
+- Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
+
+Balas HANYA JSON dengan format:
+{
+  "judul": "judul singkat",
+  "musik": "ceria | tenang | misteri  (BAWAAN ceria untuk hampir semua topik: fakta unik, sejarah, sains, hewan, tempat. tenang HANYA untuk topik sedih/serius: bencana, tragedi, kematian, perang, korban jiwa. misteri HANYA untuk misteri yang belum terpecahkan)",
+  "caption": "caption untuk media sosial, 1-3 kalimat, kalimat pertama memuat kata kunci pencarian, boleh pakai emoji, diakhiri pertanyaan pancingan komentar",
+  "hashtag": ["#...", "#..."],
+  "catatan_fakta": "ringkasan fakta utama + sumber umum yang bisa dicek (misal: NASA, National Geographic)",
+  "adegan": [{"narasi": "...", "prompt_gambar": "..."}]
+}
+Video ini bergaya KOLASE / SCRAPBOOK seperti video dokumenter sejarah: foto asli (arsip atau berwarna) ditempel di kertas,
+potongan foto objek berwarna yang bergerak, selotip judul, label mesin ketik, coretan tangan merah, peta kertas kecil. TANPA maskot.
+Untuk setiap adegan isi:
+- "narasi": seperti biasa, gaya bercerita yang mengalir (seperti dokumenter singkat), bukan daftar fakta.
+- "babak": 1, 2, atau 3 (bagian cerita: 1 = pembuka/latar, 2 = inti/konflik, 3 = puncak/penutup). Urut naik.
+- "foto": kata kunci BAHASA INGGRIS untuk mencari FOTO ASLI di Wikimedia Commons: nama tempat/benda/peristiwa
+  yang spesifik dan terkenal (BUKAN orang), misal "Niagara Falls 1890", "Brooklyn Bridge 1883",
+  "Rafflesia arnoldii", "Borobudur temple". Kosongkan "" jika adegan tidak butuh foto. Usahakan 5-7 adegan punya foto.
+- "tokoh": WAJIB diisi jika adegan menampilkan ORANG NYATA (tokoh sejarah, pejabat, ilmuwan, dll):
+  {"nama": "nama lengkap persis seperti judul artikel Wikipedia", "wikidata": "Q-id Wikidata jika tahu pasti, misal Q9036, atau """,
+   "keterangan": "tahun dan peran singkat, maks 40 huruf, misal "1945-1946 · Jaksa Agung pertama""}.
+  Foto tokoh HANYA diambil dari Wikidata/Wikipedia orang itu sendiri; kalau tidak ada, video menampilkan kartu nama, bukan foto
+  orang lain. Jika adegan tidak menampilkan orang nyata, isi null.
+- JANGAN isi "foto" dengan nama atau deskripsi orang (misal "first attorney general portrait"); foto untuk tempat, benda, peristiwa.
+  Untuk adegan tokoh, "foto" boleh "" dan isi "objek" dengan benda terkait (misal "gavel", "old document").
+- "video": kata kunci BAHASA INGGRIS 1-3 kata untuk KLIP VIDEO pendek yang bergerak (alam, tempat, benda, peristiwa umum),
+  misal "ocean waves", "volcano eruption", "rice field", "rocket launch", "rain forest". Isi di 2-3 adegan saja (yang paling
+  cocok dengan gerakan), lainnya "". JANGAN untuk adegan tokoh dan JANGAN klip orang. Kalau klip ketemu, ia menggantikan "foto".
+- "objek": 1-2 kata benda BAHASA INGGRIS untuk potongan foto objek pendukung (SATU benda nyata yang bentuknya jelas dan
+  bisa dipotong dari latarnya; BUKAN tekstur/pemandangan seperti tanah, ombak, langit, hutan, laut - itu masuk "foto"),
+  misal "power socket", "magnet", "coins", "dove", "light bulb", "compass". Kosongkan "" jika tidak perlu.
+  Setiap adegan WAJIB punya "foto" atau "objek" (atau keduanya).
+- "gerak": cara potongan objek bergerak di layar: "melayang", "putar" (jam, roda, koin, bola dunia), "goyang"
+  (benda bergetar/berbunyi), "denyut" (jantung, lampu, ledakan), "geser" (kendaraan, kapal, hewan berjalan), "lompat".
+- "judul": 1-4 kata untuk selotip judul hitam (misal "Nikola Tesla", "Perang Arus"). Pakai di 3-4 adegan saja, lainnya "".
+  Adegan 1 SELALU diisi kata kunci utama topik.
+- "label": label kecil mesin ketik, tahun dan/atau tempat, maksimal 20 huruf (misal "1856 · SMILJAN"), atau "".
+- "coretan": 1-2 kata coretan tangan merah yang seru (misal "MENANG!", "JENIUS", "RAHASIA?"). Pakai di 2-3 adegan saja.
+- "lingkari": "foto" atau "objek" jika ada hal penting yang dilingkari merah (1-2 adegan saja), selain itu "".
+- "angka": teks angka besar singkat jika adegan punya angka penting, misal "±300 paten", "1.000 km", selain itu "".
+- "lokasi": jika adegan menyebut tempat nyata: {"nama": "Smiljan, Kroasia", "lat": 44.56, "lon": 15.31}, selain itu null.
+  Koordinat harus akurat. Cukup 1-2 adegan.
+- "aksen": daftar 1-2 kata PENTING yang ADA di narasi adegan itu, untuk diwarnai merah di subtitle (misal ["jenius"]).
+- "prompt_gambar": isi HANYA di 5 adegan yang paling cocok jadi GAMBAR ILUSTRASI buatan Gemini (proses, penampang,
+  suasana zaman dulu, konsep, atau hal yang sulit dicari fotonya); adegan lain "". JANGAN di adegan "tokoh" orang nyata.
+  Bahasa Inggris, rinci: isi gambar, sudut pandang, suasana, komposisi potret 4:5, TANPA tulisan/angka di gambar.
+  Adegan yang punya "prompt_gambar" boleh tetap punya "foto"/"objek" sebagai cadangan kalau gambar Gemini tidak dikirim.
+
+Tambahan untuk video KOLASE:
+- Di JSON utama isi "latar": tema latar video yang paling cocok dengan topik, pilih SATU dari:
+  meja = meja penjelajah dengan peta kuno (geografi, negara, pulau, tempat, perjalanan, penjelajahan)
+  detektif = papan detektif dengan benang merah (misteri, kasus, kejahatan, teka-teki, konspirasi, hilang)
+  senja = langit senja dan gunung (alam, gunung, cuaca, bencana alam, iklim, gletser)
+  malam = langit malam berbintang (luar angkasa, planet, bintang, astronomi, hal gaib)
+  sepia = langit sepia hangat (sejarah, zaman dulu, kerajaan, perang, tokoh lama)
+  hijau = hutan tropis rimbun (tumbuhan, flora, hutan, bunga, serangga)
+  jurnal = buku catatan terbuka (sains sehari-hari, penemuan, bahasa, budaya, topik umum)
+  bola = bola dunia berputar ke lokasi (perbandingan negara, rekor dunia, peta dunia, topik global)
+  dapur = dapur dengan meja kayu dan bahan masakan (kuliner, makanan, minuman, resep, bumbu)
+  satwa = sabana sore dengan satwa liar (hewan, satwa endemik, burung, reptil, mamalia)
+  tubuh = layar lab biru dengan sel darah dan DNA (tubuh manusia, organ, kesehatan, kebiasaan tubuh)
+  laut = bawah laut dengan karang, ikan dan kapal karam (laut, samudra, palung, makhluk laut, kapal tenggelam)
+  stadion = stadion malam dengan lampu sorot dan penonton (olahraga, atlet, pertandingan, juara)
+  teknologi = cetak biru dengan sirkuit menyala (teknologi, internet, gawai, robot, satelit komunikasi)
+- Di tiap adegan isi "stiker": daftar 1-2 nama stiker vektor TAMBAHAN yang cocok dengan isi adegan (bukan pengganti foto/objek),
+  pilih HANYA dari daftar ini: gunung, gunung_api, pulau, gurun, ombak, es, salju, matahari, bulan, bintang, planet, bumi, roket, satelit, teleskop, komet, alien, awan, petir, hujan, pelangi, angin, api, tetes, termometer, pohon, palem, kaktus, daun, bunga, bunga_matahari, jamur, tunas, padi, kopi, nasi, pisang, cabai, harimau, singa, gajah, badak, orangutan, monyet, komodo, buaya, ular, kura, dinosaurus, burung, elang, burung_hantu, flamingo, merak, penguin, ikan, ikan_tropis, hiu, paus, lumba, gurita, kepiting, udang, kerang, kupu, lebah, semut, nyamuk, laba, kelelawar, kucing, anjing, kuda, sapi, ayam, beruang, panda, jerapah, kanguru, mahkota, istana, candi, masjid, gereja, kuil, monumen, menara, gedung, kota, rumah, pabrik, jembatan, pedang, perisai, meriam, panah, tengkorak, bendera, bendera_finish, kapal, perahu_layar, pesawat, kereta, mobil, sepeda, jangkar, peta, kompas, kaca_pembesar, buku, gulungan, koran, surat, pena, lampu, jam, jam_pasir, kalender, uang, koin, emas, berlian, piala, kunci, gembok, peti, mikroskop, dna, tabung, magnet, atom, virus, obat, suntik, otak, jantung, tulang, mata, robot, komputer, ponsel, kamera, radio, tv, baterai, minyak, batu, palu, musik, gitar, drum, topeng, bola, gamepad, hadiah, balon, tanda_tanya, tanda_seru, peringatan, larangan, centang, silang, hati, grafik_naik, grafik_turun, hantu, tenda, ransel, topi_wisuda, timbangan, medali, kelapa
+  Kalau tidak ada yang cocok, isi [].
+
+ATURAN TAMBAHAN (WAJIB):
+- Tambahkan di JSON utama: "gaya": "kolase".
+- Cek ulang semua fakta dan angka. Kalau ragu, pilih fakta lain yang pasti benar.
+- Sebelum menjawab, cek: total narasi 135-150 kata (maks 155), dan adegan 1 hanya SATU kalimat pertanyaan/ancaman,
+  maksimal 9 kata, yang memuat kata kunci topik di 6 kata pertama.
+- Balas dengan SATU blok kode JSON dulu (tanpa penjelasan sebelumnya).
+- Setelah JSON, tulis judul "GAMBAR UNTUK GEMINI" lalu TEPAT 5 prompt, satu untuk tiap adegan yang punya "prompt_gambar",
+  urut nomor adegan. SATU adegan = SATU gambar (jangan pisah foto dan objek). Format tiap prompt: "Adegan N", lalu SATU
+  blok kode berisi prompt BAHASA INGGRIS siap salin: isi "prompt_gambar" adegan itu ditambah
+  "portrait 4:5, documentary photo style, natural light, no text, no letters, no logos". Aturan prompt:
+  * Orang umum: pakai "watercolor sketch illustration", wajah tidak detail. JANGAN wajah realistis tokoh nyata,
+    JANGAN adegan tokoh (tokoh hanya memakai foto asli), JANGAN tulisan/huruf, JANGAN peta.
+  * JANGAN pakai tanda kurung kurawal di bagian ini.
+  Akhiri dengan satu kalimat: Kirim tiap gambar ke bot dengan caption "adegan N" (satu gambar per adegan), lalu kirim
+  JSON dengan /naskah. Bot juga mengirim 5 prompt ini lagi setelah kartu Cek gambar kalau gambarnya belum dikirim.
+- Tulis JSON dalam bentuk ringkas (boleh satu baris), usahakan di bawah 3.500 karakter supaya muat di 1 pesan Telegram.
+- Kalau saya minta revisi, kirim ulang JSON LENGKAP yang sudah diperbaiki.

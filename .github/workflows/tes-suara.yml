@@ -1,0 +1,31 @@
+name: Tes suara (OmniVoice vs edge-tts)
+
+on:
+  workflow_dispatch:
+    inputs:
+      langkah:
+        description: "Langkah difusi OmniVoice (16 cepat, 32 bagus)"
+        required: false
+        default: "16"
+
+jobs:
+  tes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q omnivoice soundfile
+      - name: Tes
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LANGKAH: ${{ github.event.inputs.langkah }}
+        run: python tools/tes_suara.py

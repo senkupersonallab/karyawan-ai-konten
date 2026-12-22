@@ -1,0 +1,33 @@
+name: Cek bahan kolase
+on:
+  workflow_dispatch:
+    inputs:
+      naskah:
+        description: "File naskah JSON di repo"
+        default: "tools/data/naskah-papua.json"
+permissions:
+  contents: write
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q -r requirements.txt && (pip install -q "rembg[cpu]" || pip install -q rembg onnxruntime)
+      - uses: actions/cache@v4
+        with:
+          path: ~/.rembg
+          key: rembg-u2net-v1
+      - run: python tools/cek_kolase.py "${{ github.event.inputs.naskah }}" /tmp/cek-kolase.jpg
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
+      - run: |
+          git config user.name karyawan-ai; git config user.email karyawan-ai@users.noreply.github.com
+          git fetch -q origin pratinjau && git checkout -q pratinjau || git checkout -q --orphan pratinjau
+          git rm -rq --cached . 2>/dev/null || true
+          cp /tmp/cek-kolase.jpg cek-kolase.jpg && git add cek-kolase.jpg && git commit -qm "cek kolase" && git push -q origin pratinjau

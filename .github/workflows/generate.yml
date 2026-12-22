@@ -1,0 +1,185 @@
+name: Buat video
+
+on:
+  # jadwal harian 07:15 WIB dijalankan Cloudflare Worker (cron "15 0 * * *"); jadwal GitHub tidak andal
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topik khusus (boleh dikosongkan)"
+        required: false
+      pratinjau:
+        description: "Simpan cuplikan gambar ke cabang 'pratinjau' (untuk dicek Claude)"
+        required: false
+        default: ""
+      naskah:
+        description: "Naskah manual (JSON dari Claude). Kalau diisi, Gemini dilewati."
+        required: false
+        default: ""
+      gaya:
+        description: "Gaya video: kolase (scrapbook), motion, info, cerita, gelap, kartun"
+        required: false
+        default: ""
+      lanjut:
+        description: "(otomatis dari tombol Lanjut render) ID run pratinjau gambar"
+        required: false
+        default: ""
+      buang:
+        description: "(otomatis) nomor adegan yang gambarnya dibuang, misal 3,8"
+        required: false
+        default: ""
+      sumber:
+        description: "Isi 'manual' untuk tetap membuat video Gemini walau video_otomatis=false (tombol 🔁 mengisi 'ulang')"
+        required: false
+        default: ""
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q -r requirements.txt
+      - name: Pasang penghapus latar (gaya kolase)
+        run: pip install -q "rembg[cpu]" || pip install -q rembg onnxruntime
+      - uses: actions/cache@v4
+        with:
+          path: ~/.rembg
+          key: rembg-u2net-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pasang alat animasi
+        run: cd motion && npm ci --no-audit --no-fund
+      - name: Ambil gambar yang sudah disetujui
+        if: github.event.inputs.lanjut != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: bahan
+          path: out/bahan
+          run-id: ${{ github.event.inputs.lanjut }}
+          github-token: ${{ github.token }}
+      - name: Buat video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          FAL_MODEL: ${{ vars.FAL_MODEL }}
+          CLASSAI_API_KEY: ${{ secrets.CLASSAI_API_KEY }}
+          CLASSAI_MODEL: ${{ vars.CLASSAI_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
+          TOPIC: ${{ github.event.inputs.topic }}
+          NASKAH: ${{ github.event.inputs.naskah }}
+          GAYA_VIDEO: ${{ github.event.inputs.gaya }}
+          SUMBER: ${{ github.event.inputs.sumber }}
+          LANJUT: ${{ github.event.inputs.lanjut }}
+          BUANG: ${{ github.event.inputs.buang }}
+          REMOTION_CONCURRENCY: "2"
+          REMOTION_GL: swangle
+        run: |
+          set +e; python -m pipeline.generate; rc=$?; set -e
+          if [ "$rc" = 78 ]; then echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi  # manual script rejected (user already told)
+          if [ "$rc" = 79 ]; then echo "SKIP=1" >> "$GITHUB_ENV"; echo "BAHAN=1" >> "$GITHUB_ENV"; exit 0; fi  # picture preview sent
+          [ "$rc" = 0 ] || exit "$rc"
+          echo "VID=$(cat out/latest_id)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: env.BAHAN == '1'
+        with:
+          name: bahan
+          path: out/bahan
+          retention-days: 3
+      - name: Hapus gambar kiriman yang sudah dipakai di pratinjau
+        if: env.BAHAN == '1'
+        run: |
+          [ -f /tmp/foto-terpakai.json ] || exit 0
+          git config user.name "karyawan-ai"; git config user.email "karyawan-ai@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -m pipeline.foto_kiriman && git add data/foto-adegan.json
+            git commit -qm "Gambar kiriman dipakai di pratinjau" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
+      - uses: actions/upload-artifact@v4
+        if: env.SKIP != '1'
+        with:
+          name: video-${{ env.VID }}
+          path: |
+            out/${{ env.VID }}/video.mp4
+            out/${{ env.VID }}/meta.json
+            out/${{ env.VID }}/thumb.jpg
+            out/${{ env.VID }}/fakta.jpg
+            out/${{ env.VID }}/thumb.jpg
+          retention-days: 7
+      - name: Simpan cuplikan pratinjau
+        if: github.event.inputs.pratinjau != '' && env.SKIP != '1'
+        run: |
+          mkdir -p /tmp/pv && cd /tmp/pv
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$GITHUB_WORKSPACE/out/$VID/video.mp4")
+          ffmpeg -loglevel error -y -i "$GITHUB_WORKSPACE/out/$VID/video.mp4" -vf "fps=8/$D,scale=360:-1,tile=8x1" -frames:v 1 sheet.jpg
+          cp "$GITHUB_WORKSPACE/out/$VID/meta.json" .
+          git init -q && git checkout -q -b pratinjau && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau $VID" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau
+      - name: Simpan riwayat topik
+        if: env.SKIP != '1'
+        run: |
+          git config user.name "karyawan-ai"
+          git config user.email "karyawan-ai@users.noreply.github.com"
+          # other runs may have updated the history meanwhile: re-apply our entry on top of the latest copy
+          cp data/history.json /tmp/history-mine.json
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -m pipeline.merge_history /tmp/history-mine.json data/history.json
+            git add data/history.json
+            # scene images sent via Telegram are used once: drop the ones this video used
+            if [ -f /tmp/foto-terpakai.json ] && [ -f data/foto-adegan.json ]; then python -m pipeline.foto_kiriman && git add data/foto-adegan.json; fi
+            git commit -qm "Video ${VID}" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Simpan riwayat stiker
+        # stickers that came out broken (never again) and the ones just used (rested for 3 weeks); see pipeline/stiker_riwayat.py
+        continue-on-error: true
+        run: |
+          [ -f /tmp/stiker-riwayat.json ] || exit 0
+          git config user.name "karyawan-ai"; git config user.email "karyawan-ai@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -m pipeline.stiker_riwayat /tmp/stiker-riwayat.json data/stiker-riwayat.json && git add data/stiker-riwayat.json
+            git commit -qm "Riwayat stiker" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
+      - name: Kabari kalau gagal
+        if: failure() && github.event.inputs.pratinjau == ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          T=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); C=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
+          curl -s "https://api.telegram.org/bot${T#bot}/sendMessage" \
+            --data-urlencode "chat_id=${C}" \
+            --data-urlencode "text=⚠️ Pembuatan video hari ini gagal. Lihat: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
