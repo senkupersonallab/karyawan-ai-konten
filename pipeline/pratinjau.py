@@ -91,6 +91,8 @@ def tahap_satu(script, items, kredit, dest, log=print, gemini=()):
     teks = (f"🖼️ Cek gambar \"{script['judul']}\" sebelum dirender.\n"
             "• Gambar salah? Tekan nomor adegannya sampai jadi 🗑 (gambarnya dibuang).\n"
             "• Mau ganti? Kirim gambar Gemini dengan caption \"adegan N\".\n"
+            + (f"• Stiker milikmu dipakai: {', '.join(f'adegan {n} ({nm})' for n, nm in sorted(script['_stiker_milik'].items()))}.\n"
+               if script.get("_stiker_milik") else "")
             + (f"• Adegan {', '.join(map(str, gemini))} menunggu gambar Gemini: prompt-nya dikirim sesudah pesan ini.\n"
                if gemini else "")
             + "Setelah itu tekan ✅ Lanjut render.")
