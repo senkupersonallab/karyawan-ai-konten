@@ -2,9 +2,7 @@ import React, { useMemo } from "react";
 import {
   AbsoluteFill, Audio, Img, interpolate, interpolateColors, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
-import { geoGraticule, geoMercator, geoPath } from "d3-geo";
-import { feature } from "topojson-client";
-import land50 from "world-atlas/land-50m.json";
+import { PetaAsli } from "./PetaAsli";
 import { Word } from "./Video";
 import { Diki } from "./Diki";
 import { Latar, isTema, temaTerang } from "./Latar";
@@ -540,30 +538,18 @@ const Circle: React.FC<{ w: number; h: number; delay: number }> = ({ w, h, delay
   );
 };
 
-const land = feature(land50 as never, (land50 as never as { objects: { land: never } }).objects.land) as never;
-
+// a real map (Natural Earth data, see PetaAsli.tsx) on a torn piece of paper, with the place name scribbled under it
+const PETA_W = 440, PETA_H = 330;
 const PaperMap: React.FC<{ lok: NonNullable<KolaseScene["lokasi"]>; delay: number }> = ({ lok, delay }) => {
-  const W = 400, H = 300;
-  const path = useMemo(() => {
-    const proj = geoMercator().center([lok.lon, lok.lat]).scale(1400).translate([W / 2, H / 2]);
-    return { d: geoPath(proj)(land) ?? "", g: geoPath(proj)(geoGraticule().step([5, 5])()) ?? "", pin: proj([lok.lon, lok.lat]) ?? [W / 2, H / 2] };
-  }, [lok.lat, lok.lon]);
+  const W = PETA_W, H = PETA_H;
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const drop = spring({ frame: f - delay - 10, fps, config: { damping: 9 } });
   return (
     <div style={{ position: "relative", width: W, filter: "drop-shadow(0 12px 14px rgba(0,0,0,.35))" }}>
-      <svg width={W} height={H} style={{ display: "block", clipPath: "polygon(2% 4%, 30% 0, 62% 3%, 98% 1%, 100% 40%, 97% 96%, 60% 100%, 25% 97%, 0 100%, 3% 55%)" }}>
-        <rect width={W} height={H} fill="#B9CBC9" />
-        <path d={path.g} fill="none" stroke="rgba(70,90,90,.35)" strokeWidth={1} />
-        <path d={path.d} fill="#E3D2AE" stroke="#7A6A4C" strokeWidth={1.4} />
-        <rect width={W} height={H} fill="rgba(120,90,40,.12)" />
-        <g transform={`translate(${path.pin[0]} ${path.pin[1]}) scale(${drop})`}>
-          <circle r={16 + ((f % 36) / 36) * 34} fill="none" stroke={RED} strokeWidth={4} opacity={1 - (f % 36) / 36} />
-          <circle r={16} fill="none" stroke={RED} strokeWidth={4} />
-          <circle r={7} fill={RED} />
-        </g>
-      </svg>
+      <div style={{ clipPath: "polygon(2% 4%, 30% 0, 62% 3%, 98% 1%, 100% 40%, 97% 96%, 60% 100%, 25% 97%, 0 100%, 3% 55%)" }}>
+        <PetaAsli lok={lok} W={W} H={H} f={f} drop={drop} />
+      </div>
       <div style={{ position: "absolute", left: 10, bottom: -54, transform: "rotate(-4deg)" }}>
         <Scribble text={lok.nama} delay={delay + 14} size={40} />
       </div>
@@ -611,7 +597,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   // the map (300 px) and its place name under it; with a number card too the map moves up the left side, so the card
   // (lower right, now lifted) doesn't cover the place name
   const labelY = card ? c.y - (s.objek ? 220 : 0) + 175 : topY + (s.judul ? 110 : 20);
-  const petaY = Math.max(naik(BL.y, 185) - (angkaAt ? 260 : 0), s.label ? labelY + 40 + 150 : -1e9); // below the label tag
+  const petaY = Math.max(naik(BL.y, 200) - (angkaAt ? 260 : 0), s.label ? labelY + 40 + 150 : -1e9); // below the label tag
   // safe area: what the camera shows of this group, also after the mid-scene push-in (zoom ~1.2, pan right on photo+object scenes)
   const LO = c.x - (both ? 310 : 390);
   const HI = c.x + (both ? 430 : 390);
@@ -671,7 +657,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {s.lokasi && (
-        <Paste x={fitX(BL.x, 460, LO, HI)} y={petaY} w={400} rot={-5} delay={at(0.32)} z={4} from="left">
+        <Paste x={fitX(BL.x, 480, LO, HI)} y={petaY} w={PETA_W} rot={-5} delay={at(0.32)} z={4} from="left">
           <PaperMap lok={s.lokasi} delay={at(0.32)} />
         </Paste>
       )}

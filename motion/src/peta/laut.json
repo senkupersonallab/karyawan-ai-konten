@@ -1,0 +1,290 @@
+[
+{
+"nama": "Samudra Hindia",
+"lon": 80,
+"lat": -15,
+"kelas": 1
+},
+{
+"nama": "Samudra Hindia",
+"lon": 105,
+"lat": -14,
+"kelas": 1
+},
+{
+"nama": "Samudra Pasifik",
+"lon": -150,
+"lat": 10,
+"kelas": 1
+},
+{
+"nama": "Samudra Pasifik",
+"lon": 160,
+"lat": 15,
+"kelas": 1
+},
+{
+"nama": "Samudra Atlantik",
+"lon": -35,
+"lat": 25,
+"kelas": 1
+},
+{
+"nama": "Samudra Atlantik",
+"lon": -20,
+"lat": -15,
+"kelas": 1
+},
+{
+"nama": "Laut Jawa",
+"lon": 111,
+"lat": -5.2,
+"kelas": 2
+},
+{
+"nama": "Laut Banda",
+"lon": 127.5,
+"lat": -5.5,
+"kelas": 2
+},
+{
+"nama": "Laut Flores",
+"lon": 121,
+"lat": -7.6,
+"kelas": 2
+},
+{
+"nama": "Laut Sulawesi",
+"lon": 122,
+"lat": 3.5,
+"kelas": 2
+},
+{
+"nama": "Laut Maluku",
+"lon": 126.3,
+"lat": 1.0,
+"kelas": 3
+},
+{
+"nama": "Laut Seram",
+"lon": 129,
+"lat": -2.5,
+"kelas": 3
+},
+{
+"nama": "Laut Arafura",
+"lon": 135,
+"lat": -9.5,
+"kelas": 2
+},
+{
+"nama": "Laut Timor",
+"lon": 126.5,
+"lat": -11,
+"kelas": 2
+},
+{
+"nama": "Laut Bali",
+"lon": 115.7,
+"lat": -7.5,
+"kelas": 3
+},
+{
+"nama": "Laut Cina Selatan",
+"lon": 113,
+"lat": 12,
+"kelas": 2
+},
+{
+"nama": "Laut Natuna",
+"lon": 108,
+"lat": 3.5,
+"kelas": 3
+},
+{
+"nama": "Selat Malaka",
+"lon": 100.5,
+"lat": 3.2,
+"kelas": 3
+},
+{
+"nama": "Selat Makassar",
+"lon": 118,
+"lat": -2,
+"kelas": 3
+},
+{
+"nama": "Selat Sunda",
+"lon": 105.8,
+"lat": -6.0,
+"kelas": 3
+},
+{
+"nama": "Selat Karimata",
+"lon": 108.5,
+"lat": -2,
+"kelas": 3
+},
+{
+"nama": "Laut Halmahera",
+"lon": 129.5,
+"lat": -0.5,
+"kelas": 3
+},
+{
+"nama": "Teluk Bone",
+"lon": 121,
+"lat": -4,
+"kelas": 3
+},
+{
+"nama": "Teluk Tomini",
+"lon": 121.5,
+"lat": -0.3,
+"kelas": 3
+},
+{
+"nama": "Teluk Cenderawasih",
+"lon": 135.5,
+"lat": -2.5,
+"kelas": 3
+},
+{
+"nama": "Laut Sawu",
+"lon": 122.5,
+"lat": -9.3,
+"kelas": 3
+},
+{
+"nama": "Selat Lombok",
+"lon": 115.75,
+"lat": -8.7,
+"kelas": 3
+},
+{
+"nama": "Laut Andaman",
+"lon": 96,
+"lat": 10,
+"kelas": 2
+},
+{
+"nama": "Teluk Benggala",
+"lon": 88,
+"lat": 15,
+"kelas": 2
+},
+{
+"nama": "Laut Arab",
+"lon": 64,
+"lat": 15,
+"kelas": 2
+},
+{
+"nama": "Laut Merah",
+"lon": 38,
+"lat": 20,
+"kelas": 2
+},
+{
+"nama": "Teluk Persia",
+"lon": 51.5,
+"lat": 27,
+"kelas": 2
+},
+{
+"nama": "Laut Tengah",
+"lon": 18,
+"lat": 35,
+"kelas": 2
+},
+{
+"nama": "Laut Hitam",
+"lon": 34,
+"lat": 43.2,
+"kelas": 2
+},
+{
+"nama": "Laut Kaspia",
+"lon": 51,
+"lat": 42,
+"kelas": 2
+},
+{
+"nama": "Laut Utara",
+"lon": 3,
+"lat": 56,
+"kelas": 2
+},
+{
+"nama": "Laut Baltik",
+"lon": 19,
+"lat": 57,
+"kelas": 2
+},
+{
+"nama": "Laut Karibia",
+"lon": -75,
+"lat": 15,
+"kelas": 2
+},
+{
+"nama": "Teluk Meksiko",
+"lon": -90,
+"lat": 25,
+"kelas": 2
+},
+{
+"nama": "Laut Jepang",
+"lon": 135,
+"lat": 40,
+"kelas": 2
+},
+{
+"nama": "Laut Cina Timur",
+"lon": 126,
+"lat": 29,
+"kelas": 2
+},
+{
+"nama": "Laut Filipina",
+"lon": 132,
+"lat": 18,
+"kelas": 2
+},
+{
+"nama": "Laut Tasman",
+"lon": 160,
+"lat": -38,
+"kelas": 2
+},
+{
+"nama": "Laut Koral",
+"lon": 155,
+"lat": -17,
+"kelas": 2
+},
+{
+"nama": "Teluk Thailand",
+"lon": 101.5,
+"lat": 10,
+"kelas": 3
+},
+{
+"nama": "Laut Aegea",
+"lon": 25,
+"lat": 38.5,
+"kelas": 3
+},
+{
+"nama": "Laut Adriatik",
+"lon": 15.5,
+"lat": 43,
+"kelas": 3
+},
+{
+"nama": "Teluk Aden",
+"lon": 48,
+"lat": 12.5,
+"kelas": 3
+}
+]

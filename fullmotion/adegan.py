@@ -7,7 +7,7 @@ rencana = {"judul": ..., "sumber": "BMKG · ...", "ajakan": "Follow Tau Dikit Aj
 Templates (fields in brackets are optional):
   pembuka  teks_besar, [teks_kecil], [latar], [pose]          big kinetic title over a background, Diki surprised
   gambar   judul_layar, [label: [{teks, kata}]]                 the topic picture ojan made in Gemini, Ken Burns + chips
-  peta     judul_layar, titik: [{nama, lon, lat}]               map of Indonesia in a glass panel, pulsing pins
+  peta     judul_layar, titik: [{nama, lon, lat}]               real map (Natural Earth) in a glass panel, pulsing pins
   angka    angka, satuan, keterangan, [judul_layar], [latar]    big counting number in a glass card
   langkah  judul_layar, langkah: [{teks, kata}]                 3-4 numbered steps appearing one by one
   banding  judul_layar, kiri: {label, nilai}, kanan: {...}      two cards side by side with VS
@@ -24,7 +24,7 @@ import re
 
 import skia
 
-from . import mg_core
+from . import mg_core, peta_asli
 from .mg_core import (AMBER, CORAL, H, ICE, ICE_DEEP, ICE_MID, ICE_LIGHT, NAVY, W, WHITE, clamp, draw_liquid, draw_text,
                       ease_in_out_cubic, ease_in_out_sine, ease_out_back, ease_out_cubic, font, glass,
                       kinetic_chars, kinetic_words, lerp, poly_path, prog, rgba, stroke_paint, text_width)
@@ -695,35 +695,37 @@ def t_peta(R, i, c, s, t, T, D):
     panel(c, s, rect, a, 44, 0.05)
     if a <= 0:
         return
-    pts = [peta_px(float(p["lon"]), float(p["lat"])) for p in titik] or [peta_px(118, -2.5)]
-    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-    cxm, cym = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-    span = max(max(xs) - min(xs) + 500, (max(ys) - min(ys) + 420) * 980 / 870)
-    # points close together (Bali and Lombok, 17 Dec) may zoom in further so their pins stand apart
-    dekat = min((math.hypot(a[0] - b[0], a[1] - b[1]) for k, a in enumerate(pts) for b in pts[k + 1:]), default=999)
-    base_sc = max(0.575, min(2.0 if dekat < 150 else 1.3, 980 / span))
-    z = 1.0 + 0.07 * ease_in_out_sine(prog(t, 0, D))
-    scl = base_sc * z
-    # keep the panel covered by the map
-    vw, vh = 980 / scl, 870 / scl
-    cxm = min(max(cxm, vw / 2), 2688 - vw / 2)
-    cym = min(max(cym, vh / 2), 1512 - vh / 2)
-    ox, oy = 540 - cxm * scl, 905 - cym * scl
+    # the real map (Natural Earth, fullmotion/peta_asli.py; ojan 22 Des), drawn once per scene a little larger than the
+    # panel so it can push in slowly
+    MW, MH = 1078, 957
+    if "_peta" not in sc:
+        lonlat = [(float(p["lon"]), float(p["lat"])) for p in titik]
+        dekat = min((math.hypot(a[0] - b[0], a[1] - b[1]) for k, a in enumerate(lonlat) for b in lonlat[k + 1:]), default=99)
+        pm = peta_asli.Peta(titik, MW, MH, zoom_dekat=dekat < 2.5)
+        kotak = []
+        for lo, la in lonlat:
+            x, y = pm.px(lo, la)
+            kotak += [(x - 55, y - 110, x + 55, y + 15), (x - 170, y + 15, x + 170, y + 110)]
+        pm.selesai(kotak)
+        sc["_peta"] = pm
+    pm = sc["_peta"]
+    scl = 1.0 + 0.07 * ease_in_out_sine(prog(t, 0, D))
 
     def S(mx, my):
-        return ox + mx * scl, oy + my * scl
+        return 540 + (mx - MW / 2) * scl, 905 + (my - MH / 2) * scl
     c.save()
     rr = skia.RRect.MakeRectXY(rect, 44, 44)
     c.clipRRect(rr, True)
-    im = img("peta.jpg")
+    im = pm.gambar
     p = skia.Paint(AntiAlias=True)
     p.setAlphaf(a)
-    c.drawImageRect(im, skia.Rect.MakeXYWH(ox, oy, im.width() * scl, im.height() * scl),
+    x0, y0 = S(0, 0)
+    c.drawImageRect(im, skia.Rect.MakeXYWH(x0, y0, MW * scl, MH * scl),
                     skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear), p)
-    c.drawRRect(rr, fillp(NAVY_, 0.10 * a))
+    c.drawRRect(rr, fillp(NAVY_, 0.06 * a))
     c.restore()
     times = waktu_item(R, i, titik, 0.15, 0.7)
-    xy = [S(*peta_px(float(pt["lon"]), float(pt["lat"]))) for pt in titik]
+    xy = [S(*pm.px(float(q["lon"]), float(q["lat"]))) for q in titik]
     xy = [(min(max(x, 90), 990), min(max(y, 560), 1300)) for x, y in xy]
     tempat = letak_label(xy, [str(pt.get("nama", ""))[:28] for pt in titik])
     for pt, st, (x, y), (lx, ly) in zip(titik, times, xy, tempat):

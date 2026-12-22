@@ -197,7 +197,7 @@ VIDEO DIRAKIT DARI TEMPLATE. Untuk tiap adegan pilih "tipe" yang paling cocok de
   gambar benda yang bergerak di "objek", sisakan tempat kosong untuk mereka; JANGAN tulis burung, pesawat, perahu, kapal,
   mobil, motor, bus, hewan, ikan, kupu-kupu atau orang kecil berjalan di latar kecuali benda itu inti topiknya, karena
   bot menambahkannya nanti sebagai animasi kecil yang bergerak), "objek" (lihat di bawah).
-- "peta": lokasi di Indonesia. Isi "judul_layar", "titik" (1-4 {{"nama", "lon", "lat", "kata"}}, koordinat benar,
+- "peta": lokasi nyata, peta asli dengan batas negara (paling sering di Indonesia, boleh di negara lain). Isi "judul_layar", "titik" (1-4 {{"nama", "lon", "lat", "kata"}}, koordinat benar,
   sebaiknya dalam satu wilayah).
 - "angka": satu angka penting. Isi "angka" (digit, contoh "15", "1.757", "9,2"), "satuan" (contoh "menit"),
   "keterangan" (maks 8 kata), "kata" (kata di narasi saat angka disebut), "judul_layar", "latar".
@@ -327,7 +327,10 @@ def rapikan(d, cfg):
                     lon, lat = float(p.get("lon")), float(p.get("lat"))
                 except (TypeError, ValueError, AttributeError):
                     continue
-                if 94 <= lon <= 142 and -11.5 <= lat <= 6.5:
+                # the map is real now (ojan 22 Des), so any place on Earth works; pins far from the first one would
+                # not fit on one map, so they are dropped
+                if -180 <= lon <= 180 and -80 <= lat <= 80 and (
+                        not ok or (abs(lon - float(ok[0]["lon"])) <= 40 and abs(lat - float(ok[0]["lat"])) <= 30)):
                     ok.append(p)
             a["titik"] = ok[:4]
             if not ok:
