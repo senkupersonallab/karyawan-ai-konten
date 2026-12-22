@@ -1351,16 +1351,17 @@ def penutup_bicara(R, c, s, t, tc, a3):
     c.restore()
     baris = []
     if R.d.get("sumber"):
-        baris += [(b, z) for b, z in baris_sumber("Sumber: " + R.d["sumber"], 28, W - 52 * 2 - 56)]
+        baris += [(b, z) for b, z in baris_sumber("Sumber: " + R.d["sumber"], 28, 460)]  # left of Diki
     kredit = kartu_gemini()  # ojan 20 Des: "dibuat dengan AI Gemini" + "Gemini Plus" (replaces the old Ilustrasi line)
     if not baris and kredit is None:
         return
     ka = a3 * prog(t, tc + 0.4, 0.5)
-    bawah = 1812
+    from pipeline.kredit_ai import BAWAH  # above the clip's Follow button, clear of the apps' caption (ojan 22 Des)
+    bawah = BAWAH
     if baris:
         lebar = max(mg_core.text_width(b, z, 600, "Inter") for b, z in baris)
         h = 30 + 42 * len(baris)
-        kot = skia.Rect.MakeLTRB(52, 1812 - h, 52 + lebar + 56, 1812)
+        kot = skia.Rect.MakeLTRB(52, BAWAH - h, 52 + lebar + 56, BAWAH)
         c.drawRRect(skia.RRect.MakeRectXY(kot, 28, 28), fillp(NAVY, 0.72 * ka))
         y = kot.top() + 50
         for b, z in baris:
@@ -1453,6 +1454,12 @@ def _chunks(words):
     return out
 
 
+# Subtitle baseline. ojan (22 Dec): at 1790 the caption and account name of TikTok, Reels, Shorts and Facebook covered
+# them; those cover roughly the bottom 500 px, so the pill (baseline -54 .. +22) now ends about 600 px above the bottom.
+SUB_Y = 1290
+SUB_LEBAR = 840  # keeps the pill clear of the like/comment buttons down the right edge
+
+
 def subtitles(R, c, s, idx, lt):
     T = R.T(idx)
     words = R.words[idx]
@@ -1469,12 +1476,12 @@ def subtitles(R, c, s, idx, lt):
     f = font(size, 700, "Inter")
     sp = f.measureText(" ")
     total = sum(f.measureText(w) for w in text) + sp * (len(text) - 1)
-    if total > 960:
-        size = 44 * 960 / total
+    if total > SUB_LEBAR:
+        size = 44 * SUB_LEBAR / total
         f = font(size, 700, "Inter")
         sp = f.measureText(" ")
         total = sum(f.measureText(w) for w in text) + sp * (len(text) - 1)
-    y = 1790
+    y = SUB_Y
     a = prog(lt, T(cur[0]) - 0.05, 0.12)
     r = skia.Rect.MakeLTRB(540 - total / 2 - 34, y - 54, 540 + total / 2 + 34, y + 22)
     glass(c, s, r, 38, a, blur=18, shadow=False, tint=0.14)

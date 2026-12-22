@@ -15,7 +15,9 @@ from .common import ROOT
 
 W, H = 1080, 1920
 KIRI = 52          # same left edge as the sources box in full motion
-BAWAH = 1812       # same bottom line as the sources box in full motion
+# Bottom line of the card (and of the sources box in full motion). ojan 22 Des: at 1812 the caption and account name of
+# TikTok, Reels, Shorts and Facebook covered it, so it sits just above the clip's Follow button (top at about 1262).
+BAWAH = 1240
 TEKS = "Video ini dibuat dengan AI Gemini"
 LABEL = "Gemini Plus"
 FONT = ROOT / "assets" / "fonts" / "inter"
@@ -51,12 +53,12 @@ def _gradasi(w, h):
 def kartu(teks=TEKS, label=LABEL):
     """Just the card (RGBA, its own size)."""
     s = 2  # draw at 2x, then shrink, for smooth edges
-    f1 = _font("Inter-SemiBold.otf", 34 * s)
-    f2 = _font("Inter-ExtraBold.otf", 36 * s)
-    pad, gap = 28 * s, 16 * s
+    f1 = _font("Inter-SemiBold.otf", 28 * s)  # 22 Des: narrower, so it stays left of Diki higher up
+    f2 = _font("Inter-ExtraBold.otf", 30 * s)
+    pad, gap = 24 * s, 14 * s
     l1 = f1.getbbox(teks)
     l2 = f2.getbbox(label)
-    pill_w, pill_h = (l2[2] - l2[0]) + 2 * 32 * s, 68 * s
+    pill_w, pill_h = (l2[2] - l2[0]) + 2 * 28 * s, 56 * s
     w = max(l1[2] - l1[0], pill_w) + 2 * pad
     h = pad + (l1[3] - l1[1]) + gap + pill_h + pad
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))

@@ -614,7 +614,8 @@ const Header: React.FC<{ title: string; i: number; n: number; terang?: boolean }
 
 /* ---------------- subtitles */
 const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-const Subs: React.FC<{ words: Word[]; aksen: string[]; host?: boolean }> = ({ words, aksen, host }) => {
+const SUB_BAWAH = 1380;
+const Subs: React.FC<{ words: Word[]; aksen: string[] }> = ({ words, aksen }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = f / fps;
@@ -634,9 +635,11 @@ const Subs: React.FC<{ words: Word[]; aksen: string[]; host?: boolean }> = ({ wo
   const pop = spring({ frame: f - Math.round(grp[0].start * fps), fps, config: { damping: 12, stiffness: 200 } });
   const keys = new Set(aksen.flatMap((a) => a.split(/\s+/)).map(norm).filter(Boolean));
   return (
-    <AbsoluteFill style={{ top: 1500, height: 140, alignItems: "center", justifyContent: "flex-start", ...(host ? { left: 320, width: 750 } : {}) }}>
+    // Safe zone for TikTok, Reels, Shorts and Facebook: the caption and account name cover about the bottom 500 px and the
+    // like/comment buttons the right 120 px, so the box ends at y SUB_BAWAH and stays inside x 130..950 (a second line grows upward).
+    <AbsoluteFill style={{ top: SUB_BAWAH - 200, height: 200, alignItems: "center", justifyContent: "flex-end" }}>
       <div style={{
-        background: NAVY, borderRadius: 14, padding: "12px 26px 16px", maxWidth: host ? 720 : 940, textAlign: "center", fontFamily: SANS, fontWeight: 800,
+        background: NAVY, borderRadius: 14, padding: "12px 26px 16px", maxWidth: 820, textAlign: "center", fontFamily: SANS, fontWeight: 800,
         fontSize: 46, lineHeight: 1.2, color: "#F7F2E8", boxShadow: "0 8px 18px rgba(0,0,0,.35)",
         transform: `scale(${0.85 + 0.15 * pop}) rotate(${(1 - pop) * -2}deg)`,
       }}>
@@ -878,7 +881,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       {(!tema || tema === "malam" || tema === "bola") && <Sparkles />}
       <Header title={p.title} i={i} n={n} terang={temaTerang(tema ?? "")} />
       {p.dikiHidup && <Host events={events} amp={amp} hideFrom={ctaFrom - 4} />}
-      <Subs words={p.words} aksen={s.aksen ?? []} host={!!p.dikiHidup && f < ctaFrom} />
+      <Subs words={p.words} aksen={s.aksen ?? []} />
       {f < ctaFrom - 6 && (s.stiker ?? []).slice(0, 2).map((nm, j) => {
         // vector stickers live in the free screen areas (never over photos, cut-outs, title, subtitles or Diki):
         // one in the top band just under the title (left/right alternating per scene), one bottom-right under the subtitles

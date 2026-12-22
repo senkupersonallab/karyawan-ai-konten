@@ -195,6 +195,8 @@ CEPAT = {"burung": 0.9, "awan": 0.0, "pesawat": 0.6, "kendaraan": 1.1, "kapal": 
 # places on the picture nothing may enter (picture fractions): title, subtitles, the presenter in the lower right
 ATAS, BAWAH = 0.2, 0.86
 SUDUT_KANAN = (0.6, 0.68)
+# the subtitle pill of full motion (fullmotion.adegan.SUB_Y, ojan 22 Des: raised clear of the apps' caption), with a margin
+SUBTITLE = (0.625, 0.695)
 DASAR_LANGIT = 0.29  # a sky object's bottom stays below this, as the camera zooms in a little
 
 
@@ -286,6 +288,8 @@ def aman(kotak):
     """Clear of the title, the subtitles, the presenter and the picture's edges."""
     x0, y0, x1, y1 = kotak
     if y0 < ATAS or y1 > BAWAH or x0 < 0.0 or x1 > 1.0:
+        return False
+    if y0 < SUBTITLE[1] and y1 > SUBTITLE[0]:  # never behind the subtitles
         return False
     return not (x1 > SUDUT_KANAN[0] and y1 > SUDUT_KANAN[1])
 

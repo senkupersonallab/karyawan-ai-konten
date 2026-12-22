@@ -320,9 +320,9 @@ const Pill: React.FC<{ words: Word[] }> = ({ words }) => {
   const g0 = idx - (idx % 4);
   const group = words.slice(g0, g0 + 4);
   return (
-    <AbsoluteFill style={{ top: 1420, height: 160, alignItems: "center", justifyContent: "center" }}>
+    <AbsoluteFill style={{ top: 1220, height: 160, alignItems: "center", justifyContent: "center" }}>
       <div style={{
-        background: "#fff", borderRadius: 22, padding: "14px 34px", maxWidth: 960, display: "flex", flexWrap: "wrap",
+        background: "#fff", borderRadius: 22, padding: "14px 34px", maxWidth: 820, display: "flex", flexWrap: "wrap",
         justifyContent: "center", gap: "0 14px", boxShadow: "0 14px 30px rgba(120,60,20,.18)",
       }}>
         {group.map((w, j) => (
