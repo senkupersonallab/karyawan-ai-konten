@@ -1,0 +1,53 @@
+name: Tunggu jam tayang (rencana)
+
+# Started by publish.py when ✅ is pressed on a planned video before its slot (status "terjadwal"). It sleeps until
+# the slot and then starts the normal posting run (publish.yml, action skrg), which skips a video that is already
+# posted (e.g. after "Posting sekarang"). GitHub's own schedule (posting-terjadwal.yml) proved unreliable on 23 Des
+# (no run at 06.30), so this waiting job is the main path and the schedule stays as a backup.
+# A job may run at most 6 hours, so a slot further away is reached by starting this workflow again.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "ID video"
+        required: true
+      jadwal:
+        description: "Jam tayang, ISO 8601 (misal 2026-12-23T17:00:00+07:00)"
+        required: true
+
+concurrency:
+  group: tunggu-${{ inputs.video_id }}
+  cancel-in-progress: true
+
+permissions:
+  actions: write
+
+jobs:
+  tunggu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Tunggu lalu mulai posting
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VIDEO_ID: ${{ inputs.video_id }}
+          JADWAL: ${{ inputs.jadwal }}
+        run: |
+          set -eu
+          case "$VIDEO_ID" in *[!A-Za-z0-9-]*|"") echo "ID video tidak sah"; exit 1;; esac
+          target=$(date -d "$JADWAL" +%s)
+          sisa=$(( target - $(date +%s) ))
+          echo "video $VIDEO_ID, jam tayang $JADWAL, sisa $sisa detik"
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows"
+          if [ "$sisa" -gt 20400 ]; then  # more than 5 h 40 min: wait 5 h 30 min, then start a new waiting run
+            sleep 19800
+            curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$api/tunggu-posting.yml/dispatches" \
+              -d "{\"ref\":\"main\",\"inputs\":{\"video_id\":\"$VIDEO_ID\",\"jadwal\":\"$JADWAL\"}}"
+            exit 0
+          fi
+          [ "$sisa" -gt 0 ] && sleep "$sisa"
+          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$api/publish.yml/dispatches" \
+            -d "{\"ref\":\"main\",\"inputs\":{\"action\":\"skrg\",\"video_id\":\"$VIDEO_ID\"}}"
+          echo "posting dimulai"

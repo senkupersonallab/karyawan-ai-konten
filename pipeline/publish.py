@@ -357,10 +357,14 @@ def jadwalkan(vid, history):
         return False
     set_status(history, vid, "terjadwal")
     h["jadwal"] = waktu.isoformat()
+    # a waiting job posts it at the slot (GitHub's schedule alone missed the 06.30 slot on 23 Des)
+    r = gh("POST", "/actions/workflows/tunggu-posting.yml/dispatches",
+           json={"ref": "main", "inputs": {"video_id": vid, "jadwal": waktu.isoformat()}})
+    print("tunggu-posting:", r.status_code)
     tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"),
        text=(f"🕔 \"{h.get('judul')}\" dijadwalkan tayang {rencana.label_waktu(rv)} sesuai rencana "
              "(Facebook, Instagram, YouTube; pesan caption TikTok menyusul saat itu). "
-             "Bisa telat sampai sekitar 15 menit. Mau tayang sekarang? Tekan tombol di bawah."),
+             "Biasanya terposting 2-3 menit setelah jam itu. Mau tayang sekarang? Tekan tombol di bawah."),
        reply_markup={"inline_keyboard": [[{"text": "▶️ Posting sekarang", "callback_data": f"skrg:{vid}"}]]})
     return True
 
