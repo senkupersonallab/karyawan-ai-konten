@@ -608,7 +608,9 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const angkaAt = angkaAt0 ? { x: angkaAt0.x, y: naik(angkaAt0.y, (nSizeOf(s) * 1.2 + 40) / 2) } : null;
   const scrAt0 = free.shift() ?? TOP;
   const scrAt = scrAt0 === TOP ? TOP : { x: scrAt0.x, y: naik(scrAt0.y + 40, 110) - 40 };
-  const petaY = naik(BL.y, 185); // the map (300 px) and its place name under it
+  // the map (300 px) and its place name under it; with a number card too the map moves up the left side, so the card
+  // (lower right, now lifted) doesn't cover the place name
+  const petaY = naik(BL.y, 185) - (angkaAt ? 260 : 0);
   // safe area: what the camera shows of this group, also after the mid-scene push-in (zoom ~1.2, pan right on photo+object scenes)
   const LO = c.x - (both ? 310 : 390);
   const HI = c.x + (both ? 430 : 390);
