@@ -1,44 +1,32 @@
 {
-  "tanggal": "2026-12-22",
+  "tanggal": "2026-12-23",
   "ide": [
-    {
-      "tema": "Aturan Kartu Pembayaran Transportasi Umum Terintegrasi di Indonesia",
-      "alasan": "Mengikuti pola wilayah dan transportasi harian yang sangat diminati (masuk Google Trends Jak Lingko).",
-      "sumber": "Google Trends",
-      "hook": "Satu kartu ini bisa buka semua pintu bus kota."
-    },
-    {
-      "tema": "Alasan Utama Kenapa Penumpang Dilarang Terjun Kepala Duluan Saat Berenang di Sungai",
-      "alasan": "Mengikuti pola sains keseharian dan keselamatan hidup yang terbukti viral di Shorts.",
-      "sumber": "Shorts viral",
-      "hook": "Jangan pernah terjun kepala duluan ke sungai keruh."
-    },
-    {
-      "tema": "Misteri Penyebab Utama Udara Terasa Sangat Gerah Tepat Sebelum Hujan Turun",
-      "alasan": "Mengikuti pola topik sains fenomena alam sehari-hari yang terbukti selalu ramai penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Udara mendadak jadi sangat gerah sebelum hujan turun."
-    },
-    {
-      "tema": "Rahasia di Balik Warna Rumput Lapangan Sepak Bola yang Bisa Terlihat Belang",
-      "alasan": "Mengikuti pola fakta unik objek populer sehari-hari dengan performa historis akun tertinggi.",
-      "sumber": "Pola penonton",
-      "hook": "Rumput lapangan bola belang ternyata bukan karena dicat."
-    },
-    {
-      "tema": "Sistem Pembagian Wilayah Laut dan Batas Kedaulatan Maritim Negara Kepulauan",
-      "alasan": "Mengikuti pola geopolitik perbatasan dan hukum laut Indonesia yang memiliki rata-rata views tinggi.",
-      "sumber": "Pola penonton",
-      "hook": "Kapal asing bebas lalu-lalang di laut kita dulu."
-    },
+    null,
+    null,
+    null,
+    null,
+    null,
     {
       "tema": "Macet di jalan tol padahal tidak ada kecelakaan (macet hantu)",
       "hook": "Tol macet panjang, padahal di depan tidak ada apa-apa?",
-      "alasan": "Mulai ramai perjalanan libur Natal dan tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"22 Mobil\" (ini teks besar sampul/thumbnail).\n- Tambahkan field utama \"rencana\": \"2026-12-23-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Tol macet panjang, padahal di depan tidak ada apa-apa?\" (rumus pembuka \"Pertanyaan penonton\").\n- Adegan 2 LANGSUNG memberi bukti ini: Tahun 2008 peneliti di Nagoya, Jepang, menyuruh 22 mobil melaju 30 km/jam di lintasan bundar 230 meter, dan macet muncul sendiri.\n- Judul YouTube sudah ditetapkan bot: \"Tol Macet Padahal Tidak Ada Kecelakaan, Kok Bisa?\". Isi naskah harus menepati janji judul itu.\n- Tayang Rabu 23 Des, 06.30 WIB.",
+      "alasan": "Mulai ramai perjalanan libur Natal dan tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Macet Hantu di Tol\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"22 Mobil\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-23-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Tol macet panjang, padahal di depan tidak ada apa-apa?\" (rumus pembuka \"Pertanyaan penonton\").\n- Adegan 2 LANGSUNG memberi bukti ini: Tahun 2008 peneliti di Nagoya, Jepang, menyuruh 22 mobil melaju 30 km/jam di lintasan bundar 230 meter, dan macet muncul sendiri.\n- Judul YouTube sudah ditetapkan bot: \"Tol Macet Padahal Tidak Ada Kecelakaan, Kok Bisa?\". Isi naskah harus menepati janji judul itu.\n- Tayang Rabu 23 Des, 06.30 WIB.",
       "sumber": "Rencana",
       "rencana": "2026-12-23-pagi"
+    },
+    {
+      "tema": "Supermoon 24 Desember 2026, purnama terdekat tahun ini",
+      "hook": "24 Desember, bulan cuma 356 ribu km dari Bumi.",
+      "alasan": "Harus tayang 23 Des, karena bulan paling bagus dilihat malam 23 dan 24 Des.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Supermoon Terdekat 2026\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"356 Ribu Km\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-23-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"24 Desember, bulan cuma 356 ribu km dari Bumi.\" (rumus pembuka \"Angka mengejutkan\").\n- Adegan 2 LANGSUNG memberi bukti ini: Purnama 24 Des 2026 jam 08.28 WIB berjarak 356.738 km, paling dekat di 2026, sekitar 14% lebih besar dan 30% lebih terang dari purnama terjauh (31 Mei). Paling bagus dilihat malam 23 dan 24 Des.\n- Judul YouTube sudah ditetapkan bot: \"Bulan Purnama 24 Desember Paling Dekat Tahun 2026?\". Isi naskah harus menepati janji judul itu.\n- Tayang Rabu 23 Des, 17.00 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-23-sore"
+    },
+    {
+      "tema": "Hujan deras Desember ternyata belum puncak musim hujan",
+      "hook": "Hujan deras Desember ini ternyata belum puncaknya.",
+      "alasan": "Libur Natal dan tahun baru bertepatan dengan musim hujan. Hindari istilah teknis; sebut angin monsun Asia dengan bahasa awam.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Puncak Musim Hujan\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Belum Puncak\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-24-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Hujan deras Desember ini ternyata belum puncaknya.\" (rumus pembuka \"Membantah anggapan umum\").\n- Adegan 2 LANGSUNG memberi bukti ini: BMKG memperkirakan puncak musim hujan di Jawa, Bali dan sebagian tenggara Indonesia baru Januari-Februari 2027.\n- Judul YouTube sudah ditetapkan bot: \"Desember Sudah Hujan Deras, Kok Puncaknya Baru Januari 2027?\". Isi naskah harus menepati janji judul itu.\n- Tayang Kamis 24 Des, 06.30 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-24-pagi"
     }
   ],
-  "shorts_viral": 15,
-  "pola": "2026-12-20"
+  "rencana_terkirim": "2026-12-23"
 }
