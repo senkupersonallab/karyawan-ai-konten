@@ -221,7 +221,7 @@ const PhotoTape: React.FC<{ left: boolean }> = ({ left }) => (
 );
 
 // colour photo with a slow Ken Burns zoom/pan inside the white frame
-const Photo: React.FC<{ pic: Pic; w: number; delay: number; tag?: string }> = ({ pic, w, delay, tag }) => {
+const Photo: React.FC<{ pic: Pic; w: number; delay: number; tag?: string; hias?: Hias }> = ({ pic, w, delay, tag, hias = "lup" }) => {
   const f = useCurrentFrame();
   const t = Math.max(0, f - delay);
   const h = Math.min((w - 28) * (pic.h / pic.w), FOTO_MAKS);
@@ -241,7 +241,7 @@ const Photo: React.FC<{ pic: Pic; w: number; delay: number; tag?: string }> = ({
       </div>
       <PhotoTape left />
       <PhotoTape left={false} />
-      {t > 30 && !tag && !pic.klip && <Lens t={t - 30} w={w} h={h} />}
+      {t > 30 && !tag && !pic.klip && <HiasFoto jenis={hias} t={t - 30} w={w} h={h} />}
       {tag && (
         <div style={{ position: "absolute", right: 26, bottom: 26, zIndex: 4, background: "rgba(31,42,92,.88)", color: "#fff",
           fontFamily: "Poppins", fontWeight: 700, fontSize: 30, letterSpacing: 3, padding: "6px 16px", borderRadius: 8 }}>{tag}</div>
@@ -280,6 +280,181 @@ const Lens: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
     </div>
   );
 };
+
+// ojan 22 Des: the magnifying glass was on every photo, so each photo scene now gets one of several small
+// decorations that take turns (order shuffled per video by varian): magnifier, shine + sparkles, camera viewfinder,
+// spotlight, pointing glove, yellow marker circle. All stay inside the photo frame, so never over subtitles or Diki.
+export type Hias = "lup" | "kilau" | "bidik" | "sorot" | "tunjuk" | "spidol";
+const HIAS: Hias[] = ["lup", "kilau", "bidik", "sorot", "tunjuk", "spidol"];
+export const pilihHias = (k: number, seed: number, tanpa: Hias[] = []): Hias => {
+  // deterministic shuffle per video, then walk it scene by scene, so neighbouring photo scenes never repeat
+  const urut = HIAS.map((h, j) => ({ h, r: Math.sin((seed + 3) * 12.9898 + j * 78.233) * 43758.5453 % 1 })).sort((a, b) => a.r - b.r).map((o) => o.h);
+  for (let d = 0; d < urut.length; d++) {
+    const h = urut[(k + d) % urut.length];
+    if (!tanpa.includes(h)) return h;
+  }
+  return "lup";
+};
+
+// eased 0..1 inside [a, b]
+const ez = (t: number, a: number, b: number) => {
+  const u = Math.min(1, Math.max(0, (t - a) / Math.max(1, b - a)));
+  return u * u * (3 - 2 * u);
+};
+// a few calm points inside the photo (fractions of the inner area), different per photo
+const titik = (w: number, h: number, n: number) => {
+  const r = (j: number) => Math.abs(Math.sin((w * 7 + h * 3 + j) * 12.9898) * 43758.5453) % 1;
+  return [0, 1, 2, 3].map((j) => ({ x: 0.25 + r(j + n) * 0.5, y: 0.28 + r(j + n + 9) * 0.44 }));
+};
+
+const Dalam: React.FC<{ w: number; h: number; children: React.ReactNode }> = ({ w, h, children }) => (
+  <div style={{ position: "absolute", left: 14, top: 14, width: w - 28, height: h - 16, overflow: "hidden", borderRadius: 8, zIndex: 3, pointerEvents: "none" }}>
+    {children}
+  </div>
+);
+
+const Bintang: React.FC<{ x: number; y: number; s: number; c?: string }> = ({ x, y, s, c = "#fff" }) => (
+  <svg width={s * 2} height={s * 2} viewBox="-1 -1 2 2" style={{ position: "absolute", left: x - s, top: y - s, overflow: "visible", filter: `drop-shadow(0 0 ${s * 0.35}px ${YEL})` }}>
+    <path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z" fill={c} />
+  </svg>
+);
+
+// a band of light sweeps across the photo every ~3 s, with sparkles twinkling at the corners
+const Kilau: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const iw = w - 28, ih = h - 16;
+  const u = (t % 96) / 96;
+  const x = -0.55 * iw + ez(u, 0, 0.42) * 1.9 * iw;
+  const o = Math.min(1, t / 10);
+  const spots = [[0.1, 0.13, 0], [0.88, 0.22, 17], [0.78, 0.84, 34], [0.16, 0.78, 51], [0.52, 0.1, 68]];
+  return (
+    <Dalam w={w} h={h}>
+      <div style={{ position: "absolute", left: x, top: -ih * 0.5, width: iw * 0.3, height: ih * 2, transform: "rotate(22deg)", opacity: o,
+        background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55) 45%, rgba(255,250,220,.8) 50%, rgba(255,255,255,.55) 55%, rgba(255,255,255,0))" }} />
+      {spots.map(([sx, sy, ph], j) => {
+        const k = Math.max(0, Math.sin((t + ph) / 11));
+        return k > 0.02 ? <Bintang key={j} x={sx * iw} y={sy * ih} s={10 + 26 * k} c={j % 2 ? "#FFF3B0" : "#fff"} /> : null;
+      })}
+    </Dalam>
+  );
+};
+
+// camera viewfinder: corner brackets lock onto a spot, hold, then open up and find the next one; REC blinks
+const Bidik: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const iw = w - 28, ih = h - 16;
+  const SEG = 105;
+  const seg = Math.floor(t / SEG), l = t % SEG;
+  const p = titik(w, h, 3)[seg % 4];
+  const lock = ez(l, 0, 18) * (1 - ez(l, SEG - 14, SEG));
+  const bw = iw - 40 - lock * (iw - 40 - Math.min(iw, ih) * 0.42), bh = ih - 40 - lock * (ih - 40 - Math.min(iw, ih) * 0.42);
+  const cx = iw / 2 + (p.x * iw - iw / 2) * lock, cy = ih / 2 + (p.y * ih - ih / 2) * lock;
+  const x0 = Math.min(Math.max(cx - bw / 2, 12), iw - 12 - bw), y0 = Math.min(Math.max(cy - bh / 2, 12), ih - 12 - bh);
+  const snap = l > 16 && l < 26;
+  const col = snap ? YEL : "#fff";
+  const L = 54;
+  const corner = (x: number, y: number, sx: number, sy: number) => `M${x} ${y + sy * L} L${x} ${y} L${x + sx * L} ${y}`;
+  const o = Math.min(1, t / 8);
+  return (
+    <Dalam w={w} h={h}>
+      <div style={{ position: "absolute", inset: 0, boxShadow: "inset 0 0 90px rgba(0,0,0,.45)", opacity: o }} />
+      <svg width={iw} height={ih} style={{ position: "absolute", left: 0, top: 0, opacity: o, filter: "drop-shadow(0 2px 3px rgba(0,0,0,.6))" }}>
+        <g fill="none" stroke={col} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round">
+          <path d={corner(x0, y0, 1, 1)} /><path d={corner(x0 + bw, y0, -1, 1)} />
+          <path d={corner(x0, y0 + bh, 1, -1)} /><path d={corner(x0 + bw, y0 + bh, -1, -1)} />
+          <path d={`M${x0 + bw / 2 - 16} ${y0 + bh / 2} h32 M${x0 + bw / 2} ${y0 + bh / 2 - 16} v32`} strokeWidth={4} opacity={0.85} />
+        </g>
+      </svg>
+      <div style={{ position: "absolute", left: 22, top: 18, display: "flex", alignItems: "center", gap: 10, opacity: o,
+        fontFamily: POP, fontWeight: 800, fontSize: 28, color: "#fff", textShadow: "0 2px 4px rgba(0,0,0,.6)", letterSpacing: 2 }}>
+        <div style={{ width: 20, height: 20, borderRadius: "50%", background: "#FF3B3B", opacity: Math.floor(t / 15) % 2 ? 0.25 : 1, boxShadow: "0 0 10px #FF3B3B" }} />REC
+      </div>
+    </Dalam>
+  );
+};
+
+// spotlight: the photo dims except a soft round light that drifts slowly around
+const Sorot: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const iw = w - 28, ih = h - 16;
+  const x = iw * (0.5 + 0.28 * Math.sin(t / 50)), y = ih * (0.5 + 0.22 * Math.sin(t / 37 + 1));
+  const r = Math.min(iw, ih) * 0.36;
+  const o = Math.min(1, t / 14);
+  return (
+    <Dalam w={w} h={h}>
+      <div style={{ position: "absolute", inset: 0, opacity: o,
+        background: `radial-gradient(circle at ${x}px ${y}px, rgba(255,240,200,.12) 0px, rgba(0,0,0,0) ${r * 0.72}px, rgba(8,10,28,.62) ${r}px)` }} />
+    </Dalam>
+  );
+};
+
+// white cartoon glove (like Diki's) pointing up-left; its fingertip is at the top-left of the box
+const Sarung: React.FC<{ s?: number }> = ({ s = 1 }) => (
+  <svg width={150 * s} height={170 * s} viewBox="0 0 150 170" style={{ overflow: "visible", filter: "drop-shadow(0 8px 8px rgba(0,0,0,.35))" }}>
+    <g transform="rotate(-32 20 8)" stroke={NAVY} strokeWidth={6} strokeLinejoin="round" fill="#fff">
+      <rect x={6} y={6} width={30} height={92} rx={15} />
+      <path d="M2 82 C -4 70, 4 58, 14 66 L26 76 L30 70 C 34 64, 48 62, 52 70 C 58 62, 72 62, 76 72 C 84 66, 98 70, 96 84 L96 116 C 96 136, 82 148, 60 148 L36 148 C 16 148, 6 132, 6 114 Z" />
+      <path d="M52 72 L52 92 M76 74 L76 94" fill="none" strokeWidth={4} />
+      <rect x={18} y={146} width={70} height={26} rx={8} fill={YEL} />
+    </g>
+  </svg>
+);
+
+// the glove points at a spot, taps twice (with a ripple), then glides to the next spot
+const Tunjuk: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const iw = w - 28, ih = h - 16;
+  const SEG = 100;
+  const seg = Math.floor(t / SEG), l = t % SEG;
+  const ps = titik(w, h, 5).map((q) => ({ x: 14 + Math.min(q.x, 0.62) * iw, y: 14 + Math.min(q.y, 0.6) * Math.max(ih - 120, ih * 0.5) }));
+  const a = ps[(seg + 3) % 4], b = ps[seg % 4];
+  const m = ez(l, 0, 24);
+  const x = a.x + (b.x - a.x) * m, y = a.y + (b.y - a.y) * m;
+  const tap = l > 26 && l < 70 ? Math.abs(Math.sin((l - 26) / 7)) : 0;
+  const ripple = l > 26 && l < 80 ? ((l - 26) % 22) / 22 : -1;
+  const o = Math.min(1, t / 10);
+  const sz = Math.min(1, Math.max(0.7, ih / 520));
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, zIndex: 3, opacity: o, pointerEvents: "none" }}>
+      {ripple >= 0 && (
+        <div style={{ position: "absolute", left: x - 10 - 40 * ripple, top: y - 10 - 40 * ripple, width: 20 + 80 * ripple, height: 20 + 80 * ripple,
+          borderRadius: "50%", border: `6px solid ${YEL}`, opacity: 1 - ripple }} />
+      )}
+      <div style={{ position: "absolute", left: x + 6 + tap * 10, top: y + 2 + tap * 12 }}>
+        <Sarung s={sz} />
+      </div>
+    </div>
+  );
+};
+
+// yellow marker: a rough circle draws itself around a spot, stays a moment, fades, then marks another spot
+const Spidol: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+  const iw = w - 28, ih = h - 16;
+  const SEG = 110;
+  const seg = Math.floor(t / SEG), l = t % SEG;
+  const p = titik(w, h, 11)[seg % 4];
+  const rx = Math.min(iw * 0.22, 170), ry = Math.min(ih * 0.2, 120);
+  const cx = Math.min(Math.max(p.x * iw, rx + 20), iw - rx - 20), cy = Math.min(Math.max(p.y * ih, ry + 20), ih - ry - 20);
+  const draw = ez(l, 0, 22);
+  const o = 1 - ez(l, SEG - 16, SEG);
+  // slightly open, overshooting loop like a quick pen stroke
+  const d = `M${cx - rx * 0.9} ${cy - ry * 0.35} C ${cx - rx * 0.7} ${cy - ry * 1.25}, ${cx + rx * 1.15} ${cy - ry * 1.15}, ${cx + rx * 1.02} ${cy + ry * 0.1}
+    C ${cx + rx * 0.9} ${cy + ry * 1.2}, ${cx - rx * 1.2} ${cy + ry * 1.15}, ${cx - rx * 1.04} ${cy - ry * 0.05} C ${cx - rx * 0.95} ${cy - ry * 0.7}, ${cx - rx * 0.4} ${cy - ry * 1.0}, ${cx + rx * 0.05} ${cy - ry * 1.08}`;
+  return (
+    <Dalam w={w} h={h}>
+      <svg width={iw} height={ih} style={{ position: "absolute", left: 0, top: 0, opacity: o, overflow: "visible", filter: "drop-shadow(0 3px 3px rgba(0,0,0,.45))" }}>
+        <path d={d} fill="none" stroke={YEL} strokeWidth={11} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
+        {draw > 0.98 && [0, 1, 2].map((j) => {
+          const k = ez(l, 22 + j * 3, 32 + j * 3);
+          const ang = -0.9 + j * 0.45;
+          const r0 = rx * 1.15, r1 = rx * 1.15 + 34 * k;
+          return <line key={j} x1={cx + Math.cos(ang) * r0} y1={cy - ry * 0.9 + Math.sin(ang) * 20} x2={cx + Math.cos(ang) * r1} y2={cy - ry * 0.9 + Math.sin(ang) * 20 - 26 * k}
+            stroke={YEL} strokeWidth={8} strokeLinecap="round" opacity={k} />;
+        })}
+      </svg>
+    </Dalam>
+  );
+};
+
+const HiasFoto: React.FC<{ jenis: Hias; t: number; w: number; h: number }> = ({ jenis, ...p }) =>
+  jenis === "kilau" ? <Kilau {...p} /> : jenis === "bidik" ? <Bidik {...p} /> : jenis === "sorot" ? <Sorot {...p} /> :
+  jenis === "tunjuk" ? <Tunjuk {...p} /> : jenis === "spidol" ? <Spidol {...p} /> : <Lens {...p} />;
 
 export type Gerak = "melayang" | "putar" | "goyang" | "denyut" | "geser" | "lompat";
 // colour cut-out that keeps moving (float / spin / wobble / pulse / slide / hop)
@@ -444,7 +619,8 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
       {s.foto && (
         <Paste x={fx} y={fy} w={fw} rot={rot} delay={from} hits={both ? [] : hits}>
           <div style={{ position: "relative" }}>
-            <Photo pic={s.foto} w={fw} delay={from} tag={s.ilustrasi ? "ILUSTRASI" : undefined} />
+            <Photo pic={s.foto} w={fw} delay={from} tag={s.ilustrasi ? "ILUSTRASI" : undefined}
+              hias={pilihHias(k, SEED, circleOn === "foto" ? ["spidol"] : [])} />
             {circleOn === "foto" && <Circle w={fw} h={fh} delay={at(0.62)} />}
           </div>
         </Paste>

@@ -1,0 +1,39 @@
+name: Contoh hias foto (foto saja)
+# branch hias-foto only: renders still frames of the Kolase photo decorations to branch pratinjau-hias.
+# No video, no Telegram, no secrets. Not for main.
+on:
+  push:
+    branches: [hias-foto]
+    paths: ["motion/src/**", "tools/contoh_hias.py", ".github/workflows/contoh-hias.yml"]
+permissions:
+  contents: write
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q Pillow
+      - run: cd motion && npm ci --no-audit --no-fund
+      - name: Foto
+        run: |
+          mkdir -p /tmp/foto
+          (cd motion && npx -y -p typescript@5 tsc --noEmit -p . > /tmp/foto/tsc.txt 2>&1 || true)
+          python tools/contoh_hias.py motion/public/work /tmp/props.json /tmp/frames.txt
+          ffmpeg -y -loglevel error -f lavfi -i anullsrc=r=24000:cl=mono -t 31 motion/public/work/voice.wav
+          cd motion
+          for f in $(cat /tmp/frames.txt); do npx remotion still src/index.ts Kolase /tmp/foto/f-$f.png --props=/tmp/props.json --frame=$f --log=error 2>>/tmp/foto/render.txt || true; done
+      - name: Simpan ke cabang pratinjau-hias
+        if: always()
+        run: |
+          git config user.name karyawan-ai; git config user.email karyawan-ai@users.noreply.github.com
+          git checkout -q --orphan pratinjau-hias
+          git rm -rq --cached . 2>/dev/null || true
+          mkdir -p foto && cp /tmp/foto/* foto/ 2>/dev/null || true
+          git add foto && git commit -qm "contoh hias" && git push -qf origin pratinjau-hias
