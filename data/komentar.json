@@ -1,24 +1,13 @@
 {
-  "selesai": {
-    "5476a3181e": {
-      "status": "dibalas",
-      "waktu": "2026-12-19T13:03:57+00:00"
-    }
+ "selesai": {
+  "5476a3181e": {
+   "status": "dibalas",
+   "waktu": "2026-12-19T13:03:57+00:00"
   },
-  "draf": {
-    "49a9ba1770": {
-      "platform": "instagram",
-      "id": "17919882348558828",
-      "video": "18130024102908298",
-      "user": "achmdrhmt_",
-      "teks": "Cepet berkarat 😢",
-      "waktu": "2026-12-21T23:52:00+0000",
-      "konteks": "Kenapa KRI Makassar sengaja ditenggelamkan di tengah laut?\n\nTenang, ini bukan kecelakaan tapi taktik canggih kapal perang TNI AL. Bagian belakang kapal punya ruangan bernama sumur yang bisa dipompa air lautnya agar kapal pendarat kecil bisa masuk langsung ke dalam perutnya.\n\nPernah bayangkan punya garasi kapal di dalam kapal perang sebesar ini? Tulis di komentar ya!\n\n#KRIMakassar #TNIAL #FaktaUnik",
-      "aksi": "balas",
-      "balasan": "Haha tenang, emang didesain tahan air laut kok! Makasih ya udah mampir.",
-      "alasan": "Komentar santai, dibalas ramah.",
-      "dibuat": "2026-12-22T00:46:27+00:00",
-      "pesan_id": 1109
-    }
+  "49a9ba1770": {
+   "status": "dilewati",
+   "waktu": "2026-12-22T04:37:49.594Z"
   }
+ },
+ "draf": {}
 }
