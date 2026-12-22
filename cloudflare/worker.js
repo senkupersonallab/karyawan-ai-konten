@@ -141,7 +141,7 @@ async function proses(update, env, tg, token) {
       if (!ide) { await say("⚠️ Ide tidak ditemukan. Ketik /ide untuk ide baru."); return; }
       const topik = `TOPIK: ${ide.tema}\nSudut/hook yang disarankan: ${ide.hook}\nKenapa dibuat sekarang: ${ide.alasan}`;
       const p = (await rp.text()).replace("TOPIK: [TULIS TOPIK ATAU IDE KAMU DI SINI]", topik);
-      await say(`✅ Ide ${videoId}: ${ide.tema}\nSalin pesan berikut ke chat Claude (sudah terisi topiknya), lalu kirim jawabannya ke sini dengan /naskah.`);
+      await say(`✅ Ide ${videoId}: ${ide.tema}\nSalin pesan berikut ke chat Claude atau Gemini (sudah terisi topiknya). Mereka akan memberi file .txt berisi JSON: kirim file itu ke sini (atau tempel JSON-nya dengan /naskah).`);
       for (let i = 0; i < p.length; i += 4000) await say(p.slice(i, i + 4000));
       return;
     }
@@ -187,7 +187,7 @@ async function proses(update, env, tg, token) {
 
 const BANTUAN = `Perintah bot Tau Dikit:
 /prompt — kirim template untuk chat Claude (tambahkan nama gaya, misal /prompt kartun)
-/naskah {JSON} — buat video dari naskah Claude (tempel jawaban Claude setelah /naskah). Kalau terlalu panjang, kirim sebagai file .txt dengan caption /naskah
+/naskah {JSON} — buat video dari naskah Claude (tempel jawaban Claude setelah /naskah). Atau kirim saja file .txt/.json naskahnya ke sini, tanpa caption juga bisa
 /topik <topik> — Gemini menulis naskah dari topik kamu
 /ide — cari 5 ide tema yang sedang ramai hari ini (otomatis juga tiap pagi jam 05:30). Tambahkan tema untuk ide soal satu hal, misal /ide mesir. Selasa & Jumat, /ide pertama hari itu juga menawarkan 1 ide video FULL MOTION
 /fullmotion [topik] — minta ide video full motion kapan saja (atau langsung dengan topik kamu)
@@ -347,12 +347,18 @@ async function simpanFotoBiasa(n, gambar, gh, say, video = false) {
 
 async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
 
-  // a .txt/.json file: read its content (caption /naskah, or a file that looks like a script)
-  if (msg.document) {
-    const f = await tg("getFile", { file_id: msg.document.file_id });
+  // a .txt/.json file (e.g. the naskah.txt Claude or Gemini made): read its content, caption /naskah optional
+  let dariFile = false;
+  const dok = msg.document;
+  const teksFile = dok && (/^text\//.test(dok.mime_type || "") || /json/.test(dok.mime_type || "") || /\.(txt|json)$/i.test(dok.file_name || ""));
+  if (teksFile) {
+    // Telegram lets a bot download files up to 20 MB only
+    if ((dok.file_size || 0) > 20 * 1024 * 1024) return say("⚠️ File lebih dari 20 MB, bot tidak bisa mengunduhnya. Naskah JSON biasanya jauh lebih kecil: cek lagi filenya.");
+    const f = await tg("getFile", { file_id: dok.file_id });
     if (!f.ok) return say("⚠️ File tidak bisa dibaca.");
-    const body = await fetch(`https://api.telegram.org/file/bot${token}/${f.result.file_path}`).then((r) => r.text());
-    if (text.startsWith("/naskah") || body.includes('"adegan"')) text = "/naskah " + body;
+    const body = (await fetch(`https://api.telegram.org/file/bot${token}/${f.result.file_path}`).then((r) => r.text())).replace(/^\uFEFF/, "");
+    if (text.startsWith("/naskah") || body.includes('"adegan"')) { text = "/naskah " + body; dariFile = true; }
+    else return say("⚠️ File ini bukan naskah JSON (tidak ada bagian \"adegan\"). Kirim file .txt berisi JSON dari Claude/Gemini.");
   }
   const cmd = (text.match(/^\/(\w+)/) || [])[1]?.toLowerCase();
   const arg = text.replace(/^\/\w+(@\w+)?/, "").trim();
@@ -361,6 +367,8 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     const naskah = cmd ? arg : text;
     if (!naskah.includes("{")) return say("Tempel JSON dari Claude setelah /naskah. Ketik /prompt untuk ambil template-nya.");
     const json = naskah.slice(naskah.indexOf("{"), naskah.lastIndexOf("}") + 1);
+    if (dariFile && !jsonOk(json))
+      return say("⚠️ JSON di file belum lengkap atau rusak. Minta Claude/Gemini kirim ulang file .txt berisi JSON LENGKAP.");
     if (!json.includes('"adegan"') || (naskah.length > 3900 && !jsonOk(json)))
       return say("⚠️ Naskah sepertinya terpotong. Telegram memotong pesan panjang: salin blok JSON saja, atau kirim sebagai file .txt dengan caption /naskah.");
     const res = await generate({ naskah: json.slice(0, 60000) });
@@ -386,7 +394,7 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     const r = await gh(`contents/docs/prompt-claude-${gaya}.txt`, { headers: { Accept: "application/vnd.github.raw" } });
     if (r.status !== 200) return say(`Template gaya "${gaya}" tidak ada. Coba: scrapbook, motion, info, cerita, kartun, gelap.`);
     const p = await r.text();
-    await say(`Salin pesan berikut ke chat Claude, ganti bagian TOPIK, lalu kirim jawabannya ke sini dengan /naskah.`);
+    await say(`Salin pesan berikut ke chat Claude atau Gemini, ganti bagian TOPIK. Mereka akan memberi file .txt berisi JSON: kirim file itu ke sini (atau tempel JSON-nya dengan /naskah).`);
     for (let i = 0; i < p.length; i += 4000) await say(p.slice(i, i + 4000));
     return;
   }

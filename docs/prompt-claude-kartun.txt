@@ -84,6 +84,9 @@ Untuk setiap adegan isi:
 ATURAN TAMBAHAN (WAJIB):
 - Tambahkan di JSON utama: "gaya": "kartun".
 - Cek ulang semua fakta dan angka. Kalau ragu, pilih fakta lain yang pasti benar.
-- Balas HANYA dengan SATU blok kode JSON, tanpa penjelasan apa pun sebelum atau sesudahnya.
-- Tulis JSON dalam bentuk ringkas (boleh satu baris), usahakan di bawah 3.500 karakter supaya muat di 1 pesan Telegram.
-- Kalau saya minta revisi, kirim ulang JSON LENGKAP yang sudah diperbaiki.
+- Kirim JSON-nya sebagai FILE .txt yang bisa diunduh (misal naskah.txt), BUKAN ditulis di dalam chat.
+  Isi file hanya JSON (tanpa ``` dan tanpa penjelasan).
+- Kalau kamu tidak bisa membuat file, balas dengan SATU blok kode JSON saja, tanpa penjelasan apa pun sebelum atau sesudahnya.
+- Kalau JSON terpaksa ditulis di chat, tulis ringkas (boleh satu baris), di bawah 3.500 karakter supaya muat di 1 pesan Telegram.
+- Kalau saya minta revisi, kirim ulang JSON LENGKAP yang sudah diperbaiki, juga sebagai file .txt.
+- INGAT: jawaban utama adalah FILE .txt berisi JSON yang bisa saya unduh.

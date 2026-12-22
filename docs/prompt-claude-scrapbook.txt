@@ -128,8 +128,10 @@ ATURAN TAMBAHAN (WAJIB):
 - Cek ulang semua fakta dan angka. Kalau ragu, pilih fakta lain yang pasti benar.
 - Sebelum menjawab, cek: total narasi 135-150 kata (maks 155), dan adegan 1 hanya SATU kalimat dengan satu rumus pembuka
   (tidak diawali "Kenapa" kecuali rumus Pertanyaan penonton), maksimal 9 kata, yang memuat kata kunci topik di 6 kata pertama.
-- Balas dengan SATU blok kode JSON dulu (tanpa penjelasan sebelumnya).
-- Setelah JSON, tulis judul "GAMBAR UNTUK GEMINI" lalu TEPAT 5 prompt, satu untuk tiap adegan yang punya "prompt_gambar",
+- Kirim JSON-nya sebagai FILE .txt yang bisa diunduh (misal naskah.txt), BUKAN ditulis di dalam chat.
+  Isi file hanya JSON (tanpa ``` dan tanpa penjelasan).
+- Kalau kamu tidak bisa membuat file, tulis SATU blok kode JSON dulu (tanpa penjelasan sebelumnya).
+- Setelah file JSON, tulis di chat judul "GAMBAR UNTUK GEMINI" lalu TEPAT 5 prompt, satu untuk tiap adegan yang punya "prompt_gambar",
   urut nomor adegan. SATU adegan = SATU gambar (jangan pisah foto dan objek). Format tiap prompt: "Adegan N", lalu SATU
   blok kode berisi prompt BAHASA INGGRIS siap salin: isi "prompt_gambar" adegan itu ditambah
   "portrait 4:5, documentary photo style, natural light, no text, no letters, no logos". Aturan prompt:
@@ -137,6 +139,7 @@ ATURAN TAMBAHAN (WAJIB):
     JANGAN adegan tokoh (tokoh hanya memakai foto asli), JANGAN tulisan/huruf, JANGAN peta.
   * JANGAN pakai tanda kurung kurawal di bagian ini.
   Akhiri dengan satu kalimat: Kirim tiap gambar ke bot dengan caption "adegan N" (satu gambar per adegan), lalu kirim
-  JSON dengan /naskah. Bot juga mengirim 5 prompt ini lagi setelah kartu Cek gambar kalau gambarnya belum dikirim.
-- Tulis JSON dalam bentuk ringkas (boleh satu baris), usahakan di bawah 3.500 karakter supaya muat di 1 pesan Telegram.
-- Kalau saya minta revisi, kirim ulang JSON LENGKAP yang sudah diperbaiki.
+  file .txt naskahnya ke bot (atau tempel JSON dengan /naskah). Bot juga mengirim 5 prompt ini lagi setelah kartu Cek gambar kalau gambarnya belum dikirim.
+- Kalau JSON terpaksa ditulis di chat, tulis ringkas (boleh satu baris), di bawah 3.500 karakter supaya muat di 1 pesan Telegram.
+- Kalau saya minta revisi, kirim ulang JSON LENGKAP yang sudah diperbaiki, juga sebagai file .txt.
+- INGAT: jawaban utama adalah FILE .txt berisi JSON yang bisa saya unduh.

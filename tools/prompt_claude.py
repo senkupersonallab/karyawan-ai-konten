@@ -22,14 +22,17 @@ def make(gaya, cfg):
 ATURAN TAMBAHAN (WAJIB):
 - Tambahkan di JSON utama: "gaya": "{'kolase' if gaya == 'scrapbook' else gaya}".
 - Cek ulang semua fakta dan angka. Kalau ragu, pilih fakta lain yang pasti benar.
-{JAWAB_GEMINI if gaya == 'scrapbook' else JAWAB_BIASA}- Tulis JSON dalam bentuk ringkas (boleh satu baris), usahakan di bawah 3.500 karakter supaya muat di 1 pesan Telegram.
-- Kalau saya minta revisi, kirim ulang JSON LENGKAP yang sudah diperbaiki.
+{JAWAB_GEMINI if gaya == 'scrapbook' else JAWAB_BIASA}- Kalau JSON terpaksa ditulis di chat, tulis ringkas (boleh satu baris), di bawah 3.500 karakter supaya muat di 1 pesan Telegram.
+- Kalau saya minta revisi, kirim ulang JSON LENGKAP yang sudah diperbaiki, juga sebagai file .txt.
+- INGAT: jawaban utama adalah FILE .txt berisi JSON yang bisa saya unduh.
 """
 
 JAWAB_BIASA = "- Balas HANYA dengan SATU blok kode JSON, tanpa penjelasan apa pun sebelum atau sesudahnya.\n"
 # scrapbook: after the JSON, 2-3 ready-to-copy image prompts that ojan makes in Gemini and sends to the bot ("adegan N")
-JAWAB_GEMINI = """- Balas dengan SATU blok kode JSON dulu (tanpa penjelasan sebelumnya).
-- Setelah JSON, tulis judul "GAMBAR UNTUK GEMINI" lalu 2-3 prompt gambar untuk adegan yang paling sulit dicari fotonya
+JAWAB_GEMINI = """- Kirim JSON-nya sebagai FILE .txt yang bisa diunduh (misal naskah.txt), BUKAN ditulis di dalam chat.
+  Isi file hanya JSON (tanpa ``` dan tanpa penjelasan).
+- Kalau kamu tidak bisa membuat file, tulis SATU blok kode JSON dulu (tanpa penjelasan sebelumnya).
+- Setelah file JSON, tulis di chat judul "GAMBAR UNTUK GEMINI" lalu 2-3 prompt gambar untuk adegan yang paling sulit dicari fotonya
   (suasana zaman dulu, peristiwa tanpa foto, konsep abstrak, benda langka). Format tiap prompt:
   "Adegan N (foto)" atau "Adegan N (objek)", lalu SATU blok kode berisi prompt BAHASA INGGRIS siap salin. Aturan prompt:
   * (objek) = SATU benda, "isolated on a plain pure white background, centered, studio product photo, no text" (jadi stiker).
@@ -37,7 +40,7 @@ JAWAB_GEMINI = """- Balas dengan SATU blok kode JSON dulu (tanpa penjelasan sebe
   * Orang umum: pakai "watercolor sketch illustration", wajah tidak detail. JANGAN wajah realistis tokoh nyata,
     JANGAN adegan tokoh (tokoh hanya memakai foto asli), JANGAN tulisan/huruf, JANGAN peta.
   * JANGAN pakai tanda kurung kurawal di bagian ini.
-  Akhiri dengan satu kalimat: Kirim tiap gambar ke bot dengan caption "adegan N", lalu kirim JSON dengan /naskah.
+  Akhiri dengan satu kalimat: Kirim tiap gambar ke bot dengan caption "adegan N", lalu kirim file .txt naskahnya ke bot (atau tempel JSON dengan /naskah).
 """
 
 
