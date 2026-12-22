@@ -34,6 +34,10 @@ const POP = "'Poppins', 'Inter', sans-serif";
 const YEL = "#FFC93C";
 const NAVY = "#1F2A5C";
 const SPOT_DY = 1150;
+// ojan 22 Des: the subtitles moved up out of the apps' caption area (SUB_BAWAH), so the collage sits higher (its centre
+// was at y 930) and tall photos are a little shorter (was 900), keeping the number and scribble tags clear of them.
+const CAM_Y = 800;
+const FOTO_MAKS = 800;
 
 type Pic = { src: string; w: number; h: number; klip?: string };
 export type KolaseScene = {
@@ -220,7 +224,7 @@ const PhotoTape: React.FC<{ left: boolean }> = ({ left }) => (
 const Photo: React.FC<{ pic: Pic; w: number; delay: number; tag?: string }> = ({ pic, w, delay, tag }) => {
   const f = useCurrentFrame();
   const t = Math.max(0, f - delay);
-  const h = Math.min((w - 28) * (pic.h / pic.w), 900);
+  const h = Math.min((w - 28) * (pic.h / pic.w), FOTO_MAKS);
   const z = 1.04 + Math.min(t, 240) / 240 * 0.14;
   const dx = Math.sin(delay) * 18 * Math.min(t, 240) / 240;
   return (
@@ -404,7 +408,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const rot = (rnd(k + 5) - 0.5) * 8;
   const both = !!(s.foto && s.objek);
   const fw = both ? 660 : 780;
-  const fh = s.foto ? Math.min((fw - 28) * (s.foto.h / s.foto.w), 900) + 44 : 0;
+  const fh = s.foto ? Math.min((fw - 28) * (s.foto.h / s.foto.w), FOTO_MAKS) + 44 : 0;
   const fx = both ? c.x - 70 : c.x;
   const fy = both ? c.y - 90 : c.y;
   const card = !s.foto && !!s.kartu;
@@ -868,7 +872,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)", maskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)" }}>
       <div style={{
         position: "absolute", left: 0, top: 0, width: 1080, height: n * SPOT_DY + 1400,
-        transform: `translate(540px, 930px) rotate(${tilt}deg) scale(${zoom * zoomBump}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
+        transform: `translate(540px, ${CAM_Y}px) rotate(${tilt}deg) scale(${zoom * zoomBump}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
         filter: speed > 0.05 ? `blur(${speed * 5}px)` : undefined,
       }}>
         {!tema && <Shapes n={n} />}

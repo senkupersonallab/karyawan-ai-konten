@@ -1458,6 +1458,7 @@ def _chunks(words):
 # them; those cover roughly the bottom 500 px, so the pill (baseline -54 .. +22) now ends about 600 px above the bottom.
 SUB_Y = 1290
 SUB_LEBAR = 840  # keeps the pill clear of the like/comment buttons down the right edge
+SUB_Y_DIKI = 1100  # "diki" scenes: the big Diki's face is at about 1300, so the pill goes above his hat
 
 
 def subtitles(R, c, s, idx, lt):
@@ -1481,7 +1482,7 @@ def subtitles(R, c, s, idx, lt):
         f = font(size, 700, "Inter")
         sp = f.measureText(" ")
         total = sum(f.measureText(w) for w in text) + sp * (len(text) - 1)
-    y = SUB_Y
+    y = SUB_Y_DIKI if R.sc[idx].get("tipe") == "diki" else SUB_Y
     a = prog(lt, T(cur[0]) - 0.05, 0.12)
     r = skia.Rect.MakeLTRB(540 - total / 2 - 34, y - 54, 540 + total / 2 + 34, y + 22)
     glass(c, s, r, 38, a, blur=18, shadow=False, tint=0.14)

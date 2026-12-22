@@ -29,9 +29,9 @@ jobs:
           ffmpeg -y -loglevel error -f lavfi -i anullsrc=r=24000:cl=mono -t 20 motion/public/work/voice.wav
           mkdir -p /tmp/foto
           cd motion
-          for f in 78 100 235 330 400; do npx remotion still src/index.ts Kolase /tmp/foto/baru-$f.png --props=/tmp/props.json --frame=$f --log=error; done
+          for f in 100 235 300 400; do npx remotion still src/index.ts Kolase /tmp/foto/baru-$f.png --props=/tmp/props.json --frame=$f --log=error; done
           git show origin/main:motion/src/Kolase.tsx > src/Kolase.tsx
-          for f in 100 235 400; do npx remotion still src/index.ts Kolase /tmp/foto/lama-$f.png --props=/tmp/props.json --frame=$f --log=error; done
+          for f in 100 235 300 400; do npx remotion still src/index.ts Kolase /tmp/foto/lama-$f.png --props=/tmp/props.json --frame=$f --log=error; done
       - name: Simpan ke cabang pratinjau-subtitle
         run: |
           git config user.name karyawan-ai; git config user.email karyawan-ai@users.noreply.github.com
