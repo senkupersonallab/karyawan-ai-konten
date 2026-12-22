@@ -1,0 +1,36 @@
+name: Posting terjadwal (rencana)
+
+# Videos from data/rencana.json approved with ✅ before their slot wait for it (status "terjadwal" in history.json).
+# Slots: 06:30 WIB (23:30 UTC) and 17:00 WIB (10:00 UTC). GitHub schedules can run late, so each slot is checked a
+# few times; this job only starts publish.yml (action skrg), which skips videos that are already posted.
+on:
+  schedule:
+    - cron: "31,46 23 * * *"
+    - cron: "1,16,31 0 * * *"
+    - cron: "1,16,31,46 10 * * *"
+    - cron: "1,16 11 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: posting-terjadwal
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: Mulai posting video yang sudah waktunya
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TERJADWAL: "1"
+        run: python -m pipeline.publish

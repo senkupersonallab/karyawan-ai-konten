@@ -82,8 +82,11 @@ def _buang_sejarah(judul):
 def tulis(script, cfg, extra_lines=""):
     """Return {"judul_youtube", "judul_alternatif", "captions": {platform: text}} or None on failure."""
     naskah = "\n".join(s.get("narasi", "") for s in script.get("adegan", []))
+    from . import rencana
+
+    rv = rencana.cocokkan(script)  # planned video (data/rencana.json): the YouTube title is fixed by the plan
     try:
-        d = gemini_json(PROMPT.format(judul=script.get("judul", ""), naskah=naskah[:4000], umum=" ".join(cfg.get("hashtag_tetap", []))), temperature=0.9)
+        d = gemini_json(PROMPT.format(judul=rv["judul_youtube"] if rv else script.get("judul", ""), naskah=naskah[:4000], umum=" ".join(cfg.get("hashtag_tetap", []))), temperature=0.9)
     except Exception as e:  # noqa: BLE001
         print(f"SEO caption gagal, pakai caption bawaan: {e}")
         return None
@@ -103,6 +106,10 @@ def tulis(script, cfg, extra_lines=""):
     if _awal_sejarah(judul):  # statistik 10-16 Des: judul "Sejarah X:" sepi penonton
         ganti = next((a for a in alt if not _awal_sejarah(a)), "")
         judul = ganti or _buang_sejarah(judul)
+    if rv:
+        alt = [a for a in [judul] + alt if a and a != rv["judul_youtube"]][:2]
+        judul = rv["judul_youtube"]
+        print(f"SEO: judul YouTube dari rencana {rv['kode']}")
     print(f"SEO: judul YouTube \"{judul}\"")
     foto = str(d.get("caption_foto") or "").strip()
     return {"judul_youtube": judul or script.get("judul", ""), "judul_alternatif": alt, "captions": caps,

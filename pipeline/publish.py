@@ -2,6 +2,7 @@
 
 Runs every hour from GitHub Actions. TikTok is posted by hand from Telegram.
 """
+import datetime as dt
 import io
 import json
 import time
@@ -332,8 +333,51 @@ def handle(action, vid, history, done):
         rerun_generate()
         tg_say("🔁 Oke, sedang membuat video lain. Tunggu sekitar 5–10 menit.")
     elif action == "ok":
+        if jadwalkan(vid, history):
+            done[vid] = "terjadwal"
+            return
         ok = post_all(vid, history)
         done[vid] = "terposting" if ok else "gagal"
+    elif action == "skrg":  # "Posting sekarang" on a scheduled planned video
+        ok = post_all(vid, history)
+        done[vid] = "terposting" if ok else "gagal"
+
+
+def jadwalkan(vid, history):
+    """✅ on a planned video (data/rencana.json) before its posting time: wait for that time instead of posting now.
+    posting-terjadwal.yml posts it; the "Posting sekarang" button (skrg:<id>) posts at once. True when scheduled."""
+    from . import rencana
+
+    h = next((x for x in history if x.get("id") == vid), None)
+    rv = rencana.cocokkan(h) if h else None
+    if not rv:
+        return False
+    waktu = rencana.waktu_tayang(rv)
+    if waktu <= dt.datetime.now(rencana.WIB) + dt.timedelta(minutes=10):
+        return False
+    set_status(history, vid, "terjadwal")
+    h["jadwal"] = waktu.isoformat()
+    tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"),
+       text=(f"🕔 \"{h.get('judul')}\" dijadwalkan tayang {rencana.label_waktu(rv)} sesuai rencana "
+             "(Facebook, Instagram, YouTube; pesan caption TikTok menyusul saat itu). "
+             "Bisa telat sampai sekitar 15 menit. Mau tayang sekarang? Tekan tombol di bawah."),
+       reply_markup={"inline_keyboard": [[{"text": "▶️ Posting sekarang", "callback_data": f"skrg:{vid}"}]]})
+    return True
+
+
+def posting_terjadwal():
+    """Run by posting-terjadwal.yml (light job, own concurrency group): for every scheduled video whose time has
+    come, start the normal posting run (publish.yml, action skrg) so it queues behind renders in the "pipeline" group.
+    A repeated start is harmless: publish skips a video that is already posted. Returns the ids started."""
+    history = load_json(DATA / "history.json", [])
+    now = dt.datetime.now(dt.timezone.utc)
+    jatuh = [h["id"] for h in history if h.get("status") == "terjadwal" and h.get("jadwal")
+             and dt.datetime.fromisoformat(h["jadwal"]) <= now]
+    for vid in jatuh:
+        r = gh("POST", "/actions/workflows/publish.yml/dispatches",
+               json={"ref": "main", "inputs": {"action": "skrg", "video_id": vid}})
+        print(vid, r.status_code)
+    return jatuh
 
 
 def main():
@@ -347,6 +391,9 @@ def main():
         return
     if os.environ.get("YOUTUBE_ONLY_ID"):
         return youtube_only(os.environ["YOUTUBE_ONLY_ID"].strip())
+    if os.environ.get("TERJADWAL"):
+        print("diposting:", posting_terjadwal() or "tidak ada")
+        return
     history = load_json(DATA / "history.json", [])
     done = {h["id"]: h.get("status") for h in history}
     if os.environ.get("PUBLISH_ID"):  # manual run: post this video now, no button needed

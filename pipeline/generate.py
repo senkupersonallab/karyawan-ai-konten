@@ -715,7 +715,11 @@ def main():
         if card:
             foto_fb = {"file": card.name, "fakta": fakta,
                        "caption": (seo_out or {}).get("caption_foto") or f"{fakta}\n\nSudah tahu belum? 👇\n\n{' '.join(tags)}"}
+    from . import rencana
+
+    rv = rencana.cocokkan(script)  # planned video (data/rencana.json): fixed YouTube title, also when SEO failed
     meta = {"id": vid, "judul": script["judul"], "tema": script["tema"], "caption": caption,
+            **({"rencana": rv["kode"], "judul_youtube": rv["judul_youtube"]} if rv else {}),
             **({"foto_fb": foto_fb} if foto_fb else {}),
             **({"captions": seo_out["captions"], "judul_youtube": seo_out["judul_youtube"],
                 "judul_alternatif": seo_out["judul_alternatif"]} if seo_out else {}),
@@ -728,7 +732,8 @@ def main():
         return
 
     history.append({"id": vid, "judul": script["judul"], "tema": script["tema"], "status": "menunggu",
-                    **({"pola_hook": cfg["_pola_hook"]} if not manual else {})})
+                    **({"pola_hook": cfg["_pola_hook"]} if not manual else {}),
+                    **({"pola_hook": rv["rumus"], "rencana": rv["kode"]} if rv else {})})
     fakta = cek_fakta(script)
     cek = ("\n🤖 Cek fakta otomatis: " + ("tidak ada yang mencurigakan." if not fakta else "PERLU DICEK:\n- " + "\n- ".join(fakta))
            if fakta is not None else "")
@@ -737,7 +742,10 @@ def main():
     text = (
         f"🎬 Video baru siap dicek ({total:.0f} detik)\n\n"
         f"📌 {script['judul']}\n"
-        + (f"▶️ Judul YouTube: {seo_out['judul_youtube']}\n" if seo_out else "")
+        + (f"▶️ Judul YouTube: {seo_out['judul_youtube']}\n" if seo_out else
+           f"▶️ Judul YouTube: {rv['judul_youtube']}\n" if rv else "")
+        + (f"📅 Rencana {rencana.label_waktu(rv)}. Kalau ✅ ditekan sebelum jam itu, bot menunggu jam tayangnya.\n"
+           if rv and rencana.waktu_tayang(rv) > dt.datetime.now(rencana.WIB) else "")
         + (f"🖼️ Gambar/video kamu dipakai di adegan {', '.join(str(i + 1) for i in sorted(script['_milik']))}. "
            "Kalau gambarnya realistis, centang label AI saat posting manual (TikTok).\n" if script.get("_milik") else "")
         + (f"🧩 Stiker milikmu dipakai: {', '.join(f'adegan {n} ({nm})' for n, nm in sorted(script['_stiker_milik'].items()))}.\n"

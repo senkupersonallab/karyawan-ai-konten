@@ -237,24 +237,77 @@ def kirim(data):
     lines = [(f"💡 5 ide tema soal {data['tema']} ({data['tanggal']})" if data.get("tema") else f"💡 5 ide tema hari ini ({data['tanggal']})")
              + (f"\n📊 Mengikuti pola statistik akun ({data['pola']})" if data.get("pola") else "")
              + (f"\n🎬 Bahan: {data['shorts_viral']} Shorts viral minggu ini" if data.get("shorts_viral") else "") + "\n"]
-    for n, i in enumerate(data["ide"], 1):
+    ide = [i for i in data["ide"][:5] if i]
+    for n, i in enumerate(ide, 1):
         lines.append(f"{n}. {em.get(i.get('sumber'), '💡')} {i['tema']}\n   Kenapa: {i.get('alasan', '')}\n   Hook: \"{i.get('hook', '')}\"\n")
     lines.append("Pilih nomor di bawah. Bot akan mengirim template /prompt yang sudah terisi tema itu, tinggal salin ke Claude.")
-    btn = [{"text": f"Pakai ide {n}", "callback_data": f"ide:{n}"} for n in range(1, len(data["ide"]) + 1)]
+    btn = [{"text": f"Pakai ide {n}", "callback_data": f"ide:{n}"} for n in range(1, len(ide) + 1)]
+    from . import rencana
+
+    rows = [row for row in (btn[:3], btn[3:]) if row]
+    if data.get("tanggal") and len(data["ide"]) > rencana.PLAN_MULAI:  # plan videos (data/rencana.json) stay one tap away
+        rows.append(rencana.tombol([rencana.cocokkan({"rencana": i["rencana"]}) for i in data["ide"][rencana.PLAN_MULAI:]],
+                                   dt.date.fromisoformat(data["tanggal"])))
+        lines.append("📅 Video rencana minggu ini ada di tombol paling bawah.")
     tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text="\n".join(lines)[:4000],
-       reply_markup={"inline_keyboard": [row for row in (btn[:3], btn[3:]) if row]})
+       reply_markup={"inline_keyboard": rows})
 
 
 def ide_hari_ini():
     """Today's first idea (for the daily auto video), or None."""
     d = load_json(DATA / "ide.json", {})
-    if d.get("tanggal") == dt.datetime.now(WIB).date().isoformat() and d.get("ide"):
+    if d.get("tanggal") == dt.datetime.now(WIB).date().isoformat() and d.get("ide") and d["ide"][0]:
         return d["ide"][0]["tema"]
     return None
 
 
+def _dengan_rencana(data, items):
+    """Gemini ideas at positions 1-5, the plan's videos after them (fixed positions, see pipeline/rencana.py), so the
+    plan buttons sent in the morning keep working after a manual /ide."""
+    from .rencana import PLAN_MULAI, ide_entri
+
+    if not items:
+        return data
+    ide = list(data.get("ide") or [])[:PLAN_MULAI]
+    ide += [None] * (PLAN_MULAI - len(ide))
+    return {**data, "ide": ide + [ide_entri(v) for v in items]}
+
+
+def kirim_rencana():
+    """The day's first idea run on a plan day sends the plan instead of 5 Gemini ideas. Returns True when sent."""
+    from . import rencana
+
+    if tema_khusus():
+        return False
+    today = rencana.hari_ini()
+    items = rencana.tawaran(today)
+    lama = load_json(DATA / "ide.json", {})
+    if not rencana.untuk_tanggal(today) or lama.get("rencana_terkirim") == today.isoformat():
+        return False
+    data = _dengan_rencana({"tanggal": today.isoformat(), "ide": [], "rencana_terkirim": today.isoformat()}, items)
+    save_json(DATA / "ide.json", data)
+    print(json.dumps(data, ensure_ascii=False, indent=1))
+    try:  # full-motion days still get their one full-motion offer from the day's first run
+        from .fullmotion import tawarkan
+
+        tawarkan([{"tema": v["tema"], "alasan": v.get("catatan", ""), "hook": v["hook"]} for v in items])
+    except Exception as e:  # noqa: BLE001
+        print(f"tawaran full motion dilewati: {e}")
+    teks, kb = rencana.pesan(items, today)
+    tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=teks, reply_markup=kb)
+    return True
+
+
 def main():
+    if kirim_rencana():
+        return
+    from . import rencana
+
     data = cari_ide()
+    lama = load_json(DATA / "ide.json", {})
+    if lama.get("rencana_terkirim") == data["tanggal"]:
+        data["rencana_terkirim"] = data["tanggal"]
+    data = _dengan_rencana(data, rencana.tawaran())
     save_json(DATA / "ide.json", data)
     print(json.dumps(data, ensure_ascii=False, indent=1))
     # full-motion days (config full_motion.hari, default Tuesday and Friday): the day's first idea run also offers
@@ -264,7 +317,7 @@ def main():
             raise RuntimeError("ide bertema khusus")
         from .fullmotion import tawarkan
 
-        tawarkan(data.get("ide"))
+        tawarkan([i for i in data.get("ide", [])[:5] if i])
     except Exception as e:  # noqa: BLE001
         print(f"tawaran full motion dilewati: {e}")
     kirim(data)
