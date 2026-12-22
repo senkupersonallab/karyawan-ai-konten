@@ -258,7 +258,8 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     if (sel) return simpanSelingan(sel[1], gambar, gh, say);
     // ojan's own sticker kept for later videos: caption "stiker jam pasir", a reply to the bot's "🧩 Stiker ..." message,
     // or a picture without caption in the same album as one captioned "stiker ..."
-    const stk = text.match(/^stiker\s+(.+)/i) || (balas.startsWith("🧩") && balas.match(/^🧩 Stiker "([^"]+)"/));
+    const stk = text.match(/^sti(?:c?k)er\s*:?\s+(.+)/i)  // "Sticker" too: the phone autocorrects it (ojan 22 Des)
+       || (balas.startsWith("🧩") && balas.match(/^🧩 Stiker "([^"]+)"/));
     if (stk) return simpanStiker(stk[1], gambar, msg.media_group_id, gh, say);
     if (!text && msg.media_group_id) {
       const nama = await grupStiker(gh, msg.media_group_id);
@@ -297,7 +298,7 @@ async function terimaVideo(msg, video, text, gh, say, tg) {
   const balas = msg.reply_to_message?.text || "";
   if (/^selingan/i.test(text) || balas.startsWith("🎞️"))
     return say("⚠️ Objek selingan harus berupa gambar (lembar 6 pose), bukan video.");
-  if (/^stiker/i.test(text) || balas.startsWith("🧩"))
+  if (/^sti(?:c?k)er/i.test(text) || balas.startsWith("🧩"))
     return say("⚠️ Stiker harus berupa gambar (sebaiknya satu benda di latar putih), bukan video.");
   // full motion: a reply to the bot's "🖼️ ... LATAR ADEGAN 3" prompt, or caption "fm 3"
   const fm = (balas.startsWith("🖼️") && balas.match(/ADEGAN (\d{1,2})(?: OBJEK (\d))?/)) || text.match(/^fm\s*(\d{1,2})(?:\s*(?:\.|objek)\s*(\d))?/i);
@@ -399,8 +400,8 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     return;
   }
   if (cmd === "selingan") return kirimPromptSelingan(arg, gh, say);
-  if (cmd === "stiker") return daftarStiker(gh, say);
-  if (cmd === "hapusstiker") return hapusStiker(arg, gh, say);
+  if (cmd === "stiker" || cmd === "sticker") return daftarStiker(gh, say);
+  if (cmd === "hapusstiker" || cmd === "hapussticker") return hapusStiker(arg, gh, say);
   if (cmd === "foto") {
     const r = await gh(`contents/${FOTO}?ref=main`, { headers: { Accept: "application/vnd.github.raw" } });
     const d = r.status === 200 ? JSON.parse((await r.text()) || "{}") : {};
