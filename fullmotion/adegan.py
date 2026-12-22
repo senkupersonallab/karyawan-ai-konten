@@ -683,8 +683,14 @@ def t_gambar(R, i, c, s, t, T, D):
          pop=(times[0] + 0.2) if times else None, t=t)
 
 
-# map pin look (ojan 22 Des): kilap | lencana | suar, see seni.pin_gaya; FM_PIN overrides it for preview stills
-PIN_GAYA = os.environ.get("FM_PIN") or "kilap"
+# map pin look, see seni.pin_gaya (kilap | lencana | suar). ojan 22 Des picked lencana and suar: each video uses one
+# of the two, chosen from its title so a re-render keeps the same pin. FM_PIN overrides it for preview stills.
+PIN_PILIHAN = ("lencana", "suar")
+
+
+def gaya_pin(R):
+    import zlib
+    return os.environ.get("FM_PIN") or PIN_PILIHAN[zlib.crc32(str(R.d.get("judul", "")).encode()) % len(PIN_PILIHAN)]
 
 
 def t_peta(R, i, c, s, t, T, D):
@@ -738,7 +744,7 @@ def t_peta(R, i, c, s, t, T, D):
             continue
         if abs(lx - x) > 60:  # a label moved aside points back at its pin
             c.drawLine(x, y - 46, lx + (-1 if lx > x else 1) * 40, ly + 32, stroke_paint(WHITE, 0.7 * clamp(ha), 3))
-        pin_gaya(c, x, y, clamp(ha), t, PIN_GAYA)
+        pin_gaya(c, x, y, clamp(ha), t, gaya_pin(R))
         chip(c, s, lx, ly, str(pt.get("nama", ""))[:28], clamp(ha), WHITE, 32, 800, 64, 0.5)
     hero(c, diki("menjelaskan", t, bicara(R, i, t)), 190, 1700, 330, alpha=prog(t, 0.3, 0.4), t=t)
 
