@@ -1,7 +1,7 @@
 """The "made with AI Gemini" credit on the closing bumper.
 
 ojan, 20 Des: "tambahkan di bumper ending yang mengatakan video dibuat oleh ai gemini ditambah tulisan gemini plus,
-krn saya pakai gemini berbayar". Plain text only (no Google logo art): a dark card, bottom left and clear of Diki,
+krn saya pakai gemini berbayar". Plain text only (no Google logo art): a dark card, bottom centre and clear of Diki,
 with one line and a "Gemini Plus" pill. Drawn with Pillow so both the normal videos (ffmpeg overlay, pipeline.bumper)
 and full motion (skia, fullmotion.adegan.penutup_bicara) use the very same picture.
 
@@ -14,10 +14,13 @@ from PIL import Image, ImageDraw, ImageFont
 from .common import ROOT
 
 W, H = 1080, 1920
-KIRI = 52          # same left edge as the sources box in full motion
-# Bottom line of the card (and of the sources box in full motion). ojan 22 Des: at 1812 the caption and account name of
-# TikTok, Reels, Shorts and Facebook covered it, so it sits just above the clip's Follow button (top at about 1262).
+KIRI = 52          # left edge of the sources box in full motion
+# Bottom line of the sources box in full motion: just above the clip's Follow button (top at about 1262), clear of the
+# apps' caption (ojan 22 Des).
 BAWAH = 1240
+# ojan 22 Des (second ask): the Gemini card goes back to the bottom, centred, "seperti awal", and must not spread past
+# its outline: a narrow card with a thin border, both lines centred inside it with equal margins, clear of Diki.
+BAWAH_KARTU = 1812
 TEKS = "Video ini dibuat dengan AI Gemini"
 LABEL = "Gemini Plus"
 FONT = ROOT / "assets" / "fonts" / "inter"
@@ -63,22 +66,29 @@ def kartu(teks=TEKS, label=LABEL):
     h = pad + (l1[3] - l1[1]) + gap + pill_h + pad
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=30 * s, fill=NAVY + (200,))
-    d.text((pad - l1[0], pad - l1[1]), teks, font=f1, fill=(255, 255, 255, 255))
+    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=30 * s, fill=NAVY + (200,),
+                        outline=(255, 255, 255, 110), width=2 * s)
+    d.text(((w - (l1[2] - l1[0])) // 2 - l1[0], pad - l1[1]), teks, font=f1, fill=(255, 255, 255, 255))
     # the pill: gradient fill, white bold text
     py = pad + (l1[3] - l1[1]) + gap
     mask = Image.new("L", (pill_w, pill_h), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, pill_w - 1, pill_h - 1), radius=pill_h // 2, fill=255)
-    im.paste(_gradasi(pill_w, pill_h), (pad, py), mask)
-    tx = pad + (pill_w - (l2[2] - l2[0])) // 2 - l2[0]
+    px = (w - pill_w) // 2
+    im.paste(_gradasi(pill_w, pill_h), (px, py), mask)
+    tx = px + (pill_w - (l2[2] - l2[0])) // 2 - l2[0]
     ty = py + (pill_h - (l2[3] - l2[1])) // 2 - l2[1]
     d.text((tx, ty), label, font=f2, fill=(255, 255, 255, 255))
     return im.resize((w // s, h // s), Image.LANCZOS)
 
 
-def lapisan(teks=TEKS, label=LABEL, bawah=BAWAH):
-    """A full 1080x1920 transparent frame with the card at the bottom left, its bottom edge at `bawah`."""
+def posisi(k, bawah=BAWAH_KARTU):
+    """Top-left corner of the card: centred across the frame, its bottom edge at `bawah`."""
+    return (W - k.width) // 2, int(bawah) - k.height
+
+
+def lapisan(teks=TEKS, label=LABEL, bawah=BAWAH_KARTU):
+    """A full 1080x1920 transparent frame with the card at the bottom centre, its bottom edge at `bawah`."""
     k = kartu(teks, label)
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    im.alpha_composite(k, (KIRI, int(bawah) - k.height))
+    im.alpha_composite(k, posisi(k, bawah))
     return im

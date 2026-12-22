@@ -1345,7 +1345,7 @@ def baris_sumber(src, size, maxw, maks=3):
 
 def penutup_bicara(R, c, s, t, tc, a3):
     """ojan's talking closing clip, whole, from its start: its own words and button are right, so only the sources
-    and the AI credit go on top (bottom left, clear of Diki)."""
+    and the AI credit go on top (sources above the Follow button, AI credit bottom centre)."""
     c.saveLayerAlpha(None, int(255 * a3))
     c.drawImageRect(bumper2(t - tc), skia.Rect.MakeWH(W, H), skia.SamplingOptions(skia.FilterMode.kLinear))
     c.restore()
@@ -1356,8 +1356,7 @@ def penutup_bicara(R, c, s, t, tc, a3):
     if not baris and kredit is None:
         return
     ka = a3 * prog(t, tc + 0.4, 0.5)
-    from pipeline.kredit_ai import BAWAH  # above the clip's Follow button, clear of the apps' caption (ojan 22 Des)
-    bawah = BAWAH
+    from pipeline.kredit_ai import BAWAH, BAWAH_KARTU  # sources: above the clip's Follow button (ojan 22 Des)
     if baris:
         lebar = max(mg_core.text_width(b, z, 600, "Inter") for b, z in baris)
         h = 30 + 42 * len(baris)
@@ -1367,11 +1366,11 @@ def penutup_bicara(R, c, s, t, tc, a3):
         for b, z in baris:
             draw_text(c, b, 80, y, z, 600, WHITE, ka, align="left", family="Inter")
             y += 42
-        bawah = kot.top() - 14
-    if kredit is not None and ka > 0.002:
+    if kredit is not None and ka > 0.002:  # ojan 22 Des: the Gemini card back at the bottom, centred
         p = skia.Paint()
         p.setAlphaf(ka)
-        c.drawImage(kredit, 52, bawah - kredit.height(), skia.SamplingOptions(skia.FilterMode.kLinear), p)
+        c.drawImage(kredit, (W - kredit.width()) // 2, BAWAH_KARTU - kredit.height(),
+                    skia.SamplingOptions(skia.FilterMode.kLinear), p)
 
 
 _KREDIT = {}
