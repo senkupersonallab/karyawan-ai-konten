@@ -63,6 +63,8 @@ export type KolaseScene = {
 export type KolaseProps = {
   tanpaCta?: boolean;
   title: string;
+  // short teaser from the weekly plan (e.g. "22 Mobil"): only on scene 1 (under the title) and on the cover
+  pancing?: string;
   handle: string;
   audio: string;
   music: string | null;
@@ -768,10 +770,11 @@ const Sparkles: React.FC = () => {
 };
 
 // top header: brand pill + title + progress dots (fills the top of the frame)
-const Header: React.FC<{ title: string; i: number; n: number; terang?: boolean }> = ({ title, i, n, terang }) => {
+const Header: React.FC<{ title: string; i: number; n: number; terang?: boolean; pancing?: string; pancingFrom?: number }> = ({ title, i, n, terang, pancing, pancingFrom = 0 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f - 4, fps, config: { damping: 14 } });
+  const sp = spring({ frame: f - pancingFrom - 10, fps, config: { damping: 10 } });
   return (
     <div style={{ position: "absolute", top: 120, left: 0, width: 1080, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, transform: `translateY(${(1 - s) * -200}px)` }}>
       <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
@@ -786,6 +789,13 @@ const Header: React.FC<{ title: string; i: number; n: number; terang?: boolean }
         maxWidth: 940, textAlign: "center", fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: title.length > 26 ? 52 : 62,
         lineHeight: 1.1, color: terang ? NAVY : "#fff", textShadow: terang ? "3px 3px 0 rgba(255,201,60,.8)" : "4px 4px 0 rgba(31,42,92,.55)",
       }}>{title}</div>
+      {pancing && (
+        <div style={{
+          background: "#FF6B6B", color: "#fff", fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: 40,
+          padding: "6px 26px", borderRadius: 14, textTransform: "uppercase", boxShadow: "6px 6px 0 #1F2A5C",
+          transform: `rotate(-3deg) scale(${sp})`, opacity: Math.min(1, sp),
+        }}>{pancing}</div>
+      )}
     </div>
   );
 };
@@ -934,7 +944,7 @@ export const Cover: React.FC<{ p: KolaseProps }> = ({ p }) => {
         <Diki pose="terkejut" talk={0} height={620} since={-30} />
       </div>
       <div style={{ position: "absolute", left: 60, bottom: 200, background: NAVY, color: "#fff", fontFamily: POP, fontWeight: 800, fontSize: 46, padding: "12px 30px", borderRadius: 18, transform: "rotate(-4deg)", boxShadow: `8px 8px 0 ${YEL}` }}>
-        TAHUKAH KAMU?
+        {(p.pancing || "Tahukah kamu?").toUpperCase()}
       </div>
     </AbsoluteFill>
   );
@@ -1057,7 +1067,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       </div>
       </AbsoluteFill>
       {(!tema || tema === "malam" || tema === "bola") && <Sparkles />}
-      <Header title={p.title} i={i} n={n} terang={temaTerang(tema ?? "")} />
+      <Header title={p.title} i={i} n={n} terang={temaTerang(tema ?? "")} pancing={i === 0 ? p.pancing : undefined} pancingFrom={15} />
       {p.dikiHidup && <Host events={events} amp={amp} hideFrom={ctaFrom - 4} />}
       <Subs words={p.words} aksen={s.aksen ?? []} />
       {f < ctaFrom - 6 && (s.stiker ?? []).slice(0, 2).map((nm, j) => {

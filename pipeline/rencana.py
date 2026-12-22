@@ -10,7 +10,8 @@ How the bot uses it:
   afterwards gives the usual 5 ideas. The plan's videos sit at fixed positions in data/ide.json (PLAN_MULAI + 1 ...),
   so the plan buttons keep working after a manual /ide.
 - The "ide:N" button sends the /prompt template with the plan's topic, hook, scene-2 proof and the exact top-level
-  "judul" and "rencana" code to put in the JSON.
+  "judul" (clear on-screen title, all scenes), "pancing" (short teaser, scene 1 and cover only) and "rencana" code.
+- motion.py: the teaser goes to the Kolase props ("pancing"), from the JSON or from the plan entry.
 - seo.py: a video that matches a plan item gets the plan's YouTube title (Gemini's goes to the alternatives).
 - publish.py: ✅ on a planned video before its slot waits for the slot (posting-terjadwal.yml posts it); a
   "Posting sekarang" button posts right away. After the slot, ✅ posts right away as before.
@@ -66,7 +67,7 @@ def cocokkan(script_or_judul):
     n = _norm(judul)
     if n:
         for v in items:
-            if _norm(v.get("judul")) == n:
+            if n in (_norm(v.get("judul")), _norm(v.get("pancing"))):
                 return v
     return None
 
@@ -90,8 +91,9 @@ def ide_entri(v):
     r = rumus_hook.BY_ID.get(v.get("rumus"), {})
     alasan = (f"{v.get('catatan', '')}\n"
               f"RENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n"
-              f"- Isi field \"judul\" utama JSON PERSIS: \"{v['judul']}\" (ini teks besar sampul/thumbnail).\n"
-              f"- Tambahkan field utama \"rencana\": \"{v['kode']}\" di JSON.\n"
+              f"- Isi field \"judul\" utama JSON PERSIS: \"{v['judul']}\" (judul layar di semua adegan).\n"
+              f"- Tambahkan field utama \"pancing\": \"{v['pancing']}\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n"
+              f"  dan field utama \"rencana\": \"{v['kode']}\" di JSON.\n"
               f"- Narasi adegan 1 PERSIS: \"{v['hook']}\" (rumus pembuka \"{r.get('nama', v.get('rumus'))}\").\n"
               f"- Adegan 2 LANGSUNG memberi bukti ini: {v['bukti']}\n"
               f"- Judul YouTube sudah ditetapkan bot: \"{v['judul_youtube']}\". Isi naskah harus menepati janji judul itu.\n"
@@ -106,7 +108,7 @@ def sudah_dibuat(v):
     for h in load_json(DATA / "history.json", []):
         if h.get("status") in ("ditolak", "gagal"):
             continue
-        if h.get("rencana") == v["kode"] or (not h.get("rencana") and _norm(h.get("judul")) == _norm(v.get("judul"))):
+        if h.get("rencana") == v["kode"] or (not h.get("rencana") and _norm(h.get("judul")) in (_norm(v.get("judul")), _norm(v.get("pancing")))):
             return True
     return False
 

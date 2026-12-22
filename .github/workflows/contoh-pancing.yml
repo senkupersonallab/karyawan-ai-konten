@@ -1,0 +1,36 @@
+name: Contoh judul layar + pemancing (foto saja)
+# branch judul-layar only: still frames of the Kolase video with the plan teaser. No video, no Telegram, no secrets.
+on:
+  push:
+    branches: [judul-layar]
+permissions:
+  contents: write
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q Pillow
+      - run: cd motion && npm ci --no-audit --no-fund
+      - name: Foto
+        run: |
+          python tools/contoh_pancing.py motion/public/work /tmp/props.json
+          ffmpeg -y -loglevel error -f lavfi -i anullsrc=r=24000:cl=mono -t 20 motion/public/work/voice.wav
+          mkdir -p /tmp/foto
+          cd motion
+          for f in 5 45 80 200; do npx remotion still src/index.ts Kolase /tmp/foto/frame-$f.png --props=/tmp/props.json --frame=$f --log=error; done
+          npx remotion still src/index.ts KolaseThumb /tmp/foto/sampul.png --props=/tmp/props.json --log=error
+      - name: Simpan ke cabang pratinjau-pancing
+        run: |
+          git config user.name karyawan-ai; git config user.email karyawan-ai@users.noreply.github.com
+          git checkout -q --orphan pratinjau-pancing
+          git rm -rq --cached . 2>/dev/null || true
+          mkdir -p foto && cp /tmp/foto/*.png foto/
+          git add foto && git commit -qm "contoh pancing" && git push -qf origin pratinjau-pancing

@@ -195,8 +195,13 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
     total = duration_fn(voice)
 
 
+    from . import rencana
+
+    rv = rencana.cocokkan(script)  # weekly plan video: clear title on every scene, short teaser on scene 1 + cover only
+    pancing = str(script.get("pancing") or (rv or {}).get("pancing") or "").strip()[:30]
     props = {
-        "title": script["judul"],
+        "title": rv["judul"] if rv else script["judul"],
+        **({"pancing": pancing} if pancing and template == "Kolase" else {}),
         "handle": cfg.get("handle", "@taudikit.aja"),
         "audio": "work/voice.wav",
         "music": None,  # music is mixed afterwards with ducking (add_music)
