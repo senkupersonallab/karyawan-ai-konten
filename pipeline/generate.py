@@ -597,8 +597,10 @@ def main():
     if lanjut:
         from . import pratinjau
 
-        buang = [int(x) for x in re.findall(r"\d+", os.environ.get("BUANG", ""))]
-        manual, items, kredit = pratinjau.tahap_dua(work / "aset", buang)
+        # "3,8" drops all pictures of scenes 3 and 8; "7s" drops only scene 7's sticker (the photo stays)
+        pilih = re.findall(r"(\d+)\s*(s?)", os.environ.get("BUANG", "").lower())
+        buang = [int(n) for n, s in pilih if not s]
+        manual, items, kredit = pratinjau.tahap_dua(work / "aset", buang, buang_stiker=[int(n) for n, s in pilih if s])
         aset_siap = (items, kredit, work / "aset")
         print("Lanjut render dari pratinjau", lanjut, "| dibuang:", buang or "-")
     elif os.environ.get("NASKAH", "").strip() and not a.offline:

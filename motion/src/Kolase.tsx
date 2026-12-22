@@ -497,6 +497,8 @@ const fitSize = (text: string, size: number, maxW: number) => Math.max(26, Math.
 const tapeW = (text: string, size: number) => textW(text.toUpperCase(), size * 0.85) + 68;
 const labelW = (text: string, size = 36) => textW(text, size) + 60;
 const numW = (text: string, size = 84) => textW(text, size) + 76;
+// the number card's font size before the safe-area fit (only its height matters for keeping it above the subtitles)
+const nSizeOf = (s: { angka?: string }) => (s.angka ? 84 : 0);
 // keep a box of width w centred near x inside [lo, hi]
 const fitX = (x: number, w: number, lo: number, hi: number) => (w >= hi - lo ? (lo + hi) / 2 : Math.min(Math.max(x, lo + w / 2), hi - w / 2));
 
@@ -598,8 +600,18 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const BR = { x: c.x + 230, y: Math.min(bottom - 20, c.y + 360) };
   const TOP = { x: c.x + 170, y: topY - (s.judul ? 120 : 70) };
   const free = [both ? null : BR, s.lokasi ? null : BL].filter(Boolean) as { x: number; y: number }[];
-  const angkaAt = s.angka ? (free.shift() ?? { x: c.x + 250, y: c.y - 30 }) : null;
-  const scrAt = free.shift() ?? TOP;
+  // ojan 22 Des (papyrus video): the subtitles covered the number card and the map. On screen a point at c.y + D lands at
+  // CAM_Y + zoom * (D -/+ 90) during the mid-scene push-in (zoom up to ~1.21), and the subtitle box starts about 110 px
+  // above SUB_BAWAH, so the lower extras are lifted until their bottom edge stays above the subtitles.
+  const naik = (y: number, half: number) => Math.min(y, c.y + (SUB_BAWAH - 110 - 14 - CAM_Y) / 1.21 - half + (both ? 90 : -90));
+  const angkaAt0 = s.angka ? (free.shift() ?? { x: c.x + 250, y: c.y - 30 }) : null;
+  const angkaAt = angkaAt0 ? { x: angkaAt0.x, y: naik(angkaAt0.y, (nSizeOf(s) * 1.2 + 40) / 2) } : null;
+  const scrAt0 = free.shift() ?? TOP;
+  const scrAt = scrAt0 === TOP ? TOP : { x: scrAt0.x, y: naik(scrAt0.y + 40, 110) - 40 };
+  // the map (300 px) and its place name under it; with a number card too the map moves up the left side, so the card
+  // (lower right, now lifted) doesn't cover the place name
+  const labelY = card ? c.y - (s.objek ? 220 : 0) + 175 : topY + (s.judul ? 110 : 20);
+  const petaY = Math.max(naik(BL.y, 185) - (angkaAt ? 260 : 0), s.label ? labelY + 40 + 150 : -1e9); // below the label tag
   // safe area: what the camera shows of this group, also after the mid-scene push-in (zoom ~1.2, pan right on photo+object scenes)
   const LO = c.x - (both ? 310 : 390);
   const HI = c.x + (both ? 430 : 390);
@@ -612,7 +624,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const nW = s.angka ? numW(s.angka, nSize) : 0;
   const scrW = Math.max(380, (s.coretan?.length ?? 0) * 46);
   // the scribble sits top-right when no other slot is free: then the label moves to the photo's top-left corner
-  const labelLeft = !!s.coretan && scrAt === TOP;
+  const labelLeft = !!s.coretan && scrAt0 === TOP;
   const circleOn = s.lingkari === "objek" && s.objek ? "objek" : s.lingkari ? (s.foto ? "foto" : s.objek ? "objek" : "") : "";
   return (
     <>
@@ -649,7 +661,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {s.label && (
-        <Paste x={fitX(s.foto ? (labelLeft ? fx - fw / 2 + 30 + lW / 2 : fx + fw / 2 - 30 - lW / 2) : c.x + 240 - lW / 2, lW + 20, LO, HI)} y={card ? c.y - (s.objek ? 220 : 0) + 175 : topY + (s.judul ? 110 : 20)} w={lW + 20} rot={4} delay={at(0.12)} z={4}>
+        <Paste x={fitX(s.foto ? (labelLeft ? fx - fw / 2 + 30 + lW / 2 : fx + fw / 2 - 30 - lW / 2) : c.x + 240 - lW / 2, lW + 20, LO, HI)} y={labelY} w={lW + 20} rot={4} delay={at(0.12)} z={4}>
           <div style={{ textAlign: "center" }}><Label text={s.label} size={lSize} /></div>
         </Paste>
       )}
@@ -659,7 +671,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {s.lokasi && (
-        <Paste x={fitX(BL.x, 460, LO, HI)} y={BL.y} w={400} rot={-5} delay={at(0.32)} z={4} from="left">
+        <Paste x={fitX(BL.x, 460, LO, HI)} y={petaY} w={400} rot={-5} delay={at(0.32)} z={4} from="left">
           <PaperMap lok={s.lokasi} delay={at(0.32)} />
         </Paste>
       )}
