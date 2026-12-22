@@ -18,6 +18,7 @@ import wave
 from pathlib import Path
 
 from . import ide, seo
+from . import rumus_hook
 from .common import DATA, ROOT, env, gemini_json, load_config, load_json, pendekkan_pembuka, request_with_retry, save_json, tg, tg_say
 
 W, H, FPS = 1080, 1920, 30
@@ -40,10 +41,10 @@ Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_
 
 Aturan naskah:
 - Total narasi {cfg['durasi_detik']} detik jika dibacakan (125-140 kata, JANGAN lebih dari 145 kata; suara narator membaca sekitar 2,2 kata per detik; video jadinya sekitar 75 detik karena ada klip penutup 10 detik).
-- Adegan pertama HANYA berisi HOOK yang bikin penasaran: SATU kalimat, maksimal 9 kata (sekitar 3-4 detik), supaya gambar pertama cepat berganti. Penjelasan dimulai di adegan 2.{(chr(10) + "- Untuk video INI, hook WAJIB memakai pola: " + cfg["_pola_hook"]) if cfg.get("_pola_hook") else ""}
+- Adegan pertama HANYA berisi HOOK yang bikin penasaran: SATU kalimat, maksimal 9 kata (sekitar 3-4 detik), supaya gambar pertama cepat berganti. Penjelasan dimulai di adegan 2.{(chr(10) + rumus_hook.instruksi(rumus_hook.BY_ID[cfg["_pola_hook"]])) if cfg.get("_pola_hook") in rumus_hook.BY_ID else ""}
 Aturan hook & retensi:
-- Adegan 1 (HOOK) WAJIB salah satu pola: pertanyaan yang jawabannya baru muncul di akhir,
-  fakta mengejutkan yang spesifik, atau hubungan tak terduga dengan Indonesia/kehidupan sehari-hari.
+{rumus_hook.ATURAN_UMUM}
+- Apa pun rumusnya, hook (adegan 1) harus bikin penasaran: jawabannya baru lengkap di akhir.
   DILARANG hook umum seperti "mengubah dunia", "tahukah kamu", "fakta menarik".
 - Jika topik punya kaitan dengan Indonesia, angkat kaitan itu ke hook.
 - Hook membuka pertanyaan; jawabannya baru dibayar di babak 3 (open loop).
@@ -541,11 +542,6 @@ def make_photo_video(script, cfg, work, offline):
     return final
 
 
-POLA_HOOK = [
-    "pertanyaan yang jawabannya baru muncul di akhir video",
-    "fakta mengejutkan yang spesifik (angka, nama, atau tempat)",
-    "hubungan tak terduga dengan Indonesia atau kehidupan sehari-hari",
-]
 
 CEK_FAKTA = """Kamu pemeriksa fakta untuk video edukasi. Baca naskah ini dan cari klaim yang SALAH, meragukan, atau
 angka/tahun/nama yang kemungkinan keliru. Jangan mengomentari gaya bahasa.
@@ -585,8 +581,7 @@ def main():
     if bumper.aktif(cfg):  # talking closing clip on every video; it says the follow call, so the script does not
         cfg["_bumper"] = True
         cfg["ajakan_follow"] = ""
-    last_pola = next((h.get("pola_hook") for h in reversed(history) if h.get("pola_hook")), None)
-    cfg["_pola_hook"] = random.choice([p for p in POLA_HOOK if p != last_pola])
+    cfg["_pola_hook"] = rumus_hook.pilih(history)["id"]  # opening formula rotates, none of the last 3 (pipeline/rumus_hook.py)
     vid = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y%m%d-%H%M")
     work = OUT / vid
     work.mkdir(parents=True, exist_ok=True)

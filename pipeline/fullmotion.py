@@ -27,6 +27,7 @@ import requests
 
 from fullmotion.latar import LATAR as LATAR_KOLEKSI, tebak_latar, teks_adegan
 
+from . import rumus_hook
 from .common import DATA, ROOT, env, gemini_json, load_config, load_json, pendekkan_pembuka, save_json, tg, tg_say
 
 WIB = dt.timezone(dt.timedelta(hours=7))
@@ -182,6 +183,7 @@ ATURAN NASKAH
 - Adegan 1 HANYA berisi HOOK: SATU kalimat pertanyaan atau ancaman, maks 9 kata (sekitar 3-4 detik, supaya gambar
   pertama cepat berganti), kata kunci topik di 6 kata pertama. Penjelasan dimulai di adegan 2.
   Jawabannya baru lengkap di akhir. Dilarang hook umum ("tahukah kamu", "fakta menarik", "mengubah dunia").
+{aturan_hook}
 - Tulis angka dengan HURUF di narasi kecuali tahun (contoh: "lima belas menit", "tahun 1883").
 - Adegan {n} menutup dengan kesimpulan singkat lalu persis: "{ajakan}"
 
@@ -364,8 +366,10 @@ def rapikan(d, cfg):
 def tulis_naskah(tema, hook, cfg):
     recent = [h.get("judul") for h in load_json(DATA / "history.json", [])][-60:]
     ajakan = cfg.get("ajakan_follow") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
+    rumus = rumus_hook.pilih(load_json(DATA / "history.json", []))  # opening formula rotates (pipeline/rumus_hook.py)
+    hook = rumus_hook.instruksi(rumus)[2:] + (f"\nContoh hook dari ide (ubah kalau tidak cocok dengan rumus): {hook}" if hook else "")
     prompt = NASKAH_PROMPT.format(tema=tema, tema_raw=tema.replace('"', "'"), ajakan=ajakan,
-                                  hook=f"Contoh hook: {hook}" if hook else "", pose=", ".join(POSE),
+                                  hook=hook, aturan_hook=rumus_hook.ATURAN_UMUM, pose=", ".join(POSE),
                                   jenis_objek=" | ".join(JENIS_OBJEK), **aturan_adegan(cfg),
                                   recent=json.dumps(recent, ensure_ascii=False))
     last = None
@@ -377,6 +381,7 @@ def tulis_naskah(tema, hook, cfg):
         if not masalah:
             d["tema"] = tema
             d["selingan"] = True  # new scripts get small reserve objects moving on their pictures (pipeline/selingan)
+            d["pola_hook"] = rumus["id"]
             return d
         last = masalah
         print("naskah full motion ditolak:", masalah)
@@ -894,7 +899,8 @@ def kirim_video(d, final, work, vid, cfg, total, gambar, offline=False):
     if offline:
         return None
     history = load_json(DATA / "history.json", [])
-    history.append({"id": vid, "judul": d["judul"], "tema": d.get("tema", ""), "status": "menunggu", "gaya": "full_motion"})
+    history.append({"id": vid, "judul": d["judul"], "tema": d.get("tema", ""), "status": "menunggu", "gaya": "full_motion",
+                    **({"pola_hook": d["pola_hook"]} if d.get("pola_hook") else {})})
     save_json(DATA / "history.json", history)
     fakta = cek_fakta(script)
     cek = ("\n🤖 Cek fakta otomatis: " + ("tidak ada yang mencurigakan." if not fakta else "PERLU DICEK:\n- " + "\n- ".join(fakta))

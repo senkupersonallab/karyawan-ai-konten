@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 
 import requests
 
+from . import rumus_hook
 from .common import DATA, env, gemini_json, load_json, save_json, tg
 
 UA = {"User-Agent": "TauDikitVideoBot/1.0 (https://github.com/senkupersonallab/karyawan-ai-konten) python-requests"}
@@ -132,9 +133,10 @@ Pilih 5 IDE VIDEO terbaik. Aturan:
   ambil topik atau rasa penasaran yang sama lalu cari fakta/sejarah/sains yang pasti benar di baliknya (sumber
   "Shorts viral"). JANGAN menyalin judul atau isi video orang lain, dan lewati yang gosip, prank, atau hoaks.
 - Setiap ide punya kaitan dengan Indonesia atau kehidupan sehari-hari jika memungkinkan.
-- "hook": satu kalimat pembuka video sesuai aturan: pertanyaan yang jawabannya baru muncul di akhir, fakta mengejutkan
-  yang spesifik, atau hubungan tak terduga dengan Indonesia. DILARANG hook umum ("mengubah dunia", "tahukah kamu",
-  "fakta menarik").
+- "hook": satu kalimat pembuka video, maksimal 9 kata, yang memakai salah satu rumus pembuka ini (pakai rumus yang
+  berbeda-beda untuk 5 ide):
+{rumus_hook}
+  Kata kunci tema ada di hook. DILARANG hook umum ("mengubah dunia", "tahukah kamu", "fakta menarik").
 - POLA TETAP DARI STATISTIK AKUN (10-16 Des 2026, 18 video, 4 platform): rata-rata views per video paling tinggi
   untuk (1) hal sehari-hari yang dialami banyak orang, misal kenapa udara gerah, rumput stadion, jadwal pesawat
   (sekitar 2.100 views), dan (2) wilayah, pulau, laut, dan batas Indonesia, misal Es Papua, Djuanda, Natuna, Selat
@@ -216,7 +218,8 @@ def cari_ide(today=None, log=print):
         holidays="\n".join(otd.get("holidays", [])) or "(tidak tersedia)",
         shorts="\n".join(sv) or "(tidak tersedia)",
         recent=json.dumps(recent, ensure_ascii=False), pola=teks_pola(pola),
-        aturan_pola=ATURAN_POLA if pola else "", sumber_pola=" | Pola penonton" if pola else "")
+        aturan_pola=ATURAN_POLA if pola else "", sumber_pola=" | Pola penonton" if pola else "",
+        rumus_hook=rumus_hook.daftar(contoh=False))
         + aturan_tema(tema), temperature=0.8,
         tries=2, timeout=90, cadangan=True)  # the workflow stops at 10 minutes: give up early so the failure notice can go out
     lst = d if isinstance(d, list) else (d.get("ide") or next((v for v in d.values() if isinstance(v, list)), []))
