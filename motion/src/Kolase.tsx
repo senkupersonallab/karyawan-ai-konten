@@ -36,8 +36,8 @@ const NAVY = "#1F2A5C";
 const SPOT_DY = 1150;
 // ojan 22 Des: the subtitles moved up out of the apps' caption area (SUB_BAWAH), so the collage sits higher (its centre
 // was at y 930) and tall photos are a little shorter (was 900), keeping the number and scribble tags clear of them.
-const CAM_Y = 800;
-const FOTO_MAKS = 800;
+const CAM_Y = 870;
+const FOTO_MAKS = 860;
 
 type Pic = { src: string; w: number; h: number; klip?: string };
 export type KolaseScene = {
@@ -806,7 +806,7 @@ const Header: React.FC<{ title: string; i: number; n: number; terang?: boolean }
 
 /* ---------------- subtitles */
 const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-const SUB_BAWAH = 1380;
+const SUB_BAWAH = 1500;
 const Subs: React.FC<{ words: Word[]; aksen: string[] }> = ({ words, aksen }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -831,7 +831,7 @@ const Subs: React.FC<{ words: Word[]; aksen: string[] }> = ({ words, aksen }) =>
     // like/comment buttons the right 120 px, so the box ends at y SUB_BAWAH and stays inside x 130..950 (a second line grows upward).
     <AbsoluteFill style={{ top: SUB_BAWAH - 200, height: 200, alignItems: "center", justifyContent: "flex-end" }}>
       <div style={{
-        background: NAVY, borderRadius: 14, padding: "12px 26px 16px", maxWidth: 820, textAlign: "center", fontFamily: SANS, fontWeight: 800,
+        background: NAVY, borderRadius: 14, padding: "12px 26px 16px", maxWidth: 780, textAlign: "center", fontFamily: SANS, fontWeight: 800,
         fontSize: 46, lineHeight: 1.2, color: "#F7F2E8", boxShadow: "0 8px 18px rgba(0,0,0,.35)",
         transform: `scale(${0.85 + 0.15 * pop}) rotate(${(1 - pop) * -2}deg)`,
       }}>
