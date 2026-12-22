@@ -610,7 +610,8 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const scrAt = scrAt0 === TOP ? TOP : { x: scrAt0.x, y: naik(scrAt0.y + 40, 110) - 40 };
   // the map (300 px) and its place name under it; with a number card too the map moves up the left side, so the card
   // (lower right, now lifted) doesn't cover the place name
-  const petaY = naik(BL.y, 185) - (angkaAt ? 260 : 0);
+  const labelY = card ? c.y - (s.objek ? 220 : 0) + 175 : topY + (s.judul ? 110 : 20);
+  const petaY = Math.max(naik(BL.y, 185) - (angkaAt ? 260 : 0), s.label ? labelY + 40 + 150 : -1e9); // below the label tag
   // safe area: what the camera shows of this group, also after the mid-scene push-in (zoom ~1.2, pan right on photo+object scenes)
   const LO = c.x - (both ? 310 : 390);
   const HI = c.x + (both ? 430 : 390);
@@ -660,7 +661,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {s.label && (
-        <Paste x={fitX(s.foto ? (labelLeft ? fx - fw / 2 + 30 + lW / 2 : fx + fw / 2 - 30 - lW / 2) : c.x + 240 - lW / 2, lW + 20, LO, HI)} y={card ? c.y - (s.objek ? 220 : 0) + 175 : topY + (s.judul ? 110 : 20)} w={lW + 20} rot={4} delay={at(0.12)} z={4}>
+        <Paste x={fitX(s.foto ? (labelLeft ? fx - fw / 2 + 30 + lW / 2 : fx + fw / 2 - 30 - lW / 2) : c.x + 240 - lW / 2, lW + 20, LO, HI)} y={labelY} w={lW + 20} rot={4} delay={at(0.12)} z={4}>
           <div style={{ textAlign: "center" }}><Label text={s.label} size={lSize} /></div>
         </Paste>
       )}
