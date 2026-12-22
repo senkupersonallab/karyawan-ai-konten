@@ -300,9 +300,26 @@ Look closely and answer JSON:
 {{"utuh": is the WHOLE object visible, with no part chopped off, missing or transparent where it should be solid,
   "satu_benda": is it exactly ONE object (no extra loose items, no hands or body parts),
   "dikenali": would a viewer instantly recognize it as "{q}",
-  "bersih": are the edges clean, with no leftover background pieces,
+  "bersih": are the edges clean, with no leftover background pieces, and do see-through parts (glass, a lens,
+    a bottle, holes, gaps between handles or legs) show NO leftover background, stripes, blur or other scene inside,
   "alasan": "short reason in Indonesian"}}
 Be strict: when unsure, answer false."""
+
+
+_CADANGAN = None
+
+
+def _model_cadangan():
+    """One backup model for the sticker check: a stable non-lite flash (e.g. gemini-2.5-flash), read once per run."""
+    global _CADANGAN
+    if _CADANGAN is None:
+        from .common import gemini_cadangan
+
+        try:
+            _CADANGAN = [m for m in gemini_cadangan(["gemini-flash-latest"]) if "lite" not in m][:1]
+        except Exception:  # noqa: BLE001
+            _CADANGAN = []
+    return _CADANGAN
 
 
 def cocok_gambar(path, sc, q, jenis, log=print):
@@ -311,7 +328,9 @@ def cocok_gambar(path, sc, q, jenis, log=print):
 
     if jenis == "stiker":  # structured questions: much stricter than one yes/no
         d = None
-        for model in ("gemini-flash-latest", "gemini-flash-lite-latest"):  # the lighter one when flash is busy/out of quota
+        # flash first, then an older full flash model (its own quota). NOT the lite model: on 22 Des it passed a
+        # magnifying glass whose lens still showed the old background.
+        for model in ["gemini-flash-latest", *_model_cadangan()]:
             d = gemini_lihat(CEK_STIKER.format(q=q), path, model=model)
             if isinstance(d, dict):
                 break
@@ -558,7 +577,8 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                         cadangan = (Path(shutil.copy(raw, dest / f"objek{i}_bingkai.jpg")), credit)
                     break
                 if wh:
-                    item["objek"] = {"src": f"work/objek{i}.png", "w": wh[0], "h": wh[1]}
+                    # kunci: lets stage 2 remember this picture as bad when ojan drops or replaces the sticker
+                    item["objek"] = {"src": f"work/objek{i}.png", "w": wh[0], "h": wh[1], "kunci": baru}
                     stiker_riwayat.catat(baru, "dipakai")
                     if credit:
                         credits.append(credit)
