@@ -125,6 +125,16 @@ def pakai_stiker_milik(script, items, dest, buang=(), log=print):
             log(f"  adegan {i + 1}: stiker milikmu '{simpanan[k]['nama']}' dipakai")
 
 
+def _stiker_jelek(item, log=print):
+    """ojan dropped or replaced an automatic (Pixabay/stock) sticker: remember it as bad for later videos."""
+    from . import stiker_riwayat
+
+    kunci = (item.get("objek") or {}).get("kunci") or []
+    if kunci:
+        stiker_riwayat.catat(kunci, "ditolak")
+        log(f"  stiker otomatis {', '.join(kunci)} tidak dipakai lagi")
+
+
 def tahap_dua(dest, buang, log=print, buang_stiker=()):
     """Load stage-1 pictures into dest. Returns (script, items, kredit).
     buang: scenes whose pictures are all dropped (🗑 buttons); buang_stiker: scenes that only lose the cut-out sticker
@@ -146,6 +156,7 @@ def tahap_dua(dest, buang, log=print, buang_stiker=()):
             log(f"  adegan {n}: gambar dibuang (dari tombol 🗑)")
     for n in buang_stiker:
         if 1 <= n <= len(items) and n not in buang:
+            _stiker_jelek(items[n - 1], log)
             items[n - 1]["objek"] = None
             log(f"  adegan {n}: stiker dibuang, foto tetap")
     pakai_stiker_milik(script, items, dest, set(buang), log)
@@ -167,6 +178,7 @@ def tahap_dua(dest, buang, log=print, buang_stiker=()):
             continue
         wh = kolase.cutout_sticker(own, dest / f"kiriman{i}.png", log) if foto_kiriman.latar_putih(own) else None
         if wh:
+            _stiker_jelek(items[i], log)  # ojan replaced the automatic sticker: don't pick that picture again
             items[i]["objek"] = {"src": f"work/kiriman{i}.png", "w": wh[0], "h": wh[1]}
         else:
             items[i]["foto"] = {"src": f"work/{own.name}", "w": kolase._size(own)[0], "h": kolase._size(own)[1]}
