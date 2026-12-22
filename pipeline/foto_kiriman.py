@@ -99,14 +99,32 @@ def unduh(ids, dest, log=print):
 
 
 def latar_putih(path):
-    """True when the image is an object on a plain white background (then it becomes a cut-out sticker)."""
-    im = Image.open(path).convert("RGB")
+    """True when the image is an object on a plain white background (then it becomes a cut-out sticker).
+    ojan 22 Des: a tall hourglass that touched the top and bottom edges was taken for a photo (only ~70% of the border
+    was white) and replaced the scene's papyrus photo. Now two opposite sides that are nearly all white are enough."""
+    im = Image.open(path)
+    if im.mode in ("RGBA", "LA", "P"):  # transparent PNG: the see-through part counts as white
+        im = im.convert("RGBA")
+        bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+        bg.alpha_composite(im)
+        im = bg
+    im = im.convert("RGB")
     im.thumbnail((200, 200))
     w, h = im.size
     b = max(2, int(min(w, h) * 0.05))
-    px = [im.getpixel((x, y)) for x in range(w) for y in range(h) if x < b or y < b or x >= w - b or y >= h - b]
-    putih = sum(1 for p in px if min(p) > 228)
-    return putih / max(1, len(px)) > 0.85
+    putih = lambda px: sum(1 for p in px if min(p) > 228) / max(1, len(px))  # noqa: E731
+    sisi = {
+        "atas": putih([im.getpixel((x, y)) for x in range(w) for y in range(b)]),
+        "bawah": putih([im.getpixel((x, y)) for x in range(w) for y in range(h - b, h)]),
+        "kiri": putih([im.getpixel((x, y)) for x in range(b) for y in range(h)]),
+        "kanan": putih([im.getpixel((x, y)) for x in range(w - b, w) for y in range(h)]),
+    }
+    semua = sum(sisi.values()) / 4
+    if semua > 0.85:
+        return True
+    tegak = min(sisi["kiri"], sisi["kanan"]) > 0.9 and min(sisi["atas"], sisi["bawah"]) > 0.25  # tall object
+    datar = min(sisi["atas"], sisi["bawah"]) > 0.9 and min(sisi["kiri"], sisi["kanan"]) > 0.25  # wide object
+    return tegak or datar
 
 
 def bersihkan(path=FILE):

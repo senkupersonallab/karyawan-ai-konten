@@ -103,8 +103,32 @@ def tahap_satu(script, items, kredit, dest, log=print, gemini=()):
     kirim_prompt_gemini(script, list(gemini), log)
 
 
-def tahap_dua(dest, buang, log=print):
-    """Load stage-1 pictures into dest. Returns (script, items, kredit)."""
+def pakai_stiker_milik(script, items, dest, buang=(), log=print):
+    """ojan's saved stickers ("stiker jam pasir") also on a render from preview pictures picked before the sticker was
+    saved (22 Des papyrus video: the Pixabay hourglass stayed). A sticker already chosen from the saved ones stays,
+    so the render shows what the preview showed; scenes dropped with 🗑 get nothing."""
+    from . import kolase, stiker_milik
+
+    try:
+        simpanan = stiker_milik.muat()
+        objek = {i: (sc.get("objek") or "").strip() for i, sc in enumerate(script["adegan"])
+                 if i < len(items) and (sc.get("objek") or "").strip() and (i + 1) not in buang
+                 and not str((items[i].get("objek") or {}).get("src", "")).startswith(("work/milik-", "work/kiriman"))}
+        pas = stiker_milik.pasangkan(objek, simpanan, log) if simpanan and objek else {}
+    except Exception as e:  # noqa: BLE001
+        log(f"  stiker milikmu tidak terbaca: {e}")
+        return
+    for i, k in pas.items():
+        got = stiker_milik.ambil(k, simpanan[k], dest, kolase.cutout_sticker, log)
+        if got:
+            items[i]["objek"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
+            log(f"  adegan {i + 1}: stiker milikmu '{simpanan[k]['nama']}' dipakai")
+
+
+def tahap_dua(dest, buang, log=print, buang_stiker=()):
+    """Load stage-1 pictures into dest. Returns (script, items, kredit).
+    buang: scenes whose pictures are all dropped (🗑 buttons); buang_stiker: scenes that only lose the cut-out sticker
+    (the photo stays; a saved sticker of ojan's for that object takes its place, if there is one)."""
     from . import foto_kiriman, kolase
 
     dest.mkdir(parents=True, exist_ok=True)
@@ -120,6 +144,11 @@ def tahap_dua(dest, buang, log=print):
             it["foto"] = None
             it["objek"] = None
             log(f"  adegan {n}: gambar dibuang (dari tombol 🗑)")
+    for n in buang_stiker:
+        if 1 <= n <= len(items) and n not in buang:
+            items[n - 1]["objek"] = None
+            log(f"  adegan {n}: stiker dibuang, foto tetap")
+    pakai_stiker_milik(script, items, dest, set(buang), log)
     ids = foto_kiriman.muat()
     milik = foto_kiriman.unduh(ids, dest) if ids else {}
     for i, own in milik.items():
