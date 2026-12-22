@@ -1,0 +1,16 @@
+src/Cerita.tsx(5,58): error TS7016: Could not find a declaration file for module 'd3-geo'. '/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/motion/node_modules/d3-geo/dist/d3-geo.mjs' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/d3-geo` if it exists or add a new declaration (.d.ts) file containing `declare module 'd3-geo';`
+src/Cerita.tsx(6,25): error TS7016: Could not find a declaration file for module 'topojson-client'. '/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/motion/node_modules/topojson-client/dist/topojson-client.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/topojson-client` if it exists or add a new declaration (.d.ts) file containing `declare module 'topojson-client';`
+src/Kolase.tsx(5,52): error TS7016: Could not find a declaration file for module 'd3-geo'. '/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/motion/node_modules/d3-geo/dist/d3-geo.mjs' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/d3-geo` if it exists or add a new declaration (.d.ts) file containing `declare module 'd3-geo';`
+src/Kolase.tsx(6,25): error TS7016: Could not find a declaration file for module 'topojson-client'. '/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/motion/node_modules/topojson-client/dist/topojson-client.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/topojson-client` if it exists or add a new declaration (.d.ts) file containing `declare module 'topojson-client';`
+src/Latar.tsx(3,69): error TS7016: Could not find a declaration file for module 'd3-geo'. '/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/motion/node_modules/d3-geo/dist/d3-geo.mjs' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/d3-geo` if it exists or add a new declaration (.d.ts) file containing `declare module 'd3-geo';`
+src/Latar.tsx(4,25): error TS7016: Could not find a declaration file for module 'topojson-client'. '/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/motion/node_modules/topojson-client/dist/topojson-client.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/topojson-client` if it exists or add a new declaration (.d.ts) file containing `declare module 'topojson-client';`
+src/Peta.tsx(4,24): error TS7016: Could not find a declaration file for module 'three'. '/home/runner/work/karyawan-ai-konten/karyawan-ai-konten/motion/node_modules/three/build/three.module.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/three` if it exists or add a new declaration (.d.ts) file containing `declare module 'three';`
+src/Peta.tsx(90,8): error TS7006: Parameter 't' implicitly has an 'any' type.
+src/Peta.tsx(97,8): error TS7006: Parameter 'e' implicitly has an 'any' type.
