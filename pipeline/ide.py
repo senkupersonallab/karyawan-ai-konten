@@ -246,9 +246,11 @@ def kirim(data):
 
     rows = [row for row in (btn[:3], btn[3:]) if row]
     if data.get("tanggal") and len(data["ide"]) > rencana.PLAN_MULAI:  # plan videos (data/rencana.json) stay one tap away
-        rows.append(rencana.tombol([rencana.cocokkan({"rencana": i["rencana"]}) for i in data["ide"][rencana.PLAN_MULAI:]],
-                                   dt.date.fromisoformat(data["tanggal"])))
-        lines.append("📅 Video rencana minggu ini ada di tombol paling bawah.")
+        t = rencana.tombol([rencana.cocokkan({"rencana": i["rencana"]}) for i in data["ide"][rencana.PLAN_MULAI:]],
+                           dt.date.fromisoformat(data["tanggal"]))
+        if t:  # plan videos already made have no button
+            rows.append(t)
+            lines.append("📅 Video rencana minggu ini ada di tombol paling bawah.")
     tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text="\n".join(lines)[:4000],
        reply_markup={"inline_keyboard": rows})
 

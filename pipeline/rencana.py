@@ -99,10 +99,24 @@ def ide_entri(v):
     return {"tema": v["tema"], "hook": v["hook"], "alasan": alasan, "sumber": "Rencana", "rencana": v["kode"]}
 
 
+def sudah_dibuat(v):
+    """True when a video for this plan item is already made (waiting, scheduled or posted; not rejected/failed).
+    Its button is hidden so the same video is not made twice; its place in data/ide.json stays, so older buttons
+    keep pointing at the right item."""
+    for h in load_json(DATA / "history.json", []):
+        if h.get("status") in ("ditolak", "gagal"):
+            continue
+        if h.get("rencana") == v["kode"] or (not h.get("rencana") and _norm(h.get("judul")) == _norm(v.get("judul"))):
+            return True
+    return False
+
+
 def tombol(items, today=None):
     today = today or hari_ini()
     out = []
     for i, v in enumerate(items, PLAN_MULAI + 1):
+        if not v or sudah_dibuat(v):
+            continue
         besok = v["tanggal"] != today.isoformat()
         out.append({"text": f"Pakai rencana {'besok pagi' if besok else v['slot']}", "callback_data": f"ide:{i}"})
     return out
@@ -119,6 +133,9 @@ def pesan(items, today=None):
         besok = v["tanggal"] != today.isoformat()
         nama = ("🌙 Besok pagi" if besok else NAMA_SLOT.get(v["slot"], v["slot"]))
         r = rumus_hook.BY_ID.get(v.get("rumus"), {})
+        if sudah_dibuat(v):
+            baris.append(f"{nama}, tayang {label_waktu(v)}\n   ✅ Sudah dibuat: {v['judul_youtube']}\n")
+            continue
         baris.append(f"{nama}, tayang {label_waktu(v)}\n"
                      f"   Topik: {v['tema']}\n"
                      f"   ▶️ Judul YouTube: {v['judul_youtube']}\n"
