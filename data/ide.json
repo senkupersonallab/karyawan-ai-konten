@@ -2,37 +2,43 @@
   "tanggal": "2026-12-22",
   "ide": [
     {
-      "tema": "Koin Dirham Islam di Makam Kuno Viking Skandinavia",
-      "alasan": "Mengikuti pola sejarah dunia dan Nusantara yang bernilai tinggi",
-      "sumber": "Tema pilihan",
-      "hook": "Ribuan koin perak Abbasiyah ditemukan di makam kuno Viking."
+      "tema": "Aturan Kartu Pembayaran Transportasi Umum Terintegrasi di Indonesia",
+      "alasan": "Mengikuti pola wilayah dan transportasi harian yang sangat diminati (masuk Google Trends Jak Lingko).",
+      "sumber": "Google Trends",
+      "hook": "Satu kartu ini bisa buka semua pintu bus kota."
     },
     {
-      "tema": "Catatan Perjalanan Ibnu Fadlan Bertemu Suku Viking",
-      "alasan": "Mengikuti pola sejarah unik yang jarang diketahui publik",
-      "sumber": "Tema pilihan",
-      "hook": "Catatan diplomat Muslim ini ungkap sisi asli bangsa Viking."
+      "tema": "Alasan Utama Kenapa Penumpang Dilarang Terjun Kepala Duluan Saat Berenang di Sungai",
+      "alasan": "Mengikuti pola sains keseharian dan keselamatan hidup yang terbukti viral di Shorts.",
+      "sumber": "Shorts viral",
+      "hook": "Jangan pernah terjun kepala duluan ke sungai keruh."
     },
     {
-      "tema": "Pola Bordir Kufi Kuno di Pakaian Pemakaman Viking",
-      "alasan": "Mengikuti pola fakta unik budaya masa lampau",
-      "sumber": "Tema pilihan",
-      "hook": "Baju pemakaman raja Viking ternyata bertuliskan huruf Arab."
+      "tema": "Misteri Penyebab Utama Udara Terasa Sangat Gerah Tepat Sebelum Hujan Turun",
+      "alasan": "Mengikuti pola topik sains fenomena alam sehari-hari yang terbukti selalu ramai penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Udara mendadak jadi sangat gerah sebelum hujan turun."
     },
     {
-      "tema": "Pedang Ulfberht Viking dari Baja Crucible Dunia Islam",
-      "alasan": "Mengikuti pola sains material kuno dan teknologi senjata",
-      "sumber": "Tema pilihan",
-      "hook": "Pedang terhebat bangsa Viking dibuat dari baja impor."
+      "tema": "Rahasia di Balik Warna Rumput Lapangan Sepak Bola yang Bisa Terlihat Belang",
+      "alasan": "Mengikuti pola fakta unik objek populer sehari-hari dengan performa historis akun tertinggi.",
+      "sumber": "Pola penonton",
+      "hook": "Rumput lapangan bola belang ternyata bukan karena dicat."
     },
     {
-      "tema": "Jalur Perdagangan Kuno Volga Menghubungkan Viking dan Khalifah",
-      "alasan": "Mengikuti pola geopolitik jalur perdagangan maritim masa lalu",
-      "sumber": "Tema pilihan",
-      "hook": "Sungai es Rusia jadi jalur dagang rahasia bangsa Viking."
+      "tema": "Sistem Pembagian Wilayah Laut dan Batas Kedaulatan Maritim Negara Kepulauan",
+      "alasan": "Mengikuti pola geopolitik perbatasan dan hukum laut Indonesia yang memiliki rata-rata views tinggi.",
+      "sumber": "Pola penonton",
+      "hook": "Kapal asing bebas lalu-lalang di laut kita dulu."
+    },
+    {
+      "tema": "Macet di jalan tol padahal tidak ada kecelakaan (macet hantu)",
+      "hook": "Tol macet panjang, padahal di depan tidak ada apa-apa?",
+      "alasan": "Mulai ramai perjalanan libur Natal dan tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"22 Mobil\" (ini teks besar sampul/thumbnail).\n- Tambahkan field utama \"rencana\": \"2026-12-23-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Tol macet panjang, padahal di depan tidak ada apa-apa?\" (rumus pembuka \"Pertanyaan penonton\").\n- Adegan 2 LANGSUNG memberi bukti ini: Tahun 2008 peneliti di Nagoya, Jepang, menyuruh 22 mobil melaju 30 km/jam di lintasan bundar 230 meter, dan macet muncul sendiri.\n- Judul YouTube sudah ditetapkan bot: \"Tol Macet Padahal Tidak Ada Kecelakaan, Kok Bisa?\". Isi naskah harus menepati janji judul itu.\n- Tayang Rabu 23 Des, 06.30 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-23-pagi"
     }
   ],
   "shorts_viral": 15,
-  "tema": "viking dan muslim",
   "pola": "2026-12-20"
 }
