@@ -737,6 +737,8 @@ def main():
         + (f"▶️ Judul YouTube: {seo_out['judul_youtube']}\n" if seo_out else "")
         + (f"🖼️ Gambar/video kamu dipakai di adegan {', '.join(str(i + 1) for i in sorted(script['_milik']))}. "
            "Kalau gambarnya realistis, centang label AI saat posting manual (TikTok).\n" if script.get("_milik") else "")
+        + (f"🧩 Stiker milikmu dipakai: {', '.join(f'adegan {n} ({nm})' for n, nm in sorted(script['_stiker_milik'].items()))}.\n"
+           if script.get("_stiker_milik") else "")
         + (f"⚠️ Gambar adegan {', '.join(map(str, script['_milik_ditolak']))} tidak dipakai: adegan tokoh nyata hanya memakai foto asli.\n"
            if script.get("_milik_ditolak") else "")
         + (f"ℹ️ Suara {cfg.get('suara_elevenlabs')} sedang tidak ada di Classai, video ini memakai suara pria ElevenLabs lain: "

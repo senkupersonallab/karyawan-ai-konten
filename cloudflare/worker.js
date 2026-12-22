@@ -14,6 +14,9 @@
 //           Objek selingan (burung, awan, motor... yang bergerak di gambar adegan): /selingan mengirim prompt Gemini
 //           (data/selingan-prompt.json); gambar yang dikirim sebagai BALASAN ke pesan "🎞️ SELINGAN ..." atau dengan
 //           caption "selingan motor" disimpan di data/selingan.json.
+//           Stiker milik ojan: gambar (sebaiknya satu benda di latar putih) dengan caption "stiker jam pasir" disimpan di
+//           data/stiker-milik.json (maks 5 gambar per nama, tidak habis dipakai). Video biasa berikutnya memakainya kalau
+//           objek adegannya benda yang sama (pipeline/stiker_milik.py). /stiker = daftar, /hapusstiker jam pasir = hapus.
 // Jadwal (Settings -> Triggers -> Cron Triggers): "30 22 * * *" = kirim 5 ide tema jam 05:30 WIB,
 //                                                "15 0 * * *"  = buat video harian jam 07:15 WIB
 // Tempel seluruh isi file ini di Cloudflare Workers (Edit code), lalu Deploy.
@@ -194,6 +197,9 @@ Kirim VIDEO pendek dengan caption "adegan 3" — klipnya diputar tanpa suara di 
 Video full motion yang sudah jadi bisa dirender ulang: kirim gambar/video baru dengan caption "fm 3", lalu tekan 🎬 Render ulang di balasan bot
 Video full motion: BALAS pesan prompt gambar latar "🖼️ ... LATAR ADEGAN 3" dengan VIDEO atau GIF dari Gemini (tegak 9:16, maks 20 MB), atau kirim dengan caption "fm 3". Video jadi latar bergerak satu layar penuh tanpa suara, diulang sampai adegannya selesai. Objek bergerak dan selingan tetap pakai gambar
 /selingan [nama] — kirim prompt Gemini untuk objek kecil yang bergerak (burung, awan, motor, perahu, orang...) yang belum ada gambarnya. BALAS tiap pesan prompt dengan gambarnya, atau kirim gambar dengan caption "selingan motor". Video full motion berikutnya menempelkan objek ini di gambar adegan yang cocok
+Kirim gambar dengan caption "stiker jam pasir" — disimpan sebagai stiker milikmu (sebaiknya satu benda di latar putih). Video biasa berikutnya memakainya setiap kali ada adegan dengan benda itu, menggantikan stiker dari Pixabay. Satu nama bisa sampai 5 gambar (dipilih acak tiap video); kirim beberapa sekaligus cukup dengan caption di salah satunya
+/stiker — lihat stiker milikmu yang tersimpan
+/hapusstiker <nama> — hapus stiker milikmu dengan nama itu, misal /hapusstiker jam pasir
 /foto — lihat gambar dan video adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar dan video adegan yang tersimpan
 /komentar — baca komentar baru YouTube dan Instagram sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
@@ -250,6 +256,14 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     // a small reserve object: a reply to the bot's "🎞️ SELINGAN motor ..." prompt, or caption "selingan motor"
     const sel = (balas.startsWith("🎞️") && balas.match(/SELINGAN ([a-z0-9-]+)/)) || text.match(/^selingan\s+([a-z0-9 -]+)/i);
     if (sel) return simpanSelingan(sel[1], gambar, gh, say);
+    // ojan's own sticker kept for later videos: caption "stiker jam pasir", a reply to the bot's "🧩 Stiker ..." message,
+    // or a picture without caption in the same album as one captioned "stiker ..."
+    const stk = text.match(/^stiker\s+(.+)/i) || (balas.startsWith("🧩") && balas.match(/^🧩 Stiker "([^"]+)"/));
+    if (stk) return simpanStiker(stk[1], gambar, msg.media_group_id, gh, say);
+    if (!text && msg.media_group_id) {
+      const nama = await grupStiker(gh, msg.media_group_id);
+      if (nama) return simpanStiker(nama, gambar, null, gh, say);
+    }
     // a regular video: a reply to the bot's "📸 Gambar k/5 VIDEO BIASA ADEGAN 3" Gemini prompt
     const vb = balas.startsWith("📸") && balas.match(/ADEGAN (\d{1,2})/);
     if (vb) return simpanFotoBiasa(Number(vb[1]), gambar, gh, say);
@@ -283,6 +297,8 @@ async function terimaVideo(msg, video, text, gh, say, tg) {
   const balas = msg.reply_to_message?.text || "";
   if (/^selingan/i.test(text) || balas.startsWith("🎞️"))
     return say("⚠️ Objek selingan harus berupa gambar (lembar 6 pose), bukan video.");
+  if (/^stiker/i.test(text) || balas.startsWith("🧩"))
+    return say("⚠️ Stiker harus berupa gambar (sebaiknya satu benda di latar putih), bukan video.");
   // full motion: a reply to the bot's "🖼️ ... LATAR ADEGAN 3" prompt, or caption "fm 3"
   const fm = (balas.startsWith("🖼️") && balas.match(/ADEGAN (\d{1,2})(?: OBJEK (\d))?/)) || text.match(/^fm\s*(\d{1,2})(?:\s*(?:\.|objek)\s*(\d))?/i);
   if (fm && fm[2]) return say("⚠️ Objek bergerak harus berupa gambar (lembar pose). Video hanya untuk latar adegan: balas pesan prompt LATAR ADEGAN, atau caption \"fm 3\".");
@@ -375,6 +391,8 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     return;
   }
   if (cmd === "selingan") return kirimPromptSelingan(arg, gh, say);
+  if (cmd === "stiker") return daftarStiker(gh, say);
+  if (cmd === "hapusstiker") return hapusStiker(arg, gh, say);
   if (cmd === "foto") {
     const r = await gh(`contents/${FOTO}?ref=main`, { headers: { Accept: "application/vnd.github.raw" } });
     const d = r.status === 200 ? JSON.parse((await r.text()) || "{}") : {};
@@ -500,6 +518,70 @@ async function simpanSelingan(nama, gambar, gh, say) {
   if (res.error) return say(`⚠️ Gambar objek gagal disimpan (${res.error}). Coba kirim lagi.`);
   const n = Object.keys(res.data.objek).length;
   return say(`🎞️ ${x.apa} (${x.id}) disimpan. Sekarang ada ${n} dari ${p.prompt.length} objek selingan.`);
+}
+
+// ------------------------------------------------------------------ ojan's own stickers (data/stiker-milik.json)
+// {"stiker": {"jam-pasir": {"nama": "jam pasir", "gambar": [{"file_id", "waktu"}]}}, "grup": {media_group_id: id}}
+const STIKER = "data/stiker-milik.json";
+const MAKS_STIKER = 5;
+const idStiker = (nama) => nama.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+
+async function simpanStiker(nama, gambar, grup, gh, say) {
+  nama = nama.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 40);
+  const id = idStiker(nama);
+  if (!id) return say('Nama stikernya belum ada. Kirim ulang dengan caption, misal: stiker jam pasir');
+  const res = await ubahFoto(gh, (d) => {
+    d.stiker = d.stiker || {};
+    const s = d.stiker[id] || { nama, gambar: [] };
+    s.gambar = (s.gambar || []).filter((g) => g.file_id !== gambar.file_id);
+    s.gambar.push({ file_id: gambar.file_id, waktu: new Date().toISOString() });
+    s.gambar = s.gambar.slice(-MAKS_STIKER); // the oldest goes when a 6th arrives
+    d.stiker[id] = s;
+    if (grup) {  // the other pictures of this album come without caption: they find the name here
+      d.grup = d.grup || {};
+      d.grup[grup] = id;
+      const k = Object.keys(d.grup);
+      for (const x of k.slice(0, Math.max(0, k.length - 10))) delete d.grup[x];
+    }
+    return d;
+  }, STIKER, `Stiker milik ojan: ${id}`);
+  if (res.error === 403 || res.error === 404)
+    return say("⚠️ Stiker tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.");
+  if (res.error) return say(`⚠️ Stiker gagal disimpan (${res.error}). Coba kirim lagi.`);
+  const s = res.data.stiker[id];
+  return say(`🧩 Stiker "${s.nama}" disimpan (${s.gambar.length} gambar). Video biasa berikutnya memakainya setiap kali ada adegan dengan benda ini. Balas pesan ini dengan gambar lain untuk menambah pilihan.`);
+}
+
+// a picture without caption in an album: wait a moment for the captioned one ("stiker ...") to be saved
+async function grupStiker(gh, grup) {
+  for (let i = 0; i < 4; i++) {
+    await new Promise((ok) => setTimeout(ok, 1500));
+    const d = await bacaJson(gh, STIKER);
+    const id = d?.grup?.[grup];
+    if (id && d.stiker?.[id]) return d.stiker[id].nama || id;
+  }
+  return null;
+}
+
+async function daftarStiker(gh, say) {
+  const s = ((await bacaJson(gh, STIKER)) || {}).stiker || {};
+  const k = Object.keys(s);
+  if (!k.length) return say('Belum ada stiker milikmu. Kirim gambar (satu benda di latar putih) dengan caption "stiker jam pasir".');
+  return say("🧩 Stiker milikmu:\n" + k.map((x) => `• ${s[x].nama || x} (${(s[x].gambar || []).length} gambar)`).join("\n")
+    + "\nHapus dengan /hapusstiker <nama>.");
+}
+
+async function hapusStiker(arg, gh, say) {
+  const id = idStiker(arg || "");
+  if (!id) return say("Tulis nama stikernya, misal: /hapusstiker jam pasir");
+  let ada = false;
+  const res = await ubahFoto(gh, (d) => {
+    ada = !!d.stiker?.[id];
+    if (ada) delete d.stiker[id];
+    return d;
+  }, STIKER, `Hapus stiker milik ojan: ${id}`);
+  if (res.error) return say(`⚠️ Gagal menghapus (${res.error}).`);
+  return say(ada ? `🗑️ Stiker "${arg.trim()}" dihapus.` : `Stiker "${arg.trim()}" tidak ada. Ketik /stiker untuk melihat daftarnya.`);
 }
 
 // ------------------------------------------------------------------ comment replies (state in data/komentar.json)

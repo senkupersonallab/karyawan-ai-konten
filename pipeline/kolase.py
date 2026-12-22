@@ -414,6 +414,15 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
 
     blok = stiker_riwayat.blokir()  # stickers that came out broken before, or were used in recent videos
     milik = script.get("_milik") or {}  # images ojan sent to the bot for a scene (e.g. made in Gemini)
+    from . import stiker_milik
+
+    simpanan, pas = {}, {}  # ojan's saved stickers ("stiker jam pasir"): used ahead of Pixabay when a scene needs that object
+    try:
+        simpanan = stiker_milik.muat()
+        pas = stiker_milik.pasangkan({i: (sc.get("objek") or "").strip() for i, sc in enumerate(script["adegan"])
+                                      if (sc.get("objek") or "").strip()}, simpanan, log)
+    except Exception as e:  # noqa: BLE001
+        log(f"  stiker milikmu tidak terbaca: {e}")
     for i, sc in enumerate(script["adegan"]):
         item = {"foto": None, "objek": None, "kartu": None, "ilustrasi": False}
         tokoh = sc.get("tokoh") if isinstance(sc.get("tokoh"), dict) and (sc["tokoh"].get("nama") or "").strip() else None
@@ -486,6 +495,12 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                 item["foto"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
                 if got[3]:
                     credits.append(got[3])
+        if o and pas.get(i) and not item["objek"]:  # ojan's own saved sticker for this object
+            got = stiker_milik.ambil(pas[i], simpanan[pas[i]], dest, cutout_sticker, log)
+            if got:
+                item["objek"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
+                script.setdefault("_stiker_milik", {})[i + 1] = simpanan[pas[i]]["nama"]
+                o = ""
         if o and not stiker:  # automatic stickers off: stickers only from ojan's own images; the object becomes a photo
             if not item["foto"]:
                 for _ in range(3):
