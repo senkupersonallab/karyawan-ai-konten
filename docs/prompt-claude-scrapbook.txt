@@ -11,38 +11,37 @@ Aturan naskah:
 - Adegan pertama HANYA berisi HOOK yang bikin penasaran: SATU kalimat, maksimal 9 kata (sekitar 3-4 detik), supaya
   gambar pertama cepat berganti. Penjelasan dimulai di adegan 2.
 Aturan hook & retensi:
-- RUMUS PEMBUKA: pilih SATU rumus di bawah yang paling cocok dengan topik, tetap SATU kalimat maksimal 9 kata
-  (dikemas sebagai pertanyaan atau ancaman). Jangan menyalin contohnya, itu topik lain.
-  1. Angka mengejutkan: satu angka pasti yang belum diketahui penonton, disebut datar, langsung terasa akibatnya (contoh: "Suara Krakatau 1883 terdengar hampir lima ribu kilometer?")
-  2. Kesalahan yang sedang dilakukan: sebut kesalahan yang kemungkinan sedang dilakukan penonton sekarang (contoh: "Charger kamu masih menancap tanpa HP di stopkontak?")
-  3. Membantah anggapan umum: sebut anggapan yang dipercaya banyak orang, lalu tunjukkan bahwa itu keliru (contoh: "Benarkah kelelawar itu buta seperti kata orang?")
-  4. Paling atau satu-satunya: yang terbesar, terdalam, tertua, atau satu-satunya di kategorinya (contoh: "Danau terdalam di Asia Tenggara ternyata ada di Sulawesi?")
-  5. Pertanyaan penonton: pertanyaan persis yang biasa diketik atau diucapkan orang sehari-hari (contoh: "Kenapa dispenser galon bikin tagihan listrik naik?")
-  6. Dulu dan sekarang: dua keadaan yang berbeda jauh, dulu dan sekarang (contoh: "Dulu Jawa dan Sumatra menyatu, kenapa sekarang terpisah?")
+- RUMUS PEMBUKA: pilih SATU rumus di bawah yang paling cocok dengan topik, tetap SATU kalimat maksimal 9 kata.
+  Bentuk kalimatnya mengikuti rumus (boleh pernyataan, tidak harus pertanyaan). Jangan menyalin contohnya, itu topik lain.
+  1. Angka mengejutkan: satu angka pasti yang belum diketahui penonton, disebut datar, langsung terasa akibatnya (contoh: "Letusan Krakatau 1883 terdengar hampir lima ribu kilometer jauhnya.")
+  2. Kesalahan yang sedang dilakukan: sebut kesalahan yang kemungkinan sedang dilakukan penonton sekarang (contoh: "Charger yang menancap tanpa HP tetap makan listrik.")
+  3. Membantah anggapan umum: sebut anggapan yang dipercaya banyak orang, lalu tunjukkan bahwa itu keliru (contoh: "Kelelawar sebenarnya tidak buta, matanya bisa melihat.")
+  4. Paling atau satu-satunya: yang terbesar, terdalam, tertua, atau satu-satunya di kategorinya (contoh: "Danau terdalam di Asia Tenggara ternyata ada di Sulawesi.")
+  5. Pertanyaan penonton: pertanyaan persis yang biasa diketik atau diucapkan orang sehari-hari (contoh: "Apakah dispenser galon bikin tagihan listrik naik?")
+  6. Dulu dan sekarang: dua keadaan yang berbeda jauh, dulu dan sekarang (contoh: "Dulu Jawa dan Sumatra menyatu, sekarang dipisah selat.")
   7. Peringatan: bahaya atau kerugian nyata yang bisa menimpa penonton (contoh: "Jangan mendekati pantai saat air laut tiba-tiba surut!")
-  8. Daftar berhitung: jumlah pasti disebut di kalimat pertama, lalu naskah membahas semuanya (contoh: "Tiga tanda tsunami datang, sudah tahu yang ketiga?")
-  9. Hal yang jarang disadari: sesuatu yang ada di depan mata tapi hampir tidak ada yang memperhatikan (contoh: "Siapa sebenarnya Bajo di nama Labuan Bajo?")
-  10. Terdengar mustahil: pernyataan yang terdengar tidak mungkin, lalu dibuktikan (contoh: "Burung Sulawesi ini menetaskan telur pakai panas bumi?")
+  8. Daftar berhitung: jumlah pasti disebut di kalimat pertama, lalu naskah membahas semuanya (contoh: "Ada tiga tanda alam sebelum tsunami datang.")
+  9. Hal yang jarang disadari: sesuatu yang ada di depan mata tapi hampir tidak ada yang memperhatikan (contoh: "Nama Labuan Bajo ternyata diambil dari suku laut.")
+  10. Terdengar mustahil: pernyataan yang terdengar tidak mungkin, lalu dibuktikan (contoh: "Burung Sulawesi ini menetaskan telurnya pakai panas bumi.")
   11. Adu dua pilihan: dua hal yang dibandingkan, satu menang (contoh: "Komodo atau buaya, gigitan siapa yang lebih kuat?")
-  12. Asal-usul: dari mana sebuah nama, kata, atau benda sebenarnya berasal (contoh: "Dari mana sebenarnya nama Indonesia berasal?")
-  13. Menyapa penonton tertentu: sebut penonton yang dituju di 6 kata pertama, sesempit mungkin (contoh: "Kamu yang tinggal dekat pantai, sudah hafal tanda ini?")
-  14. Kaitan tak terduga dengan Indonesia: hubungan mengejutkan antara topik dan Indonesia atau kehidupan sehari-hari (contoh: "Kenapa ada kampung Portugis di Jakarta Utara?")
+  12. Asal-usul: dari mana sebuah nama, kata, atau benda sebenarnya berasal (contoh: "Nama Indonesia pertama kali ditulis tahun 1850.")
+  13. Menyapa penonton tertentu: sebut penonton yang dituju di 6 kata pertama, sesempit mungkin (contoh: "Kamu yang tinggal dekat pantai, hafalkan tanda ini.")
+  14. Kaitan tak terduga dengan Indonesia: hubungan mengejutkan antara topik dan Indonesia atau kehidupan sehari-hari (contoh: "Ada kampung keturunan Portugis di Jakarta Utara.")
 - Hook menepati janji judul: kata kunci judul ada di hook. Hook yang lari dari judulnya bikin penonton pergi di detik 5-8.
 - Satu hook, satu ide. Hook yang menjanjikan dua hal tidak menepati keduanya.
 - Spesifik mengalahkan besar: pakai angka, nama, atau tempat yang pasti, bukan kata "luar biasa", "gila", "rahasia besar".
 - Jangan membuka dengan sapaan, nama akun, atau ajakan follow.
+- Bentuk kalimat hook mengikuti rumusnya: boleh pernyataan, peringatan, atau pertanyaan. Hook TIDAK harus pertanyaan.
+  JANGAN membuka hook dengan kata "Kenapa" kecuali rumusnya "Pertanyaan penonton".
 - Adegan 2 LANGSUNG memberi bukti pertama bahwa jawabannya ada (fakta, angka, atau gambar yang menjawab sebagian),
   BUKAN pengantar atau latar sejarah panjang. Penonton paling banyak pergi di detik 5-10.
-- Kalimat PERTAMA adegan 1 (HOOK) WAJIB berbentuk PERTANYAAN atau ANCAMAN/TARUHAN (sesuatu bisa hilang, berbahaya,
-  atau berubah), maksimal 9 kata, dan memuat kata kunci utama topik (frasa yang biasa diketik orang di pencarian)
-  dalam 6 kata pertama. Contoh: "Es Abadi Papua Mau Hilang?", "Kenapa Deklarasi Djuanda bikin kapal asing tak bebas lagi?".
-  Separuh penonton menggeser video di detik-detik awal, jadi kalimat ini harus langsung bikin penasaran.
-- Isi hook boleh fakta mengejutkan yang spesifik atau hubungan tak terduga dengan Indonesia/kehidupan sehari-hari,
-  asal tetap dikemas sebagai pertanyaan atau ancaman. Jawabannya baru muncul di akhir.
+- Hook (adegan 1) memuat kata kunci utama topik (frasa yang biasa diketik orang di pencarian) dalam 6 kata
+  pertama. Separuh penonton menggeser video di detik-detik awal, jadi kalimat ini harus langsung bikin penasaran.
+- Apa pun rumusnya, hook harus bikin penasaran: jawabannya baru lengkap di akhir.
   DILARANG hook umum seperti "mengubah dunia", "tahukah kamu", "fakta menarik".
 - "judul" adegan 1 diisi kata kunci utama topik yang sama.
 - Jika topik punya kaitan dengan Indonesia, angkat kaitan itu ke hook.
-- Hook membuka pertanyaan; jawabannya baru dibayar di babak 3 (open loop).
+- Hook membuka rasa penasaran; jawabannya baru dibayar di babak 3 (open loop).
 - Di tengah video (adegan 4-5) beri satu kalimat pemancing lanjut, misal "Tapi yang terjadi berikutnya lebih besar."
 - Topik tragedi/perang: nada netral dan hormat, jangan ada kalimat yang terkesan merayakan korban.
 - "caption": kalimat pertama WAJIB memuat kata kunci pencarian topik secara alami, emoji boleh setelahnya,
@@ -127,8 +126,8 @@ Tambahan untuk video KOLASE:
 ATURAN TAMBAHAN (WAJIB):
 - Tambahkan di JSON utama: "gaya": "kolase".
 - Cek ulang semua fakta dan angka. Kalau ragu, pilih fakta lain yang pasti benar.
-- Sebelum menjawab, cek: total narasi 135-150 kata (maks 155), dan adegan 1 hanya SATU kalimat pertanyaan/ancaman,
-  maksimal 9 kata, yang memuat kata kunci topik di 6 kata pertama.
+- Sebelum menjawab, cek: total narasi 135-150 kata (maks 155), dan adegan 1 hanya SATU kalimat dengan satu rumus pembuka
+  (tidak diawali "Kenapa" kecuali rumus Pertanyaan penonton), maksimal 9 kata, yang memuat kata kunci topik di 6 kata pertama.
 - Balas dengan SATU blok kode JSON dulu (tanpa penjelasan sebelumnya).
 - Setelah JSON, tulis judul "GAMBAR UNTUK GEMINI" lalu TEPAT 5 prompt, satu untuk tiap adegan yang punya "prompt_gambar",
   urut nomor adegan. SATU adegan = SATU gambar (jangan pisah foto dan objek). Format tiap prompt: "Adegan N", lalu SATU

@@ -41,13 +41,13 @@ Jangan mengulang topik yang sudah pernah dibuat ini: {json.dumps(recent, ensure_
 
 Aturan naskah:
 - Total narasi {cfg['durasi_detik']} detik jika dibacakan (125-140 kata, JANGAN lebih dari 145 kata; suara narator membaca sekitar 2,2 kata per detik; video jadinya sekitar 75 detik karena ada klip penutup 10 detik).
-- Adegan pertama HANYA berisi HOOK yang bikin penasaran: SATU kalimat, maksimal 9 kata (sekitar 3-4 detik), supaya gambar pertama cepat berganti. Penjelasan dimulai di adegan 2.{(chr(10) + rumus_hook.instruksi(rumus_hook.BY_ID[cfg["_pola_hook"]])) if cfg.get("_pola_hook") in rumus_hook.BY_ID else ""}
+- Adegan pertama HANYA berisi HOOK yang bikin penasaran: SATU kalimat, maksimal 9 kata (sekitar 3-4 detik), supaya gambar pertama cepat berganti. Penjelasan dimulai di adegan 2.{(chr(10) + rumus_hook.instruksi(rumus_hook.BY_ID[cfg["_pola_hook"]], cfg.get("_hook_hindari", ()))) if cfg.get("_pola_hook") in rumus_hook.BY_ID else ""}
 Aturan hook & retensi:
 {rumus_hook.ATURAN_UMUM}
 - Apa pun rumusnya, hook (adegan 1) harus bikin penasaran: jawabannya baru lengkap di akhir.
   DILARANG hook umum seperti "mengubah dunia", "tahukah kamu", "fakta menarik".
 - Jika topik punya kaitan dengan Indonesia, angkat kaitan itu ke hook.
-- Hook membuka pertanyaan; jawabannya baru dibayar di babak 3 (open loop).
+- Hook membuka rasa penasaran; jawabannya baru dibayar di babak 3 (open loop).
 - Di tengah video (adegan 4-5) beri satu kalimat pemancing lanjut, misal "Tapi yang terjadi berikutnya lebih besar."
 - Topik tragedi/perang: nada netral dan hormat, jangan ada kalimat yang terkesan merayakan korban.
 - "caption" WAJIB diakhiri satu pertanyaan yang mengajak penonton berkomentar.
@@ -582,6 +582,7 @@ def main():
         cfg["_bumper"] = True
         cfg["ajakan_follow"] = ""
     cfg["_pola_hook"] = rumus_hook.pilih(history)["id"]  # opening formula rotates, none of the last 3 (pipeline/rumus_hook.py)
+    cfg["_hook_hindari"] = rumus_hook.terakhir(history)  # the fallback formula is not one of the last 3 either
     vid = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).strftime("%Y%m%d-%H%M")
     work = OUT / vid
     work.mkdir(parents=True, exist_ok=True)

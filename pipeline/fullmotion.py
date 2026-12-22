@@ -116,7 +116,7 @@ Aturan:
 {bahan}
 Balas HANYA JSON:
 {{"tema": "topik singkat dan spesifik, maks 80 huruf", "alasan": "kenapa cocok dibuat full motion, maks 120 huruf",
-  "hook": "contoh kalimat pembuka berupa pertanyaan atau ancaman, maks 12 kata"}}"""
+  "hook": "contoh kalimat pembuka yang bikin penasaran, maks 9 kata, tidak diawali kata Kenapa"}}"""
 
 
 def cari_ide_full(bahan_ide=None, cfg=None):
@@ -180,7 +180,7 @@ tidak pasti. Narator membaca ±2,3 kata per detik.
 
 ATURAN NASKAH
 - Tepat {n} adegan, total narasi 165-180 kata (jangan lebih dari 185). Adegan 1 maks 9 kata, adegan lain {kata_min}-{kata_maks} kata.
-- Adegan 1 HANYA berisi HOOK: SATU kalimat pertanyaan atau ancaman, maks 9 kata (sekitar 3-4 detik, supaya gambar
+- Adegan 1 HANYA berisi HOOK: SATU kalimat yang memakai rumus pembuka di atas, maks 9 kata (sekitar 3-4 detik, supaya gambar
   pertama cepat berganti), kata kunci topik di 6 kata pertama. Penjelasan dimulai di adegan 2.
   Jawabannya baru lengkap di akhir. Dilarang hook umum ("tahukah kamu", "fakta menarik", "mengubah dunia").
 {aturan_hook}
@@ -188,7 +188,7 @@ ATURAN NASKAH
 - Adegan {n} menutup dengan kesimpulan singkat lalu persis: "{ajakan}"
 
 VIDEO DIRAKIT DARI TEMPLATE. Untuk tiap adegan pilih "tipe" yang paling cocok dengan isinya:
-- "pembuka": judul besar. Isi "teks_besar" (1-3 kata, kata kunci topik), "teks_kecil" (pertanyaan hook, maks 6 kata),
+- "pembuka": judul besar. Isi "teks_besar" (1-3 kata, kata kunci topik), "teks_kecil" (inti hook, maks 6 kata),
   "kata_kejut" (satu kata di narasi saat maskot kaget), "latar".
 - "gambar": ilustrasi KHUSUS topik ini yang dibuat di Gemini (penampang, proses, benda, peristiwa). Isi
   "judul_layar" (maks 5 kata), "label" (1-3 objek {{"teks": maks 3 kata, "kata": kata di narasi saat label muncul}}),
@@ -369,8 +369,9 @@ def rapikan(d, cfg):
 def tulis_naskah(tema, hook, cfg):
     recent = [h.get("judul") for h in load_json(DATA / "history.json", [])][-60:]
     ajakan = cfg.get("ajakan_follow") or "Follow Tau Dikit Aja biar makin tahu banyak hal!"
-    rumus = rumus_hook.pilih(load_json(DATA / "history.json", []))  # opening formula rotates (pipeline/rumus_hook.py)
-    hook = rumus_hook.instruksi(rumus)[2:] + (f"\nContoh hook dari ide (ubah kalau tidak cocok dengan rumus): {hook}" if hook else "")
+    riwayat = load_json(DATA / "history.json", [])
+    rumus = rumus_hook.pilih(riwayat)  # opening formula rotates (pipeline/rumus_hook.py)
+    hook = rumus_hook.instruksi(rumus, rumus_hook.terakhir(riwayat))[2:] + (f"\nContoh hook dari ide (ubah kalau tidak cocok dengan rumus): {hook}" if hook else "")
     prompt = NASKAH_PROMPT.format(tema=tema, tema_raw=tema.replace('"', "'"), ajakan=ajakan,
                                   hook=hook, aturan_hook=rumus_hook.ATURAN_UMUM, pose=", ".join(POSE),
                                   jenis_objek=" | ".join(JENIS_OBJEK), **aturan_adegan(cfg),

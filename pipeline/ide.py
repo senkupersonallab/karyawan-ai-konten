@@ -137,6 +137,7 @@ Pilih 5 IDE VIDEO terbaik. Aturan:
   berbeda-beda untuk 5 ide):
 {rumus_hook}
   Kata kunci tema ada di hook. DILARANG hook umum ("mengubah dunia", "tahukah kamu", "fakta menarik").
+  Hook tidak harus pertanyaan, dan JANGAN diawali kata "Kenapa" kecuali rumusnya "Pertanyaan penonton".
 - POLA TETAP DARI STATISTIK AKUN (10-16 Des 2026, 18 video, 4 platform): rata-rata views per video paling tinggi
   untuk (1) hal sehari-hari yang dialami banyak orang, misal kenapa udara gerah, rumput stadion, jadwal pesawat
   (sekitar 2.100 views), dan (2) wilayah, pulau, laut, dan batas Indonesia, misal Es Papua, Djuanda, Natuna, Selat
