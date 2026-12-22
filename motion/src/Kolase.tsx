@@ -656,7 +656,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {kosong && s.angka && (
-        <Paste x={fitX(petaUtama ? c.x + 120 : c.x, nW + 20, LO, HI)} y={petaUtama ? c.y + 238 : c.y + 60} w={nW + 20} rot={-2}
+        <Paste x={fitX(petaUtama ? c.x + 120 : c.x, nW + 20, LO, HI)} y={petaUtama ? c.y + 215 : c.y + 60} w={nW + 20} rot={-2}
           delay={petaUtama ? (numAt ?? at(0.45)) : from} z={5}>
           <div style={{ textAlign: "center" }}><NumberCard text={s.angka} size={nSize} /></div>
         </Paste>
@@ -667,7 +667,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {s.label && (
-        <Paste x={fitX(s.foto ? (labelLeft ? fx - fw / 2 + 30 + lW / 2 : fx + fw / 2 - 30 - lW / 2) : c.x + 240 - lW / 2, lW + 20, LO, HI)} y={labelY} w={lW + 20} rot={4} delay={at(0.12)} z={4}>
+        <Paste x={fitX(s.foto ? (labelLeft ? fx - fw / 2 + 30 + lW / 2 : fx + fw / 2 - 30 - lW / 2) : c.x + 240 - lW / 2, lW + 20, LO, HI)} y={labelY} w={lW + 20} rot={4} delay={at(0.12)} z={petaUtama ? 6 : 4}>
           <div style={{ textAlign: "center" }}><Label text={s.label} size={lSize} /></div>
         </Paste>
       )}
