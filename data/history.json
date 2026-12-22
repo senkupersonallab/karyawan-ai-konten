@@ -443,8 +443,9 @@
     "id": "20261222-2140",
     "judul": "22 Mobil",
     "tema": "naskah manual",
-    "status": "menunggu",
+    "status": "terjadwal",
     "pola_hook": "pertanyaan-penonton",
-    "rencana": "2026-12-23-pagi"
+    "rencana": "2026-12-23-pagi",
+    "jadwal": "2026-12-23T06:30:00+07:00"
   }
 ]
