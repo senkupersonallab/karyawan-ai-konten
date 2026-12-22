@@ -160,6 +160,19 @@ jobs:
             sleep 5
           done
           exit 1
+      - name: Simpan riwayat stiker
+        # stickers that came out broken (never again) and the ones just used (rested for 3 weeks); see pipeline/stiker_riwayat.py
+        continue-on-error: true
+        run: |
+          [ -f /tmp/stiker-riwayat.json ] || exit 0
+          git config user.name "karyawan-ai"; git config user.email "karyawan-ai@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -m pipeline.stiker_riwayat /tmp/stiker-riwayat.json data/stiker-riwayat.json && git add data/stiker-riwayat.json
+            git commit -qm "Riwayat stiker" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
       - name: Kabari kalau gagal
         if: failure() && github.event.inputs.pratinjau == ''
         env:

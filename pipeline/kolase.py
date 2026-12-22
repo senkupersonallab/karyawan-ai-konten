@@ -237,14 +237,15 @@ def pixabay_photo(query, dest, key, used, log=print):
             and not (people and PEOPLE & set(re.split(r"\W+", h.get("tags", "").lower())))]
     for h in hits:
         url = h.get("largeImageURL") or h.get("webformatURL")
-        if not url or url in used:
+        kunci = f"pixabay:{h.get('id')}"  # download links change daily: the id is what stays the same
+        if not url or url in used or kunci in used:
             continue
         try:
             img = requests.get(url, timeout=60)
             img.raise_for_status()
         except Exception:  # noqa: BLE001
             continue
-        used.add(url)
+        used.update((url, kunci))
         dest.write_bytes(img.content)
         return dest
     return None
@@ -309,7 +310,13 @@ def cocok_gambar(path, sc, q, jenis, log=print):
     from .common import gemini_lihat
 
     if jenis == "stiker":  # structured questions: much stricter than one yes/no
-        d = gemini_lihat(CEK_STIKER.format(q=q), path, model="gemini-flash-latest")
+        d = None
+        for model in ("gemini-flash-latest", "gemini-flash-lite-latest"):  # the lighter one when flash is busy/out of quota
+            d = gemini_lihat(CEK_STIKER.format(q=q), path, model=model)
+            if isinstance(d, dict):
+                break
+        if not isinstance(d, dict):
+            d = None
         if isinstance(d, dict) and not (d.get("utuh", True) and d.get("satu_benda", True) and d.get("dikenali", True)
                                         and d.get("bersih", True)):
             log(f"  stiker '{q}' ditolak Gemini: {str(d.get('alasan', ''))[:120]}")
@@ -403,6 +410,9 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
     """Fetch photos + objects for every scene. Returns (per-scene dicts, credits list)."""
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     used, credits, out, n_ai, n_klip = set(), [], [], 0, 0
+    from . import stiker_riwayat
+
+    blok = stiker_riwayat.blokir()  # stickers that came out broken before, or were used in recent videos
     milik = script.get("_milik") or {}  # images ojan sent to the bot for a scene (e.g. made in Gemini)
     for i, sc in enumerate(script["adegan"]):
         item = {"foto": None, "objek": None, "kartu": None, "ilustrasi": False}
@@ -495,32 +505,50 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
         if o:
             cadangan = None  # a fitting photo whose cut-out failed: can still be shown framed
             for _ in range(3):  # try up to 3 candidates: must fit the scene and cut out cleanly
-                raw = pixabay_photo(o, dest / f"objek{i}_raw.jpg", key, used, log) if key else None
+                cari = used | blok  # the search skips old bad/recent stickers; only new finds go back into used
+                raw = pixabay_photo(o, dest / f"objek{i}_raw.jpg", key, cari, log) if key else None
                 credit = "Pixabay"
                 if not raw:
-                    f = sumber_foto.cari(o, dest / f"objek{i}_raw.jpg", used,
+                    f = sumber_foto.cari(o, dest / f"objek{i}_raw.jpg", cari,
                                          urutan=("met", "smithsonian", "nasa", "openverse", "pexels"), log=log)
                     raw, credit = (f[0], f[1]) if f else (None, "")
+                baru = cari - used - blok
+                used |= baru
+                baru = [k for k in baru if "pixabay.com/get/" not in k]  # stable key(s) of this picture, kept across videos
                 if not raw:
                     break
                 if not _bisa_dibuka(raw):  # download cut off (connection reset): try the next candidate
                     log(f"  objek '{o}': file gambar rusak, coba kandidat lain")
                     continue
-                if cocok_gambar(raw, sc, o, "objek", log) is False:
+                cek_objek = cocok_gambar(raw, sc, o, "objek", log)
+                if cek_objek is False:
                     continue
                 try:
                     wh = cutout_sticker(raw, dest / f"objek{i}.png", log)
                 except Exception as e:  # noqa: BLE001
                     log(f"  objek '{o}': gagal dipotong ({e})")
                     continue
-                if wh and cocok_gambar(dest / f"objek{i}.png", sc, o, "stiker", log) is False:
-                    wh = None  # the finished sticker looks broken: try the next candidate
+                if not wh:
+                    stiker_riwayat.catat(baru, "ditolak")  # the cut-out fails the same way every time
+                cek = cocok_gambar(dest / f"objek{i}.png", sc, o, "stiker", log) if wh else None
+                if wh and cek is False:
+                    stiker_riwayat.catat(baru, "ditolak")  # broken sticker: never try this picture again
+                    wh = None  # try the next candidate
+                elif wh and cek is None:
+                    # Gemini busy or out of quota: an unchecked automatic sticker is not used (a wrongly cut red
+                    # hourglass and a VW van for "red rock" slipped through this way on 22 Des). No more tries:
+                    # the next candidates could not be checked either.
+                    log(f"  stiker '{o}' tidak bisa dicek Gemini (sibuk/kuota habis): adegan {i + 1} tanpa stiker")
+                    if cek_objek and not cadangan:
+                        cadangan = (Path(shutil.copy(raw, dest / f"objek{i}_bingkai.jpg")), credit)
+                    break
                 if wh:
                     item["objek"] = {"src": f"work/objek{i}.png", "w": wh[0], "h": wh[1]}
+                    stiker_riwayat.catat(baru, "dipakai")
                     if credit:
                         credits.append(credit)
                     break
-                if not cadangan:
+                if not cadangan and cek_objek is not None:  # only a photo Gemini really saw fits the scene
                     cadangan = (Path(shutil.copy(raw, dest / f"objek{i}_bingkai.jpg")), credit)
             if not item["objek"] and not item["foto"] and cadangan:  # textures (soil, waves) can't be cut out: framed photo
                 item["foto"] = {"src": f"work/{cadangan[0].name}", "w": _size(cadangan[0])[0], "h": _size(cadangan[0])[1]}
