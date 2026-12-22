@@ -116,7 +116,7 @@ async function proses(update, env, tg, token) {
     if (action === "kk" || action === "kl") { await komentarTombol(action, videoId, cq, tg, gh); return; }
     if (action === "pg") {
       // "which video is this picture for?" answered: pg:fm:3 or pg:vb:3
-      const say = (text) => tg("sendMessage", { chat_id: chat, text });
+      const say = (text, extra = {}) => tg("sendMessage", { chat_id: chat, text, ...extra });
       if (terlambat(await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Disimpan…" }))) return;
       await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
       const foto = cq.message.reply_to_message || {};
@@ -191,6 +191,7 @@ const BANTUAN = `Perintah bot Tau Dikit:
 Gambar untuk video full motion: BALAS (reply) pesan prompt gambar dari bot dengan gambarnya, atau kirim dengan caption "fm 3" (latar adegan 3) atau "fm 3.1" (objek bergerak 1 di adegan 3)
 Kirim gambar dengan caption "adegan 3" — gambar dari Gemini dipakai di adegan 3 (kirim sebelum /naskah, atau saat preview gambar sebelum tekan Lanjut). Kalau video full motion juga menunggu adegan itu, bot bertanya untuk video yang mana. Caption "fm 3" = full motion, "biasa 3" = video biasa
 Kirim VIDEO pendek dengan caption "adegan 3" — klipnya diputar tanpa suara di bingkai foto adegan 3 video biasa (cukup beberapa detik, maksimal 20 MB). Bisa juga sebagai BALASAN ke pesan prompt gambar "📸 ... ADEGAN 3"
+Video full motion yang sudah jadi bisa dirender ulang: kirim gambar/video baru dengan caption "fm 3", lalu tekan 🎬 Render ulang di balasan bot
 Video full motion: BALAS pesan prompt gambar latar "🖼️ ... LATAR ADEGAN 3" dengan VIDEO atau GIF dari Gemini (tegak 9:16, maks 20 MB), atau kirim dengan caption "fm 3". Video jadi latar bergerak satu layar penuh tanpa suara, diulang sampai adegannya selesai. Objek bergerak dan selingan tetap pakai gambar
 /selingan [nama] — kirim prompt Gemini untuk objek kecil yang bergerak (burung, awan, motor, perahu, orang...) yang belum ada gambarnya. BALAS tiap pesan prompt dengan gambarnya, atau kirim gambar dengan caption "selingan motor". Video full motion berikutnya menempelkan objek ini di gambar adegan yang cocok
 /foto — lihat gambar dan video adegan yang sudah tersimpan
@@ -233,7 +234,7 @@ const daftarIsi = (d) => "adegan " + daftarFoto(d).map((n) => (d.adegan[n]?.jeni
 async function handleMessage(msg, env, tg, gh, generate, token) {
   const chat = msg.chat?.id;
   if (String(chat) !== String(env.TELEGRAM_CHAT_ID).trim()) return;
-  const say = (text) => tg("sendMessage", { chat_id: chat, text });
+  const say = (text, extra = {}) => tg("sendMessage", { chat_id: chat, text, ...extra });
   let text = (msg.text || msg.caption || "").trim();
 
   // a short video clip for a regular video's scene: video, GIF-like animation or video sent as file, caption "adegan 3"
@@ -404,7 +405,14 @@ async function fullMotionTombol(aksi, cq, env, tg, gh) {
   const ans = await tg("answerCallbackQuery", { callback_query_id: cq.id, text: jawab[aksi] || "Diproses…" });
   if (terlambat(ans)) return; // a press Telegram resent long after it happened: it was handled the first time
   if (aksi === "buat" || aksi === "ganti" || aksi === "render") {
-    if (aksi === "render") await ubahFoto(gh, (d) => ({ ...d, status: "render" }), FM, "Full motion: render");
+    if (aksi === "render") {
+      let jalan = false;
+      await ubahFoto(gh, (d) => {
+        jalan = renderJalan(d);
+        return jalan ? d : { ...d, status: "render", render_mulai: new Date().toISOString() };
+      }, FM, "Full motion: render");
+      if (jalan) return say("⏳ Render full motion sudah berjalan. Hasilnya dikirim begitu selesai.");
+    }
     const res = await fmDispatch(gh, { buat: "naskah", ganti: "tawar", render: "render" }[aksi]);
     if (res.status !== 204) return say(`⚠️ Gagal menghubungi GitHub (${res.status}).`);
     if (aksi === "buat") return say("✍️ Menulis naskah full motion (±1-2 menit). Setelah itu bot mengirim prompt gambar Gemini untuk adegan yang butuh gambar baru.");
@@ -416,6 +424,10 @@ async function fullMotionTombol(aksi, cq, env, tg, gh) {
   if (res.error) return say(`⚠️ Gagal menyimpan (${res.error}).`);
   return say(aksi === "lewat" ? "Oke, hari ini tanpa video full motion. /ide berikutnya memberi ide biasa." : "❌ Video full motion dibatalkan.");
 }
+
+// a render started less than 25 minutes ago is still running (a failed run leaves "render": after 25 min it may go again)
+const renderJalan = (d) => d.status === "render" && d.render_mulai && Date.now() - Date.parse(d.render_mulai) < 25 * 60 * 1000;
+const TOMBOL_ULANG = { reply_markup: { inline_keyboard: [[{ text: "🎬 Render ulang", callback_data: "fm:render" }]] } };
 
 async function fullMotionGambar(n, gambar, env, say, gh, objek = 0, video = false) {
   if (n < 1 || n > 14) return say("Nomor adegan full motion harus 1 sampai 14.");
@@ -429,7 +441,7 @@ async function fullMotionGambar(n, gambar, env, say, gh, objek = 0, video = fals
     if (video && Array.isArray(d.butuh)) d.butuh = d.butuh.filter((k) => !String(k).startsWith(`${n}.`));
     const butuh = d.butuh || [];
     mulai = d.status === "menunggu_gambar" && butuh.length > 0 && butuh.every((k) => d.gambar[k]);
-    if (mulai) d.status = "render";
+    if (mulai) { d.status = "render"; d.render_mulai = new Date().toISOString(); }
     return d;
   }, FM, `Full motion: ${video ? "video" : "gambar"} ${nama(kunci)}`);
   if (res.error === 403 || res.error === 404)
@@ -443,6 +455,9 @@ async function fullMotionGambar(n, gambar, env, say, gh, objek = 0, video = fals
     const r = await fmDispatch(gh, "render");
     return say(r.status === 204 ? `${apa} ${nama(kunci)} masuk. Semua gambar lengkap, render dimulai (±10-15 menit).` : `⚠️ ${video ? "Video" : "Gambar"} tersimpan, tapi render gagal dimulai (${r.status}). Tekan 🎬 Render sekarang.`);
   }
+  // the video was already made (ojan 22 Des: new clips for a finished video had no render button): offer a new render
+  if (d.status === "selesai")
+    return say(`${apa} ${nama(kunci)} masuk untuk "${d.naskah.judul}", yang sudah pernah dirender. Kirim dulu semua gambar/video baru, lalu tekan 🎬 Render ulang (sekali saja).`, TOMBOL_ULANG);
   return say(`${apa} ${nama(kunci)} masuk.` + (kurang.length ? ` Masih kurang: ${kurang.map(nama).join(", ")}.` : ""));
 }
 
