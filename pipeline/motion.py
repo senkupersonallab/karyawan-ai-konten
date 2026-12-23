@@ -225,6 +225,8 @@ def render(script, scene_audio, cfg, work: Path, duration_fn, offline=False, tem
     if area:
         props.update({"areaSize": area["size"], "tanggal": str(script.get("tanggal") or "")[:30],
                       "attribution": peta.ATTRIBUTION if area["source"] == "satelit" else "Ketinggian: AWS Terrain Tiles"})
+    if template == "Kolase":
+        rapikan_gambar(props["scenes"])
     props_path = work / "props.json"
     props_path.write_text(json.dumps(props, ensure_ascii=False))
 
@@ -337,6 +339,42 @@ def add_music(video, mood, cfg, work):
     if k:
         cfg["_musik_kredit"] = k
     return out
+
+
+MAKS_PX = 2400  # longest side of a photo the browser has to decode (huge originals can fail to load mid-render)
+FORMAT_BROWSER = ("JPEG", "PNG", "WEBP", "GIF")
+
+
+def rapikan_gambar(scenes, log=print):
+    """Every picture a scene uses (dicts with "src" under work/) must be one the render browser can load: a JPEG/PNG/
+    WEBP/GIF of at most MAKS_PX. Others (TIFF, BMP, huge originals...) are converted in place; a file that cannot be
+    opened at all is dropped from its scene instead of failing the whole render (23 Des: foto2.jpg from Openverse
+    stopped the Kolase render at frame 721)."""
+    from PIL import Image
+
+    for k, sc in enumerate(scenes):
+        for key, v in list(sc.items()):
+            if not (isinstance(v, dict) and str(v.get("src") or "").startswith("work/")):
+                continue
+            path = PUBLIC_WORK / v["src"][len("work/"):]
+            if path.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+                continue
+            try:
+                with Image.open(path) as im:
+                    fmt, size, mode = im.format, im.size, im.mode
+                    if fmt in FORMAT_BROWSER and max(size) <= MAKS_PX and mode in ("RGB", "RGBA", "L", "LA", "P"):
+                        continue
+                    im.load()
+                    alpha = mode in ("RGBA", "LA", "P") and path.suffix.lower() == ".png"
+                    im = im.convert("RGBA" if alpha else "RGB")
+                    im.thumbnail((MAKS_PX, MAKS_PX))
+                    im.save(path, "PNG" if alpha else "JPEG", quality=90)
+                    if "w" in v and "h" in v:
+                        v["w"], v["h"] = im.size
+                log(f"  gambar adegan {k + 1} ({path.name}) dirapikan: {fmt} {size[0]}x{size[1]} {mode}")
+            except Exception as e:  # noqa: BLE001
+                sc[key] = None
+                log(f"  gambar adegan {k + 1} ({path.name}) tidak bisa dibuka, dilewati: {e}")
 
 
 def _even_words(text, dur):
