@@ -1,0 +1,43 @@
+name: Contoh tata letak jam pasir (foto saja)
+# branch jam-pasir-kecil only: still frames of a photo + cut-out object (hourglass) before (main) and after (this branch),
+# to branch pratinjau-jam-pasir. No video, no Telegram, no secrets. Not for main.
+on:
+  push:
+    branches: [jam-pasir-kecil]
+    paths: ["motion/src/**", "tools/**", ".github/workflows/contoh-jam.yml"]
+permissions:
+  contents: write
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q Pillow
+      - run: cd motion && npm ci --no-audit --no-fund
+      - name: Foto
+        run: |
+          mkdir -p /tmp/foto
+          (cd motion && npx -y -p typescript@5 tsc --noEmit -p . > /tmp/foto/tsc.txt 2>&1 || true)
+          python tools/contoh_jam.py motion/public/work /tmp/props.json /tmp/frames.txt
+          ffmpeg -y -loglevel error -f lavfi -i anullsrc=r=24000:cl=mono -t 19 motion/public/work/voice.wav
+          cd motion
+          for f in $(cat /tmp/frames.txt); do npx remotion still src/index.ts Kolase /tmp/foto/baru-$f.png --props=/tmp/props.json --frame=$f --log=error 2>>/tmp/foto/render.txt || true; done
+          git show origin/main:motion/src/Kolase.tsx > src/Kolase.tsx
+          for f in $(cat /tmp/frames.txt); do npx remotion still src/index.ts Kolase /tmp/foto/lama-$f.png --props=/tmp/props.json --frame=$f --log=error 2>>/tmp/foto/render.txt || true; done
+      - name: Simpan ke cabang pratinjau-jam-pasir
+        if: always()
+        run: |
+          git config user.name karyawan-ai; git config user.email karyawan-ai@users.noreply.github.com
+          git checkout -q -f --orphan pratinjau-jam-pasir
+          git rm -rq --cached . 2>/dev/null || true
+          mkdir -p foto && cp /tmp/foto/* foto/ 2>/dev/null || true
+          git add foto && git commit -qm "contoh jam pasir" && git push -qf origin pratinjau-jam-pasir

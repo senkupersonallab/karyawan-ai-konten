@@ -577,10 +577,19 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const fx = both ? c.x - 70 : c.x;
   const fy = both ? c.y - 90 : c.y;
   const card = !s.foto && !!s.kartu;
-  const ow = both ? 460 : s.foto ? 0 : card ? 420 : 700;
-  const oh = s.objek ? Math.min(ow * (s.objek.h / s.objek.w), 820) : 0;
-  const ox = both ? c.x + 190 : card ? c.x + 200 : c.x;
-  const oy = both ? c.y + fh / 2 - 40 : card ? c.y + 230 : c.y;
+  // ojan 24 Des (Sinterklas video): beside a photo the cut-out was 460 px wide and up to 820 px tall, centred on the photo's
+  // lower-right corner, so a tall hourglass covered most of the photo and reached the subtitles after the push-in. Now it is
+  // a small side piece: it fits in 330 x 360 px, only its upper-left corner touches the photo's lower-right corner, and it
+  // stays above the subtitles (shrinking, then moving up, under a tall photo).
+  const rasio = s.objek ? s.objek.h / s.objek.w : 1;
+  const SISI_W = 330, SISI_H = 360;
+  const sisiBawah = c.y + (SUB_BAWAH - 110 - 14 - CAM_Y) / 1.21 + 90; // lowest bottom edge that clears the subtitles (both: +90 pan)
+  const fotoBawah = fy + fh / 2;
+  const sisiH = both ? Math.min(SISI_H, SISI_W * rasio, Math.max(170, (sisiBawah - fotoBawah) / 0.78)) : 0;
+  const ow = both ? sisiH / rasio : s.foto ? 0 : card ? 420 : 700;
+  const oh = s.objek ? Math.min(ow * rasio, 820) : 0;
+  const ox = both ? Math.min(fx + fw / 2 + ow * 0.18, c.x + 430 - ow / 2) : card ? c.x + 200 : c.x;
+  const oy = both ? Math.min(fotoBawah + oh * 0.28, sisiBawah - oh / 2) : card ? c.y + 230 : c.y;
   const topY = s.foto ? fy - fh / 2 : card ? c.y - (s.objek ? 220 : 0) - 190 : s.objek ? oy - oh / 2 : c.y - 120;
   // free slots around the main item so extras never pile up on each other
   const bottom = c.y + Math.min(Math.max(fh, oh) / 2, 430);
