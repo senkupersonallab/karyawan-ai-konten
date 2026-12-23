@@ -10,7 +10,7 @@ import requests
 from pipeline.analisis import YT, YTA, GRAPH, _detik, _yt_get, yt_token
 from pipeline.common import load_config
 
-SINCE = "2026-12-10"
+SINCE = "2026-12-14"
 out = {"catatan": []}
 
 
@@ -61,6 +61,11 @@ def youtube():
             v["retensi_kurva"] = [[round(a, 2), round(b, 3), round(c, 3)] for a, b, c in r.json().get("rows", [])]
         else:
             log(f"kurva {vid} {r.status_code} {r.text[:150]}")
+        r = requests.get(YTA, headers=H, timeout=60, params={"ids": "channel==MINE", "startDate": "2026-12-01",
+                         "endDate": akhir, "dimensions": "day", "filters": f"video=={vid}", "sort": "day",
+                         "metrics": "views,averageViewPercentage"})
+        if r.ok:
+            v["per_hari"] = r.json().get("rows", [])
         for dim in ("insightTrafficSourceType",):
             r = requests.get(YTA, headers=H, timeout=60, params={"ids": "channel==MINE", "startDate": "2026-01-01",
                              "endDate": akhir, "dimensions": dim, "filters": f"video=={vid}", "metrics": "views"})
