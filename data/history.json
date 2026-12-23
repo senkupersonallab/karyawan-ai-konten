@@ -465,5 +465,13 @@
     "pola_hook": "bantah",
     "rencana": "2026-12-24-pagi",
     "jadwal": "2026-12-24T06:30:00+07:00"
+  },
+  {
+    "id": "20261224-0610",
+    "judul": "Asal-Usul Sinterklas",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "asal-usul",
+    "rencana": "2026-12-24-sore"
   }
 ]
