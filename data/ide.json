@@ -1,59 +1,32 @@
 {
-  "tanggal": "2026-12-23",
+  "tanggal": "2026-12-24",
   "ide": [
-    {
-      "tema": "Kenapa Titik Air di Gelas Dingin Selalu Ada di Luar?",
-      "alasan": "Masuk kelompok sains keseharian yang dialami banyak orang, sesuai pola penonton YouTube.",
-      "sumber": "Pola penonton",
-      "hook": "Air di luar gelas dingin bukan dari dalam."
-    },
-    {
-      "tema": "Pulau Sipadan dan Ligitan: Kenapa Lepas dari Indonesia?",
-      "alasan": "Masuk kelompok wilayah, pulau, dan batas Indonesia yang selalu tinggi peminatnya.",
-      "sumber": "Pola penonton",
-      "hook": "Dua pulau kaya minyak ini resmi lepas ke Malaysia."
-    },
-    {
-      "tema": "Kenapa Rambu Lalu Lintas di Indonesia Warna Biru dan Hijau?",
-      "alasan": "Mengangkat benda sehari-hari yang sering dilihat pengendara untuk memicu rasa penasaran.",
-      "sumber": "Pola penonton",
-      "hook": "Arti warna rambu jalan tol sempat bikin salah paham."
-    },
-    {
-      "tema": "Ambalat: Blok Laut Kaya Minyak yang Nyaris Jadi Perang",
-      "alasan": "Sesuai pola sengketa wilayah maritim dan perbatasan laut Indonesia yang sangat diminati.",
-      "sumber": "Pola penonton",
-      "hook": "Militer dua negara pernah berhadap-hadapan di Blok Ambalat."
-    },
-    {
-      "tema": "Kenapa Es Batu Bisa Bikin Air Meluber Saat Mencair?",
-      "alasan": "Fakta sains sederhana keseharian yang sering diamati tapi jarang disadari penjelasannya.",
-      "sumber": "Pola penonton",
-      "hook": "Gelas berisi es penuh tidak akan tumpah saat mencair."
-    },
-    {
-      "tema": "Macet di jalan tol padahal tidak ada kecelakaan (macet hantu)",
-      "hook": "Tol macet panjang, padahal di depan tidak ada apa-apa?",
-      "alasan": "Mulai ramai perjalanan libur Natal dan tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Macet Hantu di Tol\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"22 Mobil\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-23-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Tol macet panjang, padahal di depan tidak ada apa-apa?\" (rumus pembuka \"Pertanyaan penonton\").\n- Adegan 2 LANGSUNG memberi bukti ini: Tahun 2008 peneliti di Nagoya, Jepang, menyuruh 22 mobil melaju 30 km/jam di lintasan bundar 230 meter, dan macet muncul sendiri.\n- Judul YouTube sudah ditetapkan bot: \"Tol Macet Padahal Tidak Ada Kecelakaan, Kok Bisa?\". Isi naskah harus menepati janji judul itu.\n- Tayang Rabu 23 Des, 06.30 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-23-pagi"
-    },
-    {
-      "tema": "Supermoon 24 Desember 2026, purnama terdekat tahun ini",
-      "hook": "24 Desember, bulan cuma 356 ribu km dari Bumi.",
-      "alasan": "Harus tayang 23 Des, karena bulan paling bagus dilihat malam 23 dan 24 Des.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Supermoon Terdekat 2026\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"356 Ribu Km\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-23-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"24 Desember, bulan cuma 356 ribu km dari Bumi.\" (rumus pembuka \"Angka mengejutkan\").\n- Adegan 2 LANGSUNG memberi bukti ini: Purnama 24 Des 2026 jam 08.28 WIB berjarak 356.738 km, paling dekat di 2026, sekitar 14% lebih besar dan 30% lebih terang dari purnama terjauh (31 Mei). Paling bagus dilihat malam 23 dan 24 Des.\n- Judul YouTube sudah ditetapkan bot: \"Bulan Purnama 24 Desember Paling Dekat Tahun 2026?\". Isi naskah harus menepati janji judul itu.\n- Tayang Rabu 23 Des, 17.00 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-23-sore"
-    },
+    null,
+    null,
+    null,
+    null,
+    null,
     {
       "tema": "Hujan deras Desember ternyata belum puncak musim hujan",
       "hook": "Hujan deras Desember ini ternyata belum puncaknya.",
       "alasan": "Libur Natal dan tahun baru bertepatan dengan musim hujan. Hindari istilah teknis; sebut angin monsun Asia dengan bahasa awam.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Puncak Musim Hujan\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Belum Puncak\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-24-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Hujan deras Desember ini ternyata belum puncaknya.\" (rumus pembuka \"Membantah anggapan umum\").\n- Adegan 2 LANGSUNG memberi bukti ini: BMKG memperkirakan puncak musim hujan di Jawa, Bali dan sebagian tenggara Indonesia baru Januari-Februari 2027.\n- Judul YouTube sudah ditetapkan bot: \"Desember Sudah Hujan Deras, Kok Puncaknya Baru Januari 2027?\". Isi naskah harus menepati janji judul itu.\n- Tayang Kamis 24 Des, 06.30 WIB.",
       "sumber": "Rencana",
       "rencana": "2026-12-24-pagi"
+    },
+    {
+      "tema": "Santo Nikolas dari Myra (kini Demre, Turki), asal-usul Sinterklas, tulangnya dibawa ke Bari, Italia",
+      "hook": "Sinterklas aslinya uskup dari kota Myra, kini Turki.",
+      "alasan": "Malam Natal. Jangan menyebut dia orang Turki; waktu itu Myra masih wilayah Romawi.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Asal-Usul Sinterklas\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Dibawa 1087\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-24-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Sinterklas aslinya uskup dari kota Myra, kini Turki.\" (rumus pembuka \"Asal-usul\").\n- Adegan 2 LANGSUNG memberi bukti ini: Santo Nikolas menjadi uskup di Myra (sekarang Demre, Turki), wafat sekitar tahun 343, dan sebagian besar tulangnya dibawa pelaut Italia ke Bari pada 1087.\n- Judul YouTube sudah ditetapkan bot: \"Makam Sinterklas di Turki, Kenapa Tulangnya di Italia?\". Isi naskah harus menepati janji judul itu.\n- Tayang Kamis 24 Des, 17.00 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-24-sore"
+    },
+    {
+      "tema": "Natal di Kampung Tugu, Jakarta Utara: keroncong dan tradisi keturunan Portugis",
+      "hook": "Di Jakarta Utara, Natal dirayakan dengan keroncong Portugis.",
+      "alasan": "Hari Natal. Beda sudut dari video Portugis Flores 20 Des.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Natal di Kampung Tugu\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Sejak 1661\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-25-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Di Jakarta Utara, Natal dirayakan dengan keroncong Portugis.\" (rumus pembuka \"Kaitan tak terduga dengan Indonesia\").\n- Adegan 2 LANGSUNG memberi bukti ini: Keluarga Mardijker dan keturunan Portugis dipindah ke Tugu tahun 1661, Gereja Tugu berdiri 1676-1678, dan tradisi Rabo-rabo dirayakan saat Natal dan tahun baru.\n- Judul YouTube sudah ditetapkan bot: \"Keroncong Portugis Saat Natal di Jakarta Utara, Kok Bisa?\". Isi naskah harus menepati janji judul itu.\n- Tayang Jumat 25 Des, 06.30 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-25-pagi"
     }
   ],
-  "shorts_viral": 15,
-  "pola": "2026-12-20",
-  "rencana_terkirim": "2026-12-23"
+  "rencana_terkirim": "2026-12-24"
 }
