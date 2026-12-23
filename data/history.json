@@ -447,5 +447,13 @@
     "pola_hook": "pertanyaan-penonton",
     "rencana": "2026-12-23-pagi",
     "jadwal": "2026-12-23T06:30:00+07:00"
+  },
+  {
+    "id": "20261223-0750",
+    "judul": "Supermoon Terdekat 2026",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "angka",
+    "rencana": "2026-12-23-sore"
   }
 ]
