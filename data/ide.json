@@ -1,11 +1,36 @@
 {
   "tanggal": "2026-12-23",
   "ide": [
-    null,
-    null,
-    null,
-    null,
-    null,
+    {
+      "tema": "Kenapa Titik Air di Gelas Dingin Selalu Ada di Luar?",
+      "alasan": "Masuk kelompok sains keseharian yang dialami banyak orang, sesuai pola penonton YouTube.",
+      "sumber": "Pola penonton",
+      "hook": "Air di luar gelas dingin bukan dari dalam."
+    },
+    {
+      "tema": "Pulau Sipadan dan Ligitan: Kenapa Lepas dari Indonesia?",
+      "alasan": "Masuk kelompok wilayah, pulau, dan batas Indonesia yang selalu tinggi peminatnya.",
+      "sumber": "Pola penonton",
+      "hook": "Dua pulau kaya minyak ini resmi lepas ke Malaysia."
+    },
+    {
+      "tema": "Kenapa Rambu Lalu Lintas di Indonesia Warna Biru dan Hijau?",
+      "alasan": "Mengangkat benda sehari-hari yang sering dilihat pengendara untuk memicu rasa penasaran.",
+      "sumber": "Pola penonton",
+      "hook": "Arti warna rambu jalan tol sempat bikin salah paham."
+    },
+    {
+      "tema": "Ambalat: Blok Laut Kaya Minyak yang Nyaris Jadi Perang",
+      "alasan": "Sesuai pola sengketa wilayah maritim dan perbatasan laut Indonesia yang sangat diminati.",
+      "sumber": "Pola penonton",
+      "hook": "Militer dua negara pernah berhadap-hadapan di Blok Ambalat."
+    },
+    {
+      "tema": "Kenapa Es Batu Bisa Bikin Air Meluber Saat Mencair?",
+      "alasan": "Fakta sains sederhana keseharian yang sering diamati tapi jarang disadari penjelasannya.",
+      "sumber": "Pola penonton",
+      "hook": "Gelas berisi es penuh tidak akan tumpah saat mencair."
+    },
     {
       "tema": "Macet di jalan tol padahal tidak ada kecelakaan (macet hantu)",
       "hook": "Tol macet panjang, padahal di depan tidak ada apa-apa?",
@@ -28,5 +53,7 @@
       "rencana": "2026-12-24-pagi"
     }
   ],
+  "shorts_viral": 15,
+  "pola": "2026-12-20",
   "rencana_terkirim": "2026-12-23"
 }
