@@ -1,3 +1,4 @@
 out/
 __pycache__/
 *.pyc
+motion/public/stiker/kalender_t_*.svg

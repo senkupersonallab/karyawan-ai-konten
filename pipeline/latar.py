@@ -129,6 +129,48 @@ def pilih_stiker(adegan, maks=2):
     return out
 
 
+BULAN = {"jan": "JAN", "feb": "FEB", "mar": "MAR", "apr": "APR", "mei": "MEI", "may": "MEI", "jun": "JUN",
+         "jul": "JUL", "agu": "AGU", "aug": "AGU", "sep": "SEP", "okt": "OKT", "oct": "OKT", "nov": "NOV",
+         "des": "DES", "dec": "DES"}
+_TGL = re.compile(r"\b([0-3]?\d)\s+(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)[a-z]*\b", re.I)
+STIKER_DIR = ROOT / "motion" / "public" / "stiker"
+
+
+def _tanggal(*teks):
+    """(day, month abbreviation) of the first date like "24 Desember" / "17 Agustus" / "24 DES" in the texts."""
+    for t in teks:
+        for m in _TGL.finditer(str(t or "")):
+            hari = int(m.group(1))
+            if 1 <= hari <= 31:
+                return hari, BULAN[m.group(2).lower()[:3]]
+    return None
+
+
+def kalender_sesuai(props, script, log=print):
+    """The calendar sticker shows the date the scene talks about (ojan 23 Des: it always said "July 17"). With no
+    date in the scene it is a plain calendar. Dated stickers are written next to the others at render time."""
+    polos = (STIKER_DIR / "kalender_polos.svg").read_text(encoding="utf-8")
+    adegan = script.get("adegan") or []
+    for k, item in enumerate(props.get("scenes", [])):
+        st = item.get("stiker") or []
+        if "kalender" not in st:
+            continue
+        sc = adegan[k] if k < len(adegan) and isinstance(adegan[k], dict) else {}
+        tgl = _tanggal(sc.get("narasi"), sc.get("label"), sc.get("angka"), sc.get("judul"), item.get("label"))
+        nama = "kalender_polos"
+        if tgl:
+            nama = f"kalender_t_{tgl[0]}_{tgl[1].lower()}"
+            teks = (f'\t<text x="64" y="40" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" '
+                    f'font-weight="bold" font-size="24" fill="#FFFFFF">{tgl[1]}</text>\n'
+                    f'\t<text x="64" y="102" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" '
+                    f'font-weight="bold" font-size="50" fill="#212121">{tgl[0]}</text>\n')
+            svg = re.sub(r'\t<g style="fill:#E0E0E0;">.*?</g>\n', "", polos, flags=re.S)  # no grid behind the number
+            (STIKER_DIR / f"{nama}.svg").write_text(svg.replace("</g>\n</svg>", "</g>\n" + teks + "</svg>"),
+                                                    encoding="utf-8")
+        item["stiker"] = [nama if x == "kalender" else x for x in st]
+        log(f"  stiker kalender adegan {k + 1}: {nama}")
+
+
 def terapkan(props, script, cfg, log=print):
     """Fill props["latar"] and each scene's "stiker" for the Kolase composition."""
     props["latar"] = pilih_latar(script, cfg, log)
@@ -136,6 +178,12 @@ def terapkan(props, script, cfg, log=print):
         adegan = script.get("adegan") or []
         for item, st in zip(props["scenes"], pilih_stiker(adegan)):
             item["stiker"] = st
+        try:
+            kalender_sesuai(props, script, log)
+        except Exception as e:  # noqa: BLE001
+            log(f"stiker kalender dilewati: {e}")
+            for item in props["scenes"]:
+                item["stiker"] = [x for x in item.get("stiker") or [] if x != "kalender"]
         log("stiker vektor: " + ", ".join("/".join(s) or "-" for s in (x.get("stiker", []) for x in props["scenes"])))
 
 
