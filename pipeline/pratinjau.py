@@ -84,6 +84,22 @@ def tahap_satu(script, items, kredit, dest, log=print, gemini=()):
     (BAHAN / "naskah.json").write_text(json.dumps(bersih, ensure_ascii=False))
     (BAHAN / "aset.json").write_text(json.dumps({"items": items, "kredit": kredit}, ensure_ascii=False))
     sheet = lembar(script, items, dest, BAHAN / "_lembar.jpg")
+    # ojan 24 Des: also the layout of every scene (where photo, cut-out, tape, label, map and subtitles land), so a
+    # label covering the picture shows up before the render. Sent first; if it fails the check goes on without it.
+    from .common import load_config
+    from .tata_letak import buat as buat_tata_letak
+
+    tl = buat_tata_letak(script, items, dest, load_config(), BAHAN / "_tata_letak.jpg", gemini=gemini, log=log)
+    if tl:
+        try:
+            with open(tl, "rb") as f:
+                tg("sendPhoto", chat_id=env("TELEGRAM_CHAT_ID"),
+                   caption=(f"📐 Tata letak tiap adegan \"{script['judul']}\" (tanpa latar). Nomor = adegan."
+                            + (" Kotak abu-abu = menunggu gambar Gemini." if gemini else "")
+                            + " Ada yang saling menutupi? Ganti gambarnya atau tekan 🗑 di pesan berikut."),
+                   files={"photo": ("tata-letak.jpg", f, "image/jpeg")})
+        except Exception as e:  # noqa: BLE001
+            log(f"pratinjau tata letak tidak terkirim: {e}")
     run = env("GITHUB_RUN_ID")
     n = len(items)
     kb = [[{"text": f"✓ {k}", "callback_data": f"bb:{k}"} for k in range(r, min(r + 4, n + 1))] for r in range(1, n + 1, 4)]
