@@ -1120,7 +1120,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       </div>
       </AbsoluteFill>
       {!polos && (!tema || tema === "malam" || tema === "bola") && <Sparkles />}
-      <Header title={p.title} i={i} n={n} terang={temaTerang(tema ?? "")} pancing={i === 0 ? p.pancing : undefined} pancingFrom={15} />
+      <Header title={p.title} i={i} n={n} terang={polos || temaTerang(tema ?? "")} pancing={i === 0 ? p.pancing : undefined} pancingFrom={15} />
       {p.dikiHidup && <Host events={events} amp={amp} hideFrom={ctaFrom - 4} />}
       <Subs words={p.words} aksen={s.aksen ?? []} />
       {f < ctaFrom - 6 && (s.stiker ?? []).slice(0, 2).map((nm, j) => {
@@ -1131,7 +1131,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
         return <StikerVektor key={`${i}-${nm}`} nama={nm} x={pos.x} y={pos.y} size={j === 0 ? 170 : 150} delay={polos ? sFrom : sFrom + Math.round(dur * (j === 0 ? 0.2 : 0.45))} rot={j === 0 ? (i % 2 ? 8 : -8) : 6} />;
       })}
       <Cta handle={p.handle} from={ctaFrom} rig={!!p.dikiHidup} amp={amp} />
-      <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: temaTerang(tema ?? "") ? "rgba(31,42,92,.75)" : "rgba(255,255,255,.8)" }}>
+      <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: polos || temaTerang(tema ?? "") ? "rgba(31,42,92,.75)" : "rgba(255,255,255,.8)" }}>
         {p.handle}
       </div>
       {f < 15 && !polos && <Cover p={p} />}
