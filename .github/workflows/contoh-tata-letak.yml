@@ -6,7 +6,7 @@ name: Contoh tata letak (sementara)
 on:
   push:
     branches: ["tata-letak"]
-    paths: [".github/workflows/contoh-tata-letak.yml", "tools/contoh_tata_letak.py", "motion/src/Kolase.tsx", "pipeline/tata_letak.py"]
+    paths: [".github/workflows/contoh-tata-letak.yml", "tools/contoh_tata_letak.py", "motion/src/**", "pipeline/tata_letak.py"]
   workflow_dispatch:
 
 concurrency:

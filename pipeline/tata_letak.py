@@ -1,6 +1,6 @@
 """Layout preview for the Telegram "Cek gambar" step (ojan 24 Des, Natal di Kampung Tugu: the title and place label
 covered the ukulele and nobody saw it before the render). Renders one still per scene with the real Kolase layout code
-(composition TataLetak in motion/src/Kolase.tsx) on a plain background: header, photo, cut-out, title tape, label,
+(Kolase composition with prop tataLetak, motion/src/Kolase.tsx) on a plain background: header, photo, cut-out, title tape, label,
 map, number card, scribble, vector stickers, Diki and a sample subtitle, all where the video puts them. No voice is
 needed: scene times are estimated from the narration (~2.2 words/s). Scenes still waiting for a Gemini picture get a
 grey 4:5 placeholder of the same size."""
@@ -96,12 +96,19 @@ def buat(script, items, dest: Path, cfg, out: Path, gemini=(), log=print):
         seq = Path("/tmp/tata_letak")
         if seq.exists():
             shutil.rmtree(seq)
-        cmd = ["npx", "remotion", "render", "src/index.ts", "TataLetak", str(seq.resolve()), f"--props={pp.resolve()}",
-               "--sequence", "--image-format=jpeg", "--jpeg-quality=85", "--concurrency=" + os.environ.get("REMOTION_CONCURRENCY", "2")]
+        seq.mkdir(parents=True)
+        bundle = Path("/tmp/tata_letak_bundle")
+        subprocess.run(["npx", "remotion", "bundle", "src/index.ts", f"--out-dir={bundle}", "--log=error"],
+                       cwd=MOTION, check=True, timeout=300)
         chrome = os.environ.get("CHROME_PATH")
-        if chrome:
-            cmd.append(f"--browser-executable={chrome}")
-        subprocess.run(cmd, cwd=MOTION, check=True, timeout=600)
+        for k, sc in enumerate(props["scenes"]):
+            # a moment after the camera arrived at scene k (everything is already in place in the preview mode)
+            frame = max(16, round(sc["start"] * 30) + 50)
+            cmd = ["npx", "remotion", "still", str(bundle), "Kolase", str(seq / f"adegan{k + 1:02d}.jpg"), f"--props={pp}",
+                   f"--frame={frame}", "--image-format=jpeg", "--jpeg-quality=85", "--log=error"]
+            if chrome:
+                cmd.append(f"--browser-executable={chrome}")
+            subprocess.run(cmd, cwd=MOTION, check=True, timeout=180)
         stills = sorted(seq.glob("*.jp*g"))
         if not stills:
             raise RuntimeError("tidak ada gambar tata letak")

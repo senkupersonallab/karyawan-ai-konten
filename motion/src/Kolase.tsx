@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import {
-  AbsoluteFill, Audio, Freeze, Img, interpolate, interpolateColors, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig,
+  AbsoluteFill, Audio, Img, interpolate, interpolateColors, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { PetaAsli } from "./PetaAsli";
 import { Word } from "./Video";
@@ -1043,23 +1043,10 @@ export const KolaseThumb: React.FC<KolaseProps> = (p) => {
   return <Cover p={p} />;
 };
 
-// Layout preview for the Telegram "Cek gambar" step (ojan 24 Des): frame k of this composition is scene k, frozen
-// a moment after the camera arrived, on a plain background, with every sticker, label, map and number already in
-// place and no push-in. It is the real Kolase layout code, so what it shows is where things land in the video.
-export const tataLetakFrame = (p: KolaseProps, k: number, fps: number) => {
-  const sc = p.scenes[Math.min(k, p.scenes.length - 1)];
-  return Math.max(16, Math.round(sc.start * fps) + 50);
-};
-export const TataLetak: React.FC<KolaseProps> = (p) => {
-  const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  return (
-    <Freeze frame={tataLetakFrame(p, f, fps)}>
-      <Kolase {...p} tataLetak />
-    </Freeze>
-  );
-};
-
+// Layout preview for the Telegram "Cek gambar" step (ojan 24 Des): pipeline/tata_letak.py renders one still of this
+// composition per scene with tataLetak set, a moment after the camera arrived (tataLetakFrame): plain background,
+// every sticker, label, map and number already in place, no push-in. It is the real layout code, so the preview shows
+// where things land in the video.
 export const Kolase: React.FC<KolaseProps> = (p) => {
   SEED = Math.max(0, Math.floor(p.varian ?? 0));
   const f = useCurrentFrame();
