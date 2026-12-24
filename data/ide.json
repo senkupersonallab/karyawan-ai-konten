@@ -1,11 +1,36 @@
 {
   "tanggal": "2026-12-24",
   "ide": [
-    null,
-    null,
-    null,
-    null,
-    null,
+    {
+      "tema": "Kenapa Penumpang Bandara Dilarang Bawa Powerbank di Atas 100Wh",
+      "alasan": "Mengikuti tren Bandara Nataru, masuk kelompok hal sehari-hari yang dialami banyak orang.",
+      "sumber": "Google Trends",
+      "hook": "Bawa powerbank sembarangan di bagasi pesawat bisa memicu ledakan maut."
+    },
+    {
+      "tema": "Aturan Batas Wilayah Laut Indonesia dan Negara Tetangga",
+      "alasan": "Masuk kelompok wilayah, pulau, laut, dan batas Indonesia yang terbukti paling diminati.",
+      "sumber": "Pola penonton",
+      "hook": "Kapal asing bebas curi ikan karena garis batas laut kita salah."
+    },
+    {
+      "tema": "Kenapa Lapangan Sepak Bola Selalu Punya Dua Warna Rumput",
+      "alasan": "Fakta unik objek populer harian yang konsisten masuk kelompok hal sehari-hari.",
+      "sumber": "Shorts viral",
+      "hook": "Rumput stadion bola dipotong dua arah berbeda demi satu trik optik."
+    },
+    {
+      "tema": "Bahaya Nyata Menyalakan AC Langsung Saat Baru Masuk Rumah Panas",
+      "alasan": "Sains keseharian dengan bahasa awam yang langsung relevan dengan pengalaman penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Nyalakan AC langsung saat pulang kerja bikin tagihan listrik melonjak tiga kali lipat."
+    },
+    {
+      "tema": "Asal-Usul Tradisi Pohon Natal dari Tanah Jerman Kuno",
+      "alasan": "Menghubungkan sejarah dunia dengan tradisi yang lekat di kehidupan sehari-hari.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Pohon cemara Natal pertama di dunia dulunya digantung terbalik di langit-langit."
+    },
     {
       "tema": "Hujan deras Desember ternyata belum puncak musim hujan",
       "hook": "Hujan deras Desember ini ternyata belum puncaknya.",
@@ -28,5 +53,7 @@
       "rencana": "2026-12-25-pagi"
     }
   ],
+  "shorts_viral": 15,
+  "pola": "2026-12-20",
   "rencana_terkirim": "2026-12-24"
 }
