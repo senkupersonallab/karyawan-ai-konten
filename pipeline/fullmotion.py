@@ -730,7 +730,11 @@ def suara(d, cfg, work, offline=False, log=print):
     from .generate import duration, make_voice
 
     eleven = pakai_eleven(cfg)
-    log(f"suara: {'ElevenLabs ' + cfg.get('model_elevenlabs', '') if eleven else 'Ardi'}")
+    if eleven and not os.environ.get("FM_SUARA"):
+        from .suara import pilih_suara_slot
+
+        pilih_suara_slot(cfg, d)  # Reyy pagi, Pratama sore (ojan 24 Des); the bumper is voiced after this
+    log(f"suara: {'ElevenLabs ' + cfg.get('model_elevenlabs', '') + ' ' + cfg.get('suara_elevenlabs', '') if eleven else 'Ardi'}")
     out = []
     for i, a in enumerate(d["adegan"]):
         base = work / f"suara{i + 1}"
