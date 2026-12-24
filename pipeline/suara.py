@@ -110,3 +110,43 @@ def _bicara(text, path, model, vid, speed, extra=None):
         if r.status_code in (400, 401, 402, 403) or model_mati(f" {r.status_code} {r.text}"):
             break
     raise RuntimeError(f"ElevenLabs/Classai {r.status_code}: {r.text[:300]}")
+
+
+def pilih_suara_slot(cfg, naskah=None, sekarang=None):
+    """ojan 24 Des: "Klo pagi rey kalo sore pratama". Picks the ElevenLabs voice for one video from config
+    suara_per_slot ({"pagi": {"nama", "id"}, "sore": {...}}) and writes it into cfg (suara_elevenlabs,
+    suara_elevenlabs_id), so narration and the closing bumper use the same voice.
+    - A planned video (data/rencana.json) uses its plan slot: 06.30 = pagi, 17.00 = sore, also when it is made the
+      evening before, re-rendered, or posted early with "Posting sekarang".
+    - Any other video (/ide, /naskah, /prompt) goes by the WIB time it is voiced: before jam_ganti_suara (12) pagi,
+      from then on sore.
+    The other slot's voice is the first backup, then suara_elevenlabs_cadangan; Ardi (edge-tts) stays the last
+    fallback in generate.make_voice. Returns "pagi", "sore" or None (no suara_per_slot in config)."""
+    import datetime as dt
+
+    per = cfg.get("suara_per_slot") or {}
+    if not per:
+        return None
+    slot = None
+    if naskah is not None:
+        from . import rencana
+
+        try:
+            rv = rencana.cocokkan(naskah)
+        except Exception:  # noqa: BLE001
+            rv = None
+        if rv and rv.get("slot") in per:
+            slot = rv["slot"]
+    if not slot:
+        jam = (sekarang or dt.datetime.now(dt.timezone(dt.timedelta(hours=7)))).hour
+        slot = "pagi" if jam < int(cfg.get("jam_ganti_suara", 12)) else "sore"
+    pilih = per.get(slot) or {}
+    if not pilih.get("nama"):
+        return None
+    lain = [v.get("nama") for k, v in per.items() if k != slot and v.get("nama")]
+    cfg["suara_elevenlabs"] = pilih["nama"]
+    cfg["suara_elevenlabs_id"] = pilih.get("id")
+    cfg["suara_elevenlabs_cadangan"] = list(dict.fromkeys(lain + list(cfg.get("suara_elevenlabs_cadangan", []))))
+    cfg["_slot_suara"] = slot
+    print(f"suara {slot}: {pilih['nama']}")
+    return slot

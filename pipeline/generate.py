@@ -635,6 +635,10 @@ def main():
     script = manual if manual else fake_script(cfg) if a.offline else write_script(
         cfg, history, a.topic or ide.ide_hari_ini(), motion=motion_style, info=info_style, peta=peta_style, cerita=cerita_style, gelap=gelap_style, kolase=kolase_style)
     print("Judul:", script["judul"], "| gaya:", gaya)
+    if gaya_suara(cfg, gaya) and not a.offline:
+        from .suara import pilih_suara_slot
+
+        pilih_suara_slot(cfg, script)  # Reyy pagi, Pratama sore (ojan 24 Des), before narration and bumper
     pindah = pendekkan_pembuka(script.get("adegan"))  # first picture changes at ~3-4 s (manual and automatic scripts)
     if pindah:
         print(f"adegan 1 dipendekkan: {pindah} kata pindah ke adegan 2")
@@ -752,6 +756,8 @@ def main():
            if script.get("_stiker_milik") else "")
         + (f"⚠️ Gambar adegan {', '.join(map(str, script['_milik_ditolak']))} tidak dipakai: adegan tokoh nyata hanya memakai foto asli.\n"
            if script.get("_milik_ditolak") else "")
+        + (f"🎙️ Suara {cfg.get('_suara_pengganti') or cfg.get('suara_elevenlabs')} ({cfg['_slot_suara']}).\n"
+           if cfg.get("_slot_suara") and not cfg.get("_suara_gagal") else "")
         + (f"ℹ️ Suara {cfg.get('suara_elevenlabs')} sedang tidak ada di Classai, video ini memakai suara pria ElevenLabs lain: "
            f"{cfg['_suara_pengganti']}.\n" if cfg.get("_suara_pengganti") else "")
         + (f"ℹ️ Model {cfg.get('model_elevenlabs')} sedang dimatikan Classai, suara video ini dibuat dengan model cadangan "
