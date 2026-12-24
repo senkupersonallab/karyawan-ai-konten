@@ -1,0 +1,70 @@
+name: Contoh tata letak (sementara)
+
+# TEMP (remove before merge): layout preview stills from the stage-1 pictures of a real video (artifact "bahan" of run
+# RUN below), plus the same scenes as video frames with the old (main) and new (this branch) layout. Results go to
+# branch "pratinjau-tata-letak". Never touches main or Telegram.
+on:
+  push:
+    branches: ["tata-letak"]
+    paths: [".github/workflows/contoh-tata-letak.yml", "tools/contoh_tata_letak.py", "motion/src/Kolase.tsx", "pipeline/tata_letak.py"]
+  workflow_dispatch:
+
+concurrency:
+  group: contoh-tata-letak
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  RUN: "51610195145"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q -r requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pasang alat animasi
+        run: cd motion && npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: bahan
+          path: out/bahan
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+      - name: Tata letak (baru)
+        env:
+          CONTOH: "1"
+        run: python -m tools.contoh_tata_letak out/bahan /tmp/hasil
+      - name: Cuplikan video baru vs lama
+        run: |
+          set -x
+          F="$(cat /tmp/frames.txt)"
+          cd motion && npx remotion bundle src/index.ts --out-dir=/tmp/b-baru --log=error
+          for f in $F; do npx remotion still /tmp/b-baru Kolase /tmp/hasil/baru-$(printf %05d $f).jpg --props=/tmp/kolase.json --frame=$f --image-format=jpeg --log=error || true; done
+          cd "$GITHUB_WORKSPACE"
+          git fetch -q --depth=1 origin main && git worktree add -q /tmp/lama FETCH_HEAD
+          cp -r motion/node_modules /tmp/lama/motion/ && cp -r motion/public/work /tmp/lama/motion/public/
+          cd /tmp/lama/motion && npx remotion bundle src/index.ts --out-dir=/tmp/b-lama --log=error
+          for f in $F; do npx remotion still /tmp/b-lama Kolase /tmp/hasil/lama-$(printf %05d $f).jpg --props=/tmp/kolase.json --frame=$f --image-format=jpeg --log=error || true; done
+          ls -la /tmp/hasil
+      - name: Simpan hasil ke cabang pratinjau-tata-letak
+        if: always()
+        run: |
+          cd /tmp/hasil && cp /tmp/kolase.json /tmp/tata_letak.json . 2>/dev/null || true
+          git init -q && git checkout -q -b pratinjau-tata-letak && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Contoh tata letak" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-tata-letak

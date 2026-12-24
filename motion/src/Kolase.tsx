@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import {
-  AbsoluteFill, Audio, Img, interpolate, interpolateColors, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig,
+  AbsoluteFill, Audio, Freeze, Img, interpolate, interpolateColors, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 import { PetaAsli } from "./PetaAsli";
 import { Word } from "./Video";
@@ -79,6 +79,8 @@ export type KolaseProps = {
   dikiHidup?: boolean;
   // background theme (see Latar.tsx); "" / "warna" = the colourful gradient board
   latar?: string;
+  /** layout preview (TataLetak): plain background, every item already in place, no push-in, no sound */
+  tataLetak?: boolean;
 };
 
 const Fonts: React.FC = () => (
@@ -221,10 +223,10 @@ const PhotoTape: React.FC<{ left: boolean }> = ({ left }) => (
 );
 
 // colour photo with a slow Ken Burns zoom/pan inside the white frame
-const Photo: React.FC<{ pic: Pic; w: number; delay: number; tag?: string; hias?: Hias }> = ({ pic, w, delay, tag, hias = "lup" }) => {
+const Photo: React.FC<{ pic: Pic; w: number; maxH?: number; delay: number; tag?: string; hias?: Hias }> = ({ pic, w, maxH = FOTO_MAKS, delay, tag, hias = "lup" }) => {
   const f = useCurrentFrame();
   const t = Math.max(0, f - delay);
-  const h = Math.min((w - 28) * (pic.h / pic.w), FOTO_MAKS);
+  const h = Math.min((w - 28) * (pic.h / pic.w), maxH);
   const z = 1.04 + Math.min(t, 240) / 240 * 0.14;
   const dx = Math.sin(delay) * 18 * Math.min(t, 240) / 240;
   return (
@@ -566,49 +568,13 @@ const NumberCard: React.FC<{ text: string; size?: number }> = ({ text, size = 84
   }}>{text}</div>
 );
 
-const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hits: number[]; numAt: number | null }> = ({ s, k, from, dur, hits, numAt }) => {
+const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hits: number[]; numAt: number | null; semua?: boolean }> = ({ s, k, from, dur, hits, numAt, semua }) => {
   const c = spot(k);
-  // elements arrive one after another while the narration runs, not all at once
-  const at = (q: number) => from + Math.round(dur * q);
+  // elements arrive one after another while the narration runs, not all at once (layout preview: all at once)
+  const at = (q: number) => (semua ? from : from + Math.round(dur * q));
   const rot = (rnd(k + 5) - 0.5) * 8;
   const both = !!(s.foto && s.objek);
-  const fw = both ? 660 : 780;
-  const fh = s.foto ? Math.min((fw - 28) * (s.foto.h / s.foto.w), FOTO_MAKS) + 44 : 0;
-  const fx = both ? c.x - 70 : c.x;
-  const fy = both ? c.y - 90 : c.y;
   const card = !s.foto && !!s.kartu;
-  // ojan 24 Des (Sinterklas video): beside a photo the cut-out was 460 px wide and up to 820 px tall, centred on the photo's
-  // lower-right corner, so a tall hourglass covered most of the photo and reached the subtitles after the push-in. Now it is
-  // a small side piece: it fits in 330 x 360 px, only its upper-left corner touches the photo's lower-right corner, and it
-  // stays above the subtitles (shrinking, then moving up, under a tall photo).
-  const rasio = s.objek ? s.objek.h / s.objek.w : 1;
-  const SISI_W = 330, SISI_H = 360;
-  const sisiBawah = c.y + (SUB_BAWAH - 110 - 14 - CAM_Y) / 1.21 + 90; // lowest bottom edge that clears the subtitles (both: +90 pan)
-  const fotoBawah = fy + fh / 2;
-  const sisiH = both ? Math.min(SISI_H, SISI_W * rasio, Math.max(170, (sisiBawah - fotoBawah) / 0.78)) : 0;
-  const ow = both ? sisiH / rasio : s.foto ? 0 : card ? 420 : 700;
-  const oh = s.objek ? Math.min(ow * rasio, 820) : 0;
-  const ox = both ? Math.min(fx + fw / 2 + ow * 0.18, c.x + 430 - ow / 2) : card ? c.x + 200 : c.x;
-  const oy = both ? Math.min(fotoBawah + oh * 0.28, sisiBawah - oh / 2) : card ? c.y + 230 : c.y;
-  const topY = s.foto ? fy - fh / 2 : card ? c.y - (s.objek ? 220 : 0) - 190 : s.objek ? oy - oh / 2 : c.y - 120;
-  // free slots around the main item so extras never pile up on each other
-  const bottom = c.y + Math.min(Math.max(fh, oh) / 2, 430);
-  const BL = { x: c.x - 250, y: Math.min(bottom - 60, c.y + 300) };
-  const BR = { x: c.x + 230, y: Math.min(bottom - 20, c.y + 360) };
-  const TOP = { x: c.x + 170, y: topY - (s.judul ? 120 : 70) };
-  const free = [both ? null : BR, s.lokasi ? null : BL].filter(Boolean) as { x: number; y: number }[];
-  // ojan 22 Des (papyrus video): the subtitles covered the number card and the map. On screen a point at c.y + D lands at
-  // CAM_Y + zoom * (D -/+ 90) during the mid-scene push-in (zoom up to ~1.21), and the subtitle box starts about 110 px
-  // above SUB_BAWAH, so the lower extras are lifted until their bottom edge stays above the subtitles.
-  const naik = (y: number, half: number) => Math.min(y, c.y + (SUB_BAWAH - 110 - 14 - CAM_Y) / 1.21 - half + (both ? 90 : -90));
-  const angkaAt0 = s.angka ? (free.shift() ?? { x: c.x + 250, y: c.y - 30 }) : null;
-  const angkaAt = angkaAt0 ? { x: angkaAt0.x, y: naik(angkaAt0.y, (nSizeOf(s) * 1.2 + 40) / 2) } : null;
-  const scrAt0 = free.shift() ?? TOP;
-  const scrAt = scrAt0 === TOP ? TOP : { x: scrAt0.x, y: naik(scrAt0.y + 40, 110) - 40 };
-  // the map (300 px) and its place name under it; with a number card too the map moves up the left side, so the card
-  // (lower right, now lifted) doesn't cover the place name
-  const labelY = card ? c.y - (s.objek ? 220 : 0) + 175 : topY + (s.judul ? 110 : 20);
-  const petaY = Math.max(naik(BL.y, 200) - (angkaAt ? 260 : 0), s.label ? labelY + 40 + 150 : -1e9); // below the label tag
   // safe area: what the camera shows of this group, also after the mid-scene push-in (zoom ~1.2, pan right on photo+object scenes)
   const LO = c.x - (both ? 310 : 390);
   const HI = c.x + (both ? 430 : 390);
@@ -620,15 +586,88 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const nSize = s.angka ? fitSize(s.angka, 84, SAFE - 100) : 84;
   const nW = s.angka ? numW(s.angka, nSize) : 0;
   const scrW = Math.max(380, (s.coretan?.length ?? 0) * 46);
-  // the scribble sits top-right when no other slot is free: then the label moves to the photo's top-left corner
-  const labelLeft = !!s.coretan && scrAt0 === TOP;
+  // ojan 24 Des (Natal di Kampung Tugu): the title tape and the place label were pasted on the photo / cut-out itself
+  // (tape across its top edge, label inside its top-right corner) and covered the ukulele. Now they stand in rows
+  // above the main picture: tape, then label, and the picture starts under them. Its top may go no higher than the
+  // board under the header (screen y ~485, clear of the vector sticker in the top band) and its bottom no lower
+  // than before, so a picture that doesn't fit is made smaller (a tall photo also narrower) instead of being covered.
+  const TOPLIM = c.y - 385;
+  const GAP = 16;
+  const tapeH = s.judul ? tapeSize * 0.85 * 1.1 + 34 : 0;
+  const labH = s.label ? lSize * 1.5 + 24 : 0;
+  // with no free slot around the picture the red scribble also needs a row up here (in the label's row when both fit)
+  const slotBebas = (both ? 0 : 1) + (s.lokasi ? 0 : 1) - (s.angka ? 1 : 0);
+  const scrNaik = !!s.coretan && !card && slotBebas <= 0;
+  const SCR_H = 90;
+  const scrSebaris = scrNaik && (!s.label || lW + 20 + scrW <= SAFE);
+  const rowH = labH || (scrNaik ? SCR_H : 0);
+  const scrAtas = scrNaik && !scrSebaris ? SCR_H + GAP : 0;
+  const atas = card ? 0 : (tapeH ? tapeH + GAP : 0) + (rowH ? rowH + GAP : 0) + scrAtas;
+  const fyNat = both ? c.y - 90 : c.y;
+  const fBawahMaks = fyNat + (FOTO_MAKS + 44) / 2;
+  const mTopMin = TOPLIM + atas + (atas ? 4 : 0);
+  const fhMaks = Math.min(FOTO_MAKS + 44, fBawahMaks - mTopMin);
+  const fw0 = both ? 660 : 780;
+  const fRasio = s.foto ? s.foto.h / s.foto.w : 1;
+  const fw = s.foto && (fw0 - 28) * fRasio + 44 > fhMaks ? Math.max(both ? 480 : 560, (fhMaks - 44) / fRasio + 28) : fw0;
+  const fMaxIn = fhMaks - 44;
+  const fh = s.foto ? Math.min((fw - 28) * fRasio, fMaxIn) + 44 : 0;
+  const fx = both ? c.x - 70 : c.x;
+  const fy = s.foto ? Math.max(fyNat, mTopMin + fh / 2) : fyNat;
+  // ojan 24 Des (Sinterklas video): beside a photo the cut-out was 460 px wide and up to 820 px tall, centred on the photo's
+  // lower-right corner, so a tall hourglass covered most of the photo and reached the subtitles after the push-in. Now it is
+  // a small side piece: it fits in 330 x 360 px, only its upper-left corner touches the photo's lower-right corner, and it
+  // stays above the subtitles (shrinking, then moving up, under a tall photo).
+  const rasio = s.objek ? s.objek.h / s.objek.w : 1;
+  const SISI_W = 330, SISI_H = 360;
+  const sisiBawah = c.y + (SUB_BAWAH - 110 - 14 - CAM_Y) / 1.21 + 90; // lowest bottom edge that clears the subtitles (both: +90 pan)
+  const fotoBawah = fy + fh / 2;
+  const sisiH = both ? Math.min(SISI_H, SISI_W * rasio, Math.max(170, (sisiBawah - fotoBawah) / 0.78)) : 0;
+  // a cut-out on its own: 700 px wide, shorter when it has to fit under the tape and label
+  const ohMaks = c.y + 430 - mTopMin;
+  const ow = both ? sisiH / rasio : s.foto ? 0 : card ? 420 : Math.min(700, Math.min(820, ohMaks) / rasio);
+  const oh = s.objek ? Math.min(ow * rasio, 820) : 0;
+  const ox = both ? Math.min(fx + fw / 2 + ow * 0.18, c.x + 430 - ow / 2) : card ? c.x + 200 : c.x;
+  const oy = both ? Math.min(fotoBawah + oh * 0.28, sisiBawah - oh / 2) : card ? c.y + 230 : s.objek ? Math.max(c.y, mTopMin + oh / 2) : c.y;
+  const topY = s.foto ? fy - fh / 2 : card ? c.y - (s.objek ? 220 : 0) - 190 : s.objek ? oy - oh / 2 : c.y - 120;
+  // rows above the picture (centre y): the label right on top of it, the tape above the label
+  const labelRowY = topY - 4 - GAP - rowH / 2;
+  const tapeY = card ? topY - 10 : (rowH ? labelRowY - rowH / 2 - GAP : topY - 4 - GAP) - tapeH / 2;
+  // free slots around the main item so extras never pile up on each other
+  const mainBawah = s.foto ? fotoBawah : s.objek && !card ? oy + oh / 2 : c.y + Math.min(oh / 2, 430);
+  const bottom = Math.min(mainBawah, c.y + 430);
+  const BL = { x: c.x - 250, y: Math.min(bottom - 60, c.y + 300) };
+  const BR = { x: c.x + 230, y: Math.min(bottom - 20, c.y + 360) };
+  const TOP = { x: c.x + 170, y: topY - (s.judul ? 120 : 70) };
+  const free = [both ? null : BR, s.lokasi ? null : BL].filter(Boolean) as { x: number; y: number }[];
+  // ojan 22 Des (papyrus video): the subtitles covered the number card and the map. On screen a point at c.y + D lands at
+  // CAM_Y + zoom * (D -/+ 90) during the mid-scene push-in (zoom up to ~1.21), and the subtitle box starts about 110 px
+  // above SUB_BAWAH, so the lower extras are lifted until their bottom edge stays above the subtitles.
+  const naik = (y: number, half: number) => Math.min(y, c.y + (SUB_BAWAH - 110 - 14 - CAM_Y) / 1.21 - half + (both ? 90 : -90));
+  const angkaAt0 = s.angka ? (free.shift() ?? { x: c.x + 250, y: c.y - 30 }) : null;
+  const angkaAt = angkaAt0 ? { x: angkaAt0.x, y: naik(angkaAt0.y, (nSizeOf(s) * 1.2 + 40) / 2) } : null;
+  const scrAt0 = free.shift() ?? TOP;
+  // no free slot for the scribble: it goes into the label's row (label on the left, scribble on the right) when both fit,
+  // otherwise above the tape, so it never lands on the picture either
+  const scrAt = scrNaik
+    ? { x: HI - scrW / 2 - 30, y: scrSebaris ? labelRowY : (tapeH ? tapeY - tapeH / 2 : labelRowY - rowH / 2) - GAP - SCR_H / 2 }
+    : scrAt0 === TOP ? TOP : { x: scrAt0.x, y: naik(scrAt0.y + 40, 110) - 40 };
+  // the map (300 px) and its place name under it; with a number card too the map moves up the left side, so the card
+  // (lower right, now lifted) doesn't cover the place name
+  const labelY = card ? c.y - (s.objek ? 220 : 0) + 175 : labelRowY;
+  const petaY = naik(BL.y, 200) - (angkaAt ? 260 : 0);
+  // the scribble sits in the label's row: then the label moves to the left
+  const labelLeft = !!s.coretan && scrNaik && scrSebaris;
+  const lX = card ? c.x + 240 - lW / 2
+    : labelLeft ? LO + 10 + lW / 2
+    : s.foto ? fx + fw / 2 - 30 - lW / 2 : s.objek ? ox + ow / 2 - 30 - lW / 2 : c.x + 240 - lW / 2;
   const circleOn = s.lingkari === "objek" && s.objek ? "objek" : s.lingkari ? (s.foto ? "foto" : s.objek ? "objek" : "") : "";
   return (
     <>
       {s.foto && (
         <Paste x={fx} y={fy} w={fw} rot={rot} delay={from} hits={both ? [] : hits}>
           <div style={{ position: "relative" }}>
-            <Photo pic={s.foto} w={fw} delay={from} tag={s.ilustrasi ? "ILUSTRASI" : undefined}
+            <Photo pic={s.foto} w={fw} maxH={fMaxIn} delay={from} tag={s.ilustrasi ? "ILUSTRASI" : undefined}
               hias={pilihHias(k, SEED, circleOn === "foto" ? ["spidol"] : [])} />
             {circleOn === "foto" && <Circle w={fw} h={fh} delay={at(0.62)} />}
           </div>
@@ -653,17 +692,17 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {s.judul && (
-        <Paste x={fitX(fx - 20, tW + 30, LO, HI)} y={topY - 10} w={tW + 30} rot={-3} delay={from + 5} z={4}>
+        <Paste x={fitX(fx - 20, tW + 30, LO, HI)} y={tapeY} w={tW + 30} rot={-3} delay={from + 5} z={4}>
           <div style={{ textAlign: "center" }}><Tape text={s.judul} size={tapeSize} /></div>
         </Paste>
       )}
       {s.label && (
-        <Paste x={fitX(s.foto ? (labelLeft ? fx - fw / 2 + 30 + lW / 2 : fx + fw / 2 - 30 - lW / 2) : c.x + 240 - lW / 2, lW + 20, LO, HI)} y={labelY} w={lW + 20} rot={4} delay={at(0.12)} z={4}>
+        <Paste x={fitX(lX, lW + 20, LO, HI)} y={labelY} w={lW + 20} rot={4} delay={at(0.12)} z={4}>
           <div style={{ textAlign: "center" }}><Label text={s.label} size={lSize} /></div>
         </Paste>
       )}
       {s.angka && (s.foto || s.objek) && angkaAt && (
-        <Paste x={fitX(angkaAt.x, nW + 20, LO, HI)} y={angkaAt.y} w={nW + 20} rot={-4} delay={numAt ?? at(0.45)} z={5} hits={[(numAt ?? at(0.45)) + 12]}>
+        <Paste x={fitX(angkaAt.x, nW + 20, LO, HI)} y={angkaAt.y} w={nW + 20} rot={-4} delay={semua ? from : numAt ?? at(0.45)} z={5} hits={semua ? [] : [(numAt ?? at(0.45)) + 12]}>
           <div style={{ textAlign: "center" }}><NumberCard text={s.angka} size={nSize} /></div>
         </Paste>
       )}
@@ -1004,6 +1043,23 @@ export const KolaseThumb: React.FC<KolaseProps> = (p) => {
   return <Cover p={p} />;
 };
 
+// Layout preview for the Telegram "Cek gambar" step (ojan 24 Des): frame k of this composition is scene k, frozen
+// a moment after the camera arrived, on a plain background, with every sticker, label, map and number already in
+// place and no push-in. It is the real Kolase layout code, so what it shows is where things land in the video.
+export const tataLetakFrame = (p: KolaseProps, k: number, fps: number) => {
+  const sc = p.scenes[Math.min(k, p.scenes.length - 1)];
+  return Math.max(16, Math.round(sc.start * fps) + 50);
+};
+export const TataLetak: React.FC<KolaseProps> = (p) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return (
+    <Freeze frame={tataLetakFrame(p, f, fps)}>
+      <Kolase {...p} tataLetak />
+    </Freeze>
+  );
+};
+
 export const Kolase: React.FC<KolaseProps> = (p) => {
   SEED = Math.max(0, Math.floor(p.varian ?? 0));
   const f = useCurrentFrame();
@@ -1021,7 +1077,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const b = spot(i);
   // mid-scene the camera pushes in on a detail, so the framing keeps changing
   const sEndF = Math.round(s.end * fps);
-  const punch = ease(interpolate(f, [sFrom + (sEndF - sFrom) * 0.45, sFrom + (sEndF - sFrom) * 0.45 + 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const punch = p.tataLetak ? 0 : ease(interpolate(f, [sFrom + (sEndF - sFrom) * 0.45, sFrom + (sEndF - sFrom) * 0.45 + 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
   const both = !!(s.foto && s.objek);
   const px = (both ? 120 : 40 * (i % 2 ? 1 : -1)) * punch;
   const py = (both ? 90 : -90) * punch;
@@ -1053,29 +1109,30 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const ctaFrom = p.tanpaCta ? Math.round(p.duration * fps) + 30 : Math.round((ctaWord >= 0 ? p.words[ctaWord].start : p.duration - 3) * fps);
   const events = useMemo(() => (p.dikiHidup ? hostEvents(p.scenes, fps, numFor) : []), [p.dikiHidup, p.scenes, fps]);
   const amp = p.amp ?? [];
-  const tema = isTema(p.latar) ? p.latar : null;
+  const tema = isTema(p.latar) && !p.tataLetak ? p.latar : null;
+  const polos = !!p.tataLetak;
   const lokAt = (k: number) => {
     for (let j = k; j >= 0; j--) if (p.scenes[j].lokasi) return p.scenes[j].lokasi;
     return null;
   };
   return (
-    <AbsoluteFill style={{ background: tema ? "#000" : bg, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: polos ? "#E6E2DA" : tema ? "#000" : bg, overflow: "hidden" }}>
       <Fonts />
-      {tema ? <Latar tema={tema} i={i} from={sFrom} lok={lokAt(i)} prevLok={lokAt(i - 1)} /> : <><Grid /><Blobs /></>}
+      {polos ? null : tema ? <Latar tema={tema} i={i} from={sFrom} lok={lokAt(i)} prevLok={lokAt(i - 1)} /> : <><Grid /><Blobs /></>}
       <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)", maskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)" }}>
       <div style={{
         position: "absolute", left: 0, top: 0, width: 1080, height: n * SPOT_DY + 1400,
         transform: `translate(540px, ${CAM_Y}px) rotate(${tilt}deg) scale(${zoom * zoomBump}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
         filter: speed > 0.05 ? `blur(${speed * 5}px)` : undefined,
       }}>
-        {!tema && <Shapes n={n} />}
-        {p.scenes.map((sc, k) => (Math.abs(k - i) <= 1 ? (
+        {!tema && !polos && <Shapes n={n} />}
+        {p.scenes.map((sc, k) => (Math.abs(k - i) <= (polos ? 0 : 1) ? (
           <Group key={k} s={sc} k={k} from={Math.round(sc.start * fps) + (k === 0 ? 0 : 6)}
-            dur={Math.round((sc.end - sc.start) * fps)} hits={hitsFor(sc)} numAt={numFor(sc)} />
+            dur={Math.round((sc.end - sc.start) * fps)} hits={polos ? [] : hitsFor(sc)} numAt={numFor(sc)} semua={polos} />
         ) : null))}
       </div>
       </AbsoluteFill>
-      {(!tema || tema === "malam" || tema === "bola") && <Sparkles />}
+      {!polos && (!tema || tema === "malam" || tema === "bola") && <Sparkles />}
       <Header title={p.title} i={i} n={n} terang={temaTerang(tema ?? "")} pancing={i === 0 ? p.pancing : undefined} pancingFrom={15} />
       {p.dikiHidup && <Host events={events} amp={amp} hideFrom={ctaFrom - 4} />}
       <Subs words={p.words} aksen={s.aksen ?? []} />
@@ -1084,15 +1141,15 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
         // one in the top band just under the title (left/right alternating per scene), one bottom-right under the subtitles
         const pos = j === 0 ? { x: i % 2 ? 940 : 140, y: 400 } : { x: 800, y: 1765 };
         const dur = Math.round((s.end - s.start) * fps);
-        return <StikerVektor key={`${i}-${nm}`} nama={nm} x={pos.x} y={pos.y} size={j === 0 ? 170 : 150} delay={sFrom + Math.round(dur * (j === 0 ? 0.2 : 0.45))} rot={j === 0 ? (i % 2 ? 8 : -8) : 6} />;
+        return <StikerVektor key={`${i}-${nm}`} nama={nm} x={pos.x} y={pos.y} size={j === 0 ? 170 : 150} delay={polos ? sFrom : sFrom + Math.round(dur * (j === 0 ? 0.2 : 0.45))} rot={j === 0 ? (i % 2 ? 8 : -8) : 6} />;
       })}
       <Cta handle={p.handle} from={ctaFrom} rig={!!p.dikiHidup} amp={amp} />
       <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: temaTerang(tema ?? "") ? "rgba(31,42,92,.75)" : "rgba(255,255,255,.8)" }}>
         {p.handle}
       </div>
-      {f < 15 && <Cover p={p} />}
-      <Audio src={staticFile(p.audio)} />
-      {p.music && <Audio src={staticFile(p.music)} volume={p.musicVolume} loop />}
+      {f < 15 && !polos && <Cover p={p} />}
+      {!polos && <Audio src={staticFile(p.audio)} />}
+      {!polos && p.music && <Audio src={staticFile(p.music)} volume={p.musicVolume} loop />}
     </AbsoluteFill>
   );
 };
