@@ -474,5 +474,13 @@
     "pola_hook": "asal-usul",
     "rencana": "2026-12-24-sore",
     "jadwal": "2026-12-24T17:00:00+07:00"
+  },
+  {
+    "id": "20261224-2224",
+    "judul": "Natal di Kampung Tugu",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "kaitan-indonesia",
+    "rencana": "2026-12-25-pagi"
   }
 ]
