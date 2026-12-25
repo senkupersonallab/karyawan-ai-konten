@@ -1,205 +1,211 @@
 {
-  "tanggal": "2026-12-25",
-  "status": "menunggu_gambar",
-  "ide": {
-    "tema": "Proses Likuefaksi: Saat Tanah Padat Menjadi Cair",
-    "alasan": "Sangat cocok untuk animasi lapisan tanah, tekanan air pori, dan demonstrasi eksperimen Diki.",
-    "hook": "Tanah padat mendadak mencair dan menelan rumah utuh."
-  },
-  "naskah": {
-    "judul": "Proses Likuefaksi: Saat Tanah Padat Menjadi Cair",
-    "tema": "Proses Likuefaksi: Saat Tanah Padat Menjadi Cair",
-    "caption": "Tanah padat bisa mendadak berubah menjadi bubur cair akibat guncangan gempa. Pernahkah daerahmu mengalami fenomena likuefaksi?",
-    "hashtag": [
-      "#taudikit",
-      "#likuefaksi",
-      "#gempa",
-      "#sains",
-      "#geologi",
-      "#edukasi"
-    ],
-    "sumber": "Badan Geologi ESDM · USGS · BMKG",
-    "catatan_fakta": "Kondisi pemicu likuefaksi: tanah pasiran jenuh air tanah dangkal dan guncangan gempa umumnya di atas magnitudo 5,5 hingga 6.",
-    "adegan": [
-      {
-        "tipe": "pembuka",
-        "narasi": "Dulu tanah padat kokoh, sekarang mencair menelan rumah.",
-        "teks_besar": "LIKUEFAKSI TANAH",
-        "teks_kecil": "Dulu kokoh, sekarang mencair",
-        "kata_kejut": "mencair",
-        "latar": "kota"
-      },
-      {
-        "tipe": "peta",
-        "narasi": "Fenomena mengerikan likuefaksi ini sempat mengguncang dunia saat bencana gempa melanda Petobo dan Balaroa di Palu tahun 2018.",
-        "judul_layar": "Likuefaksi Palu 2018",
-        "titik": [
-          {
-            "nama": "Palu, Sulawesi Tengah",
-            "lon": 119.8707,
-            "lat": -0.8917,
-            "kata": "Palu"
-          }
-        ],
-        "latar": null
-      },
-      {
-        "tipe": "gambar",
-        "narasi": "Likuefaksi terjadi pada lapisan tanah berpasir lepas yang jenuh terisi air tanah dangkal di bawah pemukiman.",
-        "judul_layar": "Lapisan Tanah Pasir Jenuh",
-        "apa": "Penampang lapisan tanah pasir gembur dengan pori-pori penuh air bawah tanah di bawah pondasi bangunan.",
-        "prompt_gambar": "Vertical cross-section illustration of geological sandy soil saturated with groundwater under simple houses, warm underground educational cross-section diagram style, empty space at top, no text, no animals.",
-        "label": [
-          {
-            "teks": "Pasir jenuh air",
-            "kata": "berpasir"
-          },
-          {
-            "teks": "Air tanah dangkal",
-            "kata": "jenuh"
-          }
-        ],
-        "objek": [
-          {
-            "jenis": "orang",
-            "apa": "Warga berdiri heran melihat retakan tanah",
-            "prompt": "An Indonesian adult standing worriedly looking down, casual clothes, clean flat design illustration",
-            "posisi": [
-              0.42,
-              0.52,
-              0.56,
-              0.72
-            ],
-            "ke": [
-              0.0,
-              0.0
-            ]
-          }
-        ],
-        "latar": null
-      },
-      {
-        "tipe": "banding",
-        "narasi": "Dalam kondisi normal, butiran pasir saling mengunci rapat menopang beban berat bangunan di atas permukaan bumi.",
-        "judul_layar": "Kondisi Butiran Tanah",
-        "latar": "gedung",
-        "kiri": {
-          "label": "Kondisi Normal",
-          "nilai": "Mengunci Kuat",
-          "kata": "normal"
-        },
-        "kanan": {
-          "label": "Tekanan Air",
-          "nilai": "Stabil",
-          "kata": "menopang"
-        }
-      },
-      {
-        "tipe": "gambar",
-        "narasi": "Namun ketika gempa bumi kuat mengguncang tiba-tiba, susunan butiran pasir seketika runtuh dan terdesak ke bawah.",
-        "judul_layar": "Guncangan Gempa Runtuhkan Struktur",
-        "apa": "Getaran seismik tanah bawah permukaan membuat partikel butiran pasir terlepas dan mulai kehilangan ikatan.",
-        "prompt_gambar": "Geological underground diagram of soil particles vibrating and shaking during an earthquake, vertical 9:16 layout, clean educational motion graphics style, blank space on top, no labels, no characters.",
-        "label": [
-          {
-            "teks": "Gelombang seismik",
-            "kata": "mengguncang"
-          },
-          {
-            "teks": "Butiran terlepas",
-            "kata": "runtuh"
-          }
-        ],
-        "latar": null
-      },
-      {
-        "tipe": "langkah",
-        "narasi": "Air di dalam pori tanah terjepit keras, menciptakan tekanan air tinggi yang mendorong butiran pasir saling menjauh.",
-        "judul_layar": "Peningkatan Tekanan Air Pori",
-        "latar": "lempeng",
-        "langkah": [
-          {
-            "teks": "Pori tanah terjepit",
-            "kata": "terjepit"
-          },
-          {
-            "teks": "Tekanan air melonjak",
-            "kata": "tekanan"
-          },
-          {
-            "teks": "Butiran pasir terpisah",
-            "kata": "menjauh"
-          }
-        ]
-      },
-      {
-        "tipe": "angka",
-        "narasi": "Tanah pun kehilangan seluruh daya dukung gesernya dan dalam hitungan detik berubah menjadi lumpur cair pekat.",
-        "angka": "0",
-        "satuan": "persen kekuatan",
-        "keterangan": "daya ikat tanah hilang total",
-        "kata": "kehilangan",
-        "judul_layar": "Kehilangan Daya Ikat",
-        "latar": "pantai"
-      },
-      {
-        "tipe": "gambar",
-        "narasi": "Akibatnya, rumah dan pepohonan hanyut terseret aliran lumpur, sementara bangunan yang berat langsung amblas tenggelam ke dalam.",
-        "judul_layar": "Bangunan Amblas & Hanyut",
-        "apa": "Lumpur likuefaksi menenggelamkan pondasi gedung dan menggeser struktur permukiman secara horizontal.",
-        "prompt_gambar": "Devastating post-earthquake liquefaction ground turning into flowing muddy slurry beneath tilted small building foundations, wide perspective, vertical 9:16, clean graphic illustration, blank space on top, no people.",
-        "label": [
-          {
-            "teks": "Aliran lumpur",
-            "kata": "lumpur"
-          },
-          {
-            "teks": "Pondasi amblas",
-            "kata": "amblas"
-          }
-        ],
-        "latar": null
-      },
-      {
-        "tipe": "diki",
-        "narasi": "Mitigasi dan riset kelayakan struktur tanah sebelum membangun menjadi kunci utama menyelamatkan nyawa kita dari bahaya likuefaksi.",
-        "judul_layar": "Pentingnya Mitigasi Tanah",
-        "latar": "ruang",
-        "pose": "menjelaskan",
-        "pesan": [
-          {
-            "teks": "Uji kelayakan tanah",
-            "kata": "kelayakan"
-          },
-          {
-            "teks": "Cegah korban jiwa",
-            "kata": "menyelamatkan"
-          }
-        ]
-      },
-      {
-        "tipe": "penutup",
-        "narasi": "Mengenal sifat bumi melindungi masa depan kita. Follow Tau Dikit Aja biar makin tahu banyak hal!",
-        "judul_layar": "Pahami Bahaya Likuefaksi Tanah",
-        "latar": null
-      }
-    ],
-    "ajakan": "Follow Tau Dikit Aja biar makin tahu banyak hal!",
-    "selingan": true,
-    "pola_hook": "dulu-sekarang"
-  },
-  "butuh": [
-    3,
-    "3.1",
-    5,
-    8
+ "tanggal": "2026-12-25",
+ "status": "menunggu_gambar",
+ "ide": {
+  "tema": "Proses Likuefaksi: Saat Tanah Padat Menjadi Cair",
+  "alasan": "Sangat cocok untuk animasi lapisan tanah, tekanan air pori, dan demonstrasi eksperimen Diki.",
+  "hook": "Tanah padat mendadak mencair dan menelan rumah utuh."
+ },
+ "naskah": {
+  "judul": "Proses Likuefaksi: Saat Tanah Padat Menjadi Cair",
+  "tema": "Proses Likuefaksi: Saat Tanah Padat Menjadi Cair",
+  "caption": "Tanah padat bisa mendadak berubah menjadi bubur cair akibat guncangan gempa. Pernahkah daerahmu mengalami fenomena likuefaksi?",
+  "hashtag": [
+   "#taudikit",
+   "#likuefaksi",
+   "#gempa",
+   "#sains",
+   "#geologi",
+   "#edukasi"
   ],
-  "pesan": {
-    "1337": 3,
-    "1338": "3.1",
-    "1339": 5,
-    "1340": 8
-  },
-  "gambar": {},
-  "dibuat": "2026-12-25T00:19:16.089449+00:00"
+  "sumber": "Badan Geologi ESDM · USGS · BMKG",
+  "catatan_fakta": "Kondisi pemicu likuefaksi: tanah pasiran jenuh air tanah dangkal dan guncangan gempa umumnya di atas magnitudo 5,5 hingga 6.",
+  "adegan": [
+   {
+    "tipe": "pembuka",
+    "narasi": "Dulu tanah padat kokoh, sekarang mencair menelan rumah.",
+    "teks_besar": "LIKUEFAKSI TANAH",
+    "teks_kecil": "Dulu kokoh, sekarang mencair",
+    "kata_kejut": "mencair",
+    "latar": "kota"
+   },
+   {
+    "tipe": "peta",
+    "narasi": "Fenomena mengerikan likuefaksi ini sempat mengguncang dunia saat bencana gempa melanda Petobo dan Balaroa di Palu tahun 2018.",
+    "judul_layar": "Likuefaksi Palu 2018",
+    "titik": [
+     {
+      "nama": "Palu, Sulawesi Tengah",
+      "lon": 119.8707,
+      "lat": -0.8917,
+      "kata": "Palu"
+     }
+    ],
+    "latar": null
+   },
+   {
+    "tipe": "gambar",
+    "narasi": "Likuefaksi terjadi pada lapisan tanah berpasir lepas yang jenuh terisi air tanah dangkal di bawah pemukiman.",
+    "judul_layar": "Lapisan Tanah Pasir Jenuh",
+    "apa": "Penampang lapisan tanah pasir gembur dengan pori-pori penuh air bawah tanah di bawah pondasi bangunan.",
+    "prompt_gambar": "Vertical cross-section illustration of geological sandy soil saturated with groundwater under simple houses, warm underground educational cross-section diagram style, empty space at top, no text, no animals.",
+    "label": [
+     {
+      "teks": "Pasir jenuh air",
+      "kata": "berpasir"
+     },
+     {
+      "teks": "Air tanah dangkal",
+      "kata": "jenuh"
+     }
+    ],
+    "objek": [
+     {
+      "jenis": "orang",
+      "apa": "Warga berdiri heran melihat retakan tanah",
+      "prompt": "An Indonesian adult standing worriedly looking down, casual clothes, clean flat design illustration",
+      "posisi": [
+       0.42,
+       0.52,
+       0.56,
+       0.72
+      ],
+      "ke": [
+       0,
+       0
+      ]
+     }
+    ],
+    "latar": null
+   },
+   {
+    "tipe": "banding",
+    "narasi": "Dalam kondisi normal, butiran pasir saling mengunci rapat menopang beban berat bangunan di atas permukaan bumi.",
+    "judul_layar": "Kondisi Butiran Tanah",
+    "latar": "gedung",
+    "kiri": {
+     "label": "Kondisi Normal",
+     "nilai": "Mengunci Kuat",
+     "kata": "normal"
+    },
+    "kanan": {
+     "label": "Tekanan Air",
+     "nilai": "Stabil",
+     "kata": "menopang"
+    }
+   },
+   {
+    "tipe": "gambar",
+    "narasi": "Namun ketika gempa bumi kuat mengguncang tiba-tiba, susunan butiran pasir seketika runtuh dan terdesak ke bawah.",
+    "judul_layar": "Guncangan Gempa Runtuhkan Struktur",
+    "apa": "Getaran seismik tanah bawah permukaan membuat partikel butiran pasir terlepas dan mulai kehilangan ikatan.",
+    "prompt_gambar": "Geological underground diagram of soil particles vibrating and shaking during an earthquake, vertical 9:16 layout, clean educational motion graphics style, blank space on top, no labels, no characters.",
+    "label": [
+     {
+      "teks": "Gelombang seismik",
+      "kata": "mengguncang"
+     },
+     {
+      "teks": "Butiran terlepas",
+      "kata": "runtuh"
+     }
+    ],
+    "latar": null
+   },
+   {
+    "tipe": "langkah",
+    "narasi": "Air di dalam pori tanah terjepit keras, menciptakan tekanan air tinggi yang mendorong butiran pasir saling menjauh.",
+    "judul_layar": "Peningkatan Tekanan Air Pori",
+    "latar": "lempeng",
+    "langkah": [
+     {
+      "teks": "Pori tanah terjepit",
+      "kata": "terjepit"
+     },
+     {
+      "teks": "Tekanan air melonjak",
+      "kata": "tekanan"
+     },
+     {
+      "teks": "Butiran pasir terpisah",
+      "kata": "menjauh"
+     }
+    ]
+   },
+   {
+    "tipe": "angka",
+    "narasi": "Tanah pun kehilangan seluruh daya dukung gesernya dan dalam hitungan detik berubah menjadi lumpur cair pekat.",
+    "angka": "0",
+    "satuan": "persen kekuatan",
+    "keterangan": "daya ikat tanah hilang total",
+    "kata": "kehilangan",
+    "judul_layar": "Kehilangan Daya Ikat",
+    "latar": "pantai"
+   },
+   {
+    "tipe": "gambar",
+    "narasi": "Akibatnya, rumah dan pepohonan hanyut terseret aliran lumpur, sementara bangunan yang berat langsung amblas tenggelam ke dalam.",
+    "judul_layar": "Bangunan Amblas & Hanyut",
+    "apa": "Lumpur likuefaksi menenggelamkan pondasi gedung dan menggeser struktur permukiman secara horizontal.",
+    "prompt_gambar": "Devastating post-earthquake liquefaction ground turning into flowing muddy slurry beneath tilted small building foundations, wide perspective, vertical 9:16, clean graphic illustration, blank space on top, no people.",
+    "label": [
+     {
+      "teks": "Aliran lumpur",
+      "kata": "lumpur"
+     },
+     {
+      "teks": "Pondasi amblas",
+      "kata": "amblas"
+     }
+    ],
+    "latar": null
+   },
+   {
+    "tipe": "diki",
+    "narasi": "Mitigasi dan riset kelayakan struktur tanah sebelum membangun menjadi kunci utama menyelamatkan nyawa kita dari bahaya likuefaksi.",
+    "judul_layar": "Pentingnya Mitigasi Tanah",
+    "latar": "ruang",
+    "pose": "menjelaskan",
+    "pesan": [
+     {
+      "teks": "Uji kelayakan tanah",
+      "kata": "kelayakan"
+     },
+     {
+      "teks": "Cegah korban jiwa",
+      "kata": "menyelamatkan"
+     }
+    ]
+   },
+   {
+    "tipe": "penutup",
+    "narasi": "Mengenal sifat bumi melindungi masa depan kita. Follow Tau Dikit Aja biar makin tahu banyak hal!",
+    "judul_layar": "Pahami Bahaya Likuefaksi Tanah",
+    "latar": null
+   }
+  ],
+  "ajakan": "Follow Tau Dikit Aja biar makin tahu banyak hal!",
+  "selingan": true,
+  "pola_hook": "dulu-sekarang"
+ },
+ "butuh": [
+  3,
+  "3.1",
+  5,
+  8
+ ],
+ "pesan": {
+  "1337": 3,
+  "1338": "3.1",
+  "1339": 5,
+  "1340": 8
+ },
+ "gambar": {
+  "8": {
+   "file_id": "BAACAgUAAxkBAAIFPmstuM5iAbSKvtFBDkzgzoOA6ppTAAKlIgACnSppVdmepx5_bf9SPQQ",
+   "waktu": "2026-12-25T00:29:03.751Z",
+   "jenis": "video"
+  }
+ },
+ "dibuat": "2026-12-25T00:19:16.089449+00:00"
 }
