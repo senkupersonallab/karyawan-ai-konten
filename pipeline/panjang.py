@@ -45,8 +45,16 @@ def baca_naskah(teks):
 def _whisper(audio, model="small", log=print):
     from faster_whisper import WhisperModel
 
+    import subprocess
+
+    import numpy as np
+
+    # decode with ffmpeg ourselves (faster-whisper's own decoder breaks with some PyAV versions)
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(audio), "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
+                         capture_output=True, check=True).stdout
+    pcm = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
     m = WhisperModel(model, device="cpu", compute_type="int8")
-    segs, info = m.transcribe(str(audio), language="id", word_timestamps=True, vad_filter=False, beam_size=5)
+    segs, info = m.transcribe(pcm, language="id", word_timestamps=True, vad_filter=False, beam_size=5)
     out = []
     for s in segs:
         for w in s.words or []:
