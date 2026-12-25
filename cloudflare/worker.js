@@ -17,6 +17,10 @@
 //           Stiker milik ojan: gambar (sebaiknya satu benda di latar putih) dengan caption "stiker jam pasir" disimpan di
 //           data/stiker-milik.json (maks 5 gambar per nama, tidak habis dipakai). Video biasa berikutnya memakainya kalau
 //           objek adegannya benda yang sama (pipeline/stiker_milik.py). /stiker = daftar, /hapusstiker jam pasir = hapus.
+//           Video panjang mendatar (16:9, 8-10 menit, workflow panjang.yml, status di data/panjang.json): kirim file naskah .txt
+//           yang diawali "NASKAH TAU DIKIT" (caption /panjang boleh), lalu file suara dari Google AI Studio (WAV/MP3/M4A,
+//           maks 20 MB per file, boleh beberapa file berurutan) atau link Google Drive untuk file yang lebih besar, lalu
+//           tombol ▶️ Siapkan. Gambar Gemini: BALAS pesan "🎨 GAMBAR GEMINI n VIDEO PANJANG". Tombol pj:render / pj:batal.
 // Jadwal (Settings -> Triggers -> Cron Triggers): "30 22 * * *" = kirim 5 ide tema jam 05:30 WIB,
 //                                                "15 0 * * *"  = buat video harian jam 07:15 WIB
 // Tempel seluruh isi file ini di Cloudflare Workers (Edit code), lalu Deploy.
@@ -116,6 +120,7 @@ async function proses(update, env, tg, token) {
     const [action, videoId] = (cq.data || "").split(":");
     const chat = cq.message.chat.id;
     if (action === "fm") { await fullMotionTombol(videoId, cq, env, tg, gh); return; }
+    if (action === "pj") { await panjangTombol(videoId, cq, env, tg, gh); return; }
     if (action === "kk" || action === "kl") { await komentarTombol(action, videoId, cq, tg, gh); return; }
     if (action === "pg") {
       // "which video is this picture for?" answered: pg:fm:3 or pg:vb:3
@@ -203,7 +208,90 @@ Kirim gambar dengan caption "stiker jam pasir" — disimpan sebagai stiker milik
 /foto — lihat gambar dan video adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar dan video adegan yang tersimpan
 /komentar — baca komentar baru YouTube dan Instagram sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
+Video panjang YouTube (mendatar 16:9, 8-10 menit): kirim file naskah .txt dari Claude (diawali NASKAH TAU DIKIT), lalu file suara dari Google AI Studio (maks 20 MB per file, boleh beberapa file berurutan; file lebih besar kirim link Google Drive), lalu tekan ▶️ Siapkan. Bot mengirim lembar pratinjau adegan dan 5 prompt gambar Gemini: BALAS tiap prompt dengan gambarnya, lalu tekan 🎬 Render
 /bantuan — daftar perintah ini`;
+
+// ---------------------------------------------------------------- long horizontal video (panjang.yml)
+const PJ = "data/panjang.json";
+const MAKS_UNDUH = 20 * 1024 * 1024; // Telegram lets a bot download files up to 20 MB only
+const menit = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const tombolSiapkan = { inline_keyboard: [[{ text: "▶️ Siapkan video", callback_data: "pj:siap" }, { text: "❌ Batal", callback_data: "pj:batal" }]] };
+
+async function terimaNaskahPanjang(dok, body, gh, say) {
+  const judul = (body.match(/^\s*NASKAH TAU DIKIT:\s*(.+)$/m) || [])[1] || "tanpa judul";
+  const blok = (body.match(/^BLOK \d+\./gm) || []).length;
+  if (!blok) return say("⚠️ Naskah video panjang harus punya baris \"BLOK 1. NAMA\" untuk tiap bagian.");
+  const res = await ubahFoto(gh, () => ({ status: "menunggu_suara", naskah_file_id: dok.file_id, judul, blok, suara: [], durasi: 0, gemini: {}, buang: [], waktu: new Date().toISOString() }), PJ, "Naskah video panjang");
+  if (res.error) return say(`⚠️ Naskah gagal disimpan (${res.error}).`);
+  return say(`📜 Naskah video panjang "${judul}" diterima (${blok} blok).\n\nSekarang kirim suaranya dari Google AI Studio: file WAV/MP3/M4A, maksimal 20 MB per file. Boleh beberapa file berurutan (misalnya per blok), urutannya sesuai kiriman. File yang lebih besar dari 20 MB: unggah ke Google Drive, atur akses "Siapa saja yang memiliki link", lalu kirim link-nya ke sini.`);
+}
+
+async function terimaSuaraPanjang(a, gh, say) {
+  if ((a.file_size || 0) > MAKS_UNDUH)
+    return say(`⚠️ File suara ${(a.file_size / 1048576).toFixed(1)} MB, bot hanya bisa mengunduh sampai 20 MB. Pilihannya: kirim per bagian (misalnya per blok), atau unggah ke Google Drive dengan akses "Siapa saja yang memiliki link" lalu kirim link-nya ke sini.`);
+  let tolak = "";
+  const res = await ubahFoto(gh, (d) => {
+    if (d.status !== "menunggu_suara") { tolak = "Belum ada naskah video panjang. Kirim dulu file naskah .txt-nya (diawali NASKAH TAU DIKIT)."; return d; }
+    d.suara = [...(d.suara || []), a.file_id];
+    d.durasi = (d.durasi || 0) + (a.duration || 0);
+    return d;
+  }, PJ, "Suara video panjang");
+  if (tolak) return say(tolak);
+  if (res.error) return say(`⚠️ Suara gagal disimpan (${res.error}).`);
+  const n = res.data.suara.length + (res.data.suara_link ? 1 : 0);
+  return say(`🎙️ Suara bagian ${n} diterima${a.duration ? ` (${menit(a.duration)})` : ""}. Total ${n} file${res.data.durasi ? `, ${menit(res.data.durasi)}` : ""}. Kirim bagian berikutnya kalau ada, atau tekan Siapkan.`, { reply_markup: tombolSiapkan });
+}
+
+async function terimaLinkPanjang(link, gh, say) {
+  let tolak = "";
+  const res = await ubahFoto(gh, (d) => {
+    if (d.status !== "menunggu_suara") { tolak = "Link diterima, tapi belum ada naskah video panjang yang menunggu suara."; return d; }
+    d.suara_link = link;
+    return d;
+  }, PJ, "Link suara video panjang");
+  if (tolak) return say(tolak);
+  if (res.error) return say(`⚠️ Link gagal disimpan (${res.error}).`);
+  return say("🔗 Link Google Drive untuk suara disimpan. Pastikan aksesnya \"Siapa saja yang memiliki link\". Tekan Siapkan kalau suaranya sudah lengkap.", { reply_markup: tombolSiapkan });
+}
+
+async function simpanGeminiPanjang(n, gambar, gh, say) {
+  const res = await ubahFoto(gh, (d) => { d.gemini = { ...(d.gemini || {}), [n]: gambar.file_id }; return d; }, PJ, "Gambar Gemini video panjang");
+  if (res.error) return say(`⚠️ Gambar gagal disimpan (${res.error}).`);
+  const ada = Object.keys(res.data.gemini).sort().join(", ");
+  return say(`🖼️ Gambar Gemini ${n} untuk video panjang disimpan. Sudah ada: ${ada}. Tekan 🎬 Render kalau sudah cukup.`);
+}
+
+async function buangPanjang(text, gh, say) {
+  const nomor = (text.match(/\d{1,3}/g) || []).map(Number);
+  const res = await ubahFoto(gh, (d) => { d.buang = [...new Set([...(d.buang || []), ...nomor])].sort((a, b) => a - b); return d; }, PJ, "Buang foto video panjang");
+  if (res.error) return say(`⚠️ Gagal disimpan (${res.error}).`);
+  return say(`🗑 Foto adegan ${res.data.buang.join(", ")} tidak dipakai saat render (adegan itu tampil tanpa foto).`);
+}
+
+async function panjangTombol(aksi, cq, env, tg, gh) {
+  const chat = cq.message.chat.id;
+  const say = (text) => tg("sendMessage", { chat_id: chat, text });
+  if (terlambat(await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Diproses…" }))) return;
+  await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+  const r = await gh(`contents/${PJ}?ref=main`);
+  const d = r.status === 200 ? JSON.parse(unb64((await r.json()).content)) : {};
+  if (aksi === "batal") {
+    await ubahFoto(gh, (x) => ({ ...x, status: "batal" }), PJ, "Video panjang dibatalkan");
+    return say("❌ Video panjang dibatalkan.");
+  }
+  if (aksi === "siap") {
+    if (d.status !== "menunggu_suara" || !((d.suara || []).length || d.suara_link)) return say("⚠️ Belum ada naskah dan suara video panjang.");
+    await ubahFoto(gh, (x) => ({ ...x, status: "disiapkan" }), PJ, "Video panjang disiapkan");
+    const res = await dispatch(env, "panjang.yml", { tahap: "siapkan" });
+    return say(res.status === 204 ? "⏳ Menyiapkan video panjang: mencocokkan suara dengan naskah dan mencari foto. Lembar pratinjau dan prompt gambar Gemini dikirim ±15-25 menit lagi." : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+  }
+  if (aksi === "render") {
+    if (!d.run_siapkan) return say("⚠️ Video panjang belum disiapkan.");
+    await ubahFoto(gh, (x) => ({ ...x, status: "render" }), PJ, "Video panjang dirender");
+    const res = await dispatch(env, "panjang.yml", { tahap: "render", run: String(d.run_siapkan) });
+    return say(res.status === 204 ? `🎬 Render video panjang dimulai${Object.keys(d.gemini || {}).length ? ` dengan gambar Gemini ${Object.keys(d.gemini).sort().join(", ")}` : ", tanpa gambar Gemini (diganti foto asli)"}. Hasilnya dikirim ke sini setelah selesai (bisa sampai 1 jam).` : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+  }
+}
 
 const jsonOk = (t) => {
   try { JSON.parse(t.replace(/[“”]/g, '"').replace(/’/g, "'")); return true; } catch { return false; }
@@ -244,6 +332,16 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
   let text = (msg.text || msg.caption || "").trim();
 
   // a short video clip for a regular video's scene: video, GIF-like animation or video sent as file, caption "adegan 3"
+  // voice for the long horizontal video: audio file, voice note, or an audio file sent as document
+  const suara = msg.audio || msg.voice || ((msg.document?.mime_type || "").startsWith("audio/") || /\.(wav|mp3|m4a|aac|ogg|flac)$/i.test(msg.document?.file_name || "") ? msg.document : null);
+  if (suara) return terimaSuaraPanjang(suara, gh, say);
+  const drive = text.match(/https:\/\/(?:drive|docs)\.google\.com\/\S+/);
+  if (drive && !text.startsWith("/")) return terimaLinkPanjang(drive[0], gh, say);
+  const balasPj = msg.reply_to_message?.text || "";
+  const gPj = balasPj.startsWith("🎨") && balasPj.match(/GAMBAR GEMINI (\d) VIDEO PANJANG/);
+  const gbrPj = msg.photo ? msg.photo[msg.photo.length - 1] : (msg.document?.mime_type || "").startsWith("image/") ? msg.document : null;
+  if (gPj && gbrPj) return simpanGeminiPanjang(Number(gPj[1]), gbrPj, gh, say);
+  if (balasPj.startsWith("Setelah gambar Gemini terkirim") && /^buang/i.test(text)) return buangPanjang(text, gh, say);
   const video = msg.video || msg.animation || ((msg.document?.mime_type || "").startsWith("video/") ? msg.document : null);
   if (video) return terimaVideo(msg, video, text, gh, say, tg);
 
@@ -357,6 +455,7 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     const f = await tg("getFile", { file_id: dok.file_id });
     if (!f.ok) return say("⚠️ File tidak bisa dibaca.");
     const body = (await fetch(`https://api.telegram.org/file/bot${token}/${f.result.file_path}`).then((r) => r.text())).replace(/^\uFEFF/, "");
+    if (text.startsWith("/panjang") || (/^\s*NASKAH TAU DIKIT/.test(body) && /^BLOK \d+\./m.test(body))) return terimaNaskahPanjang(dok, body, gh, say);
     if (text.startsWith("/naskah") || body.includes('"adegan"')) { text = "/naskah " + body; dariFile = true; }
     else return say("⚠️ File ini bukan naskah JSON (tidak ada bagian \"adegan\"). Kirim file .txt berisi JSON dari Claude/Gemini.");
   }

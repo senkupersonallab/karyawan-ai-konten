@@ -1,0 +1,108 @@
+name: Video panjang mendatar
+# Dijalankan bot Telegram (Cloudflare worker): tahap "siapkan" (suara + naskah -> adegan, foto, pratinjau, prompt Gemini)
+# lalu tahap "render" (gambar Gemini dari Telegram -> video 1920x1080). Status di data/panjang.json.
+on:
+  workflow_dispatch:
+    inputs:
+      tahap:
+        description: "siapkan atau render"
+        required: true
+        default: siapkan
+      run:
+        description: "(otomatis) ID run tahap siapkan, untuk tahap render"
+        required: false
+        default: ""
+concurrency:
+  group: panjang
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: read
+jobs:
+  panjang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q -r requirements.txt faster-whisper
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd motion && npm ci --no-audit --no-fund
+      - name: Ambil bahan tahap siapkan
+        if: github.event.inputs.tahap == 'render'
+        uses: actions/download-artifact@v4
+        with:
+          name: panjang
+          path: /tmp/bahan
+          run-id: ${{ github.event.inputs.run }}
+          github-token: ${{ github.token }}
+      - name: Pindahkan bahan
+        if: github.event.inputs.tahap == 'render'
+        run: mkdir -p out motion/public && mv /tmp/bahan/panjang out/panjang && mv /tmp/bahan/work motion/public/work
+      - name: Jalankan
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          REMOTION_CONCURRENCY: "3"
+        run: python -m pipeline.panjang ${{ github.event.inputs.tahap }}
+      - name: Simpan bahan untuk tahap render
+        if: github.event.inputs.tahap == 'siapkan'
+        run: mkdir -p /tmp/bahan && cp -r out/panjang /tmp/bahan/panjang && cp -r motion/public/work /tmp/bahan/work && rm -rf /tmp/bahan/panjang/still
+      - uses: actions/upload-artifact@v4
+        if: github.event.inputs.tahap == 'siapkan'
+        with:
+          name: panjang
+          path: /tmp/bahan
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: github.event.inputs.tahap == 'render'
+        with:
+          name: video-panjang-1080p
+          path: |
+            out/panjang/video.mp4
+          retention-days: 14
+      - name: Catat status
+        run: |
+          git config user.name karyawan-ai; git config user.email karyawan-ai@users.noreply.github.com
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python - <<'PY'
+          import json, os
+          p = "data/panjang.json"
+          d = json.load(open(p)) if os.path.exists(p) else {}
+          if os.environ["TAHAP"] == "siapkan":
+              d.update(status="menunggu_render", run_siapkan=os.environ["GITHUB_RUN_ID"])
+          else:
+              d.update(status="selesai", run_render=os.environ["GITHUB_RUN_ID"])
+          json.dump(d, open(p, "w"), ensure_ascii=False, indent=1)
+          PY
+            git add data/panjang.json && git commit -qm "Video panjang: ${TAHAP} selesai" || exit 0
+            git push -q && exit 0
+            sleep 5
+          done
+        env:
+          TAHAP: ${{ github.event.inputs.tahap }}
+      - name: Kabari kalau gagal
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          T=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); C=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
+          curl -s "https://api.telegram.org/bot${T#bot}/sendMessage" --data-urlencode "chat_id=${C}" \
+            --data-urlencode "text=⚠️ Video panjang (tahap ${{ github.event.inputs.tahap }}) gagal. Lihat: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null

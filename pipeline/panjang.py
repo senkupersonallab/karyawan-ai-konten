@@ -198,7 +198,8 @@ Pasang setiap gambar Gemini TEPAT di satu adegan yang paling cocok (pakai blok y
 Adegan:
 {adegan}
 
-Jawab JSON: daftar objek, satu per adegan, urut, dengan kunci:
+Jawab JSON: {{"subjek": "1-2 kata BAHASA INGGRIS subjek utama video untuk foto umum cadangan, misal \"Borobudur\"", "adegan": [...]}}.
+Isi "adegan" dengan daftar objek, satu per adegan, urut, dengan kunci:
 - "no": nomor adegan
 - "jenis": "foto" (satu foto besar), "dua" (dua foto berdampingan, untuk membandingkan), "peta" (peta asli + foto kecil),
   "gemini" (adegan memakai gambar Gemini), "daftar" (poin-poin yang muncul satu per satu, untuk penjelasan berurutan
@@ -211,7 +212,7 @@ Jawab JSON: daftar objek, satu per adegan, urut, dengan kunci:
 - "foto2": kata kunci foto kedua untuk "dua", selain itu "".
 - "gemini": nomor gambar Gemini (1-5) untuk jenis "gemini", selain itu 0.
 - "judul": 1-4 kata pita judul hitam, di sekitar 1 dari 3 adegan, selain itu "".
-- "label": label mesin ketik maks 22 huruf (tahun/tempat/nama), atau "".
+- "label": label mesin ketik maks 22 huruf (tahun/tempat/nama), atau "". Jangan sama dengan "angka" atau "judul".
 - "angka": angka penting dari narasi adegan itu, singkat, misal "123 m", "2.672 relief", "±1.200 tahun", atau "".
 - "coretan": 1-2 kata coretan merah yang seru, di 1 dari 4 adegan saja, atau "".
 - "lokasi": untuk "peta": {{"nama": "Magelang", "lat": -7.6079, "lon": 110.2038}} koordinat akurat, selain itu null.
@@ -228,6 +229,8 @@ def rencana_visual(naskah, adegan, log=print):
     gem = "\n".join(f"{i + 1}. {g}" for i, g in enumerate(naskah["gemini"])) or "(tidak ada)"
     teks = "\n".join(f"{i + 1}. [blok {a['blok']}, {a['end'] - a['start']:.0f} detik] {a['teks']}" for i, a in enumerate(adegan))
     d = gemini_json(PROMPT_VISUAL.format(judul=naskah["judul"], saran=saran, gemini=gem, adegan=teks), temperature=0.6, cadangan=True)
+    if isinstance(d, dict):
+        naskah["subjek"] = str(d.get("subjek") or "").strip()[:40]
     d = d if isinstance(d, list) else d.get("adegan", [])
     per = {int(x.get("no", i + 1)): x for i, x in enumerate(d) if isinstance(x, dict)}
     out = [per.get(i + 1, {"jenis": "foto", "foto": naskah["judul"]}) for i in range(len(adegan))]
@@ -263,9 +266,12 @@ def _kecilkan(p, maks=1600):
             im.save(p, "JPEG", quality=90)
 
 
-def cari_foto(q, sc_teks, dest, used, log=print):
+def cari_foto(q, sc_teks, dest, used, log=print, umum=""):
     """A free photo for the query: Wikimedia Commons first (full query, then shorter: Commons needs every word to match),
-    then the other free sources once; Gemini checks that it fits the scene."""
+    then the other free sources and Pixabay, and last a general photo of the video's main subject (`umum`).
+    Gemini checks that it fits the scene."""
+    import os
+
     from . import kolase, sumber_foto
 
     kata = q.split()
@@ -284,6 +290,16 @@ def cari_foto(q, sc_teks, dest, used, log=print):
     f = sumber_foto.cari(q, dest, used, urutan=("met", "smithsonian", "nasa", "openverse"), log=log)
     if f and kolase.cocok_gambar(f[0], {"narasi": sc_teks}, q, "foto", log) is not False:
         return _jadi_foto(f[0], f[1], q, log)
+    key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
+    for qq in coba[1:] if key else []:
+        p = kolase.pixabay_photo(qq, dest, key, used, log)
+        if p and kolase.cocok_gambar(p, {"narasi": sc_teks}, qq, "foto", log) is not False:
+            return _jadi_foto(p, "Pixabay", qq, log)
+    if umum:  # a general photo of the subject: a scene with a fitting picture beats an empty one
+        for _ in range(2):
+            got = kolase.commons_photo(umum, dest, used, log, lebar=1600)
+            if got and kolase.cocok_gambar(got[0], {"narasi": sc_teks}, umum, "foto", log) is not False:
+                return _jadi_foto(got[0], got[3], umum, log)
     log(f"  foto '{q}': tidak ketemu")
     return None
 
@@ -300,6 +316,25 @@ def bangun_adegan(naskah, words, adegan, rencana, dest, gemini_milik=None, prati
     photo in the video, and an empty numbered frame in the layout preview (pratinjau=True)."""
     gemini_milik = gemini_milik or {}
     used, out = set(), []
+    umum = str(naskah.get("subjek") or "")
+    # every Gemini picture goes to ONE scene: the first one in the block the script's visual notes name for it
+    def no_gemini(r):
+        try:
+            return int(r.get("gemini") or 0) if str(r.get("jenis")) == "gemini" else 0
+        except (TypeError, ValueError):
+            return 0
+
+    tempat = {}
+    for i, (a, r) in enumerate(zip(adegan, rencana)):
+        n = no_gemini(r)
+        if not n:
+            continue
+        cocok_blok = f"gemini {n}" in str(naskah["visual"].get(a["blok"], "")).lower()
+        if n not in tempat or (cocok_blok and not tempat[n][1]):
+            tempat[n] = (i, cocok_blok)
+    for i, r in enumerate(rencana):
+        if str(r.get("jenis")) == "gemini" and tempat.get(no_gemini(r), (None,))[0] != i:
+            r["jenis"] = "foto"
     for i, (a, r) in enumerate(zip(adegan, rencana)):
         jenis = str(r.get("jenis") or "foto")
         sc = {"start": round(a["start"], 3), "end": round(a["end"], 3), "blok": a["blok"], "jenis": jenis,
@@ -323,7 +358,9 @@ def bangun_adegan(naskah, words, adegan, rencana, dest, gemini_milik=None, prati
                 sc["gemini"] = {"src": f"work/{g.name}", "w": w, "h": h}
         q = str(r.get("foto") or "").strip()
         if q:
-            sc["foto"] = cari_foto(q, a["teks"], dest / f"foto{i}.jpg", used, log)
+            sc["foto"] = cari_foto(q, a["teks"], dest / f"foto{i}.jpg", used, log, umum=umum)
+        if not q and jenis not in ("waktu",) and umum:
+            sc["foto"] = cari_foto(umum, a["teks"], dest / f"foto{i}.jpg", used, log)
         if jenis == "dua" and str(r.get("foto2") or "").strip():
             sc["foto2"] = cari_foto(str(r["foto2"]), a["teks"], dest / f"foto{i}b.jpg", used, log)
         lok = r.get("lokasi")
@@ -371,15 +408,228 @@ def props(naskah, words, blok, scenes, durasi, cfg, audio="work/suara.wav"):
             "scenes": scenes, "bab": bab, "duration": round(durasi + 0.8, 3), "varian": random.randrange(10000)}
 
 
+
+# ---------------------------------------------------------------- bot stages (workflow panjang.yml)
+# data/panjang.json (written by the Cloudflare worker): {"status", "naskah_file_id", "suara": [file_id, ...],
+#   "suara_link": Google Drive share link for one big file, "gemini": {"2": file_id, ...}, "run_siapkan": id}
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data" / "panjang.json"
+WORK = ROOT / "out" / "panjang"
+PUBLIC = ROOT / "motion" / "public" / "work"
+
+
+def unduh_tg(file_id, dest):
+    import requests
+
+    from .common import env, tg
+
+    f = tg("getFile", file_id=file_id)
+    r = requests.get(f"https://api.telegram.org/file/bot{env('TELEGRAM_BOT_TOKEN')}/{f['file_path']}", timeout=300)
+    r.raise_for_status()
+    dest.write_bytes(r.content)
+    return dest
+
+
+def unduh_drive(link, dest):
+    """A Google Drive file shared as "anyone with the link": download it without signing in."""
+    import requests
+
+    m = re.search(r"/d/([\w-]{20,})", link) or re.search(r"[?&]id=([\w-]{20,})", link)
+    if not m:
+        raise ValueError("Link Google Drive tidak dikenali.")
+    url = f"https://drive.usercontent.google.com/download?id={m.group(1)}&export=download&confirm=t"
+    r = requests.get(url, timeout=600)
+    if not r.ok or r.headers.get("content-type", "").startswith("text/html"):
+        raise ValueError("File Google Drive tidak bisa diunduh. Pastikan aksesnya \"Siapa saja yang memiliki link\".")
+    dest.write_bytes(r.content)
+    return dest
+
+
+def _ffmpeg(*args):
+    import subprocess
+
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *args], check=True)
+
+
+def gabung_suara(parts, dest):
+    """All voice parts (in the order sent) -> one 24 kHz mono WAV with a short pause between parts."""
+    lst = dest.parent / "suara.txt"
+    pads = []
+    for i, p in enumerate(parts):
+        q = dest.parent / f"bagian{i}.wav"
+        _ffmpeg("-i", str(p), "-af", "apad=pad_dur=0.4" if i < len(parts) - 1 else "anull", "-ar", "24000", "-ac", "1", str(q))
+        pads.append(q)
+    lst.write_text("".join(f"file '{q}'\n" for q in pads))
+    _ffmpeg("-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(dest))
+    return dest
+
+
+def lembar(stills, ket, dest, kolom=3):
+    """Contact sheet of scene stills with their number and time."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    w, h = 640, 360
+    rows = (len(stills) + kolom - 1) // kolom
+    sheet = Image.new("RGB", (kolom * (w + 12) + 12, rows * (h + 52) + 12), "white")
+    d = ImageDraw.Draw(sheet)
+    try:
+        font = ImageFont.truetype(str(ROOT / "motion" / "public" / "fonts" / "Poppins-700.ttf"), 26)
+    except OSError:
+        font = ImageFont.load_default()
+    for i, (p, k) in enumerate(zip(stills, ket)):
+        x, y = 12 + (i % kolom) * (w + 12), 12 + (i // kolom) * (h + 52)
+        sheet.paste(Image.open(p).convert("RGB").resize((w, h)), (x, y))
+        d.text((x + 4, y + h + 8), k, fill="black", font=font)
+    sheet.save(dest, quality=85)
+    return dest
+
+
+def _stills(props_path, out, times):
+    import os
+    import subprocess
+
+    subprocess.run(["node", "still-panjang.mjs", str(props_path), str(out), *[f"{t:.2f}" for t in times]],
+                   cwd=ROOT / "motion", check=True, env=os.environ)
+    return [out / f"still-{i + 1:02d}.png" for i in range(len(times))]
+
+
+def siapkan():
+    """Stage 1: script + voice -> timings, scenes, photos -> preview sheets and the 5 Gemini prompts in Telegram."""
+    import shutil
+
+    from .common import env, load_config, load_json, tg, tg_say
+
+    st = load_json(DATA, {})
+    WORK.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(PUBLIC, ignore_errors=True)
+    PUBLIC.mkdir(parents=True)
+    teks = unduh_tg(st["naskah_file_id"], WORK / "naskah.txt").read_text(encoding="utf-8-sig")
+    naskah = baca_naskah(teks)
+    parts = []
+    if st.get("suara_link"):
+        parts.append(unduh_drive(st["suara_link"], WORK / "suara-drive"))
+    for i, fid in enumerate(st.get("suara") or []):
+        parts.append(unduh_tg(fid, WORK / f"suara-tg{i}"))
+    if not parts:
+        raise ValueError("Belum ada suara.")
+    suara = gabung_suara(parts, PUBLIC / "suara.wav")
+    tg_say(f"🎙️ Suara diterima ({len(parts)} file). Mencocokkan suara dengan naskah \"{naskah['judul']}\"...")
+    words, blok, cocok, durasi = selaraskan(naskah, suara)
+    adegan = bagi_adegan(naskah, words, durasi)
+    rencana = rencana_visual(naskah, adegan)
+    scenes = bangun_adegan(naskah, words, adegan, rencana, PUBLIC, pratinjau=True)
+    cfg = load_config()
+    pr = props(naskah, words, blok, scenes, durasi, cfg, audio=None)
+    (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
+    (WORK / "naskah.json").write_text(json.dumps(naskah, ensure_ascii=False))
+    stills = _stills(WORK / "props.json", WORK / "still", [min(s["start"] + 4.5, s["end"] - 0.5) for s in scenes])
+    peringatan = ("\n⚠️ Hanya " + f"{cocok:.0%}" + " kata naskah terdengar persis. Kalau suara dan naskah berbeda (blok dilewati atau "
+                  "diubah), subtitle bisa meleset.") if cocok < 0.7 else ""
+    tg_say(f"🎞️ VIDEO PANJANG \"{naskah['judul']}\": {durasi / 60:.0f} menit {durasi % 60:.0f} detik, {len(scenes)} adegan, "
+           f"{len(blok)} bab.{peringatan}\n\nChapter YouTube:\n" + "\n".join(chapter_youtube(naskah, blok)))
+    chat = env("TELEGRAM_CHAT_ID")
+    for a in range(0, len(scenes), 12):  # sheets of 12 scenes
+        idx = list(range(a, min(a + 12, len(scenes))))
+        ket = [f"{i + 1} · {int(scenes[i]['start']) // 60}:{int(scenes[i]['start']) % 60:02d} · {scenes[i]['jenis']}" for i in idx]
+        f = lembar([stills[i] for i in idx], ket, WORK / f"lembar{a // 12 + 1}.jpg")
+        tg("sendPhoto", files={"photo": (f.name, f.read_bytes(), "image/jpeg")}, chat_id=chat,
+           caption=f"Adegan {idx[0] + 1}-{idx[-1] + 1}")
+    for n, ide in enumerate(naskah["gemini"], 1):
+        dipakai = [i + 1 for i, s in enumerate(scenes) if s.get("geminiNo") == n]
+        tg_say(f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG" + (f" (adegan {', '.join(map(str, dipakai))})" if dipakai else " (belum dapat adegan)")
+               + f"\nBuat di Gemini, mendatar 16:9, tanpa tulisan:\n\n{ide}\n\nBALAS (reply) pesan ini dengan gambarnya.")
+    tg("sendMessage", chat_id=chat, text=(
+        "Setelah gambar Gemini terkirim, tekan 🎬 Render. Gambar yang belum dikirim diganti foto asli. "
+        "Kalau ada foto adegan yang salah, balas pesan ini dengan nomornya, misal: buang 12, 30"),
+       reply_markup={"inline_keyboard": [[{"text": "🎬 Render", "callback_data": "pj:render"}, {"text": "❌ Batal", "callback_data": "pj:batal"}]]})
+
+
+def render_video():
+    """Stage 2: ojan's Gemini pictures in, scenes he dropped out, render 1920x1080, music, send to Telegram."""
+    import os
+    import shutil
+    import subprocess
+
+    from .common import env, load_config, load_json, tg, tg_say
+    from .motion import add_music
+
+    st = load_json(DATA, {})
+    pr = json.loads((WORK / "props.json").read_text())
+    naskah = json.loads((WORK / "naskah.json").read_text())
+    buang = {int(x) for x in st.get("buang") or []}
+    gem = {}
+    for n, fid in (st.get("gemini") or {}).items():
+        try:
+            gem[int(n)] = unduh_tg(fid, WORK / f"gemini-tg{n}.jpg")
+        except Exception as e:  # noqa: BLE001
+            print(f"gambar Gemini {n} gagal diunduh: {e}")
+    for i, sc in enumerate(pr["scenes"]):
+        if i + 1 in buang:
+            sc["foto"] = sc["foto2"] = None
+        n = sc.get("geminiNo")
+        if sc["jenis"] == "gemini" or n:
+            if n in gem:
+                g = Path(shutil.copy(gem[n], PUBLIC / f"gemini{n}.jpg"))
+                _kecilkan(g)
+                w, h = _ukuran(g)
+                sc["gemini"], sc["jenis"] = {"src": f"work/{g.name}", "w": w, "h": h}, "gemini"
+            elif sc["jenis"] == "gemini":
+                sc["jenis"] = "foto"
+        if sc["jenis"] == "dua" and not sc.get("foto2"):
+            sc["jenis"] = "foto"
+        if sc["jenis"] in ("foto", "peta") and not sc.get("foto") and not sc.get("lokasi"):
+            sc["jenis"] = "kosong"
+    pr["audio"] = "work/suara.wav"
+    props_path = WORK / "props-render.json"
+    props_path.write_text(json.dumps(pr, ensure_ascii=False))
+    mentah = WORK / "video-mentah.mp4"
+    subprocess.run(["npx", "remotion", "render", "src/index.ts", "KolaseMendatar", str(mentah), f"--props={props_path}",
+                    "--codec=h264", "--crf=20", "--concurrency=" + os.environ.get("REMOTION_CONCURRENCY", "3")],
+                   cwd=ROOT / "motion", check=True)
+    cfg = load_config()
+    cfg["volume_musik"] = cfg.get("volume_musik_panjang", 0.35)
+    final = add_music(mentah, "tenang", cfg, WORK)
+    final.replace(WORK / "video.mp4")
+    final = WORK / "video.mp4"
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(final)],
+                               capture_output=True, text=True, check=True).stdout)
+    # Telegram bots may send at most 50 MB: a lighter 720p copy to watch, the full 1080p file stays on GitHub
+    kecil = WORK / "video-720p.mp4"
+    kbps = int(44 * 8 * 1024 / dur) - 64
+    _ffmpeg("-i", str(final), "-vf", "scale=1280:-2", "-c:v", "libx264", "-preset", "veryfast", "-b:v", f"{kbps}k",
+            "-maxrate", f"{int(kbps * 1.3)}k", "-bufsize", f"{kbps * 2}k", "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", str(kecil))
+    blok = [{"start": b["start"], "nama": b["nama"]} for b in pr["bab"]]
+    chap = "\n".join(chapter_youtube(naskah, blok))
+    run = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
+    teks = (f"🎬 Video panjang \"{naskah['judul']}\" jadi ({dur / 60:.0f} menit {dur % 60:.0f} detik).\n"
+            f"Ini versi ringan 720p untuk dicek. File 1080p untuk YouTube ada di bagian Artifacts: {run}")
+    if kecil.stat().st_size < 49 * 1024 * 1024:
+        tg("sendVideo", files={"video": ("video.mp4", kecil.read_bytes(), "video/mp4")}, chat_id=env("TELEGRAM_CHAT_ID"),
+           caption=teks[:1000], supports_streaming="true", width=1280, height=720, duration=int(dur))
+    else:
+        tg_say(teks)
+    tg_say(f"📋 Untuk YouTube:\nJudul: {naskah['judul']}\n\nChapter (tempel di deskripsi):\n{chap}"
+           + ("\n\n" + cfg["_musik_kredit"] if cfg.get("_musik_kredit") else ""))
+
+
 if __name__ == "__main__":
     import argparse
+    import sys
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("naskah")
-    ap.add_argument("audio")
+    ap.add_argument("tahap", nargs="?", default="")
+    ap.add_argument("naskah", nargs="?")
+    ap.add_argument("audio", nargs="?")
     ap.add_argument("--model", default="small")
     ap.add_argument("--out", default="selaras.json")
     a = ap.parse_args()
+    if a.tahap == "siapkan":
+        siapkan()
+        sys.exit(0)
+    if a.tahap == "render":
+        render_video()
+        sys.exit(0)
+    # test: python -m pipeline.panjang uji NASKAH AUDIO
     n = baca_naskah(Path(a.naskah).read_text(encoding="utf-8"))
     words, blok, cocok, dur = selaraskan(n, a.audio, a.model)
     adegan = bagi_adegan(n, words, dur)
