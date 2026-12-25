@@ -500,5 +500,13 @@
     "pola_hook": "sapa-penonton",
     "rencana": "2026-12-25-sore",
     "jadwal": "2026-12-25T17:00:00+07:00"
+  },
+  {
+    "id": "20261226-0000",
+    "judul": "Tsunami Aceh Sampai Afrika",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "mustahil",
+    "rencana": "2026-12-26-pagi"
   }
 ]
