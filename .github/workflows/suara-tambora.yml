@@ -1,0 +1,24 @@
+name: Suara Ardi untuk contoh Tambora (sekali pakai)
+on:
+  push:
+    branches: [suara-tambora]
+    paths: [tools/suara_tambora.py, tools/naskah_tambora.json]
+permissions:
+  contents: write
+jobs:
+  suara:
+    if: github.ref == 'refs/heads/suara-tambora'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt && python tools/suara_tambora.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add suara-tambora
+          git commit -m "Simpan suara Ardi untuk contoh Tambora [skip ci]"
+          git push
