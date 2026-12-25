@@ -1,0 +1,365 @@
+"""Long horizontal video (16:9, 8-10 min) from a script ojan writes with Claude and a voice he makes himself
+(Google AI Studio Text to speech). Shorts are not touched by anything here.
+
+1. baca_naskah(): the script file (NASKAH TAU DIKIT ... BLOK n. NAMA ... SARAN VISUAL ... LIMA GAMBAR GEMINI ... CHAPTER).
+2. selaraskan(): Whisper (faster-whisper, free, CPU) listens to the voice; its words are matched to the script words, so
+   every script word gets a start/end time even where Whisper misheard it. Subtitles use the script's own spelling.
+3. bagi_adegan(): every block is cut into scenes of about 6-12 s at sentence ends; a picture changes with each scene.
+"""
+import difflib
+import json
+import re
+import unicodedata
+from pathlib import Path
+
+ANGKA = {"nol": "0"}
+
+
+def _norm(w):
+    w = unicodedata.normalize("NFKD", str(w)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "", w)
+
+
+def baca_naskah(teks):
+    """-> {"judul", "thumbnail", "blok": [{"no", "nama", "teks"}], "visual": {no: str}, "gemini": [str], "chapter": [str]}"""
+    teks = teks.replace("\r\n", "\n")
+    judul = re.search(r"^NASKAH TAU DIKIT:\s*(.+)$", teks, re.M)
+    thumb = re.search(r"^Teks thumbnail:\s*(.+)$", teks, re.M)
+    bagian = re.split(r"^SARAN VISUAL PER BLOK.*$", teks, maxsplit=1, flags=re.M)
+    badan, ekor = bagian[0], (bagian[1] if len(bagian) > 1 else "")
+    blok = []
+    for m in re.finditer(r"^BLOK (\d+)\.\s*(.+?)\s*$\n(.*?)(?=^BLOK \d+\.|^=====|\Z)", badan, re.M | re.S):
+        isi = "\n\n".join(p.strip() for p in m.group(3).strip().split("\n\n") if p.strip())
+        blok.append({"no": int(m.group(1)), "nama": m.group(2).strip().title(), "teks": isi})
+    if not blok:
+        raise ValueError("Naskah tidak punya baris 'BLOK 1. NAMA'.")
+    visual = {int(n): v.strip() for n, v in re.findall(r"^Blok (\d+):\s*(.+)$", ekor, re.M)}
+    gem = re.search(r"^LIMA GAMBAR GEMINI.*?$\n(.*?)(?=^CHAPTER|\Z)", ekor, re.M | re.S)
+    gemini = [g.strip() for g in re.findall(r"^\d+\.\s*(.+)$", gem.group(1), re.M)] if gem else []
+    chap = re.search(r"^CHAPTER YOUTUBE.*?$\n(.*?)(?=^=====|\Z)", ekor, re.M | re.S)
+    chapter = [re.sub(r"^\d{1,2}:\d{2}\s*", "", c).strip() for c in chap.group(1).strip().split("\n") if c.strip()] if chap else []
+    return {"judul": judul.group(1).strip() if judul else blok[0]["nama"], "thumbnail": thumb.group(1).strip() if thumb else "",
+            "blok": blok, "visual": visual, "gemini": gemini, "chapter": chapter}
+
+
+def _whisper(audio, model="small", log=print):
+    from faster_whisper import WhisperModel
+
+    m = WhisperModel(model, device="cpu", compute_type="int8")
+    segs, info = m.transcribe(str(audio), language="id", word_timestamps=True, vad_filter=False, beam_size=5)
+    out = []
+    for s in segs:
+        for w in s.words or []:
+            out.append((float(w.start), float(w.end), w.word.strip()))
+    log(f"  whisper: {len(out)} kata, {info.duration:.0f} detik")
+    return out, float(info.duration)
+
+
+def cocokkan(naskah_kata, dengar, durasi):
+    """Give every script word (str) a time from the heard words [(s, e, w)]. Unmatched runs are spread between the
+    matched neighbours by word length. -> [(s, e, kata)] in script order, and the share of words matched."""
+    a = [_norm(w) for w in naskah_kata]
+    b = [_norm(w[2]) for w in dengar]
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    waktu = [None] * len(a)
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            s, e, _ = dengar[blk.b + k]
+            waktu[blk.a + k] = (s, e)
+    cocok = sum(1 for t in waktu if t) / max(len(a), 1)
+    # near-misses (whisper wrote "seribu dua ratus" as "1.200", or split/merged words): replace-blocks of equal span
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "replace" and j2 > j1:
+            s0, e0 = dengar[j1][0], dengar[j2 - 1][1]
+            _sebar(naskah_kata, waktu, i1, i2, s0, e0)
+    i = 0
+    while i < len(a):  # what is still missing: spread between neighbours
+        if waktu[i]:
+            i += 1
+            continue
+        j = i
+        while j < len(a) and not waktu[j]:
+            j += 1
+        s0 = waktu[i - 1][1] if i else 0.0
+        e0 = waktu[j][0] if j < len(a) else durasi
+        _sebar(naskah_kata, waktu, i, j, s0, max(e0, s0 + 0.05))
+        i = j
+    out, prev = [], 0.0
+    for w, (s, e) in zip(naskah_kata, waktu):  # keep times in order
+        s = max(s, prev)
+        e = max(e, s + 0.05)
+        out.append((round(s, 3), round(e, 3), w))
+        prev = s
+    return out, cocok
+
+
+def _sebar(kata, waktu, i1, i2, s0, e0):
+    tot = sum(len(kata[k]) + 1 for k in range(i1, i2)) or 1
+    acc = 0
+    for k in range(i1, i2):
+        a = s0 + (e0 - s0) * acc / tot
+        acc += len(kata[k]) + 1
+        waktu[k] = (a, s0 + (e0 - s0) * acc / tot)
+
+
+def selaraskan(naskah, audio, model="small", log=print):
+    """-> words [{"start","end","text","blok"}], blok times [{"no","nama","start","end"}], match share, duration."""
+    kata, milik = [], []
+    for b in naskah["blok"]:
+        for w in b["teks"].split():
+            kata.append(w)
+            milik.append(b["no"])
+    dengar, durasi = _whisper(audio, model, log)
+    waktu, cocok = cocokkan(kata, dengar, durasi)
+    words = [{"start": s, "end": e, "text": w, "blok": n} for (s, e, w), n in zip(waktu, milik)]
+    blok = []
+    for b in naskah["blok"]:
+        ws = [w for w in words if w["blok"] == b["no"]]
+        blok.append({"no": b["no"], "nama": b["nama"], "start": ws[0]["start"], "end": ws[-1]["end"]})
+    log(f"  selaras: {cocok:.0%} kata naskah terdengar persis")
+    return words, blok, cocok, durasi
+
+
+def bagi_adegan(naskah, words, durasi, target=(6.0, 12.0)):
+    """Cut every block into scenes at sentence ends, each about 6-12 s. -> [{"blok", "start", "end", "teks"}]"""
+    adegan = []
+    for b in naskah["blok"]:
+        ws = [w for w in words if w["blok"] == b["no"]]
+        kal, cur = [], []
+        for w in ws:  # sentences
+            cur.append(w)
+            if re.search(r"[.!?]$", w["text"]):
+                kal.append(cur)
+                cur = []
+        if cur:
+            kal.append(cur)
+        grup = []
+        for k in kal:
+            if grup and (k[-1]["end"] - grup[-1][0]["start"] <= target[1] or grup[-1][-1]["end"] - grup[-1][0]["start"] < target[0]):
+                grup[-1] = grup[-1] + k
+            else:
+                grup.append(k)
+        if len(grup) > 1 and grup[-1][-1]["end"] - grup[-1][0]["start"] < target[0] * 0.7:  # tiny tail: join the one before
+            grup[-2] = grup[-2] + grup.pop()
+        for g in grup:
+            adegan.append({"blok": b["no"], "start": g[0]["start"], "end": g[-1]["end"], "teks": " ".join(w["text"] for w in g)})
+    for i, a in enumerate(adegan):  # no gaps: a scene lasts until the next one starts (pauses included)
+        a["start"] = 0.0 if i == 0 else a["start"]
+        a["end"] = adegan[i + 1]["start"] if i + 1 < len(adegan) else durasi
+    return adegan
+
+
+def chapter_youtube(naskah, blok):
+    """YouTube chapter lines "00:00 Name". The script's chapter list can be shorter than the blocks (two blocks in one
+    chapter): each name goes to the block whose title fits it best, in order; a block without a name joins the chapter
+    before it."""
+    nama = naskah.get("chapter") or []
+    if not nama:
+        pasang = [(b, b["nama"]) for b in blok]
+    elif len(nama) >= len(blok):
+        pasang = list(zip(blok, nama))
+    else:
+        pasang, j = [], 0
+        for i, n in enumerate(nama):
+            akhir = len(blok) - (len(nama) - i)
+            calon = range(j, akhir + 1) if i else range(0, 1)
+            k = max(calon, key=lambda c: difflib.SequenceMatcher(None, _norm(n), _norm(blok[c]["nama"])).ratio())
+            pasang.append((blok[k], n))
+            j = k + 1
+    out = []
+    for i, (b, n) in enumerate(pasang):
+        t = 0 if i == 0 else int(b["start"])
+        out.append(f"{t // 60:02d}:{t % 60:02d} {n}")
+    return out
+
+
+# ---------------------------------------------------------------- visuals per scene (Gemini, free)
+PROMPT_VISUAL = """Kamu sutradara video dokumenter YouTube mendatar 16:9 bergaya KOLASE: foto asli di bingkai putih dengan selotip,
+peta kertas asli, label mesin ketik, coretan tangan merah, angka besar, daftar poin, garis waktu, dan beberapa ilustrasi Gemini.
+Judul video: "{judul}".
+
+Berikut adegan-adegan video (sudah dipotong sesuai suara). Untuk SETIAP adegan tentukan visualnya.
+Saran visual dari penulis naskah per blok (ikuti sebisanya):
+{saran}
+
+Gambar Gemini yang akan dibuat sendiri oleh pemilik channel (nomor: isi):
+{gemini}
+Pasang setiap gambar Gemini TEPAT di satu adegan yang paling cocok (pakai blok yang disebut saran visual).
+
+Adegan:
+{adegan}
+
+Jawab JSON: daftar objek, satu per adegan, urut, dengan kunci:
+- "no": nomor adegan
+- "jenis": "foto" (satu foto besar), "dua" (dua foto berdampingan, untuk membandingkan), "peta" (peta asli + foto kecil),
+  "gemini" (adegan memakai gambar Gemini), "daftar" (poin-poin yang muncul satu per satu, untuk penjelasan berurutan
+  seperti jenis-jenis atau jawaban), "waktu" (garis waktu tahun). Variasikan: jangan lebih dari 3 adegan berurutan berjenis sama.
+  Pakai "peta" 2-4 kali saja, "daftar" dan "waktu" hanya kalau narasinya memang menyebut beberapa hal/tahun berurutan.
+- "foto": kata kunci BAHASA INGGRIS untuk mencari foto asli di Wikimedia Commons (tempat, benda, peristiwa, foto arsip; BUKAN
+  orang kecuali tokoh terkenal yang disebut namanya, misal "Thomas Stamford Raffles portrait"). Spesifik, misal
+  "Borobudur aerial view", "Borobudur relief Karmawibhangga", "Kassian Cephas Borobudur 1890". Wajib untuk foto/dua/peta/daftar.
+- "foto2": kata kunci foto kedua untuk "dua", selain itu "".
+- "gemini": nomor gambar Gemini (1-5) untuk jenis "gemini", selain itu 0.
+- "judul": 1-4 kata pita judul hitam, di sekitar 1 dari 3 adegan, selain itu "".
+- "label": label mesin ketik maks 22 huruf (tahun/tempat/nama), atau "".
+- "angka": angka penting dari narasi adegan itu, singkat, misal "123 m", "2.672 relief", "±1.200 tahun", atau "".
+- "coretan": 1-2 kata coretan merah yang seru, di 1 dari 4 adegan saja, atau "".
+- "lokasi": untuk "peta": {{"nama": "Magelang", "lat": -7.6079, "lon": 110.2038}} koordinat akurat, selain itu null.
+- "daftar": untuk "daftar": [{{"teks": "maks 4 kata", "kata": "satu kata PERSIS dari narasi adegan itu saat poin ini disebut"}}], selain itu [].
+- "waktu": untuk "waktu": [{{"tahun": "780", "teks": "maks 3 kata", "kata": "satu kata PERSIS dari narasi saat tahun ini disebut"}}], selain itu [].
+- "aksen": 1-2 kata penting dari narasi adegan untuk diwarnai kuning di subtitle.
+Isi semua teks layar dalam Bahasa Indonesia, dan hanya fakta yang ada di narasi."""
+
+
+def rencana_visual(naskah, adegan, log=print):
+    from .common import gemini_json
+
+    saran = "\n".join(f"Blok {n}: {v}" for n, v in sorted(naskah["visual"].items())) or "-"
+    gem = "\n".join(f"{i + 1}. {g}" for i, g in enumerate(naskah["gemini"])) or "(tidak ada)"
+    teks = "\n".join(f"{i + 1}. [blok {a['blok']}, {a['end'] - a['start']:.0f} detik] {a['teks']}" for i, a in enumerate(adegan))
+    d = gemini_json(PROMPT_VISUAL.format(judul=naskah["judul"], saran=saran, gemini=gem, adegan=teks), temperature=0.6, cadangan=True)
+    d = d if isinstance(d, list) else d.get("adegan", [])
+    per = {int(x.get("no", i + 1)): x for i, x in enumerate(d) if isinstance(x, dict)}
+    out = [per.get(i + 1, {"jenis": "foto", "foto": naskah["judul"]}) for i in range(len(adegan))]
+    log(f"  rencana visual: {len(out)} adegan, " + ", ".join(f"{j} {sum(1 for x in out if x.get('jenis') == j)}"
+                                                             for j in ("foto", "dua", "peta", "gemini", "daftar", "waktu")))
+    return out
+
+
+def _waktu_kata(kata, words, a, b):
+    """Time of the first word in [a, b) whose spelling matches `kata` (for list items and timeline years)."""
+    k = _norm(kata)
+    for w in words:
+        if a <= w["start"] < b and k and (_norm(w["text"]) == k or (len(k) > 3 and _norm(w["text"]).startswith(k))):
+            return w["start"]
+    return None
+
+
+def _ukuran(p):
+    from PIL import Image
+
+    with Image.open(p) as im:
+        return im.size
+
+
+def _kecilkan(p, maks=1600):
+    """Keep photos at most 1600 px wide (enough for 1080p) so the render stays light."""
+    from PIL import Image
+
+    with Image.open(p) as im:
+        if im.width > maks or im.mode not in ("RGB", "L"):
+            im = im.convert("RGB")
+            im.thumbnail((maks, maks))
+            im.save(p, "JPEG", quality=90)
+
+
+def cari_foto(q, sc_teks, dest, used, log=print):
+    """A free photo for the query: Wikimedia Commons first, then the other free sources; Gemini checks that it fits."""
+    from . import kolase, sumber_foto
+
+    for _ in range(2):
+        got = kolase.commons_photo(q, dest, used, log, lebar=1600)
+        if not got:
+            f = sumber_foto.cari(q, dest, used, log=log)
+            got = (f[0], 0, 0, f[1]) if f else None
+        if not got:
+            return None
+        if kolase.cocok_gambar(got[0], {"narasi": sc_teks}, q, "foto", log) is not False:
+            _kecilkan(got[0])
+            w, h = _ukuran(got[0])
+            return {"src": f"work/{got[0].name}", "w": w, "h": h, **({"kredit": f"Foto: {got[3]}"} if got[3] else {})}
+    return None
+
+
+def bangun_adegan(naskah, words, adegan, rencana, dest, gemini_milik=None, pratinjau=False, log=print):
+    """Scene props for KolaseMendatar. gemini_milik: {n: path} of ojan's Gemini pictures; a missing one becomes the scene's
+    photo in the video, and an empty numbered frame in the layout preview (pratinjau=True)."""
+    gemini_milik = gemini_milik or {}
+    used, out = set(), []
+    for i, (a, r) in enumerate(zip(adegan, rencana)):
+        jenis = str(r.get("jenis") or "foto")
+        sc = {"start": round(a["start"], 3), "end": round(a["end"], 3), "blok": a["blok"], "jenis": jenis,
+              "judul": str(r.get("judul") or "")[:30], "label": str(r.get("label") or "")[:24],
+              "coretan": str(r.get("coretan") or "")[:18], "angka": str(r.get("angka") or "")[:16],
+              "aksen": [str(x) for x in (r.get("aksen") or [])][:3]}
+        if jenis == "gemini":
+            try:
+                n = int(r.get("gemini") or 0)
+            except (TypeError, ValueError):
+                n = 0
+            sc["geminiNo"] = n
+            sc["geminiIde"] = naskah["gemini"][n - 1][:150] if 0 < n <= len(naskah["gemini"]) else ""
+            g = gemini_milik.get(n)
+            if g:
+                import shutil
+
+                g = Path(shutil.copy(g, dest / f"gemini{n}{Path(g).suffix}"))
+                _kecilkan(g)
+                w, h = _ukuran(g)
+                sc["gemini"] = {"src": f"work/{g.name}", "w": w, "h": h}
+        q = str(r.get("foto") or "").strip()
+        if q:
+            sc["foto"] = cari_foto(q, a["teks"], dest / f"foto{i}.jpg", used, log)
+        if jenis == "dua" and str(r.get("foto2") or "").strip():
+            sc["foto2"] = cari_foto(str(r["foto2"]), a["teks"], dest / f"foto{i}b.jpg", used, log)
+        lok = r.get("lokasi")
+        if jenis == "peta" and isinstance(lok, dict):
+            try:
+                sc["lokasi"] = {"nama": str(lok.get("nama", ""))[:28], "lat": float(lok["lat"]), "lon": float(lok["lon"])}
+            except (KeyError, TypeError, ValueError):
+                pass
+        if jenis == "daftar":
+            isi = []
+            for x in r.get("daftar") or []:
+                t = _waktu_kata(str(x.get("kata") or ""), words, a["start"], a["end"])
+                isi.append({"teks": str(x.get("teks") or "")[:34], "at": round(t if t is not None else a["start"] + 1, 3)})
+            sc["daftar"] = isi[:5]
+        if jenis == "waktu":
+            isi = []
+            for x in r.get("waktu") or []:
+                t = _waktu_kata(str(x.get("kata") or x.get("tahun") or ""), words, a["start"], a["end"])
+                isi.append({"tahun": str(x.get("tahun") or "")[:10], "teks": str(x.get("teks") or "")[:26],
+                            "at": round(t if t is not None else a["start"] + 1, 3)})
+            sc["waktu"] = isi[:5]
+        # fall back when the planned layout has nothing to show
+        if jenis == "gemini" and not sc.get("gemini") and sc.get("foto") and not pratinjau:
+            sc["jenis"] = "foto"
+        if sc["jenis"] == "dua" and not sc.get("foto2"):
+            sc["jenis"] = "foto"
+        if sc["jenis"] == "peta" and not sc.get("lokasi"):
+            sc["jenis"] = "foto"
+        if sc["jenis"] == "daftar" and not sc.get("daftar"):
+            sc["jenis"] = "foto"
+        if sc["jenis"] == "waktu" and not sc.get("waktu"):
+            sc["jenis"] = "foto"
+        log(f"  adegan {i + 1} ({sc['jenis']}): foto={'ya' if sc.get('foto') else '-'}")
+        out.append(sc)
+    return out
+
+
+def props(naskah, words, blok, scenes, durasi, cfg, audio="work/suara.wav"):
+    import random
+
+    bab = [{"no": b["no"], "nama": b["nama"], "start": b["start"], "end": b["end"]} for b in blok]
+    return {"title": naskah["judul"], "handle": (cfg.get("sosmed") or {}).get("youtube", {}).get("handle") or cfg.get("handle", "@taudikit.aja"),
+            "audio": audio, "music": None, "musicVolume": 0.1,
+            "words": [{"start": w["start"], "end": w["end"], "text": w["text"]} for w in words],
+            "scenes": scenes, "bab": bab, "duration": round(durasi + 0.8, 3), "varian": random.randrange(10000)}
+
+
+if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("naskah")
+    ap.add_argument("audio")
+    ap.add_argument("--model", default="small")
+    ap.add_argument("--out", default="selaras.json")
+    a = ap.parse_args()
+    n = baca_naskah(Path(a.naskah).read_text(encoding="utf-8"))
+    words, blok, cocok, dur = selaraskan(n, a.audio, a.model)
+    adegan = bagi_adegan(n, words, dur)
+    Path(a.out).write_text(json.dumps({"words": words, "blok": blok, "cocok": cocok, "durasi": dur, "adegan": adegan,
+                                       "chapter": chapter_youtube(n, blok)}, ensure_ascii=False, indent=1))
+    print("\n".join(chapter_youtube(n, blok)))
+    print(f"{len(adegan)} adegan, cocok {cocok:.0%}")

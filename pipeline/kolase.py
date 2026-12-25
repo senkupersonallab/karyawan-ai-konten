@@ -86,12 +86,12 @@ def _clean(html):
     return re.sub(r"<[^>]+>", "", html or "").strip()
 
 
-def commons_photo(query, dest, used, log=print):
+def commons_photo(query, dest, used, log=print, lebar=900):
     """Search Wikimedia Commons for a freely licensed photo. Returns (file, w, h, credit) or None."""
     params = {
         "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 12,
         "gsrsearch": f"{query} filetype:bitmap", "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata",
-        "iiurlwidth": 900,
+        "iiurlwidth": lebar,
     }
     try:
         r = requests.get("https://commons.wikimedia.org/w/api.php", params=params, headers=UA, timeout=40)
