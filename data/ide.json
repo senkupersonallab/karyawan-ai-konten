@@ -1,11 +1,36 @@
 {
   "tanggal": "2026-12-25",
   "ide": [
-    null,
-    null,
-    null,
-    null,
-    null,
+    {
+      "tema": "Kenapa Tol MBZ Dibuat Melayang di Atas Jalan Tol Jakarta-Cikampek",
+      "alasan": "Mengikuti Google Trends Tol MBZ dan pola wilayah/infrastruktur harian yang sangat diminati.",
+      "sumber": "Google Trends",
+      "hook": "Jalan tol layang terpanjang di Indonesia ini berdiri di atas tol lain."
+    },
+    {
+      "tema": "Rahasia Rumput Lapangan Sepak Bola yang Selalu Dipotong Garis Belang",
+      "alasan": "Mengikuti pola sains keseharian dan fakta unik objek populer yang terbukti tinggi penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Potongan rumput lapangan bola dibuat belang bukan karena dicat."
+    },
+    {
+      "tema": "Alasan Pesawat Sengaja Membuang Bahan Bakar di Udara Saat Darurat",
+      "alasan": "Mengikuti pola sains penerbangan keseharian yang memicu rasa penasaran tinggi penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Pesawat terbang harus membuang ribuan liter bahan bakar sebelum mendarat."
+    },
+    {
+      "tema": "Kenapa Udara Terasa Sangat Gerah dan Lembap Tepat Sebelum Hujan Turun",
+      "alasan": "Mengikuti pola fenomena alam keseharian yang dialami langsung dan disukai penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Udara mendadak gerah sebelum hujan akibat uap air terperangkap."
+    },
+    {
+      "tema": "Batas ZEE Laut Indonesia yang Sering Dilanggar Kapal Asing",
+      "alasan": "Mengikuti pola geopolitik perbatasan dan kedaulatan maritim yang selalu ramai penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Kapal asing dilarang mengambil ikan di radius dua ratus mil laut ini."
+    },
     {
       "tema": "Natal di Kampung Tugu, Jakarta Utara: keroncong dan tradisi keturunan Portugis",
       "hook": "Di Jakarta Utara, Natal dirayakan dengan keroncong Portugis.",
@@ -28,5 +53,7 @@
       "rencana": "2026-12-26-pagi"
     }
   ],
+  "shorts_viral": 15,
+  "pola": "2026-12-20",
   "rencana_terkirim": "2026-12-25"
 }
