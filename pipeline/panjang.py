@@ -148,7 +148,8 @@ def bagi_adegan(naskah, words, durasi, target=(6.0, 12.0)):
             else:
                 grup.append(k)
         if len(grup) > 1 and grup[-1][-1]["end"] - grup[-1][0]["start"] < target[0] * 0.7:  # tiny tail: join the one before
-            grup[-2] = grup[-2] + grup.pop()
+            ekor = grup.pop()
+            grup[-1] = grup[-1] + ekor
         for g in grup:
             adegan.append({"blok": b["no"], "start": g[0]["start"], "end": g[-1]["end"], "teks": " ".join(w["text"] for w in g)})
     for i, a in enumerate(adegan):  # no gaps: a scene lasts until the next one starts (pauses included)
@@ -203,9 +204,10 @@ Jawab JSON: daftar objek, satu per adegan, urut, dengan kunci:
   "gemini" (adegan memakai gambar Gemini), "daftar" (poin-poin yang muncul satu per satu, untuk penjelasan berurutan
   seperti jenis-jenis atau jawaban), "waktu" (garis waktu tahun). Variasikan: jangan lebih dari 3 adegan berurutan berjenis sama.
   Pakai "peta" 2-4 kali saja, "daftar" dan "waktu" hanya kalau narasinya memang menyebut beberapa hal/tahun berurutan.
-- "foto": kata kunci BAHASA INGGRIS untuk mencari foto asli di Wikimedia Commons (tempat, benda, peristiwa, foto arsip; BUKAN
+- "foto": 2-4 kata kunci BAHASA INGGRIS untuk mencari foto asli di Wikimedia Commons (tempat, benda, peristiwa, foto arsip; BUKAN
   orang kecuali tokoh terkenal yang disebut namanya, misal "Thomas Stamford Raffles portrait"). Spesifik, misal
-  "Borobudur aerial view", "Borobudur relief Karmawibhangga", "Kassian Cephas Borobudur 1890". Wajib untuk foto/dua/peta/daftar.
+  "Borobudur aerial", "Borobudur relief", "Karmawibhangga relief", "Borobudur 1873". Kata pertama nama tempat/benda utamanya.
+  Jangan pakai kata sifat atau suasana (pagi, berkabut, close up). Wajib untuk foto/dua/peta/daftar. Usahakan tiap adegan beda foto.
 - "foto2": kata kunci foto kedua untuk "dua", selain itu "".
 - "gemini": nomor gambar Gemini (1-5) untuk jenis "gemini", selain itu 0.
 - "judul": 1-4 kata pita judul hitam, di sekitar 1 dari 3 adegan, selain itu "".
@@ -214,7 +216,7 @@ Jawab JSON: daftar objek, satu per adegan, urut, dengan kunci:
 - "coretan": 1-2 kata coretan merah yang seru, di 1 dari 4 adegan saja, atau "".
 - "lokasi": untuk "peta": {{"nama": "Magelang", "lat": -7.6079, "lon": 110.2038}} koordinat akurat, selain itu null.
 - "daftar": untuk "daftar": [{{"teks": "maks 4 kata", "kata": "satu kata PERSIS dari narasi adegan itu saat poin ini disebut"}}], selain itu [].
-- "waktu": untuk "waktu": [{{"tahun": "780", "teks": "maks 3 kata", "kata": "satu kata PERSIS dari narasi saat tahun ini disebut"}}], selain itu [].
+- "waktu": untuk "waktu": [{{"tahun": "780", "teks": "maks 3 kata keterangan peristiwanya (BUKAN tahun yang ditulis dengan huruf)", "kata": "satu kata PERSIS dari narasi saat tahun ini disebut"}}], selain itu [].
 - "aksen": 1-2 kata penting dari narasi adegan untuk diwarnai kuning di subtitle.
 Isi semua teks layar dalam Bahasa Indonesia, dan hanya fakta yang ada di narasi."""
 
@@ -262,21 +264,35 @@ def _kecilkan(p, maks=1600):
 
 
 def cari_foto(q, sc_teks, dest, used, log=print):
-    """A free photo for the query: Wikimedia Commons first, then the other free sources; Gemini checks that it fits."""
+    """A free photo for the query: Wikimedia Commons first (full query, then shorter: Commons needs every word to match),
+    then the other free sources once; Gemini checks that it fits the scene."""
     from . import kolase, sumber_foto
 
-    for _ in range(2):
-        got = kolase.commons_photo(q, dest, used, log, lebar=1600)
+    kata = q.split()
+    coba = list(dict.fromkeys([q, " ".join(kata[:3]), " ".join(kata[:2])]))
+    ditolak = 0
+    for qq in coba:
+        got = kolase.commons_photo(qq, dest, used, log, lebar=1600)
         if not got:
-            f = sumber_foto.cari(q, dest, used, log=log)
-            got = (f[0], 0, 0, f[1]) if f else None
-        if not got:
-            return None
-        if kolase.cocok_gambar(got[0], {"narasi": sc_teks}, q, "foto", log) is not False:
-            _kecilkan(got[0])
-            w, h = _ukuran(got[0])
-            return {"src": f"work/{got[0].name}", "w": w, "h": h, **({"kredit": f"Foto: {got[3]}"} if got[3] else {})}
+            continue
+        if kolase.cocok_gambar(got[0], {"narasi": sc_teks}, q, "foto", log) is False:
+            ditolak += 1
+            if ditolak >= 2:
+                break
+            continue
+        return _jadi_foto(got[0], got[3], qq, log)
+    f = sumber_foto.cari(q, dest, used, urutan=("met", "smithsonian", "nasa", "openverse"), log=log)
+    if f and kolase.cocok_gambar(f[0], {"narasi": sc_teks}, q, "foto", log) is not False:
+        return _jadi_foto(f[0], f[1], q, log)
+    log(f"  foto '{q}': tidak ketemu")
     return None
+
+
+def _jadi_foto(path, kredit, q, log):
+    _kecilkan(path)
+    w, h = _ukuran(path)
+    log(f"  foto '{q}' -> {w}x{h}")
+    return {"src": f"work/{path.name}", "w": w, "h": h, **({"kredit": f"Foto: {kredit}"} if kredit else {})}
 
 
 def bangun_adegan(naskah, words, adegan, rencana, dest, gemini_milik=None, pratinjau=False, log=print):

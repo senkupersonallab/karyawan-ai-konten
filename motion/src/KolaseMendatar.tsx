@@ -159,7 +159,7 @@ const Foto: React.FC<{ pic: Pic; lebar: number; maks: number; delay: number; dur
         <Selotip sisi="kiri" />
         <Selotip sisi="kanan" />
         {tag && <div style={{ position: "absolute", right: 28, top: 28, background: "rgba(31,42,92,.9)", color: "#fff", fontFamily: T.tebal, fontWeight: 700, fontSize: 24, letterSpacing: 3, padding: "6px 14px", borderRadius: 8 }}>{tag}</div>}
-        {pic.kredit && <div style={{ position: "absolute", left: 18, bottom: -34, fontFamily: T.ketik, fontSize: 18, color: "rgba(43,42,51,.7)", whiteSpace: "nowrap" }}>{pic.kredit}</div>}
+        {pic.kredit && <div style={{ position: "absolute", right: 22, bottom: 22, maxWidth: w - 40, overflow: "hidden", textOverflow: "ellipsis", fontFamily: T.tebal, fontWeight: 500, fontSize: 16, color: "#fff", background: "rgba(0,0,0,.45)", padding: "3px 10px", borderRadius: 6, whiteSpace: "nowrap" }}>{pic.kredit}</div>}
       </div>
     );
   };
@@ -237,7 +237,7 @@ const GarisWaktu: React.FC<{ isi: { tahun: string; teks: string; at: number }[];
   const akhir = Math.max(dari, Math.round((isi[isi.length - 1]?.at ?? 0) * fps) - geser);
   const garis = interpolate(f, [dari, akhir + 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <div style={{ position: "relative", width: lebar, height: 360 }}>
+    <div style={{ position: "relative", width: lebar, height: 360, margin: "0 150px" }}>
       <div style={{ position: "absolute", left: 0, top: 170, height: 10, width: lebar * (isi.length > 1 ? garis : 1), background: T.navy, borderRadius: 5 }} />
       {isi.map((x, i) => {
         const s = Math.min(1, Math.max(0, (f - Math.max(dari, Math.round(x.at * fps) - geser)) / 10));
@@ -351,14 +351,21 @@ const Subtitle: React.FC<{ words: Word[]; aksen: string[] }> = ({ words, aksen }
   const { fps } = useVideoConfig();
   const t = f / fps;
   const groups = useMemo(() => {
-    const g: Word[][] = [];
+    // per sentence (or pause), cut into even pieces of at most 8 words, so no single word is left alone on screen
+    const kal: Word[][] = [];
     let cur: Word[] = [];
     words.forEach((w, i) => {
       cur.push(w);
       const gap = i + 1 < words.length ? words[i + 1].start - w.end : 1;
-      if (cur.length >= 7 || (cur.length >= 3 && /[.,!?;:]$/.test(w.text)) || /[.!?]$/.test(w.text) || gap > 0.45) { g.push(cur); cur = []; }
+      if (/[.!?]$/.test(w.text) || gap > 0.6) { kal.push(cur); cur = []; }
     });
-    if (cur.length) g.push(cur);
+    if (cur.length) kal.push(cur);
+    const g: Word[][] = [];
+    for (const k of kal) {
+      const n = Math.ceil(k.length / 8);
+      const per = Math.ceil(k.length / n);
+      for (let a = 0; a < k.length; a += per) g.push(k.slice(a, a + per));
+    }
     return g;
   }, [words]);
   const grp = groups.find((g, i) => t >= g[0].start - 0.05 && t < Math.min(groups[i + 1]?.[0].start ?? Infinity, g[g.length - 1].end + 0.7));
