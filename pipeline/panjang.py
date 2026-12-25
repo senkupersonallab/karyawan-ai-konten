@@ -234,6 +234,12 @@ def rencana_visual(naskah, adegan, log=print):
     d = d if isinstance(d, list) else d.get("adegan", [])
     per = {int(x.get("no", i + 1)): x for i, x in enumerate(d) if isinstance(x, dict)}
     out = [per.get(i + 1, {"jenis": "foto", "foto": naskah["judul"]}) for i in range(len(adegan))]
+    batas, hitung = {"waktu": 2, "daftar": 4, "peta": 4, "dua": 5}, {}
+    for x in out:  # the special layouts lose their punch when every other scene uses them
+        j = str(x.get("jenis") or "foto")
+        hitung[j] = hitung.get(j, 0) + 1
+        if hitung[j] > batas.get(j, 999):
+            x["jenis"] = "foto"
     log(f"  rencana visual: {len(out)} adegan, " + ", ".join(f"{j} {sum(1 for x in out if x.get('jenis') == j)}"
                                                              for j in ("foto", "dua", "peta", "gemini", "daftar", "waktu")))
     return out
@@ -281,32 +287,58 @@ def cari_foto(q, sc_teks, dest, used, log=print, umum=""):
         got = kolase.commons_photo(qq, dest, used, log, lebar=1600)
         if not got:
             continue
+        if not _bisa_dibuka(got[0]):
+            continue
         if kolase.cocok_gambar(got[0], {"narasi": sc_teks}, q, "foto", log) is False:
             ditolak += 1
             if ditolak >= 2:
                 break
             continue
-        return _jadi_foto(got[0], got[3], qq, log)
+        hasil = _jadi_foto(got[0], got[3], qq, log)
+        if hasil:
+            return hasil
     f = sumber_foto.cari(q, dest, used, urutan=("met", "smithsonian", "nasa", "openverse"), log=log)
-    if f and kolase.cocok_gambar(f[0], {"narasi": sc_teks}, q, "foto", log) is not False:
-        return _jadi_foto(f[0], f[1], q, log)
+    if f and _bisa_dibuka(f[0]) and kolase.cocok_gambar(f[0], {"narasi": sc_teks}, q, "foto", log) is not False:
+        hasil = _jadi_foto(f[0], f[1], q, log)
+        if hasil:
+            return hasil
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     for qq in coba[1:] if key else []:
         p = kolase.pixabay_photo(qq, dest, key, used, log)
-        if p and kolase.cocok_gambar(p, {"narasi": sc_teks}, qq, "foto", log) is not False:
-            return _jadi_foto(p, "Pixabay", qq, log)
+        if p and _bisa_dibuka(p) and kolase.cocok_gambar(p, {"narasi": sc_teks}, qq, "foto", log) is not False:
+            hasil = _jadi_foto(p, "Pixabay", qq, log)
+            if hasil:
+                return hasil
     if umum:  # a general photo of the subject: a scene with a fitting picture beats an empty one
         for _ in range(2):
             got = kolase.commons_photo(umum, dest, used, log, lebar=1600)
-            if got and kolase.cocok_gambar(got[0], {"narasi": sc_teks}, umum, "foto", log) is not False:
-                return _jadi_foto(got[0], got[3], umum, log)
+            if got and _bisa_dibuka(got[0]) and kolase.cocok_gambar(got[0], {"narasi": sc_teks}, umum, "foto", log) is not False:
+                hasil = _jadi_foto(got[0], got[3], umum, log)
+                if hasil:
+                    return hasil
     log(f"  foto '{q}': tidak ketemu")
     return None
 
 
+def _bisa_dibuka(p):
+    from PIL import Image
+
+    try:
+        with Image.open(p) as im:
+            im.verify()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _jadi_foto(path, kredit, q, log):
-    _kecilkan(path)
-    w, h = _ukuran(path)
+    """Photo props, or None when the download is not a readable picture (then the next source is tried)."""
+    try:
+        _kecilkan(path)
+        w, h = _ukuran(path)
+    except Exception as e:  # noqa: BLE001
+        log(f"  foto '{q}': file rusak ({type(e).__name__}), coba sumber lain")
+        return None
     log(f"  foto '{q}' -> {w}x{h}")
     return {"src": f"work/{path.name}", "w": w, "h": h, **({"kredit": f"Foto: {kredit}"} if kredit else {})}
 
