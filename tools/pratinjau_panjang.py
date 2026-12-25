@@ -68,3 +68,27 @@ def main(naskah_path, audio, out):
 
 if __name__ == "__main__":
     main(*sys.argv[1:4])
+    if Path("uji-panjang/render").exists():
+        render_uji(sys.argv[3], sys.argv[2])
+
+
+def render_uji(out, audio):
+    """Full test render (no music, nothing sent anywhere): measures how long 8-10 minutes take on Actions."""
+    import time
+
+    out = Path(out)
+    work = MOTION / "public" / "work"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(audio), "-ar", "24000", "-ac", "1", str(work / "suara.wav")], check=True)
+    pr = json.loads((out / "props.json").read_text())
+    for sc in pr["scenes"]:  # as in the real render: a Gemini scene without ojan's picture shows its photo
+        if sc["jenis"] == "gemini" and not sc.get("gemini"):
+            sc["jenis"] = "foto" if sc.get("foto") else "kosong"
+    pr["audio"] = "work/suara.wav"
+    (out / "props-render.json").write_text(json.dumps(pr, ensure_ascii=False))
+    t = time.time()
+    subprocess.run(["npx", "remotion", "render", "src/index.ts", "KolaseMendatar", str(out / "video-uji.mp4"),
+                    f"--props={out / 'props-render.json'}", "--codec=h264", "--crf=20", "--concurrency=3"], cwd=MOTION, check=True)
+    menit = (time.time() - t) / 60
+    with open(out / "ringkasan.txt", "a") as f:
+        f.write(f"\nrender uji: {menit:.1f} menit untuk {pr['duration'] / 60:.1f} menit video\n")
+    print(f"render uji {menit:.1f} menit")

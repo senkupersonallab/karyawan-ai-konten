@@ -13,7 +13,7 @@ concurrency:
 jobs:
   pratinjau:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,10 +38,17 @@ jobs:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: python tools/pratinjau_panjang.py uji-panjang/naskah.txt uji-panjang/suara.mp3 /tmp/pv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video-uji
+          path: /tmp/pv/video-uji.mp4
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Simpan ke cabang pratinjau-panjang
         if: always()
         run: |
-          mkdir -p /tmp/pv && cd /tmp/pv && rm -rf png
+          mkdir -p /tmp/pv && cd /tmp/pv && rm -rf png video-uji.mp4 props-render.json
           git init -q && git checkout -q -b pratinjau-panjang && git add . \
             && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau video panjang ${{ github.sha }}" \
             && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-panjang
