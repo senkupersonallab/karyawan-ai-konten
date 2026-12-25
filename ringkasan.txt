@@ -1,0 +1,76 @@
+cocok 84%, durasi 561.6 s, 53 adegan
+00:00 Tanpa semen, tanpa putih telur
+00:42 Batu Borobudur dari mana
+01:25 Rahasia batu mengunci
+03:00 Melawan hujan
+03:47 Siapa yang membangun
+04:58 Kaki yang disembunyikan
+05:49 Kenapa ditinggalkan
+06:43 Ditemukan lagi tahun 1814
+07:19 Diselamatkan berkali-kali
+08:16 Jawabannya
+
+5.5s adegan 1: foto
+12.8s adegan 2: dua
+34.4s adegan 4: foto + teks
+48.0s adegan 5: peta
+72.6s adegan 7: foto + teks
+86.4s kartu bab Rahasia Batu Mengunci
+90.9s adegan 9: gemini
+102.0s adegan 10: foto + teks
+120.9s adegan 12: daftar
+245.2s adegan 23: waktu
+
+1. 0.0-7.3 foto foto=ya | Banyak orang percaya batu-batu Borobudur direkatkan dengan putih telur
+2. 7.3-16.8 dua foto=ya | Tidak ada semen, tidak ada putih telur, dan bangunan ini sudah berdiri
+3. 16.8-28.9 foto foto=ya | Menurut peneliti yang merawat Borobudur, tidak ada satu pun catatan te
+4. 28.9-42.5 foto foto=ya | Di video ini kita bongkar pelan-pelan. Bagaimana batu sebanyak itu bis
+5. 42.5-54.3 peta foto=ya | Kita mulai dari ukurannya. Borobudur berdiri di Magelang, Jawa Tengah,
+6. 54.3-67.1 foto foto=ya | Yang jarang disadari, Borobudur tidak dibangun di atas tanah datar. Di
+7. 67.1-78.3 foto foto=ya | Batunya adalah andesit, batu gunung api yang keras. Jumlahnya sekitar 
+8. 78.3-85.4 dua foto=ya | Di permukaan batu itu terpahat dua ribu enam ratus tujuh puluh dua pan
+9. 85.4-96.5 gemini foto=ya | Sekarang ke misteri utamanya. Kalau tidak ada semen, apa yang menahan 
+10. 96.5-106.7 foto foto=ya | Setiap balok andesit dipotong dengan ukuran yang mirip, kira-kira empa
+11. 106.7-115.4 foto foto=ya | Ada bagian yang menonjol dan ada bagian yang berlekuk, sehingga satu b
+12. 115.4-127.6 daftar foto=ya | Yang paling banyak disebut ekor burung, dipakai hampir di semua batu d
+13. 127.6-139.3 daftar foto=ya | Ada alur dan lidah, seperti papan kayu yang saling masuk, untuk pagar 
+14. 139.3-151.3 foto foto=ya | Setelah terkunci, berat batu di atasnya ikut menekan batu di bawahnya.
+15. 151.3-161.3 foto foto=ya | Batu disusun makin menjorok ke dalam, sedikit demi sedikit, sampai ked
+16. 161.3-170.4 foto foto=ya | Ada satu fakta lagi yang membantu kita membayangkan cara kerjanya. Rel
+17. 170.4-181.0 foto foto=ya | Jadi para pemahat bekerja langsung di dinding candi, di atas batu yang
+18. 181.0-192.3 gemini foto=ya | Batu yang saling mengunci menjawab soal semen. Tapi ada musuh lain yan
+19. 192.3-201.5 foto foto=ya | Kalau air hujan menggenang di lantai lorong, lama-lama air itu meresap
+20. 201.5-214.8 foto foto=ya | Di sudut-sudut tingkatnya ada seratus pancuran batu yang disebut jalad
+21. 214.8-227.5 foto foto=ya | Jadi pancuran itu bukan sekadar hiasan. Itu talang air yang dibuat sek
+22. 227.5-239.7 peta foto=ya | Lalu siapa yang membangunnya? Borobudur dibangun pada masa Wangsa Syai
+23. 239.7-250.9 waktu foto=ya | Para ahli memperkirakan pembangunannya dimulai sekitar tahun tujuh rat
+24. 250.9-265.7 foto foto=ya | Nama yang paling sering dikaitkan dengan penyelesaiannya adalah Raja S
+25. 265.7-277.8 foto foto=ya | Prasasti lain dari tahun delapan ratus empat puluh dua menyebut bangun
+26. 277.8-290.4 foto foto=ya | Bagaimana dengan arsiteknya? Menurut cerita rakyat Jawa, arsiteknya be
+27. 290.4-298.5 gemini foto=ya | Yang jelas, bangunan sebesar ini pasti melibatkan banyak sekali pekerj
+28. 298.5-306.7 foto foto=- | Borobudur juga punya rahasia yang sengaja ditutup. Di balik kaki candi
+29. 306.7-315.7 foto foto=- | Di kaki asli itu terpahat seratus enam puluh panel relief Karmawibhang
+30. 315.7-323.0 foto foto=ya | Relief ini baru diketahui pada tahun seribu delapan ratus delapan pulu
+31. 323.0-335.0 foto foto=ya | Beberapa tahun kemudian, batu penutupnya dibuka sedikit demi sedikit, 
+32. 335.0-349.6 foto foto=- | Tidak ada catatan pastinya. Ada dugaan batu tambahan itu dipasang untu
+33. 349.6-361.3 foto foto=ya | Setelah selesai, Borobudur menjadi tempat ziarah umat Buddha. Tapi pad
+34. 361.3-368.1 peta foto=ya | Sekitar abad kesepuluh, pusat Kerajaan Mataram Kuno pindah dari Jawa T
+35. 368.1-376.7 foto foto=ya | Banyak ahli mengaitkan perpindahan ini dengan letusan gunung berapi, t
+36. 376.7-389.1 foto foto=ya | Dugaan lain, candi ini makin jarang dikunjungi setelah sebagian besar 
+37. 389.1-404.0 foto foto=- | Keberadaannya tidak benar-benar hilang. Kitab Nagarakretagama dari tah
+38. 404.0-415.4 foto foto=ya | Babak baru dimulai tahun seribu delapan ratus empat belas. Saat itu Ja
+39. 415.4-422.3 foto foto=ya | Raffles mengutus insinyur Belanda bernama Hermann Cornelius untuk meme
+40. 422.3-432.6 gemini foto=- | Selama sekitar dua bulan mereka menebang pohon, membakar semak, dan me
+41. 432.6-440.0 foto foto=- | Baru pada tahun seribu delapan ratus tiga puluh lima, di masa Residen 
+42. 440.0-450.7 foto foto=- | Setelah terbuka, masalah lama muncul lagi, yaitu air. Restorasi pertam
+43. 450.7-462.3 foto foto=ya | Ia memperbaiki tiga teras melingkar dan stupa-stupa di puncak, tapi ma
+44. 462.3-470.0 foto foto=- | Dinding lorong mulai miring dan relief retak. Pada tahun seribu sembil
+45. 470.0-477.0 foto foto=ya | Jawabannya adalah pemugaran besar bersama UNESCO, dari tahun seribu se
+46. 477.0-484.8 gemini foto=- | Lebih dari satu juta batu dibongkar, diberi kode, dibersihkan, lalu di
+47. 484.8-496.7 foto foto=- | Di dalam candi dipasang saluran air baru, lapisan kedap air, dan lapis
+48. 496.7-504.8 foto foto=ya | Tahun seribu sembilan ratus sembilan puluh satu, Borobudur masuk dafta
+49. 504.8-514.1 foto foto=ya | Tahun dua ribu sepuluh, abu letusan Merapi menyumbat salurannya, dan l
+50. 514.1-526.4 daftar foto=- | Jadi, bagaimana Borobudur bisa dibangun tanpa semen dan bertahan serib
+51. 526.4-535.2 foto foto=- | Beratnya sendiri menekan kuncian itu makin rapat. Dan sejak awal, pemb
+52. 535.2-545.8 foto foto=- | Yang mungkin tidak mereka bayangkan, candi ini akan terkubur, ditemuka
+53. 545.8-561.6 foto foto=ya | Video ini bagian pertama dari playlist kota-kota di Jawa Tengah. Di vi
