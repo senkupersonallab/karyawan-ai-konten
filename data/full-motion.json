@@ -1,6 +1,6 @@
 {
  "tanggal": "2026-12-25",
- "status": "menunggu_gambar",
+ "status": "render",
  "ide": {
   "tema": "Proses Likuefaksi: Saat Tanah Padat Menjadi Cair",
   "alasan": "Sangat cocok untuk animasi lapisan tanah, tekanan air pori, dan demonstrasi eksperimen Diki.",
@@ -190,7 +190,6 @@
  },
  "butuh": [
   3,
-  "3.1",
   5,
   8
  ],
@@ -201,6 +200,11 @@
   "1340": 8
  },
  "gambar": {
+  "3": {
+   "file_id": "BAACAgUAAxkBAAIFRGstuOm54zqvC6vdJBN5pFrUd19UAAKoIgACnSppVeNxRAzfkl24PQQ",
+   "waktu": "2026-12-25T00:29:30.373Z",
+   "jenis": "video"
+  },
   "5": {
    "file_id": "BAACAgUAAxkBAAIFQGstuNlFSg9UEa2szV2ovuMlCsP0AAKmIgACnSppVaGsYYY2AAHYxT0E",
    "waktu": "2026-12-25T00:29:14.032Z",
@@ -216,5 +220,6 @@
    "waktu": "2026-12-25T00:29:18.903Z"
   }
  },
- "dibuat": "2026-12-25T00:19:16.089449+00:00"
+ "dibuat": "2026-12-25T00:19:16.089449+00:00",
+ "render_mulai": "2026-12-25T00:29:30.373Z"
 }
