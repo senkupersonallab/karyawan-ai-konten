@@ -85,10 +85,16 @@ const Stupa = () => {
   );
 };
 
-/* corridor between relief walls, the camera walks forward */
+/* corridor between relief walls, the camera walks forward past carved panels */
 const Lorong = () => {
   const f = useCurrentFrame();
-  const maju = (f * 6) % 300;
+  const maju = (f * 5) % 360;
+  // a point on the left (s=-1) or right wall at depth k (0 far .. 1 near) and height v (0 top .. 1 bottom of the wall)
+  const titik = (sisi, k, v) => {
+    const x = sisi < 0 ? lerp(690, 0, k) : lerp(1230, 1920, k);
+    return [x, lerp(lerp(420, 0, k), lerp(640, 1080, k), v)];
+  };
+  const quad = (sisi, k1, k2, v1, v2) => [titik(sisi, k1, v1), titik(sisi, k2, v1), titik(sisi, k2, v2), titik(sisi, k1, v2)].map((q) => q.join(" ")).join("L");
   return (
     <AbsoluteFill style={{ background: "#FFF1D6", overflow: "hidden" }}>
       <Svg>
@@ -96,19 +102,21 @@ const Lorong = () => {
         <path d="M690 640H1230L1920 1080H0Z" fill={BATU2} />
         <path d="M0 0L690 420V640L0 1080Z" fill={BATU} />
         <path d="M1920 0L1230 420V640L1920 1080Z" fill={BATU} />
-        {Array.from({ length: 6 }).map((_, i) => {
-          const d = (i * 300 + maju) % 1800, t = d / 1800, k = t * t;
-          const xl = lerp(690, 0, k), xr = lerp(1230, 1920, k), y1 = lerp(420, 0, k), y2 = lerp(640, 1080, k);
-          const xl2 = lerp(690, 0, Math.min(1, k * 1.25)), xr2 = lerp(1230, 1920, Math.min(1, k * 1.25));
-          const h = (y2 - y1) * 0.5;
-          return (
-            <g key={i} opacity={clamp(t * 4)}>
-              <path d={`M${xl} ${y1 + h * 0.45}L${xl2} ${lerp(420, 0, Math.min(1, k * 1.25)) + h * 0.45 * 1.25}V${lerp(640, 1080, Math.min(1, k * 1.25)) - h * 0.45 * 1.25}L${xl} ${y2 - h * 0.45}Z`} fill={BATU3} stroke={GELAP} strokeWidth={2 + k * 4} />
-              <path d={`M${xr} ${y1 + h * 0.45}L${xr2} ${lerp(420, 0, Math.min(1, k * 1.25)) + h * 0.45 * 1.25}V${lerp(640, 1080, Math.min(1, k * 1.25)) - h * 0.45 * 1.25}L${xr} ${y2 - h * 0.45}Z`} fill={BATU3} stroke={GELAP} strokeWidth={2 + k * 4} />
-              <circle cx={(xl + xl2) / 2} cy={(y1 + y2) / 2 - h * 0.1} r={6 + k * 26} fill="none" stroke={GELAP} strokeWidth={2 + k * 4} />
-              <circle cx={(xr + xr2) / 2} cy={(y1 + y2) / 2 - h * 0.1} r={6 + k * 26} fill="none" stroke={GELAP} strokeWidth={2 + k * 4} />
-            </g>
-          );
+        {[-1, 1].map((sisi) => [0.24, 0.7].map((v) => <path key={`${sisi}${v}`} d={`M${quad(sisi, 0, 1, v, v + 0.03)}Z`} fill={BATU2} />))}
+        {Array.from({ length: 7 }).flatMap((_, i) => {
+          const t = ((i * 360 + maju) % 2520) / 2520, k1 = t * t, k2 = Math.min(1.2, (t + 0.11) * (t + 0.11));
+          return [-1, 1].map((sisi) => {
+            const [cx, cy] = titik(sisi, (k1 + k2) / 2, 0.47), sk = 0.2 + k1 * 1.6;
+            return (
+              <g key={`${i}${sisi}`} opacity={clamp(t * 5)}>
+                <path d={`M${quad(sisi, k1, k2, 0.3, 0.66)}Z`} fill={BATU3} stroke={GELAP} strokeWidth={1 + k1 * 5} />
+                <g transform={`translate(${cx} ${cy}) scale(${sk})`} stroke={GELAP} strokeWidth="5" fill="none" strokeLinecap="round">
+                  <circle cx="-30" cy="-40" r="14" /><path d="M-30 -26V20M-50 -6H-10M-30 20L-44 50M-30 20L-16 50" />
+                  <circle cx="30" cy="-34" r="12" /><path d="M30 -22V22M14 0H46M30 22L18 50M30 22L42 50" />
+                </g>
+              </g>
+            );
+          });
         })}
       </Svg>
     </AbsoluteFill>

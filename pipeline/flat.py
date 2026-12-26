@@ -78,6 +78,14 @@ atau "" tanpa Diki).
 Variasikan jenis: jangan lebih dari 2 adegan berurutan berjenis sama. Hanya fakta yang ada di narasi."""
 
 
+UMUM = {"yang", "dengan", "untuk", "dari", "batu", "candi", "tahun", "angka", "sudah", "lebih", "seperti", "tidak", "ini", "itu", "dan",
+        "akan", "pada", "dalam", "mereka", "banyak", "sekitar"}
+
+
+def _kata(t):
+    return {w for w in re.findall(r"[a-z0-9]+", t.lower()) if len(w) > 4 and w not in UMUM}
+
+
 def rencana(naskah, adegan, log=print):
     from .common import gemini_json
 
@@ -106,19 +114,21 @@ def rencana(naskah, adegan, log=print):
     for k, ket in KUSTOM.items():  # a hand-drawn scene nobody picked goes to the text scene whose narration fits it best
         if k in dipakai:
             continue
-        kunci = {w for w in re.findall(r"[a-z0-9]+", ket.lower()) if len(w) > 3}
-        skor = [(len(kunci & set(re.findall(r"[a-z0-9]+", a["teks"].lower()))), i) for i, (a, x) in enumerate(zip(adegan, out))
-                if x.get("jenis") == "teks"]
+        kunci = _kata(ket)
+        skor = [(len(kunci & _kata(a["teks"])), i) for i, (a, x) in enumerate(zip(adegan, out)) if x.get("jenis") in ("teks", "angka")]
         if skor and max(skor)[0] >= 2:
             out[max(skor)[1]].update(jenis="kustom", kustom=k)
             dipakai.add(k)
-    urutan = list(LATAR)
-    for i, x in enumerate(out):  # every text scene gets a moving drawing behind it, never the same as the one before
+    pakai = {}
+    for i, x in enumerate(out):  # every text scene gets a moving drawing behind it: not the one before, each at most 3 times
         if x.get("jenis") != "teks":
             continue
         sebelum = out[i - 1].get("latar") if i and out[i - 1].get("jenis") == "teks" else None
-        if x.get("latar") not in LATAR or x.get("latar") == sebelum:
-            x["latar"] = next(n for n in urutan[i % len(urutan):] + urutan if n != sebelum and n != "tanya")
+        if x.get("latar") not in LATAR or x.get("latar") == sebelum or pakai.get(x.get("latar"), 0) >= 3:
+            kata = _kata(adegan[i]["teks"])
+            calon = sorted((n for n in LATAR if n != sebelum and pakai.get(n, 0) < 3), key=lambda n: (-len(kata & _kata(LATAR[n])), pakai.get(n, 0)))
+            x["latar"] = calon[0] if calon else "tanya"
+        pakai[x["latar"]] = pakai.get(x["latar"], 0) + 1
     log(f"  rencana flat: {len(out)} adegan, kustom {sorted(dipakai)}, " + ", ".join(
         f"{j} {sum(1 for x in out if x.get('jenis') == j)}" for j in ("teks", "angka", "daftar", "waktu", "peta", "komik", "foto")))
     return out
