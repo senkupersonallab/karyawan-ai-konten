@@ -37,6 +37,8 @@ def _latar(naskah, st, work):
     gambar = json.loads((work / "gambar.json").read_text()) if (work / "gambar.json").exists() else []
     ids = st.get("gemini") or {}
     calon = sorted(((g.get("adegan", 999), n) for n, g in enumerate(gambar, 1) if str(n) in ids))
+    if (work / "thumb-latar-khusus.jpg").exists() and not st.get("thumb_file"):  # picture placed with the material
+        return work / "thumb-latar-khusus.jpg"
     if st.get("thumb_file"):  # ojan's Gemini picture made for the thumbnail (reply to the thumbnail prompt / "pj thumb")
         try:
             return unduh_tg(st["thumb_file"], work / "thumb-latar-khusus.jpg")

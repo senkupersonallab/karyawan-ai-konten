@@ -122,7 +122,7 @@ jobs:
           json.dump(d, open(p, "w"), ensure_ascii=False, indent=1)
           PY
             git add data/panjang.json && git commit -qm "Video panjang: ${TAHAP} selesai" || exit 0
-            git push -q && exit 0
+            git push -q origin HEAD:main && exit 0
             sleep 5
           done
         env:
