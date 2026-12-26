@@ -94,7 +94,7 @@ export const Sorot = ({ x, y, a = 0, len = 900, lebar = 26, c = "#FFF4C8", o = 0
 
 /* the whole stage. fx,fy: where the glow sits. jauh: what stands on the far layer ("stupa" | "bukit" | "gunung").
    kosong: leave the middle of the ground clear for the object in focus. */
-export const Ruang = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sinar = true, seed = 3, depan = true }) => {
+export const Ruang = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sinar = true, seed = 3, depan = true, jenisDepan = "kelapa" }) => {
   const f = useCurrentFrame();
   const p = PALET[palet] || PALET.biru;
   const id = useId("ru");
@@ -123,10 +123,10 @@ export const Ruang = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sina
           return <path key={i} d={`M${x} -40L${x + w} -40L${x2 + w * 2.2} 1100L${x2} 1100Z`} fill={`url(#${id}s)`} opacity={o} filter={`url(#${id}b)`} />;
         })}
         {/* far layer, faded into the sky */}
-        <g transform={`translate(${geser(0.3)} 0)`} opacity=".55">
+        <g transform={`translate(${geser(0.3)} 0)`} opacity=".72">
           {jauh === "gunung" && <path d="M-60 760L420 420L560 450L760 330L980 470L1260 380L1520 520L1980 470V1100H-60Z" fill={p.sil[0]} />}
           <path d={bukit(780, 120, seed)} fill={p.sil[0]} />
-          {jauh === "candi" && <SiluetCandi cx={1180} base={740} w={620} c={p.sil[0]} />}
+          {jauh === "candi" && <SiluetCandi cx={1180} base={780} w={820} c={p.sil[0]} />}
           {jauh === "sawah" && Array.from({ length: 7 }).map((_, i) => <path key={i} d={`M-60 ${700 + i * 26}C400 ${680 + i * 30} 1200 ${715 + i * 22} 1980 ${690 + i * 28}`} stroke={p.cahaya} strokeWidth="3" fill="none" opacity={0.35 - i * 0.03} />)}
           {jauh === "stupa" && [260, 1640].map((x, i) => <g key={i} opacity=".9"><Bel x={x} yb={700 + i * 14} s={46 - i * 6} c={p.sil[0]} c2={p.sil[0]} /></g>)}
           {jauh !== "gunung" && [180, 520, 1420, 1760].map((x, i) => <Kelapa key={i} x={x} y={760 + (i % 2) * 20} s={0.55 + (i % 3) * 0.1} c={p.sil[0]} r={goyang(i, 0.6)} />)}
@@ -146,7 +146,26 @@ export const Ruang = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sina
           ))}
         </g>
         {/* near silhouettes at the edges, darkest */}
-        {depan && (
+        {depan && jenisDepan === "reruntuhan" && (
+          <g transform={`translate(${geser(1.4)} 0)`}>
+            <path d="M-60 1100L-60 980L420 1000L520 1100Z" fill={p.sil[2]} />
+            {[[40, 990, 160, 70], [150, 930, 120, 64], [230, 990, 140, 70], [1660, 980, 170, 80], [1780, 910, 140, 74], [1560, 1040, 180, 60]].map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} rx="6" fill={p.sil[2]} transform={`rotate(${(i % 3 - 1) * 4} ${x} ${y})`} />)}
+            <g transform="translate(1820 910)"><path d="M-90 0C-90 -80 -50 -130 0 -136C50 -130 90 -80 90 0Z" fill={p.sil[2]} /><rect x="-12" y="-190" width="24" height="60" fill={p.sil[2]} /></g>
+            <path d="M1500 1100L1520 1030L1980 1000L1980 1100Z" fill={p.sil[2]} />
+          </g>
+        )}
+        {depan && jenisDepan === "hutan" && (
+          <g transform={`translate(${geser(1.4)} 0)`}>
+            {[[-40, 1110, 1.6, 30], [120, 1120, 1.2, 60], [1840, 1110, 1.5, -40], [1700, 1130, 1.1, -70]].map(([x, y, sc, r0], i) => (
+              <g key={i} transform={`translate(${x} ${y}) rotate(${r0 + goyang(i, 1.4)}) scale(${sc})`} fill={p.sil[2]}>
+                <path d="M0 0C-40 -120 -30 -260 20 -380C50 -260 60 -120 0 0Z" /><path d="M0 0C60 -100 160 -160 280 -170C190 -110 100 -50 0 0Z" /><path d="M0 0C-70 -80 -190 -110 -300 -100C-200 -60 -100 -20 0 0Z" />
+              </g>
+            ))}
+            <path d="M-60 1100L-60 1010C120 990 300 1030 420 1100Z" fill={p.sil[2]} />
+            <path d="M1980 1100L1980 1000C1800 990 1640 1040 1540 1100Z" fill={p.sil[2]} />
+          </g>
+        )}
+        {depan && jenisDepan === "kelapa" && (
           <g transform={`translate(${geser(1.4)} 0)`}>
             <path d="M-60 1100L-60 960C80 930 220 980 330 1040L380 1100Z" fill={p.sil[2]} />
             <path d="M1980 1100L1980 940C1840 920 1700 980 1600 1050L1560 1100Z" fill={p.sil[2]} />

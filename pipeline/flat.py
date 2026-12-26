@@ -236,7 +236,7 @@ def bangun(naskah, words, adegan, ren, dest, log=print):
             sc["foto"] = cari_foto(str(r.get("foto") or naskah["judul"]), a["teks"], dest / f"foto{i}.jpg", used, log, hanya_commons=True) if str(r.get("foto") or "").strip() else None
         # nothing to show in the planned layout: big text instead
         if (j == "daftar" and not sc.get("daftar")) or (j == "waktu" and not sc.get("waktu")) or (j == "peta" and not sc.get("titik")) \
-                or (j == "foto" and not sc.get("foto")) or (j == "angka" and not sc["angka"]):
+                or (j == "foto" and not sc.get("foto")) or (j == "angka" and not re.search(r"\d", sc["angka"])):  # words in the number slot
             sc["jenis"] = "teks"
         if sc["jenis"] == "teks" and not sc["judul"]:
             sc["judul"] = " ".join(a["teks"].split()[:6]).rstrip(".,")

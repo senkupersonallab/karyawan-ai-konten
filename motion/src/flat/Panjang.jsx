@@ -77,7 +77,8 @@ const TeksLatar = ({ s, Latar }) => {
 // ojan (26 Des): Diki's explanation scenes all looked alike. Each one now takes the next palette and the next far
 // landscape, so neighbours never share both
 const JAUH = ["stupa", "gunung", "candi", "bukit", "sawah"];
-const panggungDiki = (k) => ({ palet: PALET_URUT[(k * 3) % PALET_URUT.length], jauh: JAUH[(k * 2 + 1) % JAUH.length] });
+const DEPAN = ["kelapa", "reruntuhan", "hutan"];
+const panggungDiki = (k) => ({ palet: PALET_URUT[(k * 3) % PALET_URUT.length], jauh: JAUH[(k * 2 + 1) % JAUH.length], depan: DEPAN[k % DEPAN.length] });
 
 const Angka = ({ s, k }) => {
   const f = useCurrentFrame();
@@ -85,18 +86,18 @@ const Angka = ({ s, k }) => {
   const nilai = m ? Number(m[1].replace(/\./g, "").replace(",", ".")) : NaN;
   const naik = ss(4, 24, f);
   const tampil = m && Number.isFinite(nilai) && nilai >= 10 ? (s.angka || "").replace(m[1], Math.round(nilai * naik).toLocaleString("id-ID")) : s.angka;
-  const { palet, jauh } = panggungDiki(k);
+  const { palet, jauh, depan } = panggungDiki(k);
   const p = PALET[palet];
   const q = clamp(sp(f, 2, { damping: 13 }));
   const kiri = k % 2 === 1;  // Diki on the left every other time, the number moves over
   const cx = kiri ? 1120 : 800;
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      <Ruang palet={palet} fx={cx} fy={500} jauh={jauh} seed={k + 2} />
+      <Ruang palet={palet} fx={cx} fy={500} jauh={jauh} jenisDepan={depan} seed={k + 2} />
       <Svg><Cahaya x={cx} y={500} r={420} c={p.cahaya} o={0.35} /></Svg>
-      {s.judul && <Label x={cx} y={250} s={40} style={{ transform: "translateX(-50%)", opacity: ss(10, 22, f) }}>{s.judul}</Label>}
+      {(s.judul || s.label) && <Label x={cx} y={250} s={40} style={{ transform: "translateX(-50%)", opacity: ss(10, 22, f) }}>{s.judul || s.label}</Label>}
       <div style={{ position: "absolute", left: cx - 700, width: 1400, top: 340, textAlign: "center", fontFamily: PJ, fontWeight: 800, fontSize: ukuran(tampil || "", 250, 180, 8), color: p.teks, lineHeight: 1, letterSpacing: -6, fontVariantNumeric: "tabular-nums", textShadow: `0 0 60px ${p.cahaya}88, 0 10px 30px rgba(0,0,0,.4)`, transform: `scale(${0.7 + 0.3 * q})` }}>{tampil}</div>
-      {s.label && <div style={{ position: "absolute", left: cx - 700, width: 1400, top: 640, textAlign: "center", fontFamily: PJ, fontWeight: 700, fontSize: 46, color: p.teks, opacity: ss(20, 32, f) * 0.85, textShadow: "0 4px 16px rgba(0,0,0,.4)" }}>{s.label}</div>}
+      {s.judul && s.label && <div style={{ position: "absolute", left: cx - 700, width: 1400, top: 640, textAlign: "center", fontFamily: PJ, fontWeight: 700, fontSize: 46, color: p.teks, opacity: ss(20, 32, f) * 0.85, textShadow: "0 4px 16px rgba(0,0,0,.4)" }}>{s.label}</div>}
       <Svg><Bayang cx={kiri ? 280 : 1640} cy={1062} rx={170} o={0.5} /></Svg>
       <Diki x={kiri ? 280 : 1640} bawah={1060} t={540} pose={s.pose || "tunjuk"} balik={!kiri} masuk={10} />
     </AbsoluteFill>
@@ -107,12 +108,12 @@ const Daftar = ({ s, k, from }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isi = s.daftar || [];
-  const { palet, jauh } = panggungDiki(k + 2);
+  const { palet, jauh, depan } = panggungDiki(k + 2);
   const p = PALET[palet];
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      <Ruang palet={palet} fx={620} fy={460} jauh={jauh} seed={k + 4} />
-      <JudulDepan teks={s.judul || ""} x={130} y={150} w={1200} ukuran={78} c={p.teks} />
+      <Ruang palet={palet} fx={620} fy={460} jauh={jauh} jenisDepan={depan} seed={k + 4} />
+      <JudulDepan teks={s.judul || s.label || ""} x={130} y={150} w={1200} ukuran={78} c={p.teks} />
       {isi.map((x, i) => {
         const mulai = Math.max(6, Math.round(x.at * fps) - from);
         const q = clamp(sp(f, mulai, { damping: 14 }));
@@ -293,7 +294,7 @@ const Gambar = ({ s, dur }) => {
       <Img src={staticFile(s.gambar)} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", transform: `scale(${sc}) translate(${x}%, ${y}%)` }} />
       {s.efek !== "hujan" && <div style={{ position: "absolute", inset: 0, background: `linear-gradient(105deg, transparent ${(sapu / 30).toFixed(1)}%, rgba(255,230,170,.16) ${(sapu / 30 + 8).toFixed(1)}%, transparent ${(sapu / 30 + 18).toFixed(1)}%)`, mixBlendMode: "screen" }} />}
       <Partikel jenis={s.efek} f={f} dur={dur} />
-      {s.tokoh && <div style={{ position: "absolute", right: 44, bottom: 132, fontFamily: PJ, fontWeight: 700, fontSize: 24, color: "rgba(255,255,255,.92)", background: "rgba(0,0,0,.42)", padding: "5px 14px 7px", borderRadius: 6, letterSpacing: 1 }}>Ilustrasi</div>}
+      {s.tokoh && <div style={{ position: "absolute", right: 44, bottom: 132, fontFamily: PJ, fontWeight: 700, fontSize: 28, color: "rgba(255,255,255,.95)", background: "rgba(0,0,0,.5)", padding: "6px 16px 8px", borderRadius: 6, letterSpacing: 1 }}>Ilustrasi</div>}
       {s.judul && (
         <>
           <div style={{ position: "absolute", left: 0, top: 0, width: 1300, height: 520, background: "radial-gradient(ellipse at 0% 0%, rgba(0,0,0,.55), transparent 70%)", opacity: clamp(q) }} />
@@ -337,8 +338,8 @@ const KartuBab = ({ b, urut, total }) => {
   const motes = Array.from({ length: 36 }).map(() => [r() * 1920, r() * 1080, 2 + r() * 4, r() * 6.28]);
   return (
     <AbsoluteFill style={{ zIndex: 30, overflow: "hidden", opacity: tampil }}>
-      <div style={{ position: "absolute", inset: 0, backdropFilter: `blur(${16 * masuk}px) brightness(${1 - 0.6 * masuk}) saturate(.7)`, WebkitBackdropFilter: `blur(${16 * masuk}px)` }} />
-      <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse at 30% 50%, ${warna}55 0%, transparent 55%), linear-gradient(90deg, rgba(5,8,14,.85) 0%, rgba(5,8,14,.35) 70%, rgba(5,8,14,.6) 100%)` }} />
+      <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse at 28% 52%, ${warna}66 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, #FFD35A22 0%, transparent 45%), linear-gradient(120deg, #070B14 0%, #0E1626 55%, #05070C 100%)` }} />
+      <Svg>{[0, 1, 2, 3, 4].map((i) => { const x = 200 + i * 380 + Math.sin(f / 40 + i) * 20; return <path key={i} d={`M${x} -40L${x + 120} -40L${x + 420} 1120L${x + 260} 1120Z`} fill="#FFF1D6" opacity={0.035 + 0.02 * Math.sin(f / 25 + i)} />; })}</Svg>
       <div style={{ position: "absolute", inset: 0, background: `linear-gradient(105deg, transparent ${sapu - 12}%, rgba(255,240,210,.22) ${sapu}%, transparent ${sapu + 10}%)`, mixBlendMode: "screen" }} />
       <Svg>{motes.map(([x, y, rr, a], i) => <circle key={i} cx={x + Math.sin(f / 30 + a) * 30} cy={(y - f * 1.2 + 1200) % 1100} r={rr} fill="#FFE9C6" opacity={0.25 + 0.3 * Math.sin(f / 12 + a)} />)}</Svg>
       <div style={{ position: "absolute", left: 120, top: 170, fontFamily: PJ, fontWeight: 800, fontSize: 560, lineHeight: 1, letterSpacing: -30, color: "transparent", WebkitTextStroke: `4px ${warna}`, opacity: 0.55, transform: `translateX(${(1 - masuk) * -200}px) scale(${1.08 - 0.08 * ss(0, 80, f)})`, transformOrigin: "left center" }}>{String(urut).padStart(2, "0")}</div>
