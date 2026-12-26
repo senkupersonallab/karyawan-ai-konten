@@ -1,5 +1,5 @@
 {
- "status": "render",
+ "status": "selesai",
  "naskah_file_id": "BQACAgUAAxkBAAIFo2svoJhPu706cXFVJxiR7PU74kqKAAIwJwACB_CAVYU2p5JZS3HKPQQ",
  "judul": "Bagaimana Borobudur Dibangun Tanpa Semen 1.200 Tahun Lalu?",
  "blok": 11,
@@ -40,5 +40,6 @@
  "buang": [],
  "waktu": "2026-12-26T11:10:16.947Z",
  "suara_link": "https://drive.google.com/file/d/1RrK2tzzMtRaNhMs6w5etL9O0rreHGDZv/view?usp=drive_link",
- "run_siapkan": "51939281555"
+ "run_siapkan": "51939281555",
+ "run_render": "51942707434"
 }
