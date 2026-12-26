@@ -197,17 +197,17 @@ const Komik = ({ s, k }) => {
   const f = useCurrentFrame();
   const q = sp(f, 4, { damping: 8 });
   return (
-    <AbsoluteFill style={{ background: "#FFDD00", overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: "radial-gradient(circle at 47% 48%, #3E5F86 0%, #1B2B44 45%, #080D18 100%)", overflow: "hidden" }}>
       <Svg>
-        {Array.from({ length: 24 }).map((_, i) => { const a = i / 24 * 6.2832 + f * 0.006; return <path key={i} d={`M900 520L${900 + 1300 * Math.cos(a)} ${520 + 1300 * Math.sin(a)}L${900 + 1300 * Math.cos(a + 0.131)} ${520 + 1300 * Math.sin(a + 0.131)}Z`} fill="#FF8A00" />; })}
+        {Array.from({ length: 24 }).map((_, i) => { const a = i / 24 * 6.2832 + f * 0.006; return <path key={i} d={`M900 520L${900 + 1300 * Math.cos(a)} ${520 + 1300 * Math.sin(a)}L${900 + 1300 * Math.cos(a + 0.131)} ${520 + 1300 * Math.sin(a + 0.131)}Z`} fill="#DDEBFF" opacity=".07" />; })}
         <g transform={`translate(900 500) scale(${q}) rotate(-5) translate(-900 -500)`}>
-          <polygon points={ledak(915, 516, 440, 300, 16, k + 3)} fill="#111" />
-          <polygon points={ledak(900, 500, 440, 300, 16, k + 3)} fill="#E4002B" stroke="#111" strokeWidth="11" />
+          <polygon points={ledak(915, 530, 440, 300, 16, k + 3)} fill="#000" opacity=".35" />
+          <polygon points={ledak(900, 500, 440, 300, 16, k + 3)} fill={MERAH} />
           <polygon points={ledak(900, 500, 360, 250, 16, k + 3)} fill="#fff" />
           <text x="900" y={(s.seru || "").length > 9 ? 560 : 590} textAnchor="middle" fontFamily="Bangers" fontSize={(s.seru || "").length > 9 ? 150 : 230} fill="#FFDD00" stroke="#111" strokeWidth="16" paintOrder="stroke">{(s.seru || "WOW!").toUpperCase()}</text>
         </g>
       </Svg>
-      {s.judul && <div style={{ position: "absolute", left: 90, top: 70, background: "#fff", border: "8px solid #111", padding: "10px 26px", fontFamily: "Bangers", fontSize: 54, letterSpacing: 2, color: "#111" }}>{s.judul.toUpperCase()}</div>}
+      {s.judul && <Label x={90} y={90} s={40}>{s.judul}</Label>}
       <Diki x={1630} bawah={1080} t={620} pose="kaget" masuk={10} />
     </AbsoluteFill>
   );
@@ -360,6 +360,13 @@ const Kemajuan = ({ bab, durasi }) => {
   );
 };
 
+const Grade = () => (
+  <AbsoluteFill style={{ pointerEvents: "none" }}>
+    <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(255,246,228,.18) 0%, transparent 40%, rgba(20,10,20,.28) 100%)" }} />
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 42%, transparent 50%, rgba(10,5,12,.5) 100%)" }} />
+  </AbsoluteFill>
+);
+
 const Debu = () => { const f = useCurrentFrame(); return <AbsoluteFill style={{ pointerEvents: "none" }}><Partikel jenis="debu" f={f} /></AbsoluteFill>; };
 
 const Silang = ({ dur, children }) => {
@@ -382,7 +389,7 @@ export const FlatPanjang = (p) => {
         if (!C) return null;
         return (
           <Sequence key={k} from={from} durationInFrames={dur + 8} layout="none">
-            <Silang dur={dur}><C s={s} k={k} from={from} dur={dur} polos />{s.jenis !== "gambar" && s.jenis !== "peta" && <Debu />}</Silang>
+            <Silang dur={dur}><C s={s} k={k} from={from} dur={dur} polos />{s.jenis === "kustom" && <Grade />}{s.jenis !== "gambar" && s.jenis !== "peta" && <Debu />}</Silang>
           </Sequence>
         );
       })}

@@ -2,6 +2,7 @@
 // own scene time; the master composition (Panjang.jsx) adds the subtitles, chapter pill and progress bar.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { Bayang, JudulDepan, Ruang } from "./Sinema";
 import { Awan, BATA, BATU, BATU2, BATU3, BS, Candi, clamp, Diki, DS, EMAS, GELAP, H, K, KR, lerp, ORA, Palem, PJ, rng, sp, ss, Svg, T, TS, W } from "./Borobudur";
 
 const Bukit = ({ cx, base, w, h, c = "#8C6A44" }) => <path d={`M${cx - w / 2} ${base}C${cx - w * 0.3} ${base - h} ${cx + w * 0.3} ${base - h} ${cx + w / 2} ${base}Z`} fill={c} />;
@@ -11,15 +12,16 @@ export const KBukit = () => {
   const f = useCurrentFrame();
   const potong = ss(10, 50, f), lapis = ss(40, 120, f);
   return (
-    <AbsoluteFill style={{ background: "#FFE3B0", overflow: "hidden" }}>
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <Ruang palet="pasir" fx={960} fy={560} jauh="bukit" seed={21} />
       <Svg>
-        {[520, 400].map((r, i) => <circle key={i} cx="1560" cy="300" r={r} fill={["#FFEBC6", "#FFF1D6"][i]} />)}
-        <path d="M-20 900C400 860 1500 860 1940 900V1100H-20Z" fill="#7FA45A" />
+        <defs><clipPath id="kbk"><rect x="0" y="0" width="960" height="1080" /></clipPath><clipPath id="kbn"><rect x="960" y="0" width="960" height="1080" /></clipPath></defs>
+        <Bayang cx={960} cy={902} rx={520} o={0.55} />
         <g>
-          <Candi cx={960} base={900} w={900} />
+          <g clipPath="url(#kbk)"><Candi cx={960} base={900} w={900} /></g>
+          <g clipPath="url(#kbn)" opacity={1 - potong}><Candi cx={960} base={900} w={900} /></g>
           {/* cut the right half open */}
           <g opacity={potong}>
-            <path d="M960 900V330H1420V900Z" fill="#FFE3B0" />
             {Array.from({ length: 7 }).map((_, i) => {
               const k = 1 - i * 0.12;
               const muncul = ss(40 + i * 10, 60 + i * 10, f);
@@ -41,7 +43,7 @@ export const KBukit = () => {
         </g>
       </Svg>
       <Diki x={250} bawah={1050} t={520} pose="pikir" masuk={6} />
-      <T x={96} y={96} s={96} c={K} style={{ ...TS, letterSpacing: -3, opacity: ss(4, 20, f) }}>{"Di dalamnya\nada bukit"}</T>
+      <div style={{ opacity: ss(4, 20, f) }}><JudulDepan teks="Di dalamnya ada bukit" x={96} y={96} w={760} ukuran={96} /></div>
     </AbsoluteFill>
   );
 };

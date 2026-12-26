@@ -2,7 +2,7 @@
 // whole background and puts its title in a card at the top left, so the drawings keep the top-left area light.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { Bayang, Ruang } from "./Sinema";
+import { Bayang, Ruang, Sorot } from "./Sinema";
 import { Awan, BATA, BATU, BATU2, BATU3, Bel, Candi, clamp, Diki, EMAS, GELAP, K, KR, lerp, ORA, Palem, rng, sp, ss, Svg } from "./Borobudur";
 
 const KULIT = "#B9784E", RAMBUT = "#2B1B24";
@@ -65,17 +65,12 @@ export const Panggung = ({ tema = "pagi", candi = true, kiri = false }) => {
 const CandiJauh = () => {
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill style={{ background: "#FFD79A", overflow: "hidden" }}>
-      <Panggung tema="pagi" candi={false} />
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <Ruang palet="pasir" fx={1260} fy={560} jauh="gunung" seed={11} />
       <Svg>
-        <circle cx="1400" cy={620 - ss(0, 120, f) * 160} r="170" fill="#FFF1D6" opacity=".9" />
-        <path d="M600 860L980 470L1300 860Z" fill="#C98E62" opacity=".55" />
-        <path d="M1150 860L1560 420L1980 860Z" fill="#B97E58" opacity=".55" />
-        <path d="M-20 880C500 800 1400 800 1940 880V1100H-20Z" fill="#6E9450" />
-        <Candi cx={1300} base={880} w={720} />
-        {Array.from({ length: 5 }).map((_, i) => { const x = ((f * 4 + i * 160) % 2200) - 200, y = 260 + i * 34 + Math.sin(f / 6 + i) * 10; return <path key={i} d={`M${x} ${y}q18 -16 36 0q18 -16 36 0`} stroke={K} strokeWidth="5" fill="none" opacity=".6" />; })}
-        <Palem x={260} y={890} s={1.1} r={Math.sin(f / 20) * 2} />
-        <Palem x={420} y={900} s={0.8} r={Math.sin(f / 22 + 1) * 2} />
+        <Bayang cx={1260} cy={902} rx={460} o={0.55} />
+        <g transform={`translate(0 ${(1 - ss(0, 40, f)) * 30})`}><Candi cx={1260} base={900} w={760} /></g>
+        {Array.from({ length: 5 }).map((_, i) => { const x = ((f * 4 + i * 160) % 2200) - 200, y = 300 + i * 30 + Math.sin(f / 6 + i) * 10; return <path key={i} d={`M${x} ${y}q18 -16 36 0q18 -16 36 0`} stroke="#3A2618" strokeWidth="5" fill="none" opacity=".55" />; })}
       </Svg>
     </AbsoluteFill>
   );
@@ -86,11 +81,12 @@ const Stupa = () => {
   const f = useCurrentFrame();
   const buka = ss(30, 70, f);
   return (
-    <AbsoluteFill style={{ background: "#FFE3B0", overflow: "hidden" }}>
-      <Panggung tema="pagi" candi={false} />
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <Ruang palet="pasir" fx={1270} fy={600} jauh="bukit" seed={12} depan={false} />
       <Svg>
-        {Array.from({ length: 12 }).map((_, i) => <path key={i} d={`M1280 -50L${1280 + 1600 * Math.cos(i / 12 * 3.14 + 0.1)} ${-50 + 1600 * Math.sin(i / 12 * 3.14 + 0.1)}L${1280 + 1600 * Math.cos(i / 12 * 3.14 + 0.18)} ${-50 + 1600 * Math.sin(i / 12 * 3.14 + 0.18)}Z`} fill="#fff" opacity=".25" />)}
+        <Sorot x={1270} y={-60} a={90} len={1000} lebar={34} c="#FFF4DC" o={0.55} />
         <path d="M-20 860H1940V1100H-20Z" fill={BATU2} />
+        <Bayang cx={1270} cy={846} rx={260} o={0.5} />
         <path d="M-20 820H1940V870H-20Z" fill={BATU} />
         {[620, 900, 1640].map((x, i) => <Bel key={i} x={x} yb={830} s={1.5} />)}
         <g transform={`translate(1270 830)`}>
@@ -197,10 +193,10 @@ const Hujan = () => {
   const tetes = Array.from({ length: 120 }).map(() => [r() * 2100, r() * 1100, 30 + r() * 30]);
   return (
     <AbsoluteFill style={{ background: "#3D4F6B", overflow: "hidden" }}>
-      <Panggung tema="malam" candi={false} />
+      <Ruang palet="malam" fx={1300} fy={420} jauh="stupa" seed={13} sinar={false} />
       <Svg>
-        <Awan x={300} y={130} k={1.6} c="#5D6E8A" /><Awan x={1100} y={90} k={2} c="#56677F" />
-        {[0, 1, 2, 3].map((i) => <rect key={i} x={700 + i * 90} y={500 + i * 110} width={1400 - i * 180} height="110" fill={i % 2 ? BATU2 : BATU} />)}
+        <Bayang cx={1300} cy={960} rx={560} o={0.6} />
+        {[0, 1, 2, 3].map((i) => <g key={i}><rect x={700 + i * 90} y={500 + i * 110} width={1400 - i * 180} height="110" fill={i % 2 ? "#6C6A72" : "#85828A"} /><rect x={700 + i * 90} y={500 + i * 110} width={1400 - i * 180} height="14" fill="#A9A6AE" /></g>)}
         {[0, 1, 2].map((i) => <path key={i} d={`M${700 + i * 90} ${560 + i * 110}h-60`} stroke="#8FD3FF" strokeWidth="14" strokeLinecap="round" strokeDasharray="20 20" strokeDashoffset={-f * 4} />)}
         {tetes.map(([x, y, l], i) => { const yy = (y + f * 28) % 1150 - 50; return <line key={i} x1={x - yy * 0.15} y1={yy} x2={x - yy * 0.15 - 6} y2={yy + l} stroke="#CFE6FF" strokeWidth="3" opacity=".55" />; })}
       </Svg>

@@ -124,9 +124,10 @@ export const B1 = ({ polos }) => {
   const q = sp(f, 4, { damping: 13 }), telur = sp(f, 14, { damping: 10 }), coret = ss(48, 70, f), b = sp(f, 74, { damping: 15 });
   const retak = ss(60, 80, f);
   return (
-    <AbsoluteFill style={{ background: BATA, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: "#3A1418", overflow: "hidden" }}>
+      <AbsoluteFill style={{ background: "radial-gradient(circle at 76% 37%, #E2574A 0%, #9E2B2A 30%, #4A1519 65%, #1E0A0D 100%)" }} />
       <Svg>
-        {Array.from({ length: 18 }).map((_, i) => { const a = i / 18 * 6.283 + f * 0.004; return <path key={i} d={`M1460 380L${1460 + 1600 * Math.cos(a)} ${380 + 1600 * Math.sin(a)}L${1460 + 1600 * Math.cos(a + 0.16)} ${380 + 1600 * Math.sin(a + 0.16)}Z`} fill="#B5372A" />; })}
+        {Array.from({ length: 18 }).map((_, i) => { const a = i / 18 * 6.283 + f * 0.004; return <path key={i} d={`M1460 380L${1460 + 1600 * Math.cos(a)} ${380 + 1600 * Math.sin(a)}L${1460 + 1600 * Math.cos(a + 0.16)} ${380 + 1600 * Math.sin(a + 0.16)}Z`} fill="#FFD9B0" opacity=".06" />; })}
         <g opacity=".22"><Candi cx={1460} base={1080} w={900} /></g>
         <g transform={`translate(1460 400) scale(${0.4 + 0.6 * telur}) rotate(${-8 + Math.sin(f / 10) * 3})`}>
           <ellipse cx="12" cy="24" rx="190" ry="240" fill="#7E2418" opacity=".45" />

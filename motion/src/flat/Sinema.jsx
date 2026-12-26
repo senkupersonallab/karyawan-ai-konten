@@ -151,7 +151,7 @@ export const Ruang = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sina
 
 /* a small red label with white text */
 export const Label = ({ children, x, y, s = 34, o = 1, style }) => (
-  <div style={{ position: "absolute", left: x, top: y, background: MERAH, color: "#fff", fontFamily: PJ, fontWeight: 800, fontSize: s, padding: `${s * 0.22}px ${s * 0.5}px ${s * 0.28}px`, borderRadius: 6, boxShadow: "0 8px 20px rgba(0,0,0,.28)", opacity: o, ...style }}>{children}</div>
+  <div style={{ position: "absolute", left: x, top: y, background: MERAH, color: "#fff", fontFamily: PJ, fontWeight: 800, fontSize: s, padding: `${s * 0.22}px ${s * 0.5}px ${s * 0.28}px`, whiteSpace: "nowrap", borderRadius: 6, boxShadow: "0 8px 20px rgba(0,0,0,.28)", opacity: o, ...style }}>{children}</div>
 );
 
 /* a huge title that sits behind the object, light and see-through */
