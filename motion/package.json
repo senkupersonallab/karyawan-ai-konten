@@ -6,6 +6,10 @@
     "render": "remotion render src/index.ts Video out/video.mp4 --props=props.json"
   },
   "dependencies": {
+    "@fontsource/anton": "^6.0.0",
+    "@fontsource/bangers": "^6.0.0",
+    "@fontsource/plus-jakarta-sans": "^6.0.0",
+    "@fontsource/share-tech-mono": "^6.0.0",
     "@react-three/fiber": "^9.8.2",
     "@remotion/cli": "^4.0.549",
     "@remotion/lottie": "^4.0.549",

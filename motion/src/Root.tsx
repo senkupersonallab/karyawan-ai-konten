@@ -8,6 +8,8 @@ import { Cerita, CeritaProps } from "./Cerita";
 import { Gelap, GelapProps } from "./Gelap";
 import { FaktaCard, Kolase, KolaseProps, KolaseThumb } from "./Kolase";
 import { KolaseMendatar, PanjangProps } from "./KolaseMendatar";
+// @ts-ignore flat-design samples are plain JSX
+import { B1, B2, B3, B4 } from "./flat/Borobudur";
 
 const FPS = 30;
 const defaults: Props = {
@@ -86,6 +88,9 @@ export const Root: React.FC = () => (
     durationInFrames={1}
     defaultProps={{ ...defaults, scenes: [] } as unknown as KolaseProps}
   />
+  {[B1, B2, B3, B4].map((C, i) => (
+    <Composition key={i} id={`FlatBorobudur${i + 1}`} component={C} width={1920} height={1080} fps={FPS} durationInFrames={300} />
+  ))}
   <Composition
     id="KolaseMendatar"
     component={KolaseMendatar}
