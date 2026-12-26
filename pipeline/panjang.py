@@ -603,6 +603,18 @@ def render_video():
     gambar = json.loads((WORK / "gambar.json").read_text()) if (WORK / "gambar.json").exists() else []
     gdir = WORK / "gemini"
     gdir.mkdir(exist_ok=True)
+    if gambar and not any("tokoh" in g for g in gambar):  # made before the "Ilustrasi" tag existed: ask Gemini now
+        try:
+            from .common import gemini_json
+
+            daftar = "\n".join(f"{n}. {g['prompt'][:300]}" for n, g in enumerate(gambar, 1))
+            d = gemini_json("Mana gambar di bawah yang menampilkan wajah atau sosok tokoh nyata yang punya nama (raja, penjelajah, "
+                            "arsitek, pejabat)? Balas JSON {\"nomor\": [..]}.\n\n" + daftar, temperature=0.2, cadangan=True)
+            tk = {int(x) for x in (d.get("nomor") or []) if str(x).isdigit()}
+            for n, g in enumerate(gambar, 1):
+                g["tokoh"] = n in tk
+        except Exception as e:  # noqa: BLE001
+            print("tanda tokoh gagal:", e)
     ada = []
     for n, g in enumerate(gambar, 1):  # ojan's Gemini pictures, by the number of the prompt message he replied to
         fid = (st.get("gemini") or {}).get(str(n))
@@ -616,6 +628,15 @@ def render_video():
         adegan = [{"teks": " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"])} for sc in pr["scenes"]]
         flat.pasang_gambar(adegan, pr["scenes"], ada, gdir, PUBLIC)
         (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
+    for sc in pr["scenes"]:  # scenes planned before the latest updates (re-render of an older siapkan run)
+        if sc.get("titik") and not sc.get("peta_img"):
+            sc["peta_img"] = flat.peta_satelit(PUBLIC)
+        if sc.get("jenis") == "angka" and not re.search(r"\d", str(sc.get("angka") or "")):
+            sc["jenis"] = "teks"
+            if not sc.get("judul"):
+                sc["judul"] = " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"]).split()[:6]
+                sc["judul"] = " ".join(sc["judul"]).rstrip(".,")
+    (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     mentah = WORK / "video-bisu.mp4"
     subprocess.run(["npx", "remotion", "render", "src/index.ts", "FlatPanjang", str(mentah), f"--props={WORK / 'props.json'}",
                     "--codec=h264", "--crf=20", "--muted", "--concurrency=" + os.environ.get("REMOTION_CONCURRENCY", "3")],
