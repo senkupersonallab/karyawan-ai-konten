@@ -24,7 +24,8 @@ def main(naskah_path, audio, out):
     naskah = panjang.baca_naskah(Path(naskah_path).read_text(encoding="utf-8"))
     words, blok, cocok, durasi = panjang.selaraskan(naskah, audio)
     adegan = panjang.bagi_adegan(naskah, words, durasi)
-    ren = flat.rencana(naskah, adegan)
+    tetap = Path(naskah_path).parent / "rencana-tetap.json"  # a fixed plan keeps the test the same from run to run
+    ren = json.loads(tetap.read_text()) if tetap.exists() else flat.rencana(naskah, adegan)
     scenes = flat.bangun(naskah, words, adegan, ren, work)
     try:  # what the bot would ask ojan to make in Gemini for this script (saved only, nothing is sent)
         (out / "rencana-gambar.json").write_text(json.dumps(flat.rencana_gambar(naskah, adegan, scenes), ensure_ascii=False, indent=1))

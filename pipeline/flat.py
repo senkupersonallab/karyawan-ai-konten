@@ -154,12 +154,12 @@ def rencana(naskah, adegan, log=print):
         if x.get("jenis") != "teks":
             continue
         sebelum = out[i - 1].get("latar") if i and out[i - 1].get("jenis") == "teks" else None
-        if x.get("latar") not in LATAR or x.get("latar") == sebelum or pakai.get(x.get("latar"), 0) >= 3:
+        if x.get("latar") not in LATAR or x.get("latar") == sebelum or pakai.get(x.get("latar"), 0) >= 1:
             kata = _kata(adegan[i]["teks"])
             netral = ["candi_jauh", "arsip", "lorong", "stupa", "tanya"]  # when no drawing fits the words, a plain one
-            calon = sorted((n for n in LATAR if n != sebelum and pakai.get(n, 0) < 3),
+            calon = sorted((n for n in LATAR if n != sebelum and pakai.get(n, 0) < 1),
                            key=lambda n: (-len(kata & _kata(LATAR[n])), netral.index(n) if n in netral else 9, pakai.get(n, 0)))
-            x["latar"] = calon[0] if calon else "tanya"
+            x["latar"] = calon[0] if calon else ""  # all drawings used: this scene waits for a Gemini picture
         pakai[x["latar"]] = pakai.get(x["latar"], 0) + 1
     log(f"  rencana flat: {len(out)} adegan, kustom {sorted(dipakai)}, " + ", ".join(
         f"{j} {sum(1 for x in out if x.get('jenis') == j)}" for j in ("teks", "angka", "daftar", "waktu", "peta", "komik", "foto")))
@@ -360,7 +360,8 @@ def waktu_foto(s):
 
 
 # ---------------------------------------------------------------- Gemini pictures (ojan makes them from our prompts)
-TETAP = {"telur", "bukit", "kunci"}  # hand-drawn diagrams that a picture would not explain better
+TETAP = {"telur", "bukit", "kunci"}
+ULANG_MAKS = 2  # hand-drawn diagrams that a picture would not explain better
 GERAK = ["masuk", "kanan", "keluar", "kiri", "naik", "masuk", "turun"]
 
 
@@ -381,15 +382,12 @@ def pasang_gambar(adegan, scenes, daftar, src_dir, dest, log=print):
         if sk < 1 or i in pasang or n in pakai:
             continue
         pasang[i], pakai[n] = n, 1
-    for sk, _, n, i in pasangan:  # a second use for a clear match that is not next to the first
-        if sk < 2 or i in pasang or pakai.get(n, 0) >= 2 or any(pasang.get(j) == n for j in (i - 1, i + 1)):
+    ulang = 0  # ojan (26 Des): no picture comes back, at most 2 pictures may appear a second time in a video
+    for sk, _, n, i in pasangan:
+        if ulang >= ULANG_MAKS or sk < 2 or i in pasang or pakai.get(n, 0) >= 2 or any(pasang.get(j) == n for j in (i - 1, i + 1)):
             continue
-        pasang[i], pakai[n] = n, pakai.get(n, 0) + 1
-    for sk, _, n, i in pasangan:  # text scenes still on a code drawing take a fitting picture again (a code volcano or
-        # king next to Gemini pictures looks too plain, ojan 26 Des), up to 3 uses and never twice in a row
-        if sk < 1 or i in pasang or scenes[i]["jenis"] != "teks" or pakai.get(n, 0) >= 3 or any(pasang.get(j) == n for j in (i - 1, i + 1)):
-            continue
-        pasang[i], pakai[n] = n, pakai.get(n, 0) + 1
+        pasang[i], pakai[n] = n, 2
+        ulang += 1
     for k, (i, n) in enumerate(sorted(pasang.items())):
         g = daftar[n]
         nama = f"g{n + 1:02d}{Path(g['file']).suffix or '.jpg'}"
@@ -411,7 +409,7 @@ GAYA_GAMBAR = ("Style: detailed flat vector illustration with soft cel shading, 
 
 PROMPT_GAMBAR = """Video YouTube mendatar "{judul}" memakai animasi buatan kode, ditambah beberapa ilustrasi yang dibuat di Gemini untuk
 momen yang butuh gambar nyata: tokoh, tempat, peristiwa, benda bersejarah, suasana zaman dulu. Peta, angka, daftar dan diagram TIDAK perlu.
-Pilih {n} adegan yang paling butuh ilustrasi (sebar di seluruh video, jangan dua adegan berurutan), lalu tulis prompt gambarnya.
+Pilih {n} adegan yang paling butuh ilustrasi (sebar di seluruh video), lalu tulis prompt gambarnya. Tiap gambar harus berbeda isinya.
 
 Adegan:
 {adegan}
@@ -425,8 +423,10 @@ def rencana_gambar(naskah, adegan, scenes, log=print):
     """The Gemini pictures this video should get: one per ~40 s, for scenes that are not maps, numbers, lists or diagrams."""
     from .common import gemini_json
 
-    n = max(8, min(15, round((adegan[-1]["end"] if adegan else 0) / 40)))
     boleh = [i for i, sc in enumerate(scenes) if sc["jenis"] in ("teks", "kustom", "foto") and sc.get("kustom") not in TETAP]
+    # enough pictures that no picture or drawing has to come back (ojan 26 Des: at most 2 repeats): the text scenes
+    # beyond the code drawings in LATAR each need one
+    n = max(8, min(25, sum(scenes[i]["jenis"] == "teks" for i in boleh) - len(LATAR) + 3))
     teks = "\n".join(f"{i + 1}. [{int(adegan[i]['start']) // 60}:{int(adegan[i]['start']) % 60:02d}] {adegan[i]['teks']}" for i in boleh)
     d = gemini_json(PROMPT_GAMBAR.format(judul=naskah["judul"], n=n, adegan=teks), temperature=0.5, cadangan=True)
     d = d if isinstance(d, list) else d.get("gambar", [])
@@ -443,4 +443,4 @@ def rencana_gambar(naskah, adegan, scenes, log=print):
                     "efek": x.get("efek") if x.get("efek") in ("debu", "kabut", "hujan", "abu", "asap") else "debu"})
     out.sort(key=lambda g: g["adegan"])
     log(f"  rencana gambar Gemini: {len(out)} gambar")
-    return out[:15]
+    return out[:25]
