@@ -1,11 +1,36 @@
 {
   "tanggal": "2026-12-26",
   "ide": [
-    null,
-    null,
-    null,
-    null,
-    null,
+    {
+      "tema": "Aturan Batas Laut Indonesia dan Kapal Asing",
+      "alasan": "Mengikuti pola wilayah dan laut Indonesia yang sangat diminati audiens.",
+      "sumber": "Pola penonton",
+      "hook": "Laut Indonesia seluas ini ternyata tidak bebas dilewati kapal asing."
+    },
+    {
+      "tema": "Alasan Rumput Lapangan Sepak Bola Dibuat Dua Warna",
+      "alasan": "Mengikuti pola sains fenomena objek populer sehari-hari.",
+      "sumber": "Shorts viral",
+      "hook": "Pernahkah kamu salah mengira garis rumput stadion itu dicat?"
+    },
+    {
+      "tema": "Kenapa Udara Terasa Sangat Gerah Sebelum Hujan Turun",
+      "alasan": "Mengikuti pola sains keseharian yang memicu rasa penasaran.",
+      "sumber": "Pola penonton",
+      "hook": "Udara gerah menyiksa sebelum hujan turun justru bukan karena panas."
+    },
+    {
+      "tema": "Rahasia di Balik Stiker Harga Piring Baru",
+      "alasan": "Mengikuti pola fakta unik objek harian yang relevan.",
+      "sumber": "Shorts viral",
+      "hook": "Kamu pasti langsung menarik stiker harga di piring baru."
+    },
+    {
+      "tema": "Pulau Terluar Indonesia yang Berbatasan Langsung dengan Negara Lain",
+      "alasan": "Mengikuti pola geopolitik perbatasan dan kedaulatan maritim.",
+      "sumber": "Pola penonton",
+      "hook": "Pulau terpencil ini berdiri tepat di garis batas terluar Indonesia."
+    },
     {
       "tema": "Tsunami Aceh 26 Desember 2004 sampai ke Afrika (Somalia)",
       "hook": "Tsunami dari Aceh menewaskan ratusan orang di Somalia.",
@@ -28,5 +53,7 @@
       "rencana": "2026-12-27-pagi"
     }
   ],
+  "shorts_viral": 15,
+  "pola": "2026-12-20",
   "rencana_terkirim": "2026-12-26"
 }
