@@ -509,5 +509,13 @@
     "pola_hook": "mustahil",
     "rencana": "2026-12-26-pagi",
     "jadwal": "2026-12-26T06:30:00+07:00"
+  },
+  {
+    "id": "20261226-1523",
+    "judul": "HP Basah dan Beras",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "salah-kaprah",
+    "rencana": "2026-12-26-sore"
   }
 ]
