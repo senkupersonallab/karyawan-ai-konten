@@ -458,6 +458,31 @@ zaman, pakaian dan bangunan yang akurat untuk zamannya, cahaya dan suasana; tanp
 yang punya nama (raja, penjelajah, arsitek, pejabat), selain itu false}}. Hanya fakta yang ada di narasi."""
 
 
+def tandai_tokoh(gambar, adegan, log=print):
+    """ojan (27 Des): the "Ilustrasi" tag was missing on pictures of historical figures (Gunadharma, Cornelius, Raffles...),
+    because the image prompts rarely name the person. Ask Gemini per picture with its prompt AND the narration of its scene."""
+    from .common import gemini_json
+
+    daftar = "\n".join(f"{n}. Gambar: {g['prompt'][:260]}\n   Narasi adegan: {adegan[g['adegan']]['teks'][:260] if 0 <= g.get('adegan', -1) < len(adegan) else ''}"
+                       for n, g in enumerate(gambar, 1))
+    try:
+        d = gemini_json(
+            "Video sejarah memberi label kecil \"Ilustrasi\" pada gambar AI yang memperlihatkan sosok orang sungguhan dalam sejarah. "
+            "Pilih nomor gambar yang menampilkan wajah atau sosok utama seorang tokoh tertentu: raja, ratu, pangeran, arsitek atau "
+            "pemahat legendaris, penjelajah, pejabat kolonial, insinyur, fotografer, ulama, pahlawan, baik namanya disebut di narasi "
+            "maupun hanya digambarkan sebagai tokoh tertentu. Jangan pilih gambar yang hanya berisi pekerja tanpa nama, kerumunan, "
+            "siluet kecil, bangunan, atau pemandangan. Balas JSON {\"nomor\": [..], \"alasan\": {\"nomor\": \"siapa\"}}.\n\n" + daftar,
+            temperature=0.2, cadangan=True)
+        tk = {int(x) for x in (d.get("nomor") or []) if str(x).strip().isdigit()}
+        log(f"  tokoh (Ilustrasi): {sorted(tk)} {d.get('alasan') or ''}")
+    except Exception as e:  # noqa: BLE001
+        log(f"  tanda tokoh gagal: {e}")
+        return gambar
+    for n, g in enumerate(gambar, 1):
+        g["tokoh"] = bool(g.get("tokoh")) or n in tk
+    return gambar
+
+
 def rencana_gambar(naskah, adegan, scenes, log=print):
     """The Gemini pictures this video should get: one per ~40 s, for scenes that are not maps, numbers, lists or diagrams."""
     from .common import gemini_json

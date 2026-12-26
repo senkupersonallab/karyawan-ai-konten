@@ -624,18 +624,9 @@ def render_video():
     gambar = json.loads((WORK / "gambar.json").read_text()) if (WORK / "gambar.json").exists() else []
     gdir = WORK / "gemini"
     gdir.mkdir(exist_ok=True)
-    if gambar and not any("tokoh" in g for g in gambar):  # made before the "Ilustrasi" tag existed: ask Gemini now
-        try:
-            from .common import gemini_json
-
-            daftar = "\n".join(f"{n}. {g['prompt'][:300]}" for n, g in enumerate(gambar, 1))
-            d = gemini_json("Mana gambar di bawah yang menampilkan wajah atau sosok tokoh nyata yang punya nama (raja, penjelajah, "
-                            "arsitek, pejabat)? Balas JSON {\"nomor\": [..]}.\n\n" + daftar, temperature=0.2, cadangan=True)
-            tk = {int(x) for x in (d.get("nomor") or []) if str(x).isdigit()}
-            for n, g in enumerate(gambar, 1):
-                g["tokoh"] = n in tk
-        except Exception as e:  # noqa: BLE001
-            print("tanda tokoh gagal:", e)
+    if gambar and not any(g.get("tokoh") for g in gambar):  # no "Ilustrasi" tag planned: check with the narration too
+        teks_adegan = [{"teks": " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"])} for sc in pr["scenes"]]
+        flat.tandai_tokoh(gambar, teks_adegan)
     ada, gagal = [], []
     for n, g in enumerate(gambar, 1):  # ojan's Gemini pictures, by the number of the prompt message he replied to
         fid = (st.get("gemini") or {}).get(str(n))
