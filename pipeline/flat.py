@@ -27,6 +27,21 @@ KUSTOM = {
     "pemugaran": "pemugaran UNESCO 1973-1983, batu bernomor dibongkar dan dipasang lagi, angka 1 juta batu",
 }
 
+# words in the narration that each hand-drawn scene belongs to: the scene goes where most of them are spoken
+KUSTOM_KATA = {
+    "telur": ["putih", "telur", "perekat"], "candi": ["ukuran", "magelang", "berdiri", "dataran", "meter"], "bukit": ["bukit"],
+    "andesit": ["andesit", "progo", "kubik"], "relief": ["pemahat", "dipahat", "relief"],
+    "kunci": ["ekor", "burung", "sambungan", "mengunci", "menonjol", "berlekuk"], "jaladwara": ["jaladwara", "pancuran"],
+    "kaki": ["kaki", "karmawibhangga", "ditutup"], "abu": ["abu", "hutan", "ditinggalkan", "tertimbun"],
+    "penemuan": ["cornelius", "menebang", "pohon"], "pemugaran": ["pemugaran", "unesco", "dibongkar", "kode"],
+}
+
+
+def _skor_kustom(k, teks):
+    kata = re.findall(r"[a-z0-9]+", teks.lower())
+    return sum(any(w.startswith(x) for w in kata) for x in KUSTOM_KATA.get(k, []))
+
+
 # reusable animated backgrounds for "teks" scenes (motion/src/flat/Ilustrasi.jsx)
 LATAR = {
     "candi_jauh": "candi di kejauhan saat matahari terbit, burung terbang",
@@ -111,6 +126,15 @@ def rencana(naskah, adegan, log=print):
             x["jenis"] = "teks"
         if x["jenis"] in ("daftar", "waktu") and len(x.get(x["jenis"]) or []) < 2:
             x["jenis"] = "teks"
+    for i, x in enumerate(out):  # a hand-drawn scene placed where its words are not spoken moves to where they are
+        k = x.get("kustom") if x.get("jenis") == "kustom" else ""
+        if not k or k not in KUSTOM_KATA:
+            continue
+        skor = [(_skor_kustom(k, a["teks"]), -abs(j - i), j) for j, (a, y) in enumerate(zip(adegan, out)) if j == i or y.get("jenis") in ("teks", "angka", "peta")]
+        terbaik = max(skor)
+        if terbaik[2] != i and terbaik[0] > _skor_kustom(k, adegan[i]["teks"]):
+            out[terbaik[2]].update(jenis="kustom", kustom=k)
+            x.update(jenis="teks", kustom="", latar="")
     for k, ket in KUSTOM.items():  # a hand-drawn scene nobody picked goes to the text scene whose narration fits it best
         if k in dipakai:
             continue
