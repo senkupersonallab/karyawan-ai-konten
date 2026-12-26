@@ -59,7 +59,7 @@ jobs:
         if: always()
         run: |
           rm -rf /tmp/kirim
-          cp -r /tmp/pf /tmp/kirim && cd /tmp/kirim && rm -f video-flat.mp4 video-flat-480p.mp4 efek.wav bisu.mp4
+          cp -r /tmp/pf /tmp/kirim && cd /tmp/kirim && rm -f video-flat.mp4 efek.wav bisu.mp4
           git init -q && git checkout -q -b pratinjau-flat-panjang && git add . \
             && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau flat ${{ github.sha }}" \
             && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-flat-panjang
