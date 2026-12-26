@@ -1,59 +1,32 @@
 {
-  "tanggal": "2026-12-25",
+  "tanggal": "2026-12-26",
   "ide": [
-    {
-      "tema": "Kenapa Tol MBZ Dibuat Melayang di Atas Jalan Tol Jakarta-Cikampek",
-      "alasan": "Mengikuti Google Trends Tol MBZ dan pola wilayah/infrastruktur harian yang sangat diminati.",
-      "sumber": "Google Trends",
-      "hook": "Jalan tol layang terpanjang di Indonesia ini berdiri di atas tol lain."
-    },
-    {
-      "tema": "Rahasia Rumput Lapangan Sepak Bola yang Selalu Dipotong Garis Belang",
-      "alasan": "Mengikuti pola sains keseharian dan fakta unik objek populer yang terbukti tinggi penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Potongan rumput lapangan bola dibuat belang bukan karena dicat."
-    },
-    {
-      "tema": "Alasan Pesawat Sengaja Membuang Bahan Bakar di Udara Saat Darurat",
-      "alasan": "Mengikuti pola sains penerbangan keseharian yang memicu rasa penasaran tinggi penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Pesawat terbang harus membuang ribuan liter bahan bakar sebelum mendarat."
-    },
-    {
-      "tema": "Kenapa Udara Terasa Sangat Gerah dan Lembap Tepat Sebelum Hujan Turun",
-      "alasan": "Mengikuti pola fenomena alam keseharian yang dialami langsung dan disukai penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Udara mendadak gerah sebelum hujan akibat uap air terperangkap."
-    },
-    {
-      "tema": "Batas ZEE Laut Indonesia yang Sering Dilanggar Kapal Asing",
-      "alasan": "Mengikuti pola geopolitik perbatasan dan kedaulatan maritim yang selalu ramai penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Kapal asing dilarang mengambil ikan di radius dua ratus mil laut ini."
-    },
-    {
-      "tema": "Natal di Kampung Tugu, Jakarta Utara: keroncong dan tradisi keturunan Portugis",
-      "hook": "Di Jakarta Utara, Natal dirayakan dengan keroncong Portugis.",
-      "alasan": "Hari Natal. Beda sudut dari video Portugis Flores 20 Des.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Natal di Kampung Tugu\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Sejak 1661\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-25-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Di Jakarta Utara, Natal dirayakan dengan keroncong Portugis.\" (rumus pembuka \"Kaitan tak terduga dengan Indonesia\").\n- Adegan 2 LANGSUNG memberi bukti ini: Keluarga Mardijker dan keturunan Portugis dipindah ke Tugu tahun 1661, Gereja Tugu berdiri 1676-1678, dan tradisi Rabo-rabo dirayakan saat Natal dan tahun baru.\n- Judul YouTube sudah ditetapkan bot: \"Keroncong Portugis Saat Natal di Jakarta Utara, Kok Bisa?\". Isi naskah harus menepati janji judul itu.\n- Tayang Jumat 25 Des, 06.30 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-25-pagi"
-    },
-    {
-      "tema": "Ombak tinggi di Laut Natuna Utara saat libur akhir tahun",
-      "hook": "Kamu yang mau nyeberang naik kapal libur ini, dengar.",
-      "alasan": "Laut dan wilayah Indonesia (pola laku). Tutup dengan ajakan cek info cuaca BMKG, jangan menjanjikan aman.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Ombak Tinggi Natuna\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Angin dari Asia\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-25-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Kamu yang mau nyeberang naik kapal libur ini, dengar.\" (rumus pembuka \"Menyapa penonton tertentu\").\n- Adegan 2 LANGSUNG memberi bukti ini: BMKG memperkirakan ombak di Natuna Utara bisa 2,5-4 meter selama Desember 2026 sampai Januari 2027, karena angin monsun dari Asia.\n- Judul YouTube sudah ditetapkan bot: \"Ombak Natuna Utara Bisa 4 Meter, Kenapa Tiap Desember?\". Isi naskah harus menepati janji judul itu.\n- Tayang Jumat 25 Des, 17.00 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-25-sore"
-    },
+    null,
+    null,
+    null,
+    null,
+    null,
     {
       "tema": "Tsunami Aceh 26 Desember 2004 sampai ke Afrika (Somalia)",
       "hook": "Tsunami dari Aceh menewaskan ratusan orang di Somalia.",
       "alasan": "Video andalan minggu ini (tsunami punya retensi tertinggi). Bingkai sebagai sains alam, bukan peringatan seremonial; beda sudut dan gambar dari video tsunami Selat Sunda 22 Des.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Tsunami Aceh Sampai Afrika\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"7 Jam Kemudian\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-26-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Tsunami dari Aceh menewaskan ratusan orang di Somalia.\" (rumus pembuka \"Terdengar mustahil\").\n- Adegan 2 LANGSUNG memberi bukti ini: Gempa magnitudo 9,1 merobek patahan sekitar 1.300 km; tsunami sampai pantai Somalia sekitar 7 jam kemudian dan menewaskan 289 orang di sana. Total korban sekitar 230.000 di 14 negara, 167.540 di Indonesia.\n- Judul YouTube sudah ditetapkan bot: \"Tsunami Aceh 2004 Sampai Afrika, Kok Bisa Sejauh Itu?\". Isi naskah harus menepati janji judul itu.\n- Tayang Sabtu 26 Des, 06.30 WIB.",
       "sumber": "Rencana",
       "rencana": "2026-12-26-pagi"
+    },
+    {
+      "tema": "HP basah dimasukkan ke beras, kata Apple justru jangan",
+      "hook": "HP basah jangan dimasukkan ke beras, kata Apple.",
+      "alasan": "Musim hujan.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"HP Basah dan Beras\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Salah Kaprah\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-26-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"HP basah jangan dimasukkan ke beras, kata Apple.\" (rumus pembuka \"Kesalahan yang sedang dilakukan\").\n- Adegan 2 LANGSUNG memberi bukti ini: Februari 2024 Apple menulis bahwa butiran beras kecil bisa merusak iPhone, dan menyarankan HP diketuk pelan dengan lubang charger menghadap bawah lalu dibiarkan di tempat kering.\n- Judul YouTube sudah ditetapkan bot: \"Masih Taruh HP Basah di Beras? Ini Kata Apple 2024\". Isi naskah harus menepati janji judul itu.\n- Tayang Sabtu 26 Des, 17.00 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-26-sore"
+    },
+    {
+      "tema": "27 Desember 1949 penyerahan kedaulatan; Belanda baru mengakui 17 Agustus 1945 sepenuhnya tahun 2023",
+      "hook": "Dulu Belanda bilang 1949, baru 2023 mengakui 1945.",
+      "alasan": "Hari ini 77 tahun penyerahan kedaulatan. Kedaulatan Indonesia (pola laku). Di naskah sebut 'mengakui sepenuhnya'.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Belanda dan Hari Merdeka\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Bukan 1949\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-27-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Dulu Belanda bilang 1949, baru 2023 mengakui 1945.\" (rumus pembuka \"Dulu dan sekarang\").\n- Adegan 2 LANGSUNG memberi bukti ini: Penyerahan kedaulatan hasil KMB terjadi 27 Desember 1949. Tahun 2005 Belanda menerima 1945 secara politik dan moral, dan baru 14 Juni 2023 PM Rutte mengakuinya sepenuhnya.\n- Judul YouTube sudah ditetapkan bot: \"Indonesia Merdeka 1945, Kenapa Belanda Baru Mengakui 2023?\". Isi naskah harus menepati janji judul itu.\n- Tayang Minggu 27 Des, 06.30 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-27-pagi"
     }
   ],
-  "shorts_viral": 15,
-  "pola": "2026-12-20",
-  "rencana_terkirim": "2026-12-25"
+  "rencana_terkirim": "2026-12-26"
 }
