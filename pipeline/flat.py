@@ -3,6 +3,8 @@ timings, make the sound effects in code, and mix voice + music + effects. Uses p
 the Whisper timings and the scene cuts. Nothing here touches the Shorts pipeline."""
 from pathlib import Path
 
+import re
+
 import numpy as np
 
 from .panjang import _waktu_kata
@@ -25,6 +27,24 @@ KUSTOM = {
     "pemugaran": "pemugaran UNESCO 1973-1983, batu bernomor dibongkar dan dipasang lagi, angka 1 juta batu",
 }
 
+# reusable animated backgrounds for "teks" scenes (motion/src/flat/Ilustrasi.jsx)
+LATAR = {
+    "candi_jauh": "candi di kejauhan saat matahari terbit, burung terbang",
+    "stupa": "teras bundar dengan stupa-stupa, satu stupa terbuka memperlihatkan arca Buddha",
+    "lorong": "berjalan di lorong candi di antara dinding relief",
+    "pahat": "pemahat memukul pahat ke dinding batu, serpihan beterbangan",
+    "pekerja": "barisan pekerja memikul batu naik ke bangunan",
+    "hujan": "hujan deras di teras candi, air mengalir di saluran",
+    "gunung": "gunung api meletus, abu bergulung",
+    "kitab": "naskah daun lontar terbuka, tulisan muncul",
+    "prasasti": "batu prasasti, tulisan kuno terpahat baris demi baris",
+    "kerajaan": "balai kerajaan dengan raja, payung dan bendera",
+    "arsip": "foto lama candi berwarna sepia diperiksa dengan kaca pembesar",
+    "saluran": "potongan lantai candi: lapisan kedap air dan pipa air modern",
+    "tanya": "Diki berpikir dengan tanda tanya beterbangan (pertanyaan, misteri, dugaan)",
+    "warisan": "medali penghargaan dengan konfeti (pengakuan, warisan dunia, rekor)",
+}
+
 PROMPT = """Kamu sutradara video YouTube mendatar 16:9 bergaya ANIMASI FLAT DESIGN (semua digambar, maskot Diki sebagai pemandu).
 Judul video: "{judul}". Saran visual penulis naskah per blok:
 {saran}
@@ -33,10 +53,12 @@ Jenis adegan yang tersedia:
 - "kustom": adegan khusus yang sudah digambar, isi "kustom" dengan salah satu nama ini (masing-masing PALING BANYAK SEKALI,
   taruh di adegan yang narasinya paling cocok):
 {kustom}
-- "teks": kalimat judul besar bergerak (2-6 kata) dengan satu kata disorot. Untuk pertanyaan, penegasan, peralihan.
+- "teks": judul besar (2-6 kata) dengan satu kata disorot, DI ATAS ilustrasi animasi bergerak yang dipilih di "latar"
+  (boleh dipakai berkali-kali, tapi jangan dua adegan berurutan dengan latar sama):
+{latar}
 - "angka": angka besar yang menghitung naik (misal "123 m", "504 arca", "1.200 tahun") + keterangan singkat.
-- "daftar": 2-4 poin yang muncul satu per satu saat disebut di narasi.
-- "waktu": garis waktu 2-4 tahun yang muncul saat disebut.
+- "daftar": 2-4 poin (minimal 2) yang muncul satu per satu saat disebut di narasi.
+- "waktu": garis waktu 2-4 tahun (minimal 2 tahun berbeda yang disebut di adegan itu) yang muncul saat disebut.
 - "peta": peta Jawa dengan 1-3 titik bernama (koordinat akurat), "panah": true kalau narasi menyebut perpindahan dari titik 1 ke titik 2.
 - "komik": panel komik kejutan dengan kata seru (maks 2-3 kali di seluruh video, di momen paling mengejutkan).
 - "foto": foto asli dari Wikimedia Commons, HANYA 3-4 kali di seluruh video, untuk hal yang lebih kuat dengan foto asli
@@ -51,7 +73,8 @@ untuk diwarnai, atau ""), "label" (pita kecil maks 28 huruf: tempat/tahun/tokoh,
 "komik", 1-2 kata seru, misal "DUARR!", "HAH?!", "KETEMU!"), "daftar" ([{{"teks": "maks 4 kata", "kata": "satu kata PERSIS dari narasi
 saat poin disebut"}}]), "waktu" ([{{"tahun": "1814", "teks": "maks 3 kata", "kata": "satu kata PERSIS dari narasi saat disebut"}}]),
 "titik" ([{{"nama": "Magelang", "lat": -7.6079, "lon": 110.2038}}]), "panah" (true/false), "foto" (2-4 kata kunci BAHASA INGGRIS untuk
-Wikimedia Commons, hanya untuk "foto"), "pose" ("sapa", "tunjuk", "kaget", "pikir", atau "" tanpa Diki).
+Wikimedia Commons, hanya untuk "foto"), "latar" (untuk "teks": salah satu nama latar di atas yang paling cocok dengan narasi), "pose" ("sapa", "tunjuk", "kaget", "pikir",
+atau "" tanpa Diki).
 Variasikan jenis: jangan lebih dari 2 adegan berurutan berjenis sama. Hanya fakta yang ada di narasi."""
 
 
@@ -61,7 +84,8 @@ def rencana(naskah, adegan, log=print):
     saran = "\n".join(f"Blok {n}: {v}" for n, v in sorted(naskah["visual"].items())) or "-"
     kus = "\n".join(f"  - {k}: {v}" for k, v in KUSTOM.items())
     teks = "\n".join(f"{i + 1}. [blok {a['blok']}, {a['end'] - a['start']:.0f} detik] {a['teks']}" for i, a in enumerate(adegan))
-    d = gemini_json(PROMPT.format(judul=naskah["judul"], saran=saran, kustom=kus, adegan=teks), temperature=0.6, cadangan=True)
+    lat = "\n".join(f"  - {k}: {v}" for k, v in LATAR.items())
+    d = gemini_json(PROMPT.format(judul=naskah["judul"], saran=saran, kustom=kus, latar=lat, adegan=teks), temperature=0.6, cadangan=True)
     d = d if isinstance(d, list) else d.get("adegan", [])
     per = {int(x.get("no", i + 1)): x for i, x in enumerate(d) if isinstance(x, dict)}
     out = [per.get(i + 1, {"jenis": "teks", "judul": ""}) for i in range(len(adegan))]
@@ -77,6 +101,24 @@ def rencana(naskah, adegan, log=print):
         hitung[j] = hitung.get(j, 0) + 1
         if hitung[j] > batas.get(j, 999):
             x["jenis"] = "teks"
+        if x["jenis"] in ("daftar", "waktu") and len(x.get(x["jenis"]) or []) < 2:
+            x["jenis"] = "teks"
+    for k, ket in KUSTOM.items():  # a hand-drawn scene nobody picked goes to the text scene whose narration fits it best
+        if k in dipakai:
+            continue
+        kunci = {w for w in re.findall(r"[a-z0-9]+", ket.lower()) if len(w) > 3}
+        skor = [(len(kunci & set(re.findall(r"[a-z0-9]+", a["teks"].lower()))), i) for i, (a, x) in enumerate(zip(adegan, out))
+                if x.get("jenis") == "teks"]
+        if skor and max(skor)[0] >= 2:
+            out[max(skor)[1]].update(jenis="kustom", kustom=k)
+            dipakai.add(k)
+    urutan = list(LATAR)
+    for i, x in enumerate(out):  # every text scene gets a moving drawing behind it, never the same as the one before
+        if x.get("jenis") != "teks":
+            continue
+        sebelum = out[i - 1].get("latar") if i and out[i - 1].get("jenis") == "teks" else None
+        if x.get("latar") not in LATAR or x.get("latar") == sebelum:
+            x["latar"] = next(n for n in urutan[i % len(urutan):] + urutan if n != sebelum and n != "tanya")
     log(f"  rencana flat: {len(out)} adegan, kustom {sorted(dipakai)}, " + ", ".join(
         f"{j} {sum(1 for x in out if x.get('jenis') == j)}" for j in ("teks", "angka", "daftar", "waktu", "peta", "komik", "foto")))
     return out
@@ -92,6 +134,7 @@ def bangun(naskah, words, adegan, ren, dest, log=print):
         sc = {"start": round(a["start"], 3), "end": round(a["end"], 3), "blok": a["blok"], "jenis": j,
               "kustom": str(r.get("kustom") or ""), "judul": str(r.get("judul") or "")[:60], "sorot": str(r.get("sorot") or "")[:20],
               "label": str(r.get("label") or "")[:30], "angka": str(r.get("angka") or "")[:16], "seru": str(r.get("seru") or "")[:14],
+              "latar": str(r.get("latar") or "") if j == "teks" else "",
               "pose": r.get("pose") if r.get("pose") in ("sapa", "tunjuk", "kaget", "pikir") else ""}
         if j == "daftar":
             sc["daftar"] = []
@@ -112,11 +155,13 @@ def bangun(naskah, words, adegan, ren, dest, log=print):
                     pass
             sc["panah"] = bool(r.get("panah")) and len(sc["titik"]) > 1
         if j == "foto":
-            sc["foto"] = cari_foto(str(r.get("foto") or naskah["judul"]), a["teks"], dest / f"foto{i}.jpg", used, log) if str(r.get("foto") or "").strip() else None
+            sc["foto"] = cari_foto(str(r.get("foto") or naskah["judul"]), a["teks"], dest / f"foto{i}.jpg", used, log, hanya_commons=True) if str(r.get("foto") or "").strip() else None
         # nothing to show in the planned layout: big text instead
         if (j == "daftar" and not sc.get("daftar")) or (j == "waktu" and not sc.get("waktu")) or (j == "peta" and not sc.get("titik")) \
                 or (j == "foto" and not sc.get("foto")) or (j == "angka" and not sc["angka"]):
             sc["jenis"] = "teks"
+        if sc["jenis"] == "teks" and not sc["latar"]:
+            sc["latar"] = list(LATAR)[i % len(LATAR)]
         if sc["jenis"] == "teks" and not sc["judul"]:
             sc["judul"] = " ".join(a["teks"].split()[:6]).rstrip(".,")
         out.append(sc)
@@ -210,6 +255,10 @@ def jadwal_efek(scenes, bab, fps=30):
                 "kaki": [("runtuh", a + 1.0, 0.3)],
                 "relief": [("blip", a + 1.0, 0.25)],
             }.get(k, [])
+        if j == "teks":
+            ev += {"pahat": [("klak", a + 0.4 + q * 0.33, 0.25) for q in range(6)], "gunung": [("gemuruh", a + 0.1, 0.4)],
+                   "hujan": [("hujan", a, 0.3)], "pekerja": [("klak", a + 1.0, 0.25), ("klak", a + 2.6, 0.25)],
+                   "warisan": [("pop", a + 0.2, 0.45)], "prasasti": [("klak", a + 0.5 + q * 0.3, 0.2) for q in range(5)]}.get(s.get("latar"), [])
     for b in bab[1:]:
         ev.append(("hentak", b["start"] + 0.1, 0.5))
     return ev
@@ -252,3 +301,10 @@ def campur(video, suara, efek_wav, musik, out, musik_vol=0.32):
                     "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart",
                     "-t", f"{dur:.2f}", str(out)], check=True)
     return out
+
+
+def waktu_foto(s):
+    """When to take a scene's preview still: after its last list or timeline item has appeared."""
+    item = [x["at"] for x in (s.get("daftar") or s.get("waktu") or [])]
+    t = max(item) + 1.2 if item else s["start"] + 4.0
+    return max(s["start"] + 0.5, min(t, s["end"] - 0.4))

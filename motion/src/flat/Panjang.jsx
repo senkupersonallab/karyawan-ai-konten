@@ -8,6 +8,7 @@ import { feature } from "topojson-client";
 import dunia from "world-atlas/land-50m.json";
 import { B1, B2, B3, B4, BATA, BS, clamp, Diki, DS, EMAS, H, K, KR, lerp, ORA, PJ, rng, sp, ss, Svg, T, TS, W } from "./Borobudur";
 import { KAbu, KAndesit, KBukit, KKaki, KPemugaran, KPenemuan, KRelief } from "./BorobudurKustom";
+import { ILUSTRASI } from "./Ilustrasi";
 
 export const KUSTOM = {
   telur: B1, candi: B2, kunci: B3, jaladwara: B4,
@@ -22,6 +23,8 @@ const ukuran = (teks, besar, kecil, batas) => (teks.length > batas ? kecil : bes
 /* ---------- templates ---------- */
 const Teks = ({ s, k }) => {
   const f = useCurrentFrame();
+  const Latar = s.latar && ILUSTRASI[s.latar];
+  if (Latar) return <TeksLatar s={s} Latar={Latar} />;
   const [bg, fg] = LATAR[k % LATAR.length];
   const q = sp(f, 2, { damping: 13 });
   const kata = (s.judul || "").split(" ");
@@ -34,9 +37,28 @@ const Teks = ({ s, k }) => {
       </Svg>
       {s.label && <T x={kiri ? 110 : 760} y={200 + (1 - q) * -120} s={40} w={700} c={bg === "#FFF1D6" || bg === "#FFD79A" ? "#fff" : K} style={{ ...BS, background: bg === "#FFF1D6" || bg === "#FFD79A" ? BATA : EMAS, padding: "14px 26px 17px", borderRadius: 14, opacity: clamp(q) }}>{s.label}</T>}
       <div style={{ position: "absolute", left: kiri ? 110 : 760, top: 300, width: 1060, fontFamily: "Anton", fontSize: ukuran(s.judul || "", 150, 112, 16), lineHeight: 1.05, color: fg, transform: `translateY(${(1 - q) * 200}px)`, opacity: clamp(q * 2), textTransform: "uppercase", letterSpacing: 2 }}>
-        {kata.map((w, i) => <span key={i} style={{ color: sorot && w.toLowerCase().includes(sorot) ? EMAS : undefined, opacity: clamp(ss(4 + i * 4, 10 + i * 4, f) * 1.2) }}>{w} </span>)}
+        {kata.map((w, i) => <span key={i} style={{ color: sorot && w.toLowerCase().includes(sorot) ? (fg === K ? BATA : EMAS) : undefined, opacity: clamp(ss(4 + i * 4, 10 + i * 4, f) * 1.2) }}>{w} </span>)}
       </div>
       {s.pose && <Diki x={kiri ? 1560 : 380} bawah={1060} t={540} pose={s.pose} balik={!kiri && s.pose === "tunjuk"} masuk={8} />}
+    </AbsoluteFill>
+  );
+};
+
+// title in a card at the top left, over a full-frame illustration
+const TeksLatar = ({ s, Latar }) => {
+  const f = useCurrentFrame();
+  const q = sp(f, 3, { damping: 14 });
+  const kata = (s.judul || "").split(" ");
+  const sorot = (s.sorot || "").toLowerCase();
+  return (
+    <AbsoluteFill>
+      <Latar />
+      <div style={{ position: "absolute", left: 90, top: 110, maxWidth: 820, background: KR, borderRadius: 26, padding: "30px 40px 36px", boxShadow: "0 14px 34px rgba(40,15,5,.3)", transform: `translateX(${(1 - q) * -900}px)` }}>
+        {s.label && <div style={{ display: "inline-block", background: BATA, color: "#fff", fontFamily: PJ, fontWeight: 800, fontSize: 32, padding: "8px 18px 10px", borderRadius: 10, marginBottom: 16 }}>{s.label}</div>}
+        <div style={{ fontFamily: "Anton", fontSize: ukuran(s.judul || "", 104, 80, 18), lineHeight: 1.06, color: K, textTransform: "uppercase", letterSpacing: 1.5 }}>
+          {kata.map((w, i) => <span key={i} style={{ color: sorot && w.toLowerCase().includes(sorot) ? BATA : undefined, opacity: clamp(ss(6 + i * 4, 12 + i * 4, f) * 1.2) }}>{w} </span>)}
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };

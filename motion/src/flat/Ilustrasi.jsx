@@ -1,0 +1,337 @@
+// Reusable animated flat illustrations for the long videos. A "teks" scene with a latar draws one of these as its
+// whole background and puts its title in a card at the top left, so the drawings keep the top-left area light.
+import React from "react";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { Awan, BATA, BATU, BATU2, BATU3, Bel, Candi, clamp, Diki, EMAS, GELAP, K, KR, lerp, ORA, Palem, rng, sp, ss, Svg } from "./Borobudur";
+
+const KULIT = "#B9784E", RAMBUT = "#2B1B24";
+// a simple flat person: x,y = feet; ayun swings arms/legs (0..1 phase), bawa draws a stone on the head
+export const Orang = ({ x, y, s = 1, baju = BATA, ayun = 0, bawa = false, palu = 0, balik = false }) => {
+  const a = Math.sin(ayun * 6.283) * 18;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${balik ? -s : s} ${s})`}>
+      <line x1="-8" y1="-70" x2={-10 - a * 0.4} y2="0" stroke={RAMBUT} strokeWidth="11" strokeLinecap="round" />
+      <line x1="8" y1="-70" x2={10 + a * 0.4} y2="0" stroke={RAMBUT} strokeWidth="11" strokeLinecap="round" />
+      <rect x="-22" y="-150" width="44" height="86" rx="18" fill={baju} />
+      {bawa ? (
+        <>
+          <line x1="-14" y1="-138" x2="-26" y2="-196" stroke={KULIT} strokeWidth="10" strokeLinecap="round" />
+          <line x1="14" y1="-138" x2="26" y2="-196" stroke={KULIT} strokeWidth="10" strokeLinecap="round" />
+          <rect x="-44" y="-230" width="88" height="40" rx="5" fill={BATU} stroke={BATU2} strokeWidth="4" />
+        </>
+      ) : (
+        <>
+          <line x1="-16" y1="-138" x2={-30 + a * 0.6} y2="-86" stroke={KULIT} strokeWidth="10" strokeLinecap="round" />
+          <line x1="16" y1="-138" x2={palu ? 50 : 30 - a * 0.6} y2={palu ? -150 - palu * 40 : -86} stroke={KULIT} strokeWidth="10" strokeLinecap="round" />
+          {palu ? <rect x="40" y={-178 - palu * 40} width="34" height="20" rx="4" fill={GELAP} /> : null}
+        </>
+      )}
+      <circle cx="0" cy="-172" r="22" fill={KULIT} />
+      <path d="M-24 -176C-22 -204 22 -204 24 -176C14 -186 -14 -186 -24 -176Z" fill={RAMBUT} />
+    </g>
+  );
+};
+
+const Langit = ({ atas = "#FFE3B0", bawah = "#FFF1D6" }) => (
+  <defs>
+    <linearGradient id="langit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={atas} /><stop offset="1" stopColor={bawah} /></linearGradient>
+  </defs>
+);
+
+/* Borobudur far away at sunrise, birds crossing */
+const CandiJauh = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#FFD79A", overflow: "hidden" }}>
+      <Svg>
+        <circle cx="1400" cy={620 - ss(0, 120, f) * 160} r="170" fill="#FFF1D6" opacity=".9" />
+        <path d="M600 860L980 470L1300 860Z" fill="#C98E62" opacity=".55" />
+        <path d="M1150 860L1560 420L1980 860Z" fill="#B97E58" opacity=".55" />
+        <path d="M-20 880C500 800 1400 800 1940 880V1100H-20Z" fill="#6E9450" />
+        <Candi cx={1300} base={880} w={720} />
+        {Array.from({ length: 5 }).map((_, i) => { const x = ((f * 4 + i * 160) % 2200) - 200, y = 260 + i * 34 + Math.sin(f / 6 + i) * 10; return <path key={i} d={`M${x} ${y}q18 -16 36 0q18 -16 36 0`} stroke={K} strokeWidth="5" fill="none" opacity=".6" />; })}
+        <Palem x={260} y={890} s={1.1} r={Math.sin(f / 20) * 2} />
+        <Palem x={420} y={900} s={0.8} r={Math.sin(f / 22 + 1) * 2} />
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* round terrace: bell stupas, the middle one opens to show a seated Buddha */
+const Stupa = () => {
+  const f = useCurrentFrame();
+  const buka = ss(30, 70, f);
+  return (
+    <AbsoluteFill style={{ background: "#FFE3B0", overflow: "hidden" }}>
+      <Svg>
+        {Array.from({ length: 12 }).map((_, i) => <path key={i} d={`M1280 -50L${1280 + 1600 * Math.cos(i / 12 * 3.14 + 0.1)} ${-50 + 1600 * Math.sin(i / 12 * 3.14 + 0.1)}L${1280 + 1600 * Math.cos(i / 12 * 3.14 + 0.18)} ${-50 + 1600 * Math.sin(i / 12 * 3.14 + 0.18)}Z`} fill="#fff" opacity=".25" />)}
+        <path d="M-20 860H1940V1100H-20Z" fill={BATU2} />
+        <path d="M-20 820H1940V870H-20Z" fill={BATU} />
+        {[620, 900, 1640].map((x, i) => <Bel key={i} x={x} yb={830} s={1.5} />)}
+        <g transform={`translate(1270 830)`}>
+          <path d="M-190 0C-190 -150 -120 -250 0 -260C120 -250 190 -150 190 0Z" fill={BATU} />
+          <g opacity={buka}>
+            <path d="M-120 -10C-120 -110 -70 -180 0 -186C70 -180 120 -110 120 -10Z" fill="#5E5146" />
+            <ellipse cx="0" cy="-30" rx="80" ry="26" fill={BATU3} />
+            <path d="M-56 -40C-56 -90 -30 -110 0 -112C30 -110 56 -90 56 -40Z" fill={BATU3} />
+            <circle cx="0" cy="-132" r="26" fill={BATU3} />
+            <circle cx="0" cy="-160" r="10" fill={BATU3} />
+          </g>
+          {Array.from({ length: 5 }).map((_, i) => <rect key={i} x={-150 + i * 62} y={-170 + Math.abs(i - 2) * 26} width="34" height="34" fill="#5E5146" transform={`rotate(45 ${-133 + i * 62} ${-153 + Math.abs(i - 2) * 26})`} opacity={1 - buka} />)}
+          <rect x="-24" y="-330" width="48" height="80" fill={BATU} />
+        </g>
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* corridor between relief walls, the camera walks forward */
+const Lorong = () => {
+  const f = useCurrentFrame();
+  const maju = (f * 6) % 300;
+  return (
+    <AbsoluteFill style={{ background: "#FFF1D6", overflow: "hidden" }}>
+      <Svg>
+        <path d="M0 0H1920L1230 420H690Z" fill="#FFE3B0" />
+        <path d="M690 640H1230L1920 1080H0Z" fill={BATU2} />
+        <path d="M0 0L690 420V640L0 1080Z" fill={BATU} />
+        <path d="M1920 0L1230 420V640L1920 1080Z" fill={BATU} />
+        {Array.from({ length: 6 }).map((_, i) => {
+          const d = (i * 300 + maju) % 1800, t = d / 1800, k = t * t;
+          const xl = lerp(690, 0, k), xr = lerp(1230, 1920, k), y1 = lerp(420, 0, k), y2 = lerp(640, 1080, k);
+          const xl2 = lerp(690, 0, Math.min(1, k * 1.25)), xr2 = lerp(1230, 1920, Math.min(1, k * 1.25));
+          const h = (y2 - y1) * 0.5;
+          return (
+            <g key={i} opacity={clamp(t * 4)}>
+              <path d={`M${xl} ${y1 + h * 0.45}L${xl2} ${lerp(420, 0, Math.min(1, k * 1.25)) + h * 0.45 * 1.25}V${lerp(640, 1080, Math.min(1, k * 1.25)) - h * 0.45 * 1.25}L${xl} ${y2 - h * 0.45}Z`} fill={BATU3} stroke={GELAP} strokeWidth={2 + k * 4} />
+              <path d={`M${xr} ${y1 + h * 0.45}L${xr2} ${lerp(420, 0, Math.min(1, k * 1.25)) + h * 0.45 * 1.25}V${lerp(640, 1080, Math.min(1, k * 1.25)) - h * 0.45 * 1.25}L${xr} ${y2 - h * 0.45}Z`} fill={BATU3} stroke={GELAP} strokeWidth={2 + k * 4} />
+              <circle cx={(xl + xl2) / 2} cy={(y1 + y2) / 2 - h * 0.1} r={6 + k * 26} fill="none" stroke={GELAP} strokeWidth={2 + k * 4} />
+              <circle cx={(xr + xr2) / 2} cy={(y1 + y2) / 2 - h * 0.1} r={6 + k * 26} fill="none" stroke={GELAP} strokeWidth={2 + k * 4} />
+            </g>
+          );
+        })}
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* a carver at work: hammer, chisel, flying chips */
+const Pahat = () => {
+  const f = useCurrentFrame();
+  const ketuk = Math.abs(Math.sin(f / 5));
+  const r = rng(Math.floor(f / 10));
+  return (
+    <AbsoluteFill style={{ background: "#FFD79A", overflow: "hidden" }}>
+      <Svg>
+        <path d="M-20 900H1940V1100H-20Z" fill="#C98E62" />
+        <rect x="1040" y="380" width="620" height="520" fill={BATU} stroke={BATU2} strokeWidth="8" />
+        {[0, 1, 2].map((i) => <line key={i} x1="1040" y1={553 + i * 173} x2="1660" y2={553 + i * 173} stroke={BATU2} strokeWidth="5" />)}
+        <g opacity={ss(10, 120, f)} stroke={GELAP} strokeWidth="7" fill="none" strokeLinecap="round">
+          <circle cx="1300" cy="520" r="38" /><path d="M1300 558V680M1250 610H1350M1300 680L1260 760M1300 680L1340 760" />
+          <path d="M1420 760C1460 640 1540 600 1600 640" />
+        </g>
+        <Orang x={900} y={900} s={2.1} baju={ORA} palu={ketuk} />
+        {Array.from({ length: 6 }).map((_, i) => { const t = (f % 10) / 10; return <rect key={i} x={1050 + t * (40 + r() * 120)} y={560 - t * (60 + r() * 80) + t * t * 160} width="10" height="10" fill={BATU3} opacity={1 - t} />; })}
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* a line of workers carrying stones up a ramp */
+const Pekerja = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#FFE3B0", overflow: "hidden" }}>
+      <Svg>
+        <circle cx="1650" cy="230" r="120" fill="#FFF1D6" />
+        <path d="M-20 900H1940V1100H-20Z" fill="#7FA45A" />
+        <path d="M300 900L1500 560H1940V900Z" fill="#C98E62" />
+        <path d="M1500 560H1940V900H1500Z" fill={BATU} />
+        {[0, 1, 2, 3].map((i) => <rect key={i} x={1520 + i * 100} y={470} width="90" height="90" fill={BATU3} stroke={BATU2} strokeWidth="5" />)}
+        {Array.from({ length: 7 }).map((_, i) => {
+          const p = ((f * 0.004 + i / 7) % 1), x = lerp(260, 1480, p), y = lerp(900, 562, clamp((x - 300) / 1200));
+          return <Orang key={i} x={x} y={y} s={1.1} baju={[BATA, ORA, "#0E5A66"][i % 3]} ayun={f / 22 + i * 0.3} bawa />;
+        })}
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* rain on the terraces, water running down channels */
+const Hujan = () => {
+  const f = useCurrentFrame();
+  const r = rng(3);
+  const tetes = Array.from({ length: 120 }).map(() => [r() * 2100, r() * 1100, 30 + r() * 30]);
+  return (
+    <AbsoluteFill style={{ background: "#3D4F6B", overflow: "hidden" }}>
+      <Svg>
+        <Awan x={300} y={130} k={1.6} c="#5D6E8A" /><Awan x={1100} y={90} k={2} c="#56677F" />
+        {[0, 1, 2, 3].map((i) => <rect key={i} x={700 + i * 90} y={500 + i * 110} width={1400 - i * 180} height="110" fill={i % 2 ? BATU2 : BATU} />)}
+        {[0, 1, 2].map((i) => <path key={i} d={`M${700 + i * 90} ${560 + i * 110}h-60`} stroke="#8FD3FF" strokeWidth="14" strokeLinecap="round" strokeDasharray="20 20" strokeDashoffset={-f * 4} />)}
+        {tetes.map(([x, y, l], i) => { const yy = (y + f * 28) % 1150 - 50; return <line key={i} x1={x - yy * 0.15} y1={yy} x2={x - yy * 0.15 - 6} y2={yy + l} stroke="#CFE6FF" strokeWidth="3" opacity=".55" />; })}
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* a volcano erupting, ash clouds rolling */
+const Gunung = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#E8C59A", overflow: "hidden" }}>
+      <Svg>
+        {Array.from({ length: 9 }).map((_, i) => { const t = ((f / 90 + i / 9) % 1); return <circle key={i} cx={1340 + Math.sin(i * 2.1) * 140 * t} cy={420 - t * 420} r={70 + t * 170} fill={i % 2 ? "#8C7D70" : "#A39283"} opacity={0.9 - t * 0.6} />; })}
+        <path d="M760 920L1240 400H1440L1940 920Z" fill="#7C5A44" />
+        <path d="M1240 400H1440L1400 470C1380 440 1300 440 1280 470Z" fill="#E2552E" opacity={0.6 + Math.sin(f / 4) * 0.3} />
+        <path d="M1290 440C1300 560 1250 640 1220 760" stroke="#E2552E" strokeWidth="18" fill="none" strokeDasharray="900" strokeDashoffset={900 - ss(10, 90, f) * 900} strokeLinecap="round" />
+        <path d="M-20 900C500 860 1400 880 1940 900V1100H-20Z" fill="#8D8A5C" />
+        {Array.from({ length: 40 }).map((_, i) => { const r = rng(i)(); const y = (r * 1100 + f * 3) % 1100; return <circle key={i} cx={(i * 53) % 1920} cy={y} r="4" fill="#6E6258" opacity=".5" />; })}
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* palm-leaf manuscript: strips unroll and lines of script appear */
+const Kitab = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#6B3B2A", overflow: "hidden" }}>
+      <Svg>
+        {Array.from({ length: 5 }).map((_, i) => {
+          const m = ss(6 + i * 8, 30 + i * 8, f), y = 380 + i * 120;
+          return (
+            <g key={i} opacity={m} transform={`translate(${(1 - m) * 200} 0)`}>
+              <rect x="760" y={y} width="1060" height="96" rx="18" fill="#E9C98B" stroke="#B48A52" strokeWidth="5" />
+              <circle cx="1060" cy={y + 48} r="10" fill="#6B3B2A" /><circle cx="1520" cy={y + 48} r="10" fill="#6B3B2A" />
+              {[0, 1].map((j) => <path key={j} d={`M800 ${y + 32 + j * 34}h${ss(30 + i * 10, 80 + i * 10, f) * 980}`} stroke="#5A3420" strokeWidth="5" strokeDasharray="22 10 8 10" />)}
+            </g>
+          );
+        })}
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* an inscription stone; script lines carve in one by one */
+const Prasasti = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#FFE3B0", overflow: "hidden" }}>
+      <Svg>
+        <path d="M-20 920H1940V1100H-20Z" fill="#C98E62" />
+        <path d="M1080 920V420C1080 300 1220 240 1340 240C1460 240 1600 300 1600 420V920Z" fill={BATU} stroke={BATU2} strokeWidth="10" />
+        {Array.from({ length: 9 }).map((_, i) => <path key={i} d={`M1140 ${380 + i * 56}h${ss(10 + i * 9, 30 + i * 9, f) * 400}`} stroke={GELAP} strokeWidth="9" strokeDasharray="26 10 12 14 30 8" strokeLinecap="round" />)}
+        <ellipse cx="1340" cy="930" rx="320" ry="24" fill="#3A1A10" opacity=".15" />
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* a royal pavilion: parasols and flags in the wind */
+const Kerajaan = () => {
+  const f = useCurrentFrame();
+  const kibar = Math.sin(f / 7) * 12;
+  return (
+    <AbsoluteFill style={{ background: "#FFD79A", overflow: "hidden" }}>
+      <Svg>
+        <circle cx="1400" cy="300" r="260" fill="#FFE3B0" />
+        <path d="M-20 900H1940V1100H-20Z" fill="#7FA45A" />
+        <path d="M900 900V760H1800V900Z" fill={BATU} />
+        {[960, 1180, 1520, 1740].map((x) => <rect key={x} x={x - 14} y="560" width="28" height="200" fill="#8C4A2A" />)}
+        <path d="M860 580L1350 380L1840 580Z" fill={BATA} />
+        <path d="M1110 480L1350 300L1590 480Z" fill="#A8301F" />
+        {[760, 1940].map((x, i) => (
+          <g key={i}>
+            <line x1={x} y1="900" x2={x} y2="480" stroke={K} strokeWidth="8" />
+            <path d={`M${x} 480C${x + 60} ${470 + kibar} ${x + 110} ${500 - kibar} ${x + 160} ${490 + kibar}V${570 + kibar}C${x + 110} ${580 - kibar} ${x + 60} ${550 + kibar} ${x} ${560}Z`} fill={i ? EMAS : BATA} />
+          </g>
+        ))}
+        <g transform="translate(1350 900)">
+          <line x1="70" y1="-300" x2="70" y2="0" stroke={K} strokeWidth="7" />
+          <path d="M-40 -300C-20 -360 160 -360 180 -300Z" fill={EMAS} />
+          <Orang x={0} y={0} s={1.5} baju="#5B3FA0" />
+          <path d="M-22 -296L-14 -320L0 -304L14 -320L22 -296Z" fill={EMAS} />
+        </g>
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* an old sepia photo of the temple, a magnifier sweeps over it */
+const Arsip = () => {
+  const f = useCurrentFrame();
+  const mx = lerp(1060, 1560, (Math.sin(f / 40) + 1) / 2), my = 560 + Math.cos(f / 33) * 60;
+  return (
+    <AbsoluteFill style={{ background: "#4A2F24", overflow: "hidden" }}>
+      <Svg>
+        <defs><clipPath id="foto"><rect x="900" y="300" width="840" height="560" /></clipPath><filter id="sepia"><feColorMatrix type="matrix" values=".39 .77 .19 0 0 .35 .69 .17 0 0 .27 .53 .13 0 0 0 0 0 1 0" /></filter></defs>
+        <g transform={`rotate(${-3 + ss(0, 30, f) * 2} 1320 580)`}>
+          <rect x="870" y="270" width="900" height="660" fill="#F4E6C8" />
+          <g clipPath="url(#foto)" filter="url(#sepia)">
+            <rect x="900" y="300" width="840" height="560" fill="#C9B48A" />
+            {Array.from({ length: 8 }).map((_, i) => <circle key={i} cx={940 + i * 110} cy={760 - (i % 3) * 30} r={70 + (i % 2) * 30} fill="#5C7A3A" />)}
+            <Candi cx={1320} base={840} w={560} />
+          </g>
+          <text x="1320" y="905" textAnchor="middle" fontFamily="Share Tech Mono" fontSize="30" fill="#6B4A2A">arsip lama</text>
+        </g>
+        <g transform={`translate(${mx} ${my})`}>
+          <circle r="110" fill="#fff" opacity=".18" stroke={K} strokeWidth="16" />
+          <line x1="78" y1="78" x2="190" y2="190" stroke={K} strokeWidth="30" strokeLinecap="round" />
+        </g>
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* cross-section under the temple floor: pipes and layers, water flows out */
+const Saluran = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#0E5A66", overflow: "hidden" }}>
+      <Svg>
+        {[0, 1, 2, 3].map((i) => <rect key={i} x="700" y={420 + i * 120} width="1300" height="120" fill={["#9A8A78", "#C9B28A", "#7C6D5E", "#5E4A3A"][i]} />)}
+        <path d="M700 420H2000" stroke={EMAS} strokeWidth="6" strokeDasharray="20 14" />
+        <path d="M820 300V600H1900" stroke="#CFE6FF" strokeWidth="38" fill="none" strokeLinejoin="round" opacity=".35" />
+        <path d="M820 300V600H1900" stroke="#8FD3FF" strokeWidth="18" fill="none" strokeDasharray="40 30" strokeDashoffset={-f * 6} strokeLinejoin="round" />
+        {[1100, 1400, 1700].map((x, i) => <path key={i} d={`M${x} 420V600`} stroke="#8FD3FF" strokeWidth="12" strokeDasharray="20 20" strokeDashoffset={-f * 5} opacity={ss(10 + i * 10, 30 + i * 10, f)} />)}
+        <Bel x={1300} yb={420} s={1.2} />
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+/* Diki thinking, question marks floating */
+const Tanya = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#5B3FA0", overflow: "hidden" }}>
+      <Svg>
+        {Array.from({ length: 7 }).map((_, i) => { const t = (f / 80 + i / 7) % 1; return <text key={i} x={1000 + (i * 137) % 800} y={1000 - t * 900} fontFamily="Anton" fontSize={90 + (i % 3) * 50} fill={i % 2 ? EMAS : "#fff"} opacity={Math.sin(t * 3.14) * 0.8}>?</text>; })}
+      </Svg>
+      <Diki x={1420} bawah={1050} t={700} pose="pikir" masuk={4} />
+    </AbsoluteFill>
+  );
+};
+
+/* a heritage medal with laurels and confetti (no real logo) */
+const Warisan = () => {
+  const f = useCurrentFrame();
+  const m = sp(f, 4, { damping: 11 });
+  const r = rng(9);
+  return (
+    <AbsoluteFill style={{ background: "#0E5A66", overflow: "hidden" }}>
+      <Svg>
+        {Array.from({ length: 60 }).map((_, i) => { const x = r() * 1920, s = r(), y = (r() * 1100 + f * (3 + s * 4)) % 1150 - 50; return <rect key={i} x={x} y={y} width="16" height="9" fill={[EMAS, BATA, ORA, "#fff"][i % 4]} transform={`rotate(${f * 4 + i * 30} ${x} ${y})`} opacity=".8" />; })}
+        <g transform={`translate(1360 560) scale(${m})`}>
+          <path d="M-110 120L-170 400L-60 330L0 420L0 160Z" fill={BATA} /><path d="M110 120L170 400L60 330L0 420L0 160Z" fill="#A8301F" />
+          <circle r="230" fill={EMAS} /><circle r="185" fill="#F2B52E" />
+          {Array.from({ length: 9 }).map((_, i) => [-1, 1].map((d) => { const a = 2.4 + i * 0.17; return <ellipse key={`${i}${d}`} cx={d * 205 * Math.cos(a)} cy={-205 * Math.sin(a) * -1} rx="34" ry="15" fill="#5C8A3A" transform={`rotate(${d * (i * 10 - 60)} ${d * 205 * Math.cos(a)} ${205 * Math.sin(a)})`} />; }))}
+          <Candi cx={0} base={90} w={240} />
+        </g>
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+export const ILUSTRASI = { candi_jauh: CandiJauh, stupa: Stupa, lorong: Lorong, pahat: Pahat, pekerja: Pekerja, hujan: Hujan, gunung: Gunung,
+  kitab: Kitab, prasasti: Prasasti, kerajaan: Kerajaan, arsip: Arsip, saluran: Saluran, tanya: Tanya, warisan: Warisan };

@@ -272,7 +272,7 @@ def _kecilkan(p, maks=1600):
             im.save(p, "JPEG", quality=90)
 
 
-def cari_foto(q, sc_teks, dest, used, log=print, umum=""):
+def cari_foto(q, sc_teks, dest, used, log=print, umum="", hanya_commons=False):
     """A free photo for the query: Wikimedia Commons first (full query, then shorter: Commons needs every word to match),
     then the other free sources and Pixabay, and last a general photo of the video's main subject (`umum`).
     Gemini checks that it fits the scene."""
@@ -289,7 +289,8 @@ def cari_foto(q, sc_teks, dest, used, log=print, umum=""):
             continue
         if not _bisa_dibuka(got[0]):
             continue
-        if kolase.cocok_gambar(got[0], {"narasi": sc_teks}, q, "foto", log) is False:
+        cek = kolase.cocok_gambar(got[0], {"narasi": sc_teks}, q, "foto", log)
+        if cek is False or (hanya_commons and cek is not True):
             ditolak += 1
             if ditolak >= 2:
                 break
@@ -297,6 +298,9 @@ def cari_foto(q, sc_teks, dest, used, log=print, umum=""):
         hasil = _jadi_foto(got[0], got[3], qq, log)
         if hasil:
             return hasil
+    if hanya_commons:  # flat videos: only a checked Commons photo, otherwise the scene stays drawn
+        log(f"  foto '{q}': tidak ketemu di Commons")
+        return None
     f = sumber_foto.cari(q, dest, used, urutan=("met", "smithsonian", "nasa", "openverse"), log=log)
     if f and _bisa_dibuka(f[0]) and kolase.cocok_gambar(f[0], {"narasi": sc_teks}, q, "foto", log) is not False:
         hasil = _jadi_foto(f[0], f[1], q, log)
@@ -557,7 +561,7 @@ def siapkan():
     (WORK / "naskah.json").write_text(json.dumps(naskah, ensure_ascii=False))
     import subprocess
 
-    times = [min(s["start"] + 4.0, s["end"] - 0.4) for s in scenes]
+    times = [flat.waktu_foto(s) for s in scenes]
     subprocess.run(["node", "still-flat-panjang.mjs", str(WORK / "props.json"), str(WORK / "still"), *[f"{t:.2f}" for t in times]],
                    cwd=ROOT / "motion", check=True)
     stills = [WORK / "still" / f"still-{i + 1:02d}.png" for i in range(len(scenes))]

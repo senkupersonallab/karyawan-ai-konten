@@ -30,7 +30,7 @@ def main(naskah_path, audio, out):
           "bab": [{"no": b["no"], "nama": b["nama"], "start": b["start"], "end": b["end"]} for b in blok], "duration": round(durasi + 0.8, 3)}
     (out / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     (out / "rencana.json").write_text(json.dumps(ren, ensure_ascii=False, indent=1))
-    times = [min(s["start"] + 4.0, s["end"] - 0.4) for s in scenes]
+    times = [flat.waktu_foto(s) for s in scenes]
     subprocess.run(["node", "still-flat-panjang.mjs", str(out / "props.json"), str(out / "png"), *[f"{t:.2f}" for t in times]], cwd=MOTION, check=True)
     from PIL import Image, ImageDraw, ImageFont
 
