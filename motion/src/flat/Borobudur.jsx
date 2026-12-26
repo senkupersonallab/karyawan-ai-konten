@@ -128,16 +128,22 @@ export const B1 = () => {
       <Svg>
         {Array.from({ length: 18 }).map((_, i) => { const a = i / 18 * 6.283 + f * 0.004; return <path key={i} d={`M1460 380L${1460 + 1600 * Math.cos(a)} ${380 + 1600 * Math.sin(a)}L${1460 + 1600 * Math.cos(a + 0.16)} ${380 + 1600 * Math.sin(a + 0.16)}Z`} fill="#B5372A" />; })}
         <g opacity=".22"><Candi cx={1460} base={1080} w={900} /></g>
-        <g transform={`translate(1460 380) scale(${0.4 + 0.6 * telur}) rotate(${-8 + Math.sin(f / 10) * 3})`}>
-          <ellipse cx="10" cy="22" rx="190" ry="240" fill="#7E2418" opacity=".45" />
-          <ellipse cx="0" cy="0" rx="190" ry="240" fill="#FFF8EC" />
-          <ellipse cx="-60" cy="-80" rx="40" ry="70" fill="#fff" opacity=".9" />
-          <path d={`M-150 ${-20 + retak * 0}L-90 30L-40 -20L10 40L60 -10L110 50L170 0`} fill="none" stroke={K} strokeWidth="10" strokeLinejoin="round" opacity={retak} />
+        <g transform={`translate(1460 400) scale(${0.4 + 0.6 * telur}) rotate(${-8 + Math.sin(f / 10) * 3})`}>
+          <ellipse cx="12" cy="24" rx="190" ry="240" fill="#7E2418" opacity=".45" />
+          {/* the egg splits open along a jagged line: an empty shell, nothing inside to glue stones */}
+          <g transform={`translate(0 ${retak * 60}) rotate(${retak * 6})`}>
+            <path d="M-190 0C-190 150 -100 240 0 240C100 240 190 150 190 0L130 40L80 -10L30 45L-20 -5L-70 40L-120 -8Z" fill="#FFF8EC" />
+            <path d="M-150 30L-120 -8L-70 40L-20 -5L30 45L80 -10L130 40L160 18C120 60 -110 70 -150 30Z" fill="#E9DCC6" />
+          </g>
+          <g transform={`translate(${retak * -40} ${retak * -90}) rotate(${retak * -22})`}>
+            <path d="M-190 0C-190 -150 -100 -240 0 -240C100 -240 190 -150 190 0L130 40L80 -10L30 45L-20 -5L-70 40L-120 -8Z" fill="#FFF8EC" />
+            <ellipse cx="-70" cy="-120" rx="36" ry="62" fill="#fff" />
+          </g>
         </g>
         <g fontFamily="Anton" fontSize="300" transform={`translate(0 ${(1 - q) * 360})`}>
           <text x="112" y="496" fill="#7E2418" opacity=".55">PUTIH</text><text x="100" y="480" fill={KR}>PUTIH</text>
           <text x="112" y="776" fill="#7E2418" opacity=".55">TELUR?</text><text x="100" y="760" fill={KR}>TELUR<tspan fill={EMAS}>?</tspan></text>
-          <path d={`M80 560L${80 + coret * 900} ${560 - coret * 330}`} stroke={K} strokeWidth="34" strokeLinecap="round" />
+          <path d={`M60 720L${60 + coret * 960} ${720 - coret * 560}`} stroke={K} strokeWidth="34" strokeLinecap="round" />
         </g>
         <defs><DS id="dsb1" dx={0} dy={18} b={14} o={0.45} c="#1A0A08" /></defs>
         <g transform={`translate(${(1 - b) * -2300} 0) rotate(-2.5 960 860)`} filter="url(#dsb1)">
@@ -221,7 +227,6 @@ export const B3 = () => {
           {masuk > 0.98 && <g opacity={ss(78, 92, f)}><circle cx="395" cy="140" r={70 + Math.sin(f / 6) * 4} fill="none" stroke={EMAS} strokeWidth="7" /><text x="395" y="-36" textAnchor="middle" fontFamily={PJ} fontWeight="800" fontSize="46" fill={EMAS}>TERKUNCI</text></g>}
           <g stroke={s2} strokeWidth="4" opacity={ss(40, 60, f)}><path d={`M${geser} 330H${geser + 360}M${geser} 312V348M${geser + 360} 312V348`} /></g>
           <text x={geser + 180} y="392" textAnchor="middle" fontFamily="Share Tech Mono" fontSize="40" fill={S} opacity={ss(40, 60, f)}>40–50 cm</text>
-          <path d="M520 -60l-40 -40m40 40l-40 40" stroke={EMAS} strokeWidth="0" />
         </g>
         <text x="150" y="860" fontFamily="Share Tech Mono" fontSize="30" fill={s2}>TAMPAK ATAS, TANPA SKALA</text>
         <text x="1180" y="182" fontFamily={PJ} fontWeight="800" fontSize="76" fill={S} letterSpacing="-2">Rahasia</text>
