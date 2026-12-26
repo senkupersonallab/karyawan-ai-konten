@@ -575,7 +575,17 @@ def siapkan():
         ket = [f"{i + 1} · {int(scenes[i]['start']) // 60}:{int(scenes[i]['start']) % 60:02d} · {scenes[i].get('kustom') or scenes[i]['jenis']}" for i in idx]
         f = lembar([stills[i] for i in idx], ket, WORK / f"lembar{a // 12 + 1}.jpg")
         tg("sendPhoto", files={"photo": (f.name, f.read_bytes(), "image/jpeg")}, chat_id=chat, caption=f"Adegan {idx[0] + 1}-{idx[-1] + 1}")
-    tg("sendMessage", chat_id=chat, text="Kalau sudah oke, tekan 🎬 Render. Video dirender dengan suaramu, musik latar, dan efek suara.",
+    gambar = flat.rencana_gambar(naskah, adegan, scenes)
+    (WORK / "gambar.json").write_text(json.dumps(gambar, ensure_ascii=False))
+    for n, g in enumerate(gambar, 1):  # one message per picture: ojan replies to it with the Gemini image
+        a = adegan[g["adegan"]]
+        tg("sendMessage", chat_id=chat, text=(
+            f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG (adegan {g['adegan'] + 1}, {int(a['start']) // 60}:{int(a['start']) % 60:02d})\n\n"
+            f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. Bisa juga kirim gambar dengan caption "
+            f"\"pj {n}\".\n\n{g['prompt']}")[:4000])
+    tg("sendMessage", chat_id=chat, text=(
+        f"Setelah gambar Gemini terkirim ({len(gambar)} gambar), tekan 🎬 Render. Foto di atas masih tanpa gambar Gemini; "
+        "gambar yang tidak dikirim diganti animasi biasa. Video dirender dengan suaramu, musik latar, dan efek suara."),
        reply_markup={"inline_keyboard": [[{"text": "🎬 Render", "callback_data": "pj:render"}, {"text": "❌ Batal", "callback_data": "pj:batal"}]]})
 
 
@@ -589,6 +599,23 @@ def render_video():
 
     pr = json.loads((WORK / "props.json").read_text())
     naskah = json.loads((WORK / "naskah.json").read_text())
+    st = json.loads(DATA.read_text()) if DATA.exists() else {}
+    gambar = json.loads((WORK / "gambar.json").read_text()) if (WORK / "gambar.json").exists() else []
+    gdir = WORK / "gemini"
+    gdir.mkdir(exist_ok=True)
+    ada = []
+    for n, g in enumerate(gambar, 1):  # ojan's Gemini pictures, by the number of the prompt message he replied to
+        fid = (st.get("gemini") or {}).get(str(n))
+        if fid:
+            try:
+                unduh_tg(fid, gdir / f"{n}.jpg")
+                ada.append({**g, "file": f"{n}.jpg"})
+            except Exception as e:  # noqa: BLE001
+                print(f"gambar {n} gagal diunduh: {e}")
+    if ada:
+        adegan = [{"teks": " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"])} for sc in pr["scenes"]]
+        flat.pasang_gambar(adegan, pr["scenes"], ada, gdir, PUBLIC)
+        (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     mentah = WORK / "video-bisu.mp4"
     subprocess.run(["npx", "remotion", "render", "src/index.ts", "FlatPanjang", str(mentah), f"--props={WORK / 'props.json'}",
                     "--codec=h264", "--crf=20", "--muted", "--concurrency=" + os.environ.get("REMOTION_CONCURRENCY", "3")],

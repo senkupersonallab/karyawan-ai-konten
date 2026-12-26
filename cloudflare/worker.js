@@ -208,7 +208,7 @@ Kirim gambar dengan caption "stiker jam pasir" — disimpan sebagai stiker milik
 /foto — lihat gambar dan video adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar dan video adegan yang tersimpan
 /komentar — baca komentar baru YouTube dan Instagram sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
-Video panjang YouTube (mendatar 16:9, 8-10 menit): kirim file naskah .txt dari Claude (diawali NASKAH TAU DIKIT), lalu file suara dari Google AI Studio (maks 20 MB per file, boleh beberapa file berurutan; file lebih besar kirim link Google Drive), lalu tekan ▶️ Siapkan. Bot mengirim foto pratinjau tiap adegan animasi, lalu tekan 🎬 Render
+Video panjang YouTube (mendatar 16:9, 8-10 menit): kirim file naskah .txt dari Claude (diawali NASKAH TAU DIKIT), lalu file suara dari Google AI Studio (maks 20 MB per file, boleh beberapa file berurutan; file lebih besar kirim link Google Drive), lalu tekan ▶️ Siapkan. Bot mengirim foto pratinjau tiap adegan dan prompt gambar Gemini: BALAS tiap prompt dengan gambarnya (atau caption "pj 3"), lalu tekan 🎬 Render
 /bantuan — daftar perintah ini`;
 
 // ---------------------------------------------------------------- long horizontal video (panjang.yml)
@@ -257,7 +257,7 @@ async function terimaLinkPanjang(link, gh, say) {
 async function simpanGeminiPanjang(n, gambar, gh, say) {
   const res = await ubahFoto(gh, (d) => { d.gemini = { ...(d.gemini || {}), [n]: gambar.file_id }; return d; }, PJ, "Gambar Gemini video panjang");
   if (res.error) return say(`⚠️ Gambar gagal disimpan (${res.error}).`);
-  const ada = Object.keys(res.data.gemini).sort().join(", ");
+  const ada = Object.keys(res.data.gemini).map(Number).sort((a, b) => a - b).join(", ");
   return say(`🖼️ Gambar Gemini ${n} untuk video panjang disimpan. Sudah ada: ${ada}. Tekan 🎬 Render kalau sudah cukup.`);
 }
 
@@ -283,13 +283,13 @@ async function panjangTombol(aksi, cq, env, tg, gh) {
     if (d.status !== "menunggu_suara" || !((d.suara || []).length || d.suara_link)) return say("⚠️ Belum ada naskah dan suara video panjang.");
     await ubahFoto(gh, (x) => ({ ...x, status: "disiapkan" }), PJ, "Video panjang disiapkan");
     const res = await dispatch(env, "panjang.yml", { tahap: "siapkan" });
-    return say(res.status === 204 ? "⏳ Menyiapkan video panjang: mencocokkan suara dengan naskah dan menyusun adegan animasi. Foto pratinjau tiap adegan dikirim ±15-20 menit lagi." : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+    return say(res.status === 204 ? "⏳ Menyiapkan video panjang: mencocokkan suara dengan naskah dan menyusun adegan animasi. Foto pratinjau tiap adegan dan prompt gambar Gemini dikirim ±15-20 menit lagi." : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
   }
   if (aksi === "render") {
     if (!d.run_siapkan) return say("⚠️ Video panjang belum disiapkan.");
     await ubahFoto(gh, (x) => ({ ...x, status: "render" }), PJ, "Video panjang dirender");
     const res = await dispatch(env, "panjang.yml", { tahap: "render", run: String(d.run_siapkan) });
-    return say(res.status === 204 ? "🎬 Render video panjang dimulai, lengkap dengan musik latar dan efek suara. Hasilnya dikirim ke sini ±15-20 menit lagi." : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+    return say(res.status === 204 ? `🎬 Render video panjang dimulai${Object.keys(d.gemini || {}).length ? ` dengan ${Object.keys(d.gemini).length} gambar Gemini` : ""}, lengkap dengan musik latar dan efek suara. Hasilnya dikirim ke sini ±15-20 menit lagi.` : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
   }
 }
 
@@ -338,7 +338,7 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
   const drive = text.match(/https:\/\/(?:drive|docs)\.google\.com\/\S+/);
   if (drive && !text.startsWith("/")) return terimaLinkPanjang(drive[0], gh, say);
   const balasPj = msg.reply_to_message?.text || "";
-  const gPj = balasPj.startsWith("🎨") && balasPj.match(/GAMBAR GEMINI (\d) VIDEO PANJANG/);
+  const gPj = (balasPj.startsWith("🎨") && balasPj.match(/GAMBAR GEMINI (\d{1,2}) VIDEO PANJANG/)) || text.match(/^pj\s*(\d{1,2})\b/i);
   const gbrPj = msg.photo ? msg.photo[msg.photo.length - 1] : (msg.document?.mime_type || "").startsWith("image/") ? msg.document : null;
   if (gPj && gbrPj) return simpanGeminiPanjang(Number(gPj[1]), gbrPj, gh, say);
   if (balasPj.startsWith("Setelah gambar Gemini terkirim") && /^buang/i.test(text)) return buangPanjang(text, gh, say);

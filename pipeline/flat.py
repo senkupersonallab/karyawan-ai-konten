@@ -376,7 +376,11 @@ def pasang_gambar(adegan, scenes, daftar, src_dir, dest, log=print):
     boleh = lambda s: s["jenis"] in ("teks", "kustom") and s.get("kustom") not in TETAP  # noqa: E731
     skor = lambda g, i: sum(k in adegan[i]["teks"].lower() for k in g["kata"])  # noqa: E731
     pasang, pakai = {}, {}
-    pasangan = sorted(((skor(g, i), -i, n, i) for n, g in enumerate(daftar) for i in range(len(scenes)) if boleh(scenes[i])), reverse=True)
+    for n, g in enumerate(daftar):  # pictures planned for a given scene (bot flow) go straight there
+        i = g.get("adegan")
+        if isinstance(i, int) and 0 <= i < len(scenes) and i not in pasang:
+            pasang[i], pakai[n] = n, 1
+    pasangan = sorted(((skor(g, i), -i, n, i) for n, g in enumerate(daftar) if g.get("kata") for i in range(len(scenes)) if boleh(scenes[i])), reverse=True)
     for sk, _, n, i in pasangan:  # strongest match first; every picture once
         if sk < 1 or i in pasang or n in pakai:
             continue
@@ -397,3 +401,45 @@ def pasang_gambar(adegan, scenes, daftar, src_dir, dest, log=print):
     log(f"  gambar: {len(pasang)} adegan dari {len(pakai)} gambar; tidak terpakai: "
         + (", ".join(g["file"] for n, g in enumerate(daftar) if n not in pakai) or "-"))
     return scenes
+
+
+GAYA_GAMBAR = ("Style: detailed flat vector illustration with soft cel shading, gentle long shadows, warm rim light, subtle paper grain "
+               "texture, layered depth with foreground, middle ground and background. Warm palette of terracotta, cream, mustard yellow, "
+               "sage green and deep teal. No text, no letters, no watermark. Keep the upper-left quarter calm and simple for a title "
+               "overlay. Landscape 16:9.")
+
+PROMPT_GAMBAR = """Video YouTube mendatar "{judul}" memakai animasi buatan kode, ditambah beberapa ilustrasi yang dibuat di Gemini untuk
+momen yang butuh gambar nyata: tokoh, tempat, peristiwa, benda bersejarah, suasana zaman dulu. Peta, angka, daftar dan diagram TIDAK perlu.
+Pilih {n} adegan yang paling butuh ilustrasi (sebar di seluruh video, jangan dua adegan berurutan), lalu tulis prompt gambarnya.
+
+Adegan:
+{adegan}
+
+Jawab JSON: daftar objek {{"adegan": nomor adegan, "prompt": "deskripsi gambar BAHASA INGGRIS 2-4 kalimat: apa yang terlihat, tempat,
+zaman, pakaian dan bangunan yang akurat untuk zamannya, cahaya dan suasana; tanpa tulisan", "efek": salah satu "debu", "kabut", "hujan",
+"abu", "asap" (gerakan partikel yang cocok dengan gambarnya)}}. Hanya fakta yang ada di narasi."""
+
+
+def rencana_gambar(naskah, adegan, scenes, log=print):
+    """The Gemini pictures this video should get: one per ~40 s, for scenes that are not maps, numbers, lists or diagrams."""
+    from .common import gemini_json
+
+    n = max(8, min(15, round((adegan[-1]["end"] if adegan else 0) / 40)))
+    boleh = [i for i, sc in enumerate(scenes) if sc["jenis"] in ("teks", "kustom", "foto") and sc.get("kustom") not in TETAP]
+    teks = "\n".join(f"{i + 1}. [{int(adegan[i]['start']) // 60}:{int(adegan[i]['start']) % 60:02d}] {adegan[i]['teks']}" for i in boleh)
+    d = gemini_json(PROMPT_GAMBAR.format(judul=naskah["judul"], n=n, adegan=teks), temperature=0.5, cadangan=True)
+    d = d if isinstance(d, list) else d.get("gambar", [])
+    out, dipakai = [], set()
+    for x in d:
+        try:
+            i = int(x.get("adegan")) - 1
+        except (TypeError, ValueError):
+            continue
+        if i not in boleh or i in dipakai or not str(x.get("prompt") or "").strip():
+            continue
+        dipakai.add(i)
+        out.append({"adegan": i, "prompt": str(x["prompt"]).strip() + " " + GAYA_GAMBAR,
+                    "efek": x.get("efek") if x.get("efek") in ("debu", "kabut", "hujan", "abu", "asap") else "debu"})
+    out.sort(key=lambda g: g["adegan"])
+    log(f"  rencana gambar Gemini: {len(out)} gambar")
+    return out[:15]
