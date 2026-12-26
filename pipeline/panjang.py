@@ -641,8 +641,15 @@ def render_video():
            caption=teks[:1000], supports_streaming="true", width=1280, height=720, duration=int(dur))
     else:
         tg_say(teks)
-    kredit = json.loads((musik.parent / "kredit.json").read_text(encoding="utf-8")).get(musik.name, "")
-    tg_say(f"📋 Untuk YouTube:\nJudul: {naskah['judul']}\n\nChapter (tempel di deskripsi):\n{chap}" + (f"\n\n{kredit}" if kredit else ""))
+    try:  # thumbnail + YouTube text + upload button (pipeline/yt_panjang.py)
+        from . import yt_panjang
+
+        yt_panjang.kartu(WORK)
+    except Exception as e:  # noqa: BLE001
+        print("kartu YouTube gagal:", e)
+        kredit = json.loads((musik.parent / "kredit.json").read_text(encoding="utf-8")).get(musik.name, "")
+        tg_say(f"📋 Untuk YouTube:\nJudul: {naskah['judul']}\n\nChapter (tempel di deskripsi):\n{chap}" + (f"\n\n{kredit}" if kredit else "")
+               + f"\n\n(Thumbnail dan tombol unggah gagal dibuat: {str(e)[:150]})")
 
 
 if __name__ == "__main__":
@@ -661,6 +668,11 @@ if __name__ == "__main__":
         sys.exit(0)
     if a.tahap == "render":
         render_video()
+        sys.exit(0)
+    if a.tahap in ("kartu", "unggah"):  # YouTube: resend thumbnail + button / upload public (pipeline/yt_panjang.py)
+        from . import yt_panjang
+
+        yt_panjang.kartu(WORK) if a.tahap == "kartu" else yt_panjang.unggah(Path(a.naskah or "/tmp/hasil/video.mp4"))
         sys.exit(0)
     # test: python -m pipeline.panjang uji NASKAH AUDIO
     n = baca_naskah(Path(a.naskah).read_text(encoding="utf-8"))

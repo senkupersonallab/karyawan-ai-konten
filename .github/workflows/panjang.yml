@@ -1,15 +1,21 @@
 name: Video panjang mendatar
 # Dijalankan bot Telegram (Cloudflare worker): tahap "siapkan" (suara + naskah -> adegan animasi flat, foto pratinjau tiap adegan)
-# lalu tahap "render" (video 1920x1080 + suara, musik latar, efek suara). Status di data/panjang.json.
+# lalu tahap "render" (video 1920x1080 + suara, musik latar, efek suara, lalu thumbnail + tombol unggah YouTube),
+# tahap "unggah" (tombol 📤 di bot: video 1080p langsung PUBLIK di YouTube + thumbnail seri) dan "kartu" (kirim ulang
+# thumbnail + tombol). Status di data/panjang.json.
 on:
   workflow_dispatch:
     inputs:
       tahap:
-        description: "siapkan atau render"
+        description: "siapkan, render, kartu, atau unggah"
         required: true
         default: siapkan
       run:
-        description: "(otomatis) ID run tahap siapkan, untuk tahap render"
+        description: "(otomatis) ID run tahap siapkan, untuk tahap render/kartu/unggah"
+        required: false
+        default: ""
+      run_render:
+        description: "(otomatis) ID run tahap render, untuk tahap unggah"
         required: false
         default: ""
 concurrency:
@@ -29,25 +35,37 @@ jobs:
           python-version: "3.12"
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
-          pip install -q -r requirements.txt faster-whisper
+          pip install -q -r requirements.txt
+          if [ "${{ github.event.inputs.tahap }}" = siapkan ] || [ "${{ github.event.inputs.tahap }}" = render ]; then pip install -q faster-whisper; fi
       - uses: actions/cache@v4
+        if: github.event.inputs.tahap == 'siapkan' || github.event.inputs.tahap == 'render'
         with:
           path: ~/.cache/huggingface
           key: whisper-small-v1
       - uses: actions/setup-node@v4
+        if: github.event.inputs.tahap == 'siapkan' || github.event.inputs.tahap == 'render'
         with:
           node-version: "22"
       - run: cd motion && npm ci --no-audit --no-fund
+        if: github.event.inputs.tahap == 'siapkan' || github.event.inputs.tahap == 'render'
       - name: Ambil bahan tahap siapkan
-        if: github.event.inputs.tahap == 'render'
+        if: github.event.inputs.tahap != 'siapkan'
         uses: actions/download-artifact@v4
         with:
           name: panjang
           path: /tmp/bahan
           run-id: ${{ github.event.inputs.run }}
           github-token: ${{ github.token }}
+      - name: Ambil video 1080p tahap render
+        if: github.event.inputs.tahap == 'unggah'
+        uses: actions/download-artifact@v4
+        with:
+          name: video-panjang-1080p
+          path: /tmp/hasil
+          run-id: ${{ github.event.inputs.run_render }}
+          github-token: ${{ github.token }}
       - name: Pindahkan bahan
-        if: github.event.inputs.tahap == 'render'
+        if: github.event.inputs.tahap != 'siapkan'
         run: mkdir -p out motion/public && mv /tmp/bahan/panjang out/panjang && mv /tmp/bahan/work motion/public/work
       - name: Jalankan
         env:
@@ -59,6 +77,9 @@ jobs:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           REMOTION_CONCURRENCY: "3"
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python -m pipeline.panjang ${{ github.event.inputs.tahap }}
       - name: Simpan bahan untuk tahap render
         if: github.event.inputs.tahap == 'siapkan'
@@ -77,6 +98,7 @@ jobs:
             out/panjang/video.mp4
           retention-days: 14
       - name: Catat status
+        if: github.event.inputs.tahap != 'kartu'
         run: |
           git config user.name karyawan-ai; git config user.email karyawan-ai@users.noreply.github.com
           for i in 1 2 3; do
@@ -87,6 +109,11 @@ jobs:
           d = json.load(open(p)) if os.path.exists(p) else {}
           if os.environ["TAHAP"] == "siapkan":
               d.update(status="menunggu_render", run_siapkan=os.environ["GITHUB_RUN_ID"])
+          elif os.environ["TAHAP"] == "unggah":
+              h = "/tmp/yt-panjang.json"
+              if not os.path.exists(h):
+                  raise SystemExit(0)
+              d.update(status="terunggah", **json.load(open(h)))
           else:
               d.update(status="selesai", run_render=os.environ["GITHUB_RUN_ID"])
           json.dump(d, open(p, "w"), ensure_ascii=False, indent=1)
@@ -106,3 +133,8 @@ jobs:
           T=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); C=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
           curl -s "https://api.telegram.org/bot${T#bot}/sendMessage" --data-urlencode "chat_id=${C}" \
             --data-urlencode "text=⚠️ Video panjang (tahap ${{ github.event.inputs.tahap }}) gagal. Lihat: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null
+          if [ "${{ github.event.inputs.tahap }}" = unggah ]; then
+            curl -s "https://api.telegram.org/bot${T#bot}/sendMessage" --data-urlencode "chat_id=${C}" \
+              --data-urlencode "text=Video belum terunggah ke YouTube. Tekan tombol ini untuk mencoba lagi (tetap langsung publik)." \
+              --data-urlencode 'reply_markup={"inline_keyboard":[[{"text":"📤 Coba unggah lagi","callback_data":"pj:yt"}]]}' > /dev/null
+          fi

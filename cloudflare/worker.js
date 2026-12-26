@@ -21,6 +21,7 @@
 //           yang diawali "NASKAH TAU DIKIT" (caption /panjang boleh), lalu file suara dari Google AI Studio (WAV/MP3/M4A,
 //           maks 20 MB per file, boleh beberapa file berurutan) atau link Google Drive untuk file yang lebih besar, lalu
 //           tombol ▶️ Siapkan. Gaya animasi flat (motion/src/flat), musik latar dan efek suara. Tombol pj:render / pj:batal.
+//           Setelah render: foto thumbnail seri + tombol pj:yt (unggah ke YouTube, langsung publik, pipeline/yt_panjang.py).
 // Jadwal (Settings -> Triggers -> Cron Triggers): "30 22 * * *" = kirim 5 ide tema jam 05:30 WIB,
 //                                                "15 0 * * *"  = buat video harian jam 07:15 WIB
 // Tempel seluruh isi file ini di Cloudflare Workers (Edit code), lalu Deploy.
@@ -208,7 +209,8 @@ Kirim gambar dengan caption "stiker jam pasir" — disimpan sebagai stiker milik
 /foto — lihat gambar dan video adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar dan video adegan yang tersimpan
 /komentar — baca komentar baru YouTube dan Instagram sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
-Video panjang YouTube (mendatar 16:9, 8-10 menit): kirim file naskah .txt dari Claude (diawali NASKAH TAU DIKIT), lalu file suara dari Google AI Studio (maks 20 MB per file, boleh beberapa file berurutan; file lebih besar kirim link Google Drive), lalu tekan ▶️ Siapkan. Bot mengirim foto pratinjau tiap adegan dan prompt gambar Gemini: BALAS tiap prompt dengan gambarnya (atau caption "pj 3"), lalu tekan 🎬 Render
+Video panjang YouTube (mendatar 16:9, 8-10 menit): kirim file naskah .txt dari Claude (diawali NASKAH TAU DIKIT), lalu file suara dari Google AI Studio (maks 20 MB per file, boleh beberapa file berurutan; file lebih besar kirim link Google Drive), lalu tekan ▶️ Siapkan. Bot mengirim foto pratinjau tiap adegan dan prompt gambar Gemini: BALAS tiap prompt dengan gambarnya (atau caption "pj 3"), lalu tekan 🎬 Render. Setelah jadi, bot mengirim thumbnail seri dan tombol 📤 Unggah ke YouTube (langsung publik)
+/thumb <nomor> — ganti latar thumbnail video panjang dengan gambar Gemini nomor itu, misal /thumb 7
 /bantuan — daftar perintah ini`;
 
 // ---------------------------------------------------------------- long horizontal video (panjang.yml)
@@ -290,6 +292,12 @@ async function panjangTombol(aksi, cq, env, tg, gh) {
     await ubahFoto(gh, (x) => ({ ...x, status: "render" }), PJ, "Video panjang dirender");
     const res = await dispatch(env, "panjang.yml", { tahap: "render", run: String(d.run_siapkan) });
     return say(res.status === 204 ? `🎬 Render video panjang dimulai${Object.keys(d.gemini || {}).length ? ` dengan ${Object.keys(d.gemini).length} gambar Gemini` : ""}, lengkap dengan musik latar dan efek suara. Hasilnya dikirim ke sini ±15-20 menit lagi.` : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+  }
+  if (aksi === "yt") {  // upload the finished 1080p video to YouTube, public right away (ojan, 26 Des)
+    if (d.status === "terunggah" && d.youtube_id) return say(`ℹ️ Video panjang ini sudah diunggah: https://youtu.be/${d.youtube_id}`);
+    if (d.status !== "selesai" || !d.run_render || !d.run_siapkan) return say("⚠️ Belum ada video panjang yang selesai dirender untuk diunggah.");
+    const res = await dispatch(env, "panjang.yml", { tahap: "unggah", run: String(d.run_siapkan), run_render: String(d.run_render) });
+    return say(res.status === 204 ? `📤 Mengunggah "${d.judul || "video panjang"}" ke YouTube (langsung publik) dengan thumbnail seri. Link dikirim ke sini ±5-10 menit lagi.` : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
   }
 }
 
@@ -477,6 +485,16 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     if (!arg) return say("Tulis topiknya, misal: /topik kenapa langit berwarna biru");
     const res = await generate({ topic: arg.slice(0, 300) });
     return say(res.status === 204 ? `📥 Topik "${arg}" diterima. Video dibuat Gemini (±10-15 menit).` : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+  }
+  if (cmd === "thumb") {  // "/thumb 7" = long-video thumbnail background from Gemini picture 7, then resend card + button
+    const n = parseInt(arg, 10);
+    if (!n) return say("Tulis nomor gambar Gemini untuk latar thumbnail, misal /thumb 7");
+    const res = await ubahFoto(gh, (d) => ({ ...d, thumb_gambar: n }), PJ, "Latar thumbnail video panjang");
+    if (res.error) return say(`⚠️ Gagal menyimpan (${res.error}).`);
+    const d = res.data;
+    if (!d.run_siapkan || !(d.gemini || {})[String(n)]) return say(`⚠️ Gambar Gemini ${n} tidak ada di video panjang yang sekarang.`);
+    const r2 = await dispatch(env, "panjang.yml", { tahap: "kartu", run: String(d.run_siapkan) });
+    return say(r2.status === 204 ? `🖼️ Membuat ulang thumbnail dengan gambar Gemini ${n} (±2 menit).` : `⚠️ Gagal menghubungi GitHub (${r2.status}).`);
   }
   if (cmd === "ide") {
     const tema = arg.trim().slice(0, 100);  // "/ide mesir" = 5 ideas all about Mesir
