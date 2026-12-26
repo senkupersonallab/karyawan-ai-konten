@@ -4,7 +4,7 @@ name: Uji video panjang flat
 on:
   push:
     branches: [video-panjang]
-    paths: ["pipeline/flat.py", "tools/pratinjau_flat.py", "motion/src/flat/**", "uji-panjang/render-flat", ".github/workflows/uji-flat-panjang.yml"]
+    paths: ["uji-panjang/gemini/**", "pipeline/flat.py", "tools/pratinjau_flat.py", "motion/src/flat/**", "uji-panjang/render-flat", ".github/workflows/uji-flat-panjang.yml"]
 permissions:
   contents: write
 concurrency:
