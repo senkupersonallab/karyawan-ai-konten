@@ -205,12 +205,10 @@ def bangun(naskah, words, adegan, ren, dest, log=print):
         if (j == "daftar" and not sc.get("daftar")) or (j == "waktu" and not sc.get("waktu")) or (j == "peta" and not sc.get("titik")) \
                 or (j == "foto" and not sc.get("foto")) or (j == "angka" and not sc["angka"]):
             sc["jenis"] = "teks"
-        if sc["jenis"] == "teks" and not sc["latar"]:
-            sc["latar"] = list(LATAR)[i % len(LATAR)]
         if sc["jenis"] == "teks" and not sc["judul"]:
             sc["judul"] = " ".join(a["teks"].split()[:6]).rstrip(".,")
         out.append(sc)
-    return out
+    return atur_latar(adegan, out)
 
 
 # ---------------------------------------------------------------- sound effects (made in code, no samples)
@@ -397,6 +395,7 @@ def pasang_gambar(adegan, scenes, daftar, src_dir, dest, log=print):
         sc.update(jenis="gambar", kustom="", latar="", gambar=f"work/{nama}", asal=g["file"], efek=g.get("efek", "debu"), gerak=GERAK[k % len(GERAK)])
         if not sc.get("judul"):
             sc["judul"] = " ".join(adegan[i]["teks"].split()[:5]).rstrip(".,")
+    atur_latar(adegan, scenes)
     log(f"  gambar: {len(pasang)} adegan dari {len(pakai)} gambar; tidak terpakai: "
         + (", ".join(g["file"] for n, g in enumerate(daftar) if n not in pakai) or "-"))
     return scenes
@@ -444,3 +443,23 @@ def rencana_gambar(naskah, adegan, scenes, log=print):
     out.sort(key=lambda g: g["adegan"])
     log(f"  rencana gambar Gemini: {len(out)} gambar")
     return out[:25]
+
+
+def atur_latar(adegan, scenes):
+    """Give every text scene a different code drawing (each at most once, ojan 26 Des), best word match first;
+    once all are used the scene keeps a plain title card."""
+    pakai = set()
+    teks = [i for i, sc in enumerate(scenes) if sc["jenis"] == "teks"]
+    netral = {"candi_jauh": 4, "lorong": 3, "stupa": 2, "arsip": 1}  # when no drawing fits the words, a plain one
+    skor = lambda i, n: (len(_kata(adegan[i]["teks"]) & _kata(LATAR[n])) + (2 if n == "tanya" and "?" in adegan[i]["teks"] else 0)  # noqa: E731
+                         + (1 if n == "hujan" and "hujan" in adegan[i]["teks"].lower() else 0))
+    pasangan = sorted(((skor(i, n), netral.get(n, 0), -i, n, i) for i in teks for n in LATAR), reverse=True)
+    dapat = {}
+    for sk, _, _, n, i in pasangan:
+        if i in dapat or n in pakai:
+            continue
+        dapat[i] = n
+        pakai.add(n)
+    for i in teks:
+        scenes[i]["latar"] = dapat.get(i, "")
+    return scenes

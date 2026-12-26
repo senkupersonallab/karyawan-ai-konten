@@ -150,5 +150,55 @@
    "dibersihkan"
   ],
   "efek": "abu"
+ },
+ {
+  "file": "26-ambarawa-1945.jpg",
+  "adegan": 51,
+  "efek": "asap"
+ },
+ {
+  "file": "25-warisan-dunia-1991.jpg",
+  "adegan": 46,
+  "efek": "debu"
+ },
+ {
+  "file": "24-dinding-retak-1950an.jpg",
+  "adegan": 42,
+  "efek": "debu"
+ },
+ {
+  "file": "23-restorasi-van-erp.jpg",
+  "adegan": 40,
+  "efek": "debu"
+ },
+ {
+  "file": "22-kompleks-terbuka-1835.jpg",
+  "adegan": 39,
+  "efek": "kabut"
+ },
+ {
+  "file": "21-nagarakretagama-1365.jpg",
+  "adegan": 35,
+  "efek": "debu"
+ },
+ {
+  "file": "20-ijzerman-1885.jpg",
+  "adegan": 29,
+  "efek": "debu"
+ },
+ {
+  "file": "19-ribuan-pekerja.jpg",
+  "adegan": 26,
+  "efek": "debu"
+ },
+ {
+  "file": "18-air-lorong.jpg",
+  "adegan": 18,
+  "efek": "hujan"
+ },
+ {
+  "file": "16-batu-ditumpuk.jpg",
+  "adegan": 13,
+  "efek": "debu"
  }
 ]
