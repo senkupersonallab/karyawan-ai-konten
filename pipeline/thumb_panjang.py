@@ -24,6 +24,35 @@ HITAM = (12, 12, 14)
 MERAH = (200, 30, 36)
 
 
+THUMB_GAYA = ("One big subject filling the right two-thirds, the left third dark and simple for a title. High contrast, rich "
+              "saturated colors, dramatic light. Style: detailed flat vector illustration with soft cel shading, bold clean shapes, "
+              "warm rim light, subtle paper grain. No text, no letters, no watermark. Landscape 16:9.")
+
+PROMPT_THUMB = """Kamu desainer thumbnail YouTube. Video: "{judul}". Teks besar di thumbnail: "{teks}".
+Awal naskah: {awal}
+
+Tulis SATU deskripsi gambar dalam bahasa Inggris (maks 60 kata) untuk Gemini: satu subjek besar dan dramatis dari dekat
+(close-up benda, tokoh umum tanpa nama, atau momen) yang langsung membuat penasaran dan cocok dengan teks besar itu,
+plus latar khas tempatnya. Jangan tokoh nyata bernama, jangan teks. Balas JSON {{"gambar": "..."}}"""
+
+
+def prompt_thumbnail(naskah):
+    """English prompt for ojan's Gemini thumbnail picture (subject from Gemini, fixed style suffix = consistent series)."""
+    from .common import gemini_json
+
+    teks = naskah.get("thumbnail") or naskah["judul"]
+    try:
+        d = gemini_json(PROMPT_THUMB.format(judul=naskah["judul"], teks=teks, awal=naskah["blok"][0]["teks"][:600]),
+                        temperature=0.7, cadangan=True)
+        isi = str(d.get("gambar") or "").strip()
+    except Exception as e:  # noqa: BLE001
+        print("prompt thumbnail gagal:", e)
+        isi = ""
+    if not isi:
+        isi = f"Dramatic close-up scene about {naskah['judul']}"
+    return f"YouTube thumbnail illustration. {isi.rstrip('.')}. {THUMB_GAYA}"
+
+
 def _f(path, size):
     return ImageFont.truetype(str(path), size)
 
@@ -274,6 +303,27 @@ def buat(gambar, teks, ep=None, dest="thumb.jpg", gaya="pita", handle="TAU DIKIT
         dk = _diki("kaget", 330)
         if dk:
             kanvas.alpha_composite(dk, (W - dk.width - 20, H - dk.height + 30))
+
+    elif gaya == "sinema":
+        # Gemini thumbnail picture (subject right, dark left third) + fixed frame: big yellow words left,
+        # red "JAWA TENGAH #N" tag, thin red strip at the bottom, small Diki. Same frame on every episode.
+        hitam = Image.new("RGBA", (W, H), (6, 7, 12, 255))
+        hitam.putalpha(_gradasi(W, H, 200, 0, 0.5))
+        kanvas.alpha_composite(hitam)
+        draw = ImageDraw.Draw(kanvas, "RGBA")
+        if seri:
+            fs = _f(FONT_TEBAL, 30)
+            x2, _ = _pita(draw, (0, 40), seri, warna, fs, pad=(40, 12), miring=0)
+            if no:
+                _pita(draw, (x2, 40), f"#{no}", KUNING, fs, pad=(16, 12))
+                # recolor the number text black on yellow
+                b = fs.getbbox("ÅG")
+                draw.text((x2 + 16, 40 + 12 - b[1]), f"#{no}", font=fs, fill=HITAM)
+        _teks_besar(draw, teks, (52, 130, 560, 430), maks=200, tebal_garis=0.06)
+        draw.rectangle([0, H - 12, W, H], fill=warna)
+        dk = _diki("tunjuk", 210)
+        if dk:
+            kanvas.alpha_composite(dk, (8, H - dk.height + 18))
 
     else:  # "lencana": full picture, centered text at the bottom, round series badge top-right
         bawah = Image.new("RGBA", (W, H), (6, 6, 10, 255))

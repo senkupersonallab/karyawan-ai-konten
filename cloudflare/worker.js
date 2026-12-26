@@ -263,6 +263,17 @@ async function simpanGeminiPanjang(n, gambar, gh, say) {
   return say(`🖼️ Gambar Gemini ${n} untuk video panjang disimpan. Sudah ada: ${ada}. Tekan 🎬 Render kalau sudah cukup.`);
 }
 
+async function simpanThumbPanjang(gambar, env, gh, say) {  // Gemini picture for the long video's YouTube thumbnail
+  const res = await ubahFoto(gh, (d) => ({ ...d, thumb_file: gambar.file_id }), PJ, "Gambar thumbnail video panjang");
+  if (res.error) return say(`⚠️ Gambar thumbnail gagal disimpan (${res.error}).`);
+  const d = res.data;
+  if (d.status === "selesai" && d.run_siapkan) {  // video already rendered: send the new thumbnail + upload button again
+    const r2 = await dispatch(env, "panjang.yml", { tahap: "kartu", run: String(d.run_siapkan) });
+    return say(r2.status === 204 ? "🖼️ Gambar thumbnail disimpan. Thumbnail baru dan tombol unggah dikirim ±2 menit lagi." : `⚠️ Gagal menghubungi GitHub (${r2.status}).`);
+  }
+  return say("🖼️ Gambar thumbnail video panjang disimpan. Teks, lencana seri, dan Diki ditambahkan setelah render.");
+}
+
 async function buangPanjang(text, gh, say) {
   const nomor = (text.match(/\d{1,3}/g) || []).map(Number);
   const res = await ubahFoto(gh, (d) => { d.buang = [...new Set([...(d.buang || []), ...nomor])].sort((a, b) => a - b); return d; }, PJ, "Buang foto video panjang");
@@ -349,6 +360,7 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
   const gPj = (balasPj.startsWith("🎨") && balasPj.match(/GAMBAR GEMINI (\d{1,2}) VIDEO PANJANG/)) || text.match(/^pj\s*(\d{1,2})\b/i);
   const gbrPj = msg.photo ? msg.photo[msg.photo.length - 1] : (msg.document?.mime_type || "").startsWith("image/") ? msg.document : null;
   if (gPj && gbrPj) return simpanGeminiPanjang(Number(gPj[1]), gbrPj, gh, say);
+  if (gbrPj && (balasPj.startsWith("🖼️ PROMPT THUMBNAIL VIDEO PANJANG") || /^pj\s*thumb/i.test(text))) return simpanThumbPanjang(gbrPj, env, gh, say);
   if (balasPj.startsWith("Setelah gambar Gemini terkirim") && /^buang/i.test(text)) return buangPanjang(text, gh, say);
   const video = msg.video || msg.animation || ((msg.document?.mime_type || "").startsWith("video/") ? msg.document : null);
   if (video) return terimaVideo(msg, video, text, gh, say, tg);
@@ -489,7 +501,7 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
   if (cmd === "thumb") {  // "/thumb 7" = long-video thumbnail background from Gemini picture 7, then resend card + button
     const n = parseInt(arg, 10);
     if (!n) return say("Tulis nomor gambar Gemini untuk latar thumbnail, misal /thumb 7");
-    const res = await ubahFoto(gh, (d) => ({ ...d, thumb_gambar: n }), PJ, "Latar thumbnail video panjang");
+    const res = await ubahFoto(gh, (d) => ({ ...d, thumb_gambar: n, thumb_file: null }), PJ, "Latar thumbnail video panjang");
     if (res.error) return say(`⚠️ Gagal menyimpan (${res.error}).`);
     const d = res.data;
     if (!d.run_siapkan || !(d.gemini || {})[String(n)]) return say(`⚠️ Gambar Gemini ${n} tidak ada di video panjang yang sekarang.`);

@@ -37,6 +37,11 @@ def _latar(naskah, st, work):
     gambar = json.loads((work / "gambar.json").read_text()) if (work / "gambar.json").exists() else []
     ids = st.get("gemini") or {}
     calon = sorted(((g.get("adegan", 999), n) for n, g in enumerate(gambar, 1) if str(n) in ids))
+    if st.get("thumb_file"):  # ojan's Gemini picture made for the thumbnail (reply to the thumbnail prompt / "pj thumb")
+        try:
+            return unduh_tg(st["thumb_file"], work / "thumb-latar-khusus.jpg")
+        except Exception as e:  # noqa: BLE001
+            print(f"gambar thumbnail gagal: {e}")
     pilih = st.get("thumb_gambar")  # ojan's /thumb N
     if pilih and str(pilih) in ids:
         calon = [(-1, int(pilih))] + calon
@@ -66,7 +71,7 @@ def siapkan_meta(work=WORK, st=None, latar=None):
     ep = thumb_panjang.cari_episode(naskah["judul"], semua)
     teks = naskah.get("thumbnail") or " ".join(naskah["judul"].split()[:3])
     seri = json.loads(thumb_panjang.SERI.read_text(encoding="utf-8")) if thumb_panjang.SERI.exists() else {}
-    gaya = next((s.get("gaya", "pita") for s in seri.get("seri", []) if ep and s["nama"] == ep["seri"]), "pita")
+    gaya = next((s.get("gaya", "sinema") for s in seri.get("seri", []) if ep and s["nama"] == ep["seri"]), "sinema")
     thumb = thumb_panjang.buat(latar or _latar(naskah, st, work), teks, ep, work / "thumb.jpg", gaya)
 
     judul = naskah["judul"].replace("<", "").replace(">", "")[:100]

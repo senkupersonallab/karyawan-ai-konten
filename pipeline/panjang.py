@@ -583,6 +583,15 @@ def siapkan():
             f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG (adegan {g['adegan'] + 1}, {int(a['start']) // 60}:{int(a['start']) % 60:02d})\n\n"
             f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. Bisa juga kirim gambar dengan caption "
             f"\"pj {n}\".\n\n{g['prompt']}")[:4000])
+    try:  # one more picture just for the YouTube thumbnail (fixed frame added by pipeline/thumb_panjang.py)
+        from .thumb_panjang import prompt_thumbnail
+
+        tg("sendMessage", chat_id=chat, text=(
+            "🖼️ PROMPT THUMBNAIL VIDEO PANJANG\n\nSalin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya "
+            "(atau kirim gambar dengan caption \"pj thumb\"). Teks, lencana seri, dan Diki ditambahkan bot.\n\n"
+            + prompt_thumbnail(naskah))[:4000])
+    except Exception as e:  # noqa: BLE001
+        print("pesan prompt thumbnail gagal:", e)
     tg("sendMessage", chat_id=chat, text=(
         f"Setelah gambar Gemini terkirim ({len(gambar)} gambar), tekan 🎬 Render. Foto di atas masih tanpa gambar Gemini; "
         "gambar yang tidak dikirim diganti animasi biasa. Video dirender dengan suaramu, musik latar, dan efek suara."),
