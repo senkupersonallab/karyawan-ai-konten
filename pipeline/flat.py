@@ -252,7 +252,7 @@ def jadwal_efek(scenes, bab, fps=30):
         for q in range(len(s.get("titik") or [])):
             ev.append(("blip", a + (10 + q * 18) / fps, 0.35))
         if j == "komik":
-            ev.append(("boom", a + 0.1, 0.8))
+            ev.append(("boom", a + 0.1, 0.4))
         if j == "kustom":
             ev += {
                 "telur": [("hentak", a + 0.15, 0.5), ("runtuh", a + 2.0, 0.25)],
@@ -288,7 +288,7 @@ def jalur_efek(scenes, bab, durasi, dest):
             x = np.tile(x, n // len(x) + 1)[:n] * np.minimum(1, np.minimum(np.arange(n), n - np.arange(n)) / (0.6 * SR))
         p = int(t * SR)
         out[p:p + len(x)] += x[:len(out) - p] * vol
-    out = np.clip(out, -0.98, 0.98)
+    out = np.clip(out * 0.55, -0.98, 0.98)  # effects sit well under the voice
     st = (np.stack([out, out], 1) * 32767).astype(np.int16)
     with wave.open(str(dest), "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(st.tobytes())
