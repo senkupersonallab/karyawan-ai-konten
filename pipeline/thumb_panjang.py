@@ -5,6 +5,7 @@ teks thumbnail dari naskah ("Teks thumbnail: ..."), pita nama seri + nomor episo
 dan Diki. Uji: python -m pipeline.thumb_panjang GAMBAR "TEKS" "judul video" out.jpg [gaya]
 """
 import json
+import random
 import re
 from pathlib import Path
 
@@ -243,7 +244,7 @@ def _pita(draw, xy, teks, warna, font, pad=(22, 10), miring=18):
     return x + w + pad[0] * 2 + miring, y + h
 
 
-def buat(gambar, teks, ep=None, dest="thumb.jpg", gaya="pita", handle="TAU DIKIT", fokus=(0.5, 0.45)):
+def buat(gambar, teks, ep=None, dest="thumb.jpg", gaya="pita", handle="TAU DIKIT", fokus=(0.5, 0.45), baris=None):
     """gambar: path of a Gemini picture used in the video. ep: cari_episode() result or None."""
     ep = ep or {}
     warna = tuple(ep.get("warna") or MERAH)
@@ -325,6 +326,9 @@ def buat(gambar, teks, ep=None, dest="thumb.jpg", gaya="pita", handle="TAU DIKIT
         if dk:
             kanvas.alpha_composite(dk, (8, H - dk.height + 18))
 
+    elif gaya == "rame":
+        rame(kanvas, baris or {"utama": teks.upper()}, f"{seri} #{no}" if seri and no else seri)
+
     else:  # "lencana": full picture, centered text at the bottom, round series badge top-right
         bawah = Image.new("RGBA", (W, H), (6, 6, 10, 255))
         bawah.putalpha(_bawah(W, H, 0.38, 235))
@@ -353,6 +357,9 @@ def buat(gambar, teks, ep=None, dest="thumb.jpg", gaya="pita", handle="TAU DIKIT
             kanvas.alpha_composite(dk, (14, H - dk.height + 60))
 
     draw = ImageDraw.Draw(kanvas, "RGBA")
+    if gaya == "rame":  # the red series ribbon is the channel mark here
+        kanvas.convert("RGB").save(dest, "JPEG", quality=90, optimize=True)
+        return Path(dest)
     fh = _f(FONT_SEDANG, 22)
     tw = draw.textlength(handle, font=fh)
     draw.rounded_rectangle([W - tw - 40, H - 46, W - 14, H - 12], 8, fill=(0, 0, 0, 150))
@@ -365,6 +372,141 @@ def buat(gambar, teks, ep=None, dest="thumb.jpg", gaya="pita", handle="TAU DIKIT
         q -= 8
         out.save(dest, "JPEG", quality=q, optimize=True)
     return Path(dest)
+
+
+# ---------------------------------------------------------------- gaya "rame" (dipilih ojan 26 Des, meniru contoh MERDEKA 1945)
+KRIM = (250, 236, 200); MERAH = (196, 26, 30); GELAP = (60, 8, 8); HITAM3 = (12, 8, 8)
+
+def _fit(d, s, size, maxw):
+    f = ImageFont.truetype(str(FONT_BESAR), size)
+    while d.textlength(s, font=f) > maxw and size > 30:
+        size -= 4; f = ImageFont.truetype(str(FONT_BESAR), size)
+    return f
+
+def _grunge(size, seed):
+    rnd = random.Random(seed); g = Image.new("L", size, 255); d = ImageDraw.Draw(g)
+    for _ in range(int(size[0] * size[1] / 900)):
+        x, y = rnd.randrange(size[0]), rnd.randrange(size[1]); r = rnd.choice([1, 1, 2, 3])
+        d.ellipse([x, y, x + r, y + r], fill=rnd.randrange(150, 235))
+    return g.filter(ImageFilter.GaussianBlur(0.6))
+
+def _teks3d(lay, xy, s, f, isi, dalam=9, stroke=GELAP):
+    """isi: RGB tuple or (top, bottom) gradient. 3D extrusion down-right + dark stroke + grunge."""
+    d = ImageDraw.Draw(lay); x, y = xy
+    for i in range(dalam, 0, -1):
+        d.text((x + i, y + i), s, font=f, fill=HITAM3 + (255,), stroke_width=5, stroke_fill=HITAM3 + (255,))
+    d.text((x, y), s, font=f, fill=stroke + (255,), stroke_width=6, stroke_fill=stroke + (255,))
+    m = Image.new("L", lay.size, 0); ImageDraw.Draw(m).text((x, y), s, font=f, fill=255)
+    if isinstance(isi[0], tuple):
+        bb = f.getbbox(s); top, bot = y + bb[1], y + bb[3]
+        grad = Image.new("RGBA", lay.size)
+        gd = ImageDraw.Draw(grad)
+        for yy in range(lay.size[1]):
+            u = min(1, max(0, (yy - top) / max(1, bot - top)))
+            c = tuple(round(isi[0][k] + (isi[1][k] - isi[0][k]) * u) for k in range(3))
+            gd.line([(0, yy), (lay.size[0], yy)], fill=c + (255,))
+        fill = grad
+    else:
+        fill = Image.new("RGBA", lay.size, isi + (255,))
+    tex = _grunge(lay.size, len(s))
+    fill = Image.composite(fill, Image.new("RGBA", lay.size, (120, 60, 30, 255)), tex.point(lambda v: 255 if v > 200 else 140))
+    lay.paste(fill, (0, 0), m)
+
+def _pita_kasar(lay, xy, s, f, warna=MERAH, isi=KRIM, pad=(26, 10)):
+    d = ImageDraw.Draw(lay); x, y = xy; bb = f.getbbox(s); w = d.textlength(s, font=f); h = bb[3] - bb[1]
+    rnd = random.Random(s)
+    pts = [(x - pad[0], y - pad[1])]
+    for i in range(1, 9): pts.append((x - pad[0] + (w + pad[0] * 2) * i / 8, y - pad[1] + rnd.randint(-4, 3)))
+    pts += [(x + w + pad[0] + 10, y + h + pad[1] + 6)]
+    for i in range(7, 0, -1): pts.append((x - pad[0] + (w + pad[0] * 2) * i / 8, y + h + pad[1] + 6 + rnd.randint(-3, 4)))
+    pts.append((x - pad[0] - 12, y + h + pad[1] + 6))
+    d.polygon([(px + 5, py + 6) for px, py in pts], fill=HITAM3 + (200,))
+    d.polygon(pts, fill=warna + (255,))
+    _teks3d(lay, (x, y - bb[1]), s, f, isi, dalam=4, stroke=GELAP)
+    return y + h + pad[1] * 2 + 6
+
+def _bara(im, seed):
+    rnd = random.Random(seed); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for _ in range(140):
+        x = rnd.random() ** 1.6 * W * 0.7; y = rnd.randrange(H); r = rnd.choice([1.5, 2, 2.5, 3.5])
+        d.ellipse([x - r, y - r * 2.2, x + r, y + r * 2.2], fill=(255, rnd.randrange(120, 200), 40, rnd.randrange(150, 255)))
+    glow = lay.filter(ImageFilter.GaussianBlur(4)); im.alpha_composite(glow); im.alpha_composite(lay)
+
+def _sinar(im):
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for a, w in ((-0.2, 70), (0.1, 40), (0.35, 90), (0.6, 50)):
+        x0 = 120 + a * 600
+        d.polygon([(x0, -20), (x0 + w, -20), (x0 + w + 420, H), (x0 + 380, H)], fill=(255, 220, 160, 40))
+    im.alpha_composite(lay.filter(ImageFilter.GaussianBlur(18)))
+
+
+
+def rame(kanvas, baris, seri_label):
+    """baris: {"utama", "kedua", "pukul", "sub": [..]}; empty lines are skipped."""
+    g = Image.new("RGBA", (W, H), (8, 4, 4, 255))
+    g.putalpha(_gradasi(W, H, 175, 0, 0.5))
+    kanvas.alpha_composite(g)
+    _sinar(kanvas)
+    _bara(kanvas, baris.get("utama", ""))
+    lay = Image.new("RGBA", (820, 780), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    x, maxw, y = 40, 600, 40
+    if seri_label:
+        y = _pita_kasar(lay, (x + 30, y), seri_label, _fit(d, seri_label, 52, 420)) + 10
+    if baris.get("utama"):
+        f = _fit(d, baris["utama"], 170, maxw)
+        bb = f.getbbox(baris["utama"])
+        _teks3d(lay, (x, y - bb[1]), baris["utama"], f, KRIM)
+        y += bb[3] - bb[1] + 22
+    if baris.get("kedua"):
+        f = _fit(d, baris["kedua"], 150, maxw * 0.9)
+        bb = f.getbbox(baris["kedua"])
+        _teks3d(lay, (x + 40, y - bb[1]), baris["kedua"], f, ((255, 226, 60), (220, 40, 20)))
+        y += bb[3] - bb[1] + 30
+    if baris.get("pukul"):
+        y = _pita_kasar(lay, (x + 20, y), baris["pukul"], _fit(d, baris["pukul"], 92, maxw - 40), isi=(255, 236, 170)) + 18
+    sub = [b for b in (baris.get("sub") or []) if b][:2]
+    if sub:
+        fs = _fit(d, max(sub, key=len), 50, 430)
+        for ln in sub:
+            bb = fs.getbbox(ln)
+            _teks3d(lay, (x + 70, y - bb[1]), ln, fs, KRIM, dalam=3)
+            y += bb[3] - bb[1] + 10
+    lay = lay.crop((0, 0, 820, min(780, y + 40))).rotate(4, resample=Image.BICUBIC, expand=True)
+    sc = min(1, (H - 20) / lay.height)
+    lay = lay.resize((round(lay.width * sc), round(lay.height * sc)), Image.LANCZOS)
+    kanvas.alpha_composite(lay, (0, (H - lay.height) // 2))
+
+
+PROMPT_BARIS = """Kamu penulis thumbnail YouTube clickbait yang JUJUR (semua isi harus benar menurut naskah).
+Video: "{judul}". Teks thumbnail dari penulis: "{teks}".
+Naskah (awal): {awal}
+
+Tulis 4 bagian teks thumbnail, HURUF BESAR, bahasa Indonesia, gaya seru seperti contoh ini:
+utama "MERDEKA!", kedua "1945", pukul "ATAU MATI!", sub ["PERTEMPURAN", "AMBARAWA"].
+- utama: 1-2 kata paling memancing, maks 13 huruf, boleh pakai "!" atau "?"
+- kedua: angka/tahun/fakta pendek, maks 12 huruf
+- pukul: kalimat pemukul 2-3 kata, maks 16 huruf
+- sub: 2 baris pendek (maks 18 huruf per baris) yang menyebut topik/tempat
+Jangan berlebihan sampai tidak benar. Balas JSON {{"utama": "", "kedua": "", "pukul": "", "sub": ["", ""]}}"""
+
+
+def baris_thumbnail(naskah, ep=None):
+    from .common import gemini_json
+
+    teks = naskah.get("thumbnail") or naskah["judul"]
+    try:
+        d = gemini_json(PROMPT_BARIS.format(judul=naskah["judul"], teks=teks, awal=" ".join(b["teks"] for b in naskah["blok"])[:1500]),
+                        temperature=0.6, cadangan=True)
+    except Exception as e:  # noqa: BLE001
+        print("teks thumbnail gagal:", e)
+        d = {}
+    bersih = lambda v, n: re.sub(r"\s+", " ", str(v or "")).strip().upper()[:n]  # noqa: E731
+    out = {"utama": bersih(d.get("utama"), 16) or bersih(teks, 16), "kedua": bersih(d.get("kedua"), 14),
+           "pukul": bersih(d.get("pukul"), 18), "sub": [bersih(x, 22) for x in (d.get("sub") or [])][:2]}
+    if not out["sub"] and ep:
+        out["sub"] = [ep["kota"].upper()]
+    return out
 
 
 if __name__ == "__main__":

@@ -590,8 +590,12 @@ def siapkan():
             "🖼️ PROMPT THUMBNAIL VIDEO PANJANG\n\nSalin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya "
             "(atau kirim gambar dengan caption \"pj thumb\"). Teks, lencana seri, dan Diki ditambahkan bot.\n\n"
             + prompt_thumbnail(naskah))[:4000])
+        from .thumb_panjang import baris_thumbnail, cari_episode
+
+        ep = cari_episode(naskah["judul"], " ".join(b["teks"] for b in naskah["blok"]))
+        (WORK / "thumb-teks.json").write_text(json.dumps(baris_thumbnail(naskah, ep), ensure_ascii=False))
     except Exception as e:  # noqa: BLE001
-        print("pesan prompt thumbnail gagal:", e)
+        print("pesan/teks thumbnail gagal:", e)
     tg("sendMessage", chat_id=chat, text=(
         f"Setelah gambar Gemini terkirim ({len(gambar)} gambar), tekan 🎬 Render. Foto di atas masih tanpa gambar Gemini; "
         "gambar yang tidak dikirim diganti animasi biasa. Video dirender dengan suaramu, musik latar, dan efek suara."),

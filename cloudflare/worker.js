@@ -210,6 +210,7 @@ Kirim gambar dengan caption "stiker jam pasir" — disimpan sebagai stiker milik
 /hapusfoto — hapus semua gambar dan video adegan yang tersimpan
 /komentar — baca komentar baru YouTube dan Instagram sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
 Video panjang YouTube (mendatar 16:9, 8-10 menit): kirim file naskah .txt dari Claude (diawali NASKAH TAU DIKIT), lalu file suara dari Google AI Studio (maks 20 MB per file, boleh beberapa file berurutan; file lebih besar kirim link Google Drive), lalu tekan ▶️ Siapkan. Bot mengirim foto pratinjau tiap adegan dan prompt gambar Gemini: BALAS tiap prompt dengan gambarnya (atau caption "pj 3"), lalu tekan 🎬 Render. Setelah jadi, bot mengirim thumbnail seri dan tombol 📤 Unggah ke YouTube (langsung publik)
+/thumbteks A | B | C | D | E — ganti teks thumbnail video panjang (kata utama | baris kuning | pita merah | 2 baris kecil)
 /thumb <nomor> — ganti latar thumbnail video panjang dengan gambar Gemini nomor itu, misal /thumb 7
 /bantuan — daftar perintah ini`;
 
@@ -507,6 +508,17 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     if (!d.run_siapkan || !(d.gemini || {})[String(n)]) return say(`⚠️ Gambar Gemini ${n} tidak ada di video panjang yang sekarang.`);
     const r2 = await dispatch(env, "panjang.yml", { tahap: "kartu", run: String(d.run_siapkan) });
     return say(r2.status === 204 ? `🖼️ Membuat ulang thumbnail dengan gambar Gemini ${n} (±2 menit).` : `⚠️ Gagal menghubungi GitHub (${r2.status}).`);
+  }
+  if (cmd === "thumbteks") {  // "/thumbteks MERDEKA! | 1945 | ATAU MATI! | PERTEMPURAN | AMBARAWA" = long-video thumbnail text
+    const p = arg.split("|").map((x) => x.trim().toUpperCase());
+    if (!p[0]) return say("Tulis teks thumbnail dipisah garis tegak, misal:\n/thumbteks MERDEKA! | 1945 | ATAU MATI! | PERTEMPURAN | AMBARAWA\nBagian yang dikosongkan tidak ditampilkan.");
+    const teks = { utama: p[0].slice(0, 16), kedua: (p[1] || "").slice(0, 14), pukul: (p[2] || "").slice(0, 18), sub: p.slice(3, 5).filter(Boolean).map((x) => x.slice(0, 22)) };
+    const res = await ubahFoto(gh, (d) => ({ ...d, thumb_teks: teks }), PJ, "Teks thumbnail video panjang");
+    if (res.error) return say(`⚠️ Gagal menyimpan (${res.error}).`);
+    const d = res.data;
+    if (d.status !== "selesai" || !d.run_siapkan) return say("📝 Teks thumbnail disimpan. Dipakai saat thumbnail dibuat setelah render.");
+    const r2 = await dispatch(env, "panjang.yml", { tahap: "kartu", run: String(d.run_siapkan) });
+    return say(r2.status === 204 ? "📝 Teks thumbnail disimpan. Thumbnail baru dan tombol unggah dikirim ±2 menit lagi." : `⚠️ Gagal menghubungi GitHub (${r2.status}).`);
   }
   if (cmd === "ide") {
     const tema = arg.trim().slice(0, 100);  // "/ide mesir" = 5 ideas all about Mesir

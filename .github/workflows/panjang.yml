@@ -98,7 +98,6 @@ jobs:
             out/panjang/video.mp4
           retention-days: 14
       - name: Catat status
-        if: github.event.inputs.tahap != 'kartu'
         run: |
           git config user.name karyawan-ai; git config user.email karyawan-ai@users.noreply.github.com
           for i in 1 2 3; do
@@ -107,13 +106,17 @@ jobs:
           import json, os
           p = "data/panjang.json"
           d = json.load(open(p)) if os.path.exists(p) else {}
-          if os.environ["TAHAP"] == "siapkan":
+          t = "/tmp/thumb-teks.json"  # thumbnail lines shown on the card = the ones used on upload
+          if os.path.exists(t) and not d.get("thumb_teks"):
+              d["thumb_teks"] = json.load(open(t))
+          if os.environ["TAHAP"] == "kartu":
+              pass
+          elif os.environ["TAHAP"] == "siapkan":
               d.update(status="menunggu_render", run_siapkan=os.environ["GITHUB_RUN_ID"])
           elif os.environ["TAHAP"] == "unggah":
               h = "/tmp/yt-panjang.json"
-              if not os.path.exists(h):
-                  raise SystemExit(0)
-              d.update(status="terunggah", **json.load(open(h)))
+              if os.path.exists(h):
+                  d.update(status="terunggah", **json.load(open(h)))
           else:
               d.update(status="selesai", run_render=os.environ["GITHUB_RUN_ID"])
           json.dump(d, open(p, "w"), ensure_ascii=False, indent=1)

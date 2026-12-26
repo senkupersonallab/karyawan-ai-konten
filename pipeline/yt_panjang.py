@@ -60,6 +60,19 @@ def _latar(naskah, st, work):
     raise RuntimeError("Tidak ada gambar untuk latar thumbnail.")
 
 
+TEKS_TMP = Path("/tmp/thumb-teks.json")  # the workflow's status step keeps it in data/panjang.json (same text on upload)
+
+
+def baris_thumb(naskah, ep, st, work):
+    """Thumbnail lines: ojan's /thumbteks > saved in data/panjang.json > from the siapkan stage > new from Gemini."""
+    if st.get("thumb_teks"):
+        return st["thumb_teks"]
+    p = work / "thumb-teks.json"
+    baris = json.loads(p.read_text()) if p.exists() else thumb_panjang.baris_thumbnail(naskah, ep)
+    TEKS_TMP.write_text(json.dumps(baris, ensure_ascii=False))
+    return baris
+
+
 def siapkan_meta(work=WORK, st=None, latar=None):
     """-> (thumb path, meta dict) and writes work/thumb.jpg + work/youtube.json."""
     from .publish import sosmed
@@ -71,8 +84,9 @@ def siapkan_meta(work=WORK, st=None, latar=None):
     ep = thumb_panjang.cari_episode(naskah["judul"], semua)
     teks = naskah.get("thumbnail") or " ".join(naskah["judul"].split()[:3])
     seri = json.loads(thumb_panjang.SERI.read_text(encoding="utf-8")) if thumb_panjang.SERI.exists() else {}
-    gaya = next((s.get("gaya", "sinema") for s in seri.get("seri", []) if ep and s["nama"] == ep["seri"]), "sinema")
-    thumb = thumb_panjang.buat(latar or _latar(naskah, st, work), teks, ep, work / "thumb.jpg", gaya)
+    gaya = next((s.get("gaya", "rame") for s in seri.get("seri", []) if ep and s["nama"] == ep["seri"]), "rame")
+    baris = baris_thumb(naskah, ep, st, work)
+    thumb = thumb_panjang.buat(latar or _latar(naskah, st, work), teks, ep, work / "thumb.jpg", gaya, baris=baris)
 
     judul = naskah["judul"].replace("<", "").replace(">", "")[:100]
     kredit = json.loads((ROOT / "assets/music/kredit.json").read_text(encoding="utf-8")).get(KREDIT_MUSIK, "")
@@ -90,6 +104,7 @@ def siapkan_meta(work=WORK, st=None, latar=None):
     tags = ["tau dikit", "sejarah indonesia", "fakta sejarah"] + ([ep["seri"].lower(), ep["kota"].lower()] if ep else [])
     meta = {"judul": judul, "deskripsi": desk.replace("<", "").replace(">", "")[:4900], "tags": tags, "episode": ep}
     (work / "youtube.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    meta["baris"] = baris
     return thumb, meta
 
 
@@ -108,6 +123,9 @@ def kartu(work=WORK):
     else:
         tombol = {"inline_keyboard": [[{"text": "📤 Unggah ke YouTube (langsung publik)", "callback_data": "pj:yt"}]]}
         akhir = "\n\nTekan tombol di bawah: video 1080p langsung tayang PUBLIK di YouTube dengan judul, deskripsi, bab, dan thumbnail ini."
+    br = meta.get("baris") or {}
+    ubah = " | ".join([br.get("utama", ""), br.get("kedua", ""), br.get("pukul", "")] + (br.get("sub") or []))
+    akhir += f"\n\nTeks thumbnail bisa diganti: /thumbteks {ubah}\nGambar latar: balas pesan prompt thumbnail dengan gambar Gemini."
     teks = f"📋 Untuk YouTube:\nJudul: {meta['judul']}\n\nDeskripsi:\n{meta['deskripsi']}"
     teks = teks[: 4000 - len(akhir)] + akhir
     tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=teks, **({"reply_markup": tombol} if tombol else {}))

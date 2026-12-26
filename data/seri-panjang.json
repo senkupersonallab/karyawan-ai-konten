@@ -1,7 +1,7 @@
 {
  "catatan": "Seri playlist video panjang. Episode dicocokkan dari judul naskah (lalu awal naskah) lewat 'kata'. Nomor = urutan tayang yang disetujui ojan 25 Des. gaya = templat thumbnail seri.",
  "seri": [
-  {"nama": "Jawa Tengah", "playlist": "", "gaya": "sinema", "warna": [176, 28, 42],
+  {"nama": "Jawa Tengah", "playlist": "", "gaya": "rame", "warna": [176, 28, 42],
    "episode": [
     {"no": 1, "kota": "Magelang", "kata": ["Borobudur"], "lat": -7.608, "lon": 110.204},
     {"no": 2, "kota": "Ambarawa", "kata": ["Ambarawa"], "lat": -7.26, "lon": 110.40},
