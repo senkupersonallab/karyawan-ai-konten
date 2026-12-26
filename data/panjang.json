@@ -5,7 +5,9 @@
  "blok": 11,
  "suara": [],
  "durasi": 0,
- "gemini": {},
+ "gemini": {
+  "1": "AgACAgUAAxkBAAIFzmsvo51tJKi2R85Hor7Dqae5pZ6sAALnFGsbB_CAVe13wyT5pMkLAQADAgADeQADPQQ"
+ },
  "buang": [],
  "waktu": "2026-12-26T11:10:16.947Z",
  "suara_link": "https://drive.google.com/file/d/1RrK2tzzMtRaNhMs6w5etL9O0rreHGDZv/view?usp=drive_link",
