@@ -459,11 +459,19 @@ def unduh_tg(file_id, dest):
 
     from .common import env, tg
 
-    f = tg("getFile", file_id=file_id)
-    r = requests.get(f"https://api.telegram.org/file/bot{env('TELEGRAM_BOT_TOKEN')}/{f['file_path']}", timeout=300)
-    r.raise_for_status()
-    dest.write_bytes(r.content)
-    return dest
+    import time
+
+    for i in range(4):  # Telegram sometimes resets the connection (26 Des: 2 of 25 pictures lost): retry
+        try:
+            f = tg("getFile", file_id=file_id)
+            r = requests.get(f"https://api.telegram.org/file/bot{env('TELEGRAM_BOT_TOKEN')}/{f['file_path']}", timeout=300)
+            r.raise_for_status()
+            dest.write_bytes(r.content)
+            return dest
+        except Exception:  # noqa: BLE001
+            if i == 3:
+                raise
+            time.sleep(5 * (i + 1))
 
 
 def unduh_drive(link, dest):
