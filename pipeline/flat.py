@@ -160,7 +160,9 @@ def rencana(naskah, adegan, log=print):
         sebelum = out[i - 1].get("latar") if i and out[i - 1].get("jenis") == "teks" else None
         if x.get("latar") not in LATAR or x.get("latar") == sebelum or pakai.get(x.get("latar"), 0) >= 3:
             kata = _kata(adegan[i]["teks"])
-            calon = sorted((n for n in LATAR if n != sebelum and pakai.get(n, 0) < 3), key=lambda n: (-len(kata & _kata(LATAR[n])), pakai.get(n, 0)))
+            netral = ["candi_jauh", "arsip", "lorong", "stupa", "tanya"]  # when no drawing fits the words, a plain one
+            calon = sorted((n for n in LATAR if n != sebelum and pakai.get(n, 0) < 3),
+                           key=lambda n: (-len(kata & _kata(LATAR[n])), netral.index(n) if n in netral else 9, pakai.get(n, 0)))
             x["latar"] = calon[0] if calon else "tanya"
         pakai[x["latar"]] = pakai.get(x["latar"], 0) + 1
     log(f"  rencana flat: {len(out)} adegan, kustom {sorted(dipakai)}, " + ", ".join(
@@ -189,7 +191,10 @@ def bangun(naskah, words, adegan, ren, dest, log=print):
             sc["waktu"] = []
             for x in (r.get("waktu") or [])[:4]:
                 t = _waktu_kata(str(x.get("kata") or x.get("tahun") or ""), words, a["start"], a["end"])
-                sc["waktu"].append({"tahun": str(x.get("tahun") or "")[:8], "teks": str(x.get("teks") or "")[:24], "at": round(t if t is not None else a["start"] + 0.5, 3)})
+                ket = str(x.get("teks") or "")
+                if re.search(r"ratus|ribu|puluh|belas", ket.lower()) or len(ket) > 22:  # a number spelled out, not a caption
+                    ket = ""
+                sc["waktu"].append({"tahun": str(x.get("tahun") or "")[:8], "teks": ket, "at": round(t if t is not None else a["start"] + 0.5, 3)})
         if j == "peta":
             sc["titik"] = []
             for x in (r.get("titik") or [])[:3]:
