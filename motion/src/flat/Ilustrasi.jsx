@@ -99,6 +99,7 @@ const CandiJauh = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: "#FFD79A", overflow: "hidden" }}>
+      <Panggung tema="pagi" candi={false} />
       <Svg>
         <circle cx="1400" cy={620 - ss(0, 120, f) * 160} r="170" fill="#FFF1D6" opacity=".9" />
         <path d="M600 860L980 470L1300 860Z" fill="#C98E62" opacity=".55" />
@@ -119,6 +120,7 @@ const Stupa = () => {
   const buka = ss(30, 70, f);
   return (
     <AbsoluteFill style={{ background: "#FFE3B0", overflow: "hidden" }}>
+      <Panggung tema="pagi" candi={false} />
       <Svg>
         {Array.from({ length: 12 }).map((_, i) => <path key={i} d={`M1280 -50L${1280 + 1600 * Math.cos(i / 12 * 3.14 + 0.1)} ${-50 + 1600 * Math.sin(i / 12 * 3.14 + 0.1)}L${1280 + 1600 * Math.cos(i / 12 * 3.14 + 0.18)} ${-50 + 1600 * Math.sin(i / 12 * 3.14 + 0.18)}Z`} fill="#fff" opacity=".25" />)}
         <path d="M-20 860H1940V1100H-20Z" fill={BATU2} />
@@ -228,6 +230,7 @@ const Hujan = () => {
   const tetes = Array.from({ length: 120 }).map(() => [r() * 2100, r() * 1100, 30 + r() * 30]);
   return (
     <AbsoluteFill style={{ background: "#3D4F6B", overflow: "hidden" }}>
+      <Panggung tema="malam" candi={false} />
       <Svg>
         <Awan x={300} y={130} k={1.6} c="#5D6E8A" /><Awan x={1100} y={90} k={2} c="#56677F" />
         {[0, 1, 2, 3].map((i) => <rect key={i} x={700 + i * 90} y={500 + i * 110} width={1400 - i * 180} height="110" fill={i % 2 ? BATU2 : BATU} />)}

@@ -55,7 +55,6 @@ def _skor_kustom(k, teks):
 LATAR = {
     "candi_jauh": "candi di kejauhan saat matahari terbit, burung terbang",
     "stupa": "teras bundar dengan stupa-stupa, satu stupa terbuka memperlihatkan arca Buddha",
-    "lorong": "berjalan di lorong candi di antara dinding relief",
     "hujan": "hujan deras di teras candi, air mengalir di saluran",
     "kitab": "naskah daun lontar terbuka, tulisan muncul",
     "prasasti": "batu prasasti, tulisan kuno terpahat baris demi baris",
@@ -450,7 +449,7 @@ def atur_latar(adegan, scenes):
     once all are used the scene keeps a plain title card."""
     pakai = set()
     teks = [i for i, sc in enumerate(scenes) if sc["jenis"] == "teks"]
-    netral = {"candi_jauh": 4, "lorong": 3, "stupa": 2, "arsip": 1}  # when no drawing fits the words, a plain one
+    netral = {"candi_jauh": 4, "stupa": 2, "arsip": 1}  # when no drawing fits the words, a plain one
     skor = lambda i, n: (len(_kata(adegan[i]["teks"]) & _kata(LATAR[n])) + (2 if n == "tanya" and "?" in adegan[i]["teks"] else 0)  # noqa: E731
                          + (1 if n == "hujan" and "hujan" in adegan[i]["teks"].lower() else 0))
     pasangan = sorted(((skor(i, n), netral.get(n, 0), -i, n, i) for i in teks for n in LATAR), reverse=True)
