@@ -66,10 +66,6 @@ def main(naskah_path, audio, out):
     print("\n".join(ringkas))
 
 
-if __name__ == "__main__":
-    main(*sys.argv[1:4])
-    if Path("uji-panjang/render").exists():
-        render_uji(sys.argv[3], sys.argv[2])
 
 
 def render_uji(out, audio):
@@ -92,3 +88,9 @@ def render_uji(out, audio):
     with open(out / "ringkasan.txt", "a") as f:
         f.write(f"\nrender uji: {menit:.1f} menit untuk {pr['duration'] / 60:.1f} menit video\n")
     print(f"render uji {menit:.1f} menit")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])
+    if Path("uji-panjang/render").exists():
+        render_uji(sys.argv[3], sys.argv[2])
