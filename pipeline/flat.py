@@ -407,7 +407,9 @@ GAYA_GAMBAR = ("Style: detailed flat vector illustration with soft cel shading, 
 
 PROMPT_GAMBAR = """Video YouTube mendatar "{judul}" memakai animasi buatan kode, ditambah beberapa ilustrasi yang dibuat di Gemini untuk
 momen yang butuh gambar nyata: tokoh, tempat, peristiwa, benda bersejarah, suasana zaman dulu. Peta, angka, daftar dan diagram TIDAK perlu.
-Pilih {n} adegan yang paling butuh ilustrasi (sebar di seluruh video), lalu tulis prompt gambarnya. Tiap gambar harus berbeda isinya.
+Tulis prompt gambar untuk SEMUA {n} adegan di bawah (satu gambar per adegan), karena animasi kode untuk adegan-adegan ini akan
+terlihat polos. Tiap gambar harus berbeda isinya. Untuk adegan yang berupa penjelasan umum atau pertanyaan, gambarkan suasana atau benda
+yang paling dekat dengan isinya.
 
 Adegan:
 {adegan}
@@ -421,10 +423,10 @@ def rencana_gambar(naskah, adegan, scenes, log=print):
     """The Gemini pictures this video should get: one per ~40 s, for scenes that are not maps, numbers, lists or diagrams."""
     from .common import gemini_json
 
+    # ojan (26 Des): whatever code cannot draw well goes to a Gemini picture. Code keeps only what it draws well: maps,
+    # numbers, lists, timelines, comic bursts and the hand-drawn diagrams in TETAP; every other scene gets a picture.
     boleh = [i for i, sc in enumerate(scenes) if sc["jenis"] in ("teks", "kustom", "foto") and sc.get("kustom") not in TETAP]
-    # enough pictures that no picture or drawing has to come back (ojan 26 Des: at most 2 repeats): the text scenes
-    # beyond the code drawings in LATAR each need one
-    n = max(8, min(25, sum(scenes[i]["jenis"] == "teks" for i in boleh) - len(LATAR) + 3))
+    n = max(8, min(30, len(boleh)))
     teks = "\n".join(f"{i + 1}. [{int(adegan[i]['start']) // 60}:{int(adegan[i]['start']) % 60:02d}] {adegan[i]['teks']}" for i in boleh)
     d = gemini_json(PROMPT_GAMBAR.format(judul=naskah["judul"], n=n, adegan=teks), temperature=0.5, cadangan=True)
     d = d if isinstance(d, list) else d.get("gambar", [])
@@ -441,7 +443,7 @@ def rencana_gambar(naskah, adegan, scenes, log=print):
                     "efek": x.get("efek") if x.get("efek") in ("debu", "kabut", "hujan", "abu", "asap") else "debu"})
     out.sort(key=lambda g: g["adegan"])
     log(f"  rencana gambar Gemini: {len(out)} gambar")
-    return out[:25]
+    return out[:30]
 
 
 def atur_latar(adegan, scenes):
