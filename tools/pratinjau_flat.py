@@ -53,27 +53,36 @@ def main(naskah_path, audio, out):
                  for i, (s, a) in enumerate(zip(scenes, adegan))]]
     (out / "ringkasan.txt").write_text("\n".join(ringkas))
     print("\n".join(ringkas))
-    if Path("uji-panjang/render-flat").exists():
-        t = time.time()
-        bisu = out / "bisu.mp4"
-        subprocess.run(["npx", "remotion", "render", "src/index.ts", "FlatPanjang", str(bisu), f"--props={out / 'props.json'}",
-                        "--codec=h264", "--crf=20", "--concurrency=3", "--muted"], cwd=MOTION, check=True)
-        menit = (time.time() - t) / 60
-        suara = work / "suara.wav"
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(audio), "-ar", "48000", "-ac", "2", str(suara)], check=True)
-        fx = flat.jalur_efek(scenes, pr["bab"], durasi, out / "efek.wav")
-        flat.campur(bisu, suara, fx, ROOT / "assets" / "music" / "tenang-lightless-dawn.mp3", out / "video-flat.mp4")
-        kecil = out / "video-flat-480p.mp4"
-        dur = durasi + 0.8
-        kbps = int(40 * 8 * 1024 / dur) - 64
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(out / "video-flat.mp4"), "-vf", "scale=854:-2", "-c:v", "libx264",
-                        "-preset", "veryfast", "-b:v", f"{kbps}k", "-maxrate", f"{int(kbps * 1.3)}k", "-bufsize", f"{kbps * 2}k",
-                        "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", str(kecil)], check=True)
-        bisu.unlink()
-        with open(out / "ringkasan.txt", "a") as f:
-            f.write(f"\nrender flat: {menit:.1f} menit untuk {dur / 60:.1f} menit video\n")
-        print(f"render flat {menit:.1f} menit")
+
+
+def render(audio, out):
+    out = Path(out)
+    work = MOTION / "public" / "work"
+    pr = json.loads((out / "props.json").read_text())
+    scenes, durasi = pr["scenes"], pr["duration"] - 0.8
+    t = time.time()
+    bisu = out / "bisu.mp4"
+    subprocess.run(["npx", "remotion", "render", "src/index.ts", "FlatPanjang", str(bisu), f"--props={out / 'props.json'}",
+                    "--codec=h264", "--crf=20", "--concurrency=3", "--muted"], cwd=MOTION, check=True)
+    menit = (time.time() - t) / 60
+    suara = work / "suara.wav"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(audio), "-ar", "48000", "-ac", "2", str(suara)], check=True)
+    fx = flat.jalur_efek(scenes, pr["bab"], durasi, out / "efek.wav")
+    flat.campur(bisu, suara, fx, ROOT / "assets" / "music" / "tenang-lightless-dawn.mp3", out / "video-flat.mp4")
+    kecil = out / "video-flat-480p.mp4"
+    dur = durasi + 0.8
+    kbps = int(40 * 8 * 1024 / dur) - 64
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(out / "video-flat.mp4"), "-vf", "scale=854:-2", "-c:v", "libx264",
+                    "-preset", "veryfast", "-b:v", f"{kbps}k", "-maxrate", f"{int(kbps * 1.3)}k", "-bufsize", f"{kbps * 2}k",
+                    "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", str(kecil)], check=True)
+    bisu.unlink()
+    with open(out / "ringkasan.txt", "a") as f:
+        f.write(f"\nrender flat: {menit:.1f} menit untuk {dur / 60:.1f} menit video\n")
+    print(f"render flat {menit:.1f} menit")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    if sys.argv[1] == "render":
+        render(*sys.argv[2:4])
+    else:
+        main(*sys.argv[1:4])

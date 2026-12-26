@@ -37,6 +37,15 @@ jobs:
           SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: python tools/pratinjau_flat.py uji-panjang/naskah.txt uji-panjang/suara.mp3 /tmp/pf
+      - name: Foto adegan ke cabang pratinjau-flat-panjang
+        run: |
+          cp -r /tmp/pf /tmp/kirim && cd /tmp/kirim && rm -f video-flat.mp4 video-flat-480p.mp4 efek.wav bisu.mp4
+          git init -q && git checkout -q -b pratinjau-flat-panjang && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau flat ${{ github.sha }}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-flat-panjang
+      - name: Render penuh
+        if: hashFiles('uji-panjang/render-flat') != ''
+        run: python tools/pratinjau_flat.py render uji-panjang/suara.mp3 /tmp/pf
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -46,10 +55,11 @@ jobs:
             /tmp/pf/video-flat-480p.mp4
           if-no-files-found: ignore
           retention-days: 7
-      - name: Simpan ke cabang pratinjau-flat-panjang
+      - name: Catatan render ke cabang pratinjau-flat-panjang
         if: always()
         run: |
-          mkdir -p /tmp/pf && cd /tmp/pf && rm -f video-flat.mp4 efek.wav
+          rm -rf /tmp/kirim
+          cp -r /tmp/pf /tmp/kirim && cd /tmp/kirim && rm -f video-flat.mp4 video-flat-480p.mp4 efek.wav bisu.mp4
           git init -q && git checkout -q -b pratinjau-flat-panjang && git add . \
             && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau flat ${{ github.sha }}" \
             && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-flat-panjang
