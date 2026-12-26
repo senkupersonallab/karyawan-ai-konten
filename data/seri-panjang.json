@@ -1,18 +1,31 @@
 {
- "catatan": "Seri playlist video panjang. Episode dicocokkan dari judul naskah (lalu awal naskah) lewat 'kata'. Nomor = urutan tayang yang disetujui ojan 25 Des. gaya = templat thumbnail seri.",
+ "catatan": "Seri playlist video panjang. Episode dicocokkan dari judul naskah (lalu awal naskah) lewat 'kata' (kata khas, bukan nama kota umum yang dipakai beberapa episode). Urutan 23 episode bersambung urut zaman, disetujui ojan 26 Des (Banyumas 1582 ditambahkan). gaya = templat thumbnail seri.",
  "seri": [
   {"nama": "Jawa Tengah", "playlist": "", "gaya": "rame", "warna": [176, 28, 42],
    "episode": [
     {"no": 1, "kota": "Magelang", "kata": ["Borobudur"], "lat": -7.608, "lon": 110.204},
-    {"no": 2, "kota": "Ambarawa", "kata": ["Ambarawa"], "lat": -7.26, "lon": 110.40},
-    {"no": 3, "kota": "Kudus", "kata": ["Kudus"], "lat": -6.80, "lon": 110.84},
-    {"no": 4, "kota": "Lasem", "kata": ["Lasem"], "lat": -6.69, "lon": 111.44},
-    {"no": 5, "kota": "Surakarta", "kata": ["Kartasura", "Surakarta", "Solo"], "lat": -7.57, "lon": 110.82},
-    {"no": 6, "kota": "Salatiga", "kata": ["Salatiga"], "lat": -7.33, "lon": 110.49},
-    {"no": 7, "kota": "Jepara", "kata": ["Kalinyamat", "Jepara"], "lat": -6.59, "lon": 110.67},
-    {"no": 8, "kota": "Semarang", "kata": ["Semarang"], "lat": -6.97, "lon": 110.42},
-    {"no": 9, "kota": "Pekalongan", "kata": ["Pekalongan"], "lat": -6.89, "lon": 109.67},
-    {"no": 10, "kota": "Demak", "kata": ["Demak", "saka tatal"], "lat": -6.89, "lon": 110.64}
+    {"no": 2, "kota": "Klaten", "kata": ["Prambanan", "Plaosan"], "lat": -7.752, "lon": 110.491},
+    {"no": 3, "kota": "Mataram Kuno", "kata": ["Mataram Kuno", "Mpu Sindok"], "lat": -7.6, "lon": 110.3},
+    {"no": 4, "kota": "Semarang", "kata": ["Cheng Ho", "Sam Poo Kong"], "lat": -6.996, "lon": 110.398},
+    {"no": 5, "kota": "Demak", "kata": ["Demak", "saka tatal"], "lat": -6.894, "lon": 110.637},
+    {"no": 6, "kota": "Kudus", "kata": ["Kudus"], "lat": -6.804, "lon": 110.832},
+    {"no": 7, "kota": "Jepara", "kata": ["Kalinyamat"], "lat": -6.588, "lon": 110.668},
+    {"no": 8, "kota": "Pajang", "kata": ["Pajang", "Jaka Tingkir", "Joko Tingkir"], "lat": -7.578, "lon": 110.787},
+    {"no": 9, "kota": "Banyumas", "kata": ["Banyumas", "Wirasaba", "Sabtu Pahing"], "lat": -7.514, "lon": 109.294},
+    {"no": 10, "kota": "Tegal", "kata": ["Sultan Agung"], "lat": -6.869, "lon": 109.14},
+    {"no": 11, "kota": "Kartasura", "kata": ["Amangkurat", "Tegalarum", "Trunajaya"], "lat": -7.558, "lon": 110.74},
+    {"no": 12, "kota": "Lasem", "kata": ["Lasem", "Perang Kuning"], "lat": -6.692, "lon": 111.444},
+    {"no": 13, "kota": "Surakarta", "kata": ["ke Solo", "Geger Pacinan", "Surakarta"], "lat": -7.575, "lon": 110.824},
+    {"no": 14, "kota": "Karanganyar", "kata": ["Giyanti"], "lat": -7.6, "lon": 110.95},
+    {"no": 15, "kota": "Salatiga", "kata": ["Salatiga"], "lat": -7.331, "lon": 110.492},
+    {"no": 16, "kota": "Semarang", "kata": ["Kota Lama"], "lat": -6.968, "lon": 110.428},
+    {"no": 17, "kota": "Magelang", "kata": ["Diponegoro", "Perang Jawa"], "lat": -7.47, "lon": 110.217},
+    {"no": 18, "kota": "Semarang", "kata": ["kereta api"], "lat": -6.97, "lon": 110.42},
+    {"no": 19, "kota": "Jepara", "kata": ["Kartini"], "lat": -6.59, "lon": 110.67},
+    {"no": 20, "kota": "Surakarta", "kata": ["Sarekat Islam", "Sarekat Dagang Islam", "Samanhudi"], "lat": -7.575, "lon": 110.824},
+    {"no": 21, "kota": "Pekalongan", "kata": ["Pekalongan"], "lat": -6.889, "lon": 109.675},
+    {"no": 22, "kota": "Semarang", "kata": ["Lima Hari"], "lat": -6.983, "lon": 110.41},
+    {"no": 23, "kota": "Ambarawa", "kata": ["Ambarawa"], "lat": -7.26, "lon": 110.4}
    ]}
  ]
 }
