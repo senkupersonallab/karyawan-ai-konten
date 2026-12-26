@@ -6,7 +6,7 @@ import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame, 
 import { geoMercator, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import dunia from "world-atlas/land-50m.json";
-import { B1, B2, B3, B4, BATA, BS, clamp, Diki, DS, EMAS, H, K, KR, lerp, ORA, PJ, rng, sp, ss, Svg, T, TS, W } from "./Borobudur";
+import { B1, B2, B3, B4, BATA, BS, Candi, clamp, Diki, DS, EMAS, H, K, KR, lerp, ORA, PJ, rng, sp, ss, Svg, T, TS, W } from "./Borobudur";
 import { KAbu, KAndesit, KBukit, KKaki, KPemugaran, KPenemuan, KRelief } from "./BorobudurKustom";
 import { ILUSTRASI, Panggung } from "./Ilustrasi";
 
@@ -25,7 +25,10 @@ const Teks = ({ s, k }) => {
   const f = useCurrentFrame();
   const Latar = s.latar && ILUSTRASI[s.latar];
   if (Latar) return <TeksLatar s={s} Latar={Latar} />;
-  if (!s.polos_lama) return <TeksLatar s={s} Latar={() => <Panggung tema={["pagi", "senja", "hijau", "malam"][k % 4]} />} />;
+  if (!s.polos_lama) {  // no drawing left for this scene: a full landscape with the temple big and Diki as host
+    const pose = s.pose || ["sapa", "tunjuk", "pikir", "kaget"][k % 4];
+    return <TeksLatar s={s} Latar={() => (<AbsoluteFill><Panggung tema={["pagi", "senja", "hijau", "malam"][k % 4]} candi={false} /><Svg><Candi cx={1040} base={930} w={760} /></Svg><Diki x={1620} bawah={1062} t={640} pose={pose} balik={pose === "tunjuk"} masuk={10} /></AbsoluteFill>)} />;
+  }
   const [bg, fg] = LATAR[k % LATAR.length];
   const q = sp(f, 2, { damping: 13 });
   const kata = (s.judul || "").split(" ");
