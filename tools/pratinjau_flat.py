@@ -26,6 +26,9 @@ def main(naskah_path, audio, out):
     adegan = panjang.bagi_adegan(naskah, words, durasi)
     ren = flat.rencana(naskah, adegan)
     scenes = flat.bangun(naskah, words, adegan, ren, work)
+    gdir = Path(naskah_path).parent / "gemini"
+    if (gdir / "daftar.json").exists():
+        flat.pasang_gambar(adegan, scenes, json.loads((gdir / "daftar.json").read_text()), gdir, work)
     pr = {"words": [{"start": w["start"], "end": w["end"], "text": w["text"]} for w in words], "scenes": scenes,
           "bab": [{"no": b["no"], "nama": b["nama"], "start": b["start"], "end": b["end"]} for b in blok], "duration": round(durasi + 0.8, 3)}
     (out / "props.json").write_text(json.dumps(pr, ensure_ascii=False))

@@ -1,9 +1,9 @@
 """Long horizontal video in flat design (motion/src/flat/Panjang.jsx): plan the scenes from the script and the voice
 timings, make the sound effects in code, and mix voice + music + effects. Uses pipeline/panjang.py for the script,
 the Whisper timings and the scene cuts. Nothing here touches the Shorts pipeline."""
-from pathlib import Path
 
 import re
+from pathlib import Path
 
 import numpy as np
 
@@ -304,6 +304,10 @@ def jadwal_efek(scenes, bab, fps=30):
                 "kaki": [("runtuh", a + 1.0, 0.3)],
                 "relief": [("blip", a + 1.0, 0.25)],
             }.get(k, [])
+        if j == "gambar":
+            ev += {"hujan": [("hujan", a, 0.3)], "abu": [("gemuruh", a + 0.1, 0.35)], "asap": [("tebang", a + 0.8, 0.3)] if "cornelius" in s.get("asal", "") else []}.get(s.get("efek"), [])
+            if any(w in s.get("asal", "") for w in ("pemahat", "pemugaran", "progo")):
+                ev += [("klak", a + 0.5 + q * 0.4, 0.2) for q in range(5)]
         if j == "teks":
             ev += {"pahat": [("klak", a + 0.4 + q * 0.33, 0.25) for q in range(6)], "gunung": [("gemuruh", a + 0.1, 0.4)],
                    "hujan": [("hujan", a, 0.3)], "pekerja": [("klak", a + 1.0, 0.25), ("klak", a + 2.6, 0.25)],
@@ -357,3 +361,39 @@ def waktu_foto(s):
     item = [x["at"] for x in (s.get("daftar") or s.get("waktu") or [])]
     t = max(item) + 1.2 if item else s["start"] + 4.0
     return max(s["start"] + 0.5, min(t, s["end"] - 0.4))
+
+
+# ---------------------------------------------------------------- Gemini pictures (ojan makes them from our prompts)
+TETAP = {"telur", "bukit", "kunci"}  # hand-drawn diagrams that a picture would not explain better
+GERAK = ["masuk", "kanan", "keluar", "kiri", "naik", "masuk", "turun"]
+
+
+def pasang_gambar(adegan, scenes, daftar, src_dir, dest, log=print):
+    """Put each picture on the scene whose narration says most of its words (each picture once, a second time where
+    another text scene fits it well). Hand-drawn scenes other than the diagrams in TETAP give way to a picture."""
+    import shutil
+
+    boleh = lambda s: s["jenis"] in ("teks", "kustom") and s.get("kustom") not in TETAP  # noqa: E731
+    skor = lambda g, i: sum(k in adegan[i]["teks"].lower() for k in g["kata"])  # noqa: E731
+    pasang, pakai = {}, {}
+    pasangan = sorted(((skor(g, i), -i, n, i) for n, g in enumerate(daftar) for i in range(len(scenes)) if boleh(scenes[i])), reverse=True)
+    for sk, _, n, i in pasangan:  # strongest match first; every picture once
+        if sk < 1 or i in pasang or n in pakai:
+            continue
+        pasang[i], pakai[n] = n, 1
+    for sk, _, n, i in pasangan:  # a second use for a clear match that is not next to the first
+        if sk < 2 or i in pasang or pakai.get(n, 0) >= 2 or any(pasang.get(j) == n for j in (i - 1, i + 1)):
+            continue
+        pasang[i], pakai[n] = n, pakai.get(n, 0) + 1
+    for k, (i, n) in enumerate(sorted(pasang.items())):
+        g = daftar[n]
+        nama = f"g{n + 1:02d}{Path(g['file']).suffix or '.jpg'}"
+        if not (dest / nama).exists():
+            shutil.copy(Path(src_dir) / g["file"], dest / nama)
+        sc = scenes[i]
+        sc.update(jenis="gambar", kustom="", latar="", gambar=f"work/{nama}", asal=g["file"], efek=g.get("efek", "debu"), gerak=GERAK[k % len(GERAK)])
+        if not sc.get("judul"):
+            sc["judul"] = " ".join(adegan[i]["teks"].split()[:5]).rstrip(".,")
+    log(f"  gambar: {len(pasang)} adegan dari {len(pakai)} gambar; tidak terpakai: "
+        + (", ".join(g["file"] for n, g in enumerate(daftar) if n not in pakai) or "-"))
+    return scenes

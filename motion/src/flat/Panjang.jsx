@@ -215,7 +215,71 @@ const Foto = ({ s, k }) => {
   );
 };
 
-const TEMPLAT = { teks: Teks, angka: Angka, daftar: Daftar, waktu: Waktu, peta: Peta, komik: Komik, foto: Foto };
+/* ---------- illustration scene: a Gemini picture with a moving camera, light, particles and an optional title card ---------- */
+const GERAK = {  // [scale start, scale end, x start, x end, y start, y end] in % of the frame
+  masuk: [1.04, 1.16, 0, 0, 0, -1.5], keluar: [1.18, 1.05, 0, 0, -1, 0], kiri: [1.14, 1.14, 3, -3, 0, 0],
+  kanan: [1.14, 1.14, -3, 3, 0, 0], naik: [1.14, 1.14, 0, 0, 3, -3], turun: [1.14, 1.14, 0, 0, -3, 3],
+};
+const Partikel = ({ jenis, f, dur }) => {
+  if (!jenis) return null;
+  const r = rng(jenis.length * 7 + 3);
+  if (jenis === "hujan") {
+    const t = Array.from({ length: 160 }).map(() => [r() * 2200, r() * 1100, 40 + r() * 50, 0.25 + r() * 0.35]);
+    return <Svg>{t.map(([x, y, l, o], i) => { const yy = (y + f * 34) % 1200 - 80; return <line key={i} x1={x - yy * 0.22} y1={yy} x2={x - yy * 0.22 - 10} y2={yy + l} stroke="#E4F1FF" strokeWidth="3" opacity={o} />; })}</Svg>;
+  }
+  if (jenis === "abu") {
+    const t = Array.from({ length: 90 }).map(() => [r() * 1920, r() * 1100, 2 + r() * 5, 0.5 + r()]);
+    return <Svg>{t.map(([x, y, rr, v], i) => <circle key={i} cx={(x + Math.sin(f / 25 + i) * 30) % 1920} cy={(y + f * v * 1.6) % 1100} r={rr} fill="#8C8580" opacity=".55" />)}</Svg>;
+  }
+  if (jenis === "asap") {
+    return <Svg>{Array.from({ length: 7 }).map((_, i) => { const t = ((f / 160 + i / 7) % 1); return <circle key={i} cx={300 + i * 230 + Math.sin(i * 3 + f / 60) * 60} cy={1120 - t * 700} r={120 + t * 200} fill="#E8E2DA" opacity={Math.sin(t * 3.14) * 0.22} />; })}</Svg>;
+  }
+  if (jenis === "kabut") {
+    return <Svg>{[0, 1, 2].map((i) => { const x = ((f * (0.6 + i * 0.3) + i * 700) % 2800) - 900; return <ellipse key={i} cx={x} cy={760 + i * 90} rx={900} ry={120} fill="#FFF6E6" opacity={0.18 + i * 0.05} />; })}</Svg>;
+  }
+  // debu: warm dust motes floating in the light
+  const t = Array.from({ length: 50 }).map(() => [r() * 1920, r() * 1080, 2 + r() * 4, r() * 6.28]);
+  return <Svg>{t.map(([x, y, rr, a], i) => <circle key={i} cx={x + Math.sin(f / 40 + a) * 40} cy={(y - f * 0.6 + 1200) % 1100} r={rr} fill="#FFE7B0" opacity={0.35 + 0.3 * Math.sin(f / 15 + a)} />)}</Svg>;
+};
+const Gambar = ({ s, dur }) => {
+  const f = useCurrentFrame();
+  const g = GERAK[s.gerak] || GERAK.masuk;
+  const t = ss(0, Math.max(dur, 30), f);
+  const sc = lerp(g[0], g[1], t), x = lerp(g[2], g[3], t), y = lerp(g[4], g[5], t);
+  const q = sp(f, 6, { damping: 14 });
+  const kata = (s.judul || "").split(" ");
+  const sorot = (s.sorot || "").toLowerCase();
+  const sapu = ((f % 240) / 240) * 3000 - 900;
+  return (
+    <AbsoluteFill style={{ background: "#1E1418", overflow: "hidden" }}>
+      <Img src={staticFile(s.gambar)} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", transform: `scale(${sc}) translate(${x}%, ${y}%)` }} />
+      {s.efek !== "hujan" && <div style={{ position: "absolute", inset: 0, background: `linear-gradient(105deg, transparent ${(sapu / 30).toFixed(1)}%, rgba(255,230,170,.16) ${(sapu / 30 + 8).toFixed(1)}%, transparent ${(sapu / 30 + 18).toFixed(1)}%)`, mixBlendMode: "screen" }} />}
+      <Partikel jenis={s.efek} f={f} dur={dur} />
+      {s.judul && (
+        <div style={{ position: "absolute", left: 80, top: 96, maxWidth: 760, background: "rgba(255,241,214,.94)", borderRadius: 22, padding: "24px 34px 30px", boxShadow: "0 16px 36px rgba(20,8,4,.35)", transform: `translateX(${(1 - q) * -900}px)` }}>
+          {s.label && <div style={{ display: "inline-block", background: BATA, color: "#fff", fontFamily: PJ, fontWeight: 800, fontSize: 28, padding: "7px 16px 9px", borderRadius: 9, marginBottom: 12 }}>{s.label}</div>}
+          <div style={{ fontFamily: "Anton", fontSize: ukuran(s.judul, 84, 66, 18), lineHeight: 1.06, color: K, textTransform: "uppercase", letterSpacing: 1.2 }}>
+            {kata.map((w, i) => <span key={i} style={{ color: sorot && w.toLowerCase().includes(sorot) ? BATA : undefined, opacity: clamp(ss(8 + i * 4, 14 + i * 4, f) * 1.2) }}>{w} </span>)}
+          </div>
+        </div>
+      )}
+    </AbsoluteFill>
+  );
+};
+
+const TEMPLAT = { teks: Teks, angka: Angka, daftar: Daftar, waktu: Waktu, peta: Peta, komik: Komik, foto: Foto, gambar: Gambar };
+
+/* paper grain and a soft vignette over every scene, so the flat drawings get some depth */
+const Tekstur = () => {
+  const f = useCurrentFrame();
+  const o = Math.floor(f / 2) % 4;
+  return (
+    <AbsoluteFill style={{ zIndex: 24, pointerEvents: "none" }}>
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(40,15,5,.32) 100%)" }} />
+      <div style={{ position: "absolute", inset: -40, backgroundImage: `url(${staticFile("tekstur/grain.png")})`, backgroundSize: "512px 512px", backgroundPosition: `${o * 97}px ${o * 53}px`, opacity: 0.16, mixBlendMode: "multiply" }} />
+    </AbsoluteFill>
+  );
+};
 
 /* ---------- frame pieces ---------- */
 const WARNA_BAB = [BATA, "#0E5A66", ORA, "#5B3FA0", "#2BB3A3", "#C9402E"];
@@ -279,6 +343,8 @@ const Kemajuan = ({ bab, durasi }) => {
   );
 };
 
+const Debu = () => { const f = useCurrentFrame(); return <AbsoluteFill style={{ pointerEvents: "none" }}><Partikel jenis="debu" f={f} /></AbsoluteFill>; };
+
 const Silang = ({ dur, children }) => {
   const f = useCurrentFrame();
   return <AbsoluteFill style={{ opacity: interpolate(f, [0, 8, dur, dur + 8], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>{children}</AbsoluteFill>;
@@ -299,10 +365,11 @@ export const FlatPanjang = (p) => {
         if (!C) return null;
         return (
           <Sequence key={k} from={from} durationInFrames={dur + 8} layout="none">
-            <Silang dur={dur}><C s={s} k={k} from={from} polos /></Silang>
+            <Silang dur={dur}><C s={s} k={k} from={from} dur={dur} polos />{s.jenis !== "gambar" && s.jenis !== "peta" && <Debu />}</Silang>
           </Sequence>
         );
       })}
+      <Tekstur />
       {babKini && <Pill urut={urut} nama={babKini.nama} />}
       {p.bab.map((b, i) => i > 0 && (
         <Sequence key={b.no} from={Math.round(b.start * fps)} durationInFrames={84} layout="none"><KartuBab b={b} urut={i + 1} /></Sequence>
