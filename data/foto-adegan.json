@@ -1,26 +1,3 @@
 {
- "adegan": {
-  "2": {
-   "file_id": "BAACAgUAAxkBAAIFjmsvbOcHfPkeoCnGH7aEuY1wdAWeAAKsJAACB_B4VYt97Oec816DPQQ",
-   "waktu": "2026-12-26T07:29:45.227Z",
-   "jenis": "video"
-  },
-  "3": {
-   "file_id": "AgACAgUAAxkBAAIFkGsvbPinUEK3Mgz_-fDueDmZzcyNAAIrFGsbB_B4VauIe_1FyOGwAQADAgADeQADPQQ",
-   "waktu": "2026-12-26T07:30:01.089Z"
-  },
-  "4": {
-   "file_id": "AgACAgUAAxkBAAIFkmsvbRP1x01oQbbsVtlQiQHOLVhUAAIsFGsbB_B4VWjgSUM0BGoLAQADAgADeQADPQQ",
-   "waktu": "2026-12-26T07:30:27.897Z"
-  },
-  "6": {
-   "file_id": "AgACAgUAAxkBAAIFlGsvbSrlUXpdTvrwsRgFnHxtAavOAAItFGsbB_B4VbDyFCbjfQWZAQADAgADeQADPQQ",
-   "waktu": "2026-12-26T07:30:50.806Z"
-  },
-  "8": {
-   "file_id": "BAACAgUAAxkBAAIFlmsvbTJfzAp3fMZeO9BsGSijzmw-AAKwJAACB_B4VVJSHdxg-AU3PQQ",
-   "waktu": "2026-12-26T07:30:59.692Z",
-   "jenis": "video"
-  }
- }
+ "adegan": {}
 }
