@@ -636,7 +636,7 @@ def render_video():
                 g["tokoh"] = n in tk
         except Exception as e:  # noqa: BLE001
             print("tanda tokoh gagal:", e)
-    ada = []
+    ada, gagal = [], []
     for n, g in enumerate(gambar, 1):  # ojan's Gemini pictures, by the number of the prompt message he replied to
         fid = (st.get("gemini") or {}).get(str(n))
         if fid:
@@ -645,6 +645,15 @@ def render_video():
                 ada.append({**g, "file": f"{n}.jpg"})
             except Exception as e:  # noqa: BLE001
                 print(f"gambar {n} gagal diunduh: {e}")
+                gagal.append(n)
+    if gagal:  # ojan (26 Des): say so, he sends it again; no hour-long render without his picture
+        Path("/tmp/render-batal").write_text(",".join(map(str, gagal)))
+        nomor = ", ".join(map(str, gagal))
+        tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=(
+            f"⚠️ Gambar Gemini {nomor} gagal diunduh dari Telegram, jadi render belum dimulai.\n\nKirim ulang gambarnya: balas pesan "
+            f"prompt aslinya, atau kirim gambar dengan caption \"pj {gagal[0]}\". Setelah itu tekan 🎬 Render."),
+           reply_markup={"inline_keyboard": [[{"text": "🎬 Render", "callback_data": "pj:render"}]]})
+        return
     if ada:
         adegan = [{"teks": " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"])} for sc in pr["scenes"]]
         flat.pasang_gambar(adegan, pr["scenes"], ada, gdir, PUBLIC)

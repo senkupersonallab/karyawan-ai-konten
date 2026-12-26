@@ -91,7 +91,7 @@ jobs:
           path: /tmp/bahan
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: github.event.inputs.tahap == 'render'
+        if: github.event.inputs.tahap == 'render' && hashFiles('out/panjang/video.mp4') != ''
         with:
           name: video-panjang-1080p
           path: |
@@ -117,6 +117,8 @@ jobs:
               h = "/tmp/yt-panjang.json"
               if os.path.exists(h):
                   d.update(status="terunggah", **json.load(open(h)))
+          elif os.path.exists("/tmp/render-batal"):  # a Gemini picture could not be downloaded: wait for it again
+              d.update(status="menunggu_render")
           else:
               d.update(status="selesai", run_render=os.environ["GITHUB_RUN_ID"])
           json.dump(d, open(p, "w"), ensure_ascii=False, indent=1)
