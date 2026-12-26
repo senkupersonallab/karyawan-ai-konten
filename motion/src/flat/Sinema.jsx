@@ -42,6 +42,17 @@ const Kelapa = ({ x, y, s = 1, c, r = 0 }) => (
 );
 const Batu = ({ x, y, s = 1, c }) => <path transform={`translate(${x} ${y}) scale(${s})`} d="M-160 0C-170 -70 -120 -150 -40 -170C40 -190 130 -140 160 -60C176 -20 170 0 170 0Z" fill={c} />;
 
+// a far stepped temple with bell stupas on top, as one flat shape
+const SiluetCandi = ({ cx, base, w, c }) => {
+  const st = [];
+  let y = base, tw = w;
+  for (let i = 0; i < 6; i++) { const th = w * 0.055; st.push(<rect key={i} x={cx - tw / 2} y={y - th} width={tw} height={th} fill={c} />); y -= th; tw *= 0.9; }
+  for (let j = 0; j < 3; j++) { const th = w * 0.035; st.push(<rect key={`b${j}`} x={cx - tw / 2} y={y - th} width={tw} height={th} fill={c} />); y -= th; tw *= 0.78; }
+  st.push(<path key="u" d={`M${cx - w * 0.07} ${y}C${cx - w * 0.07} ${y - w * 0.08} ${cx + w * 0.07} ${y - w * 0.08} ${cx + w * 0.07} ${y}Z`} fill={c} />);
+  st.push(<rect key="m" x={cx - w * 0.008} y={y - w * 0.14} width={w * 0.016} height={w * 0.08} fill={c} />);
+  return <g>{st}</g>;
+};
+
 /* soft round shadow under an object */
 export const Bayang = ({ cx, cy, rx, ry, o = 0.45 }) => {
   const id = useId("by");
@@ -115,6 +126,8 @@ export const Ruang = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sina
         <g transform={`translate(${geser(0.3)} 0)`} opacity=".55">
           {jauh === "gunung" && <path d="M-60 760L420 420L560 450L760 330L980 470L1260 380L1520 520L1980 470V1100H-60Z" fill={p.sil[0]} />}
           <path d={bukit(780, 120, seed)} fill={p.sil[0]} />
+          {jauh === "candi" && <SiluetCandi cx={1180} base={740} w={620} c={p.sil[0]} />}
+          {jauh === "sawah" && Array.from({ length: 7 }).map((_, i) => <path key={i} d={`M-60 ${700 + i * 26}C400 ${680 + i * 30} 1200 ${715 + i * 22} 1980 ${690 + i * 28}`} stroke={p.cahaya} strokeWidth="3" fill="none" opacity={0.35 - i * 0.03} />)}
           {jauh === "stupa" && [260, 1640].map((x, i) => <g key={i} opacity=".9"><Bel x={x} yb={700 + i * 14} s={46 - i * 6} c={p.sil[0]} c2={p.sil[0]} /></g>)}
           {jauh !== "gunung" && [180, 520, 1420, 1760].map((x, i) => <Kelapa key={i} x={x} y={760 + (i % 2) * 20} s={0.55 + (i % 3) * 0.1} c={p.sil[0]} r={goyang(i, 0.6)} />)}
         </g>

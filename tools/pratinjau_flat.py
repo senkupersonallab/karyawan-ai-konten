@@ -38,9 +38,16 @@ def main(naskah_path, audio, out):
           "bab": [{"no": b["no"], "nama": b["nama"], "start": b["start"], "end": b["end"]} for b in blok], "duration": round(durasi + 0.8, 3)}
     (out / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     (out / "rencana.json").write_text(json.dumps(ren, ensure_ascii=False, indent=1))
+    from PIL import Image, ImageDraw, ImageFont
+
     times = [flat.waktu_foto(s) for s in scenes]
     subprocess.run(["node", "still-flat-panjang.mjs", str(out / "props.json"), str(out / "png"), *[f"{t:.2f}" for t in times]], cwd=MOTION, check=True)
-    from PIL import Image, ImageDraw, ImageFont
+    bab_t = [b["start"] + 1.8 for b in blok[1:4]]  # chapter cards, 1.8 s in, when the name has risen
+    if bab_t:
+        subprocess.run(["node", "still-flat-panjang.mjs", str(out / "props.json"), str(out / "png-bab"), *[f"{t:.2f}" for t in bab_t]], cwd=MOTION, check=True)
+        for i in range(len(bab_t)):
+            Image.open(out / "png-bab" / f"still-{i + 1:02d}.png").convert("RGB").save(out / f"bab-{i + 2:02d}.jpg", quality=86)
+        shutil.rmtree(out / "png-bab")
 
     font = ImageFont.truetype(str(MOTION / "public" / "fonts" / "Poppins-700.ttf"), 24)
     for a in range(0, len(scenes), 12):

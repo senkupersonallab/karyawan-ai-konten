@@ -165,6 +165,38 @@ def rencana(naskah, adegan, log=print):
     return out
 
 
+def peta_satelit(dest, log=print):
+    """Real satellite relief for the map scenes (ojan 26 Des: "peta buat yang realistis"): NASA Blue Marble with shaded
+    relief and sea floor (public domain), cut from NASA GIBS to exactly the Mercator frame that Panjang.jsx draws its
+    pins in (d3 geoMercator, center 110.4E 7.4S, scale 9000, centre at pixel 1000,560 of a 1920x1080 frame).
+    Returns the path under motion/public, or "" when the download fails (the flat drawn map is used then)."""
+    import math
+    import urllib.request
+
+    out = Path(dest) / "peta.jpg"
+    if out.exists() and out.stat().st_size > 50_000:
+        return "work/peta.jpg"
+    R, s = 6378137.0, 9000.0
+    lam = math.radians(110.4)
+    m = math.log(math.tan(math.pi / 4 + math.radians(-7.4) / 2))
+    x0, x1 = R * (lam - 1000 / s), R * (lam + 920 / s)
+    y1, y0 = R * (m + 560 / s), R * (m - 520 / s)
+    url = ("https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0"
+           "&LAYERS=BlueMarble_ShadedRelief_Bathymetry&STYLES=&CRS=EPSG:3857"
+           f"&BBOX={x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}&WIDTH=1920&HEIGHT=1080&FORMAT=image/jpeg")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "karyawan-ai-konten"}), timeout=60) as r:
+            data = r.read()
+        if len(data) < 50_000 or not data.startswith(b"\xff\xd8"):
+            raise ValueError(f"bukan gambar ({len(data)} byte)")
+        out.write_bytes(data)
+        log("  peta satelit NASA siap")
+        return "work/peta.jpg"
+    except Exception as e:  # noqa: BLE001
+        log(f"  peta satelit gagal, pakai peta gambar: {e}")
+        return ""
+
+
 def bangun(naskah, words, adegan, ren, dest, log=print):
     """Scene props for FlatPanjang."""
     from .panjang import cari_foto
@@ -198,6 +230,8 @@ def bangun(naskah, words, adegan, ren, dest, log=print):
                 except (KeyError, TypeError, ValueError):
                     pass
             sc["panah"] = bool(r.get("panah")) and len(sc["titik"]) > 1
+            if sc["titik"]:
+                sc["peta_img"] = peta_satelit(dest, log)
         if j == "foto":
             sc["foto"] = cari_foto(str(r.get("foto") or naskah["judul"]), a["teks"], dest / f"foto{i}.jpg", used, log, hanya_commons=True) if str(r.get("foto") or "").strip() else None
         # nothing to show in the planned layout: big text instead
@@ -391,7 +425,8 @@ def pasang_gambar(adegan, scenes, daftar, src_dir, dest, log=print):
         if not (dest / nama).exists():
             shutil.copy(Path(src_dir) / g["file"], dest / nama)
         sc = scenes[i]
-        sc.update(jenis="gambar", kustom="", latar="", gambar=f"work/{nama}", asal=g["file"], efek=g.get("efek", "debu"), gerak=GERAK[k % len(GERAK)])
+        sc.update(jenis="gambar", kustom="", latar="", gambar=f"work/{nama}", asal=g["file"], efek=g.get("efek", "debu"), gerak=GERAK[k % len(GERAK)],
+                  tokoh=bool(g.get("tokoh")))  # a real person drawn by Gemini gets a small "Ilustrasi" tag (ojan 26 Des)
         if not sc.get("judul"):
             sc["judul"] = " ".join(adegan[i]["teks"].split()[:5]).rstrip(".,")
     atur_latar(adegan, scenes)
@@ -416,7 +451,8 @@ Adegan:
 
 Jawab JSON: daftar objek {{"adegan": nomor adegan, "prompt": "deskripsi gambar BAHASA INGGRIS 2-4 kalimat: apa yang terlihat, tempat,
 zaman, pakaian dan bangunan yang akurat untuk zamannya, cahaya dan suasana; tanpa tulisan", "efek": salah satu "debu", "kabut", "hujan",
-"abu", "asap" (gerakan partikel yang cocok dengan gambarnya)}}. Hanya fakta yang ada di narasi."""
+"abu", "asap" (gerakan partikel yang cocok dengan gambarnya), "tokoh": true kalau gambar menampilkan wajah atau sosok tokoh nyata
+yang punya nama (raja, penjelajah, arsitek, pejabat), selain itu false}}. Hanya fakta yang ada di narasi."""
 
 
 def rencana_gambar(naskah, adegan, scenes, log=print):
@@ -440,7 +476,8 @@ def rencana_gambar(naskah, adegan, scenes, log=print):
             continue
         dipakai.add(i)
         out.append({"adegan": i, "prompt": str(x["prompt"]).strip() + " " + GAYA_GAMBAR,
-                    "efek": x.get("efek") if x.get("efek") in ("debu", "kabut", "hujan", "abu", "asap") else "debu"})
+                    "efek": x.get("efek") if x.get("efek") in ("debu", "kabut", "hujan", "abu", "asap") else "debu",
+                    "tokoh": x.get("tokoh") is True})
     out.sort(key=lambda g: g["adegan"])
     log(f"  rencana gambar Gemini: {len(out)} gambar")
     return out[:30]
