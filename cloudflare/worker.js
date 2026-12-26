@@ -20,7 +20,7 @@
 //           Video panjang mendatar (16:9, 8-10 menit, workflow panjang.yml, status di data/panjang.json): kirim file naskah .txt
 //           yang diawali "NASKAH TAU DIKIT" (caption /panjang boleh), lalu file suara dari Google AI Studio (WAV/MP3/M4A,
 //           maks 20 MB per file, boleh beberapa file berurutan) atau link Google Drive untuk file yang lebih besar, lalu
-//           tombol ▶️ Siapkan. Gambar Gemini: BALAS pesan "🎨 GAMBAR GEMINI n VIDEO PANJANG". Tombol pj:render / pj:batal.
+//           tombol ▶️ Siapkan. Gaya animasi flat (motion/src/flat), musik latar dan efek suara. Tombol pj:render / pj:batal.
 // Jadwal (Settings -> Triggers -> Cron Triggers): "30 22 * * *" = kirim 5 ide tema jam 05:30 WIB,
 //                                                "15 0 * * *"  = buat video harian jam 07:15 WIB
 // Tempel seluruh isi file ini di Cloudflare Workers (Edit code), lalu Deploy.
@@ -208,7 +208,7 @@ Kirim gambar dengan caption "stiker jam pasir" — disimpan sebagai stiker milik
 /foto — lihat gambar dan video adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar dan video adegan yang tersimpan
 /komentar — baca komentar baru YouTube dan Instagram sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
-Video panjang YouTube (mendatar 16:9, 8-10 menit): kirim file naskah .txt dari Claude (diawali NASKAH TAU DIKIT), lalu file suara dari Google AI Studio (maks 20 MB per file, boleh beberapa file berurutan; file lebih besar kirim link Google Drive), lalu tekan ▶️ Siapkan. Bot mengirim lembar pratinjau adegan dan 5 prompt gambar Gemini: BALAS tiap prompt dengan gambarnya, lalu tekan 🎬 Render
+Video panjang YouTube (mendatar 16:9, 8-10 menit): kirim file naskah .txt dari Claude (diawali NASKAH TAU DIKIT), lalu file suara dari Google AI Studio (maks 20 MB per file, boleh beberapa file berurutan; file lebih besar kirim link Google Drive), lalu tekan ▶️ Siapkan. Bot mengirim foto pratinjau tiap adegan animasi, lalu tekan 🎬 Render
 /bantuan — daftar perintah ini`;
 
 // ---------------------------------------------------------------- long horizontal video (panjang.yml)
@@ -283,13 +283,13 @@ async function panjangTombol(aksi, cq, env, tg, gh) {
     if (d.status !== "menunggu_suara" || !((d.suara || []).length || d.suara_link)) return say("⚠️ Belum ada naskah dan suara video panjang.");
     await ubahFoto(gh, (x) => ({ ...x, status: "disiapkan" }), PJ, "Video panjang disiapkan");
     const res = await dispatch(env, "panjang.yml", { tahap: "siapkan" });
-    return say(res.status === 204 ? "⏳ Menyiapkan video panjang: mencocokkan suara dengan naskah dan mencari foto. Lembar pratinjau dan prompt gambar Gemini dikirim ±15-25 menit lagi." : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+    return say(res.status === 204 ? "⏳ Menyiapkan video panjang: mencocokkan suara dengan naskah dan menyusun adegan animasi. Foto pratinjau tiap adegan dikirim ±15-20 menit lagi." : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
   }
   if (aksi === "render") {
     if (!d.run_siapkan) return say("⚠️ Video panjang belum disiapkan.");
     await ubahFoto(gh, (x) => ({ ...x, status: "render" }), PJ, "Video panjang dirender");
     const res = await dispatch(env, "panjang.yml", { tahap: "render", run: String(d.run_siapkan) });
-    return say(res.status === 204 ? `🎬 Render video panjang dimulai${Object.keys(d.gemini || {}).length ? ` dengan gambar Gemini ${Object.keys(d.gemini).sort().join(", ")}` : ", tanpa gambar Gemini (diganti foto asli)"}. Hasilnya dikirim ke sini setelah selesai (bisa sampai 1 jam).` : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+    return say(res.status === 204 ? "🎬 Render video panjang dimulai, lengkap dengan musik latar dan efek suara. Hasilnya dikirim ke sini ±15-20 menit lagi." : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
   }
 }
 

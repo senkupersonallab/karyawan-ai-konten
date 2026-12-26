@@ -27,6 +27,15 @@ KUSTOM = {
     "pemugaran": "pemugaran UNESCO 1973-1983, batu bernomor dibongkar dan dipasang lagi, angka 1 juta batu",
 }
 
+# which video each set of hand-drawn scenes was made for (a word of the title); other videos use only the templates and LATAR
+KUSTOM_VIDEO = {"borobudur": list(KUSTOM)}
+
+
+def kustom_untuk(judul):
+    j = (judul or "").lower()
+    return {k: KUSTOM[k] for kunci, daftar in KUSTOM_VIDEO.items() if kunci in j for k in daftar}
+
+
 # words in the narration that each hand-drawn scene belongs to: the scene goes where most of them are spoken
 KUSTOM_KATA = {
     "telur": ["putih", "telur", "perekat"], "candi": ["ukuran", "magelang", "berdiri", "dataran", "meter"], "bukit": ["bukit"],
@@ -105,7 +114,8 @@ def rencana(naskah, adegan, log=print):
     from .common import gemini_json
 
     saran = "\n".join(f"Blok {n}: {v}" for n, v in sorted(naskah["visual"].items())) or "-"
-    kus = "\n".join(f"  - {k}: {v}" for k, v in KUSTOM.items())
+    tersedia = kustom_untuk(naskah["judul"])
+    kus = "\n".join(f"  - {k}: {v}" for k, v in tersedia.items()) or "  (belum ada untuk video ini, jangan pakai jenis kustom)"
     teks = "\n".join(f"{i + 1}. [blok {a['blok']}, {a['end'] - a['start']:.0f} detik] {a['teks']}" for i, a in enumerate(adegan))
     lat = "\n".join(f"  - {k}: {v}" for k, v in LATAR.items())
     d = gemini_json(PROMPT.format(judul=naskah["judul"], saran=saran, kustom=kus, latar=lat, adegan=teks), temperature=0.6, cadangan=True)
@@ -117,7 +127,7 @@ def rencana(naskah, adegan, log=print):
         j = str(x.get("jenis") or "teks")
         if j == "kustom":
             k = str(x.get("kustom") or "")
-            if k not in KUSTOM or k in dipakai:
+            if k not in tersedia or k in dipakai:
                 x["jenis"] = "teks"
             else:
                 dipakai.add(k)
@@ -135,7 +145,7 @@ def rencana(naskah, adegan, log=print):
         if terbaik[2] != i and terbaik[0] > _skor_kustom(k, adegan[i]["teks"]):
             out[terbaik[2]].update(jenis="kustom", kustom=k)
             x.update(jenis="teks", kustom="", latar="")
-    for k, ket in KUSTOM.items():  # a hand-drawn scene nobody picked goes to the text scene whose narration fits it best
+    for k, ket in tersedia.items():  # a hand-drawn scene nobody picked goes to the text scene whose narration fits it best
         if k in dipakai:
             continue
         kunci = _kata(ket)
