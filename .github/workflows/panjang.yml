@@ -1,6 +1,6 @@
 name: Video panjang mendatar
-# Dijalankan bot Telegram (Cloudflare worker): tahap "siapkan" (suara + naskah -> adegan, foto, pratinjau, prompt Gemini)
-# lalu tahap "render" (gambar Gemini dari Telegram -> video 1920x1080). Status di data/panjang.json.
+# Dijalankan bot Telegram (Cloudflare worker): tahap "siapkan" (suara + naskah -> adegan animasi flat, foto pratinjau tiap adegan)
+# lalu tahap "render" (video 1920x1080 + suara, musik latar, efek suara). Status di data/panjang.json.
 on:
   workflow_dispatch:
     inputs:

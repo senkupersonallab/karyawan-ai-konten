@@ -1,13 +1,11 @@
 """Long horizontal video in flat design (motion/src/flat/Panjang.jsx): plan the scenes from the script and the voice
 timings, make the sound effects in code, and mix voice + music + effects. Uses pipeline/panjang.py for the script,
 the Whisper timings and the scene cuts. Nothing here touches the Shorts pipeline."""
-import json
-import re
 from pathlib import Path
 
 import numpy as np
 
-from .panjang import _norm, _waktu_kata
+from .panjang import _waktu_kata
 
 ROOT = Path(__file__).resolve().parent.parent
 SR = 48000

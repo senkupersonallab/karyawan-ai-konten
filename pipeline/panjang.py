@@ -526,10 +526,11 @@ def _stills(props_path, out, times):
 
 
 def siapkan():
-    """Stage 1: script + voice -> timings, scenes, photos -> preview sheets and the 5 Gemini prompts in Telegram."""
+    """Stage 1: script + voice -> timings, flat scene plan -> preview sheets in Telegram (style: motion/src/flat)."""
     import shutil
 
-    from .common import env, load_config, load_json, tg, tg_say
+    from . import flat
+    from .common import env, load_json, tg, tg_say
 
     st = load_json(DATA, {})
     WORK.mkdir(parents=True, exist_ok=True)
@@ -548,13 +549,18 @@ def siapkan():
     tg_say(f"🎙️ Suara diterima ({len(parts)} file). Mencocokkan suara dengan naskah \"{naskah['judul']}\"...")
     words, blok, cocok, durasi = selaraskan(naskah, suara)
     adegan = bagi_adegan(naskah, words, durasi)
-    rencana = rencana_visual(naskah, adegan)
-    scenes = bangun_adegan(naskah, words, adegan, rencana, PUBLIC, pratinjau=True)
-    cfg = load_config()
-    pr = props(naskah, words, blok, scenes, durasi, cfg, audio=None)
+    ren = flat.rencana(naskah, adegan)
+    scenes = flat.bangun(naskah, words, adegan, ren, PUBLIC)
+    pr = {"words": [{"start": w["start"], "end": w["end"], "text": w["text"]} for w in words], "scenes": scenes,
+          "bab": [{"no": b["no"], "nama": b["nama"], "start": b["start"], "end": b["end"]} for b in blok], "duration": round(durasi + 0.8, 3)}
     (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     (WORK / "naskah.json").write_text(json.dumps(naskah, ensure_ascii=False))
-    stills = _stills(WORK / "props.json", WORK / "still", [min(s["start"] + 4.5, s["end"] - 0.5) for s in scenes])
+    import subprocess
+
+    times = [min(s["start"] + 4.0, s["end"] - 0.4) for s in scenes]
+    subprocess.run(["node", "still-flat-panjang.mjs", str(WORK / "props.json"), str(WORK / "still"), *[f"{t:.2f}" for t in times]],
+                   cwd=ROOT / "motion", check=True)
+    stills = [WORK / "still" / f"still-{i + 1:02d}.png" for i in range(len(scenes))]
     peringatan = ("\n⚠️ Hanya " + f"{cocok:.0%}" + " kata naskah terdengar persis. Kalau suara dan naskah berbeda (blok dilewati atau "
                   "diubah), subtitle bisa meleset.") if cocok < 0.7 else ""
     tg_say(f"🎞️ VIDEO PANJANG \"{naskah['judul']}\": {durasi / 60:.0f} menit {durasi % 60:.0f} detik, {len(scenes)} adegan, "
@@ -562,67 +568,32 @@ def siapkan():
     chat = env("TELEGRAM_CHAT_ID")
     for a in range(0, len(scenes), 12):  # sheets of 12 scenes
         idx = list(range(a, min(a + 12, len(scenes))))
-        ket = [f"{i + 1} · {int(scenes[i]['start']) // 60}:{int(scenes[i]['start']) % 60:02d} · {scenes[i]['jenis']}" for i in idx]
+        ket = [f"{i + 1} · {int(scenes[i]['start']) // 60}:{int(scenes[i]['start']) % 60:02d} · {scenes[i].get('kustom') or scenes[i]['jenis']}" for i in idx]
         f = lembar([stills[i] for i in idx], ket, WORK / f"lembar{a // 12 + 1}.jpg")
-        tg("sendPhoto", files={"photo": (f.name, f.read_bytes(), "image/jpeg")}, chat_id=chat,
-           caption=f"Adegan {idx[0] + 1}-{idx[-1] + 1}")
-    for n, ide in enumerate(naskah["gemini"], 1):
-        dipakai = [i + 1 for i, s in enumerate(scenes) if s.get("geminiNo") == n]
-        tg_say(f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG" + (f" (adegan {', '.join(map(str, dipakai))})" if dipakai else " (belum dapat adegan)")
-               + f"\nBuat di Gemini, mendatar 16:9, tanpa tulisan:\n\n{ide}\n\nBALAS (reply) pesan ini dengan gambarnya.")
-    tg("sendMessage", chat_id=chat, text=(
-        "Setelah gambar Gemini terkirim, tekan 🎬 Render. Gambar yang belum dikirim diganti foto asli. "
-        "Kalau ada foto adegan yang salah, balas pesan ini dengan nomornya, misal: buang 12, 30"),
+        tg("sendPhoto", files={"photo": (f.name, f.read_bytes(), "image/jpeg")}, chat_id=chat, caption=f"Adegan {idx[0] + 1}-{idx[-1] + 1}")
+    tg("sendMessage", chat_id=chat, text="Kalau sudah oke, tekan 🎬 Render. Video dirender dengan suaramu, musik latar, dan efek suara.",
        reply_markup={"inline_keyboard": [[{"text": "🎬 Render", "callback_data": "pj:render"}, {"text": "❌ Batal", "callback_data": "pj:batal"}]]})
 
 
 def render_video():
-    """Stage 2: ojan's Gemini pictures in, scenes he dropped out, render 1920x1080, music, send to Telegram."""
+    """Stage 2: render the flat video 1920x1080 (silent), add voice, ducked music and sound effects, send to Telegram."""
     import os
-    import shutil
     import subprocess
 
-    from .common import env, load_config, load_json, tg, tg_say
-    from .motion import add_music
+    from . import flat
+    from .common import env, tg, tg_say
 
-    st = load_json(DATA, {})
     pr = json.loads((WORK / "props.json").read_text())
     naskah = json.loads((WORK / "naskah.json").read_text())
-    buang = {int(x) for x in st.get("buang") or []}
-    gem = {}
-    for n, fid in (st.get("gemini") or {}).items():
-        try:
-            gem[int(n)] = unduh_tg(fid, WORK / f"gemini-tg{n}.jpg")
-        except Exception as e:  # noqa: BLE001
-            print(f"gambar Gemini {n} gagal diunduh: {e}")
-    for i, sc in enumerate(pr["scenes"]):
-        if i + 1 in buang:
-            sc["foto"] = sc["foto2"] = None
-        n = sc.get("geminiNo")
-        if sc["jenis"] == "gemini" or n:
-            if n in gem:
-                g = Path(shutil.copy(gem[n], PUBLIC / f"gemini{n}.jpg"))
-                _kecilkan(g)
-                w, h = _ukuran(g)
-                sc["gemini"], sc["jenis"] = {"src": f"work/{g.name}", "w": w, "h": h}, "gemini"
-            elif sc["jenis"] == "gemini":
-                sc["jenis"] = "foto"
-        if sc["jenis"] == "dua" and not sc.get("foto2"):
-            sc["jenis"] = "foto"
-        if sc["jenis"] in ("foto", "peta") and not sc.get("foto") and not sc.get("lokasi"):
-            sc["jenis"] = "kosong"
-    pr["audio"] = "work/suara.wav"
-    props_path = WORK / "props-render.json"
-    props_path.write_text(json.dumps(pr, ensure_ascii=False))
-    mentah = WORK / "video-mentah.mp4"
-    subprocess.run(["npx", "remotion", "render", "src/index.ts", "KolaseMendatar", str(mentah), f"--props={props_path}",
-                    "--codec=h264", "--crf=20", "--concurrency=" + os.environ.get("REMOTION_CONCURRENCY", "3")],
+    mentah = WORK / "video-bisu.mp4"
+    subprocess.run(["npx", "remotion", "render", "src/index.ts", "FlatPanjang", str(mentah), f"--props={WORK / 'props.json'}",
+                    "--codec=h264", "--crf=20", "--muted", "--concurrency=" + os.environ.get("REMOTION_CONCURRENCY", "3")],
                    cwd=ROOT / "motion", check=True)
-    cfg = load_config()
-    cfg["volume_musik"] = cfg.get("volume_musik_panjang", 0.35)
-    final = add_music(mentah, "tenang", cfg, WORK)
-    final.replace(WORK / "video.mp4")
-    final = WORK / "video.mp4"
+    suara = WORK / "suara48.wav"
+    _ffmpeg("-i", str(PUBLIC / "suara.wav"), "-ar", "48000", "-ac", "2", str(suara))
+    fx = flat.jalur_efek(pr["scenes"], pr["bab"], pr["duration"], WORK / "efek.wav")
+    musik = ROOT / "assets" / "music" / "tenang-lightless-dawn.mp3"
+    final = flat.campur(mentah, suara, fx, musik, WORK / "video.mp4")
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(final)],
                                capture_output=True, text=True, check=True).stdout)
     # Telegram bots may send at most 50 MB: a lighter 720p copy to watch, the full 1080p file stays on GitHub
@@ -630,8 +601,7 @@ def render_video():
     kbps = int(44 * 8 * 1024 / dur) - 64
     _ffmpeg("-i", str(final), "-vf", "scale=1280:-2", "-c:v", "libx264", "-preset", "veryfast", "-b:v", f"{kbps}k",
             "-maxrate", f"{int(kbps * 1.3)}k", "-bufsize", f"{kbps * 2}k", "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", str(kecil))
-    blok = [{"start": b["start"], "nama": b["nama"]} for b in pr["bab"]]
-    chap = "\n".join(chapter_youtube(naskah, blok))
+    chap = "\n".join(chapter_youtube(naskah, pr["bab"]))
     run = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
     teks = (f"🎬 Video panjang \"{naskah['judul']}\" jadi ({dur / 60:.0f} menit {dur % 60:.0f} detik).\n"
             f"Ini versi ringan 720p untuk dicek. File 1080p untuk YouTube ada di bagian Artifacts: {run}")
@@ -640,8 +610,8 @@ def render_video():
            caption=teks[:1000], supports_streaming="true", width=1280, height=720, duration=int(dur))
     else:
         tg_say(teks)
-    tg_say(f"📋 Untuk YouTube:\nJudul: {naskah['judul']}\n\nChapter (tempel di deskripsi):\n{chap}"
-           + ("\n\n" + cfg["_musik_kredit"] if cfg.get("_musik_kredit") else ""))
+    kredit = json.loads((musik.parent / "kredit.json").read_text(encoding="utf-8")).get(musik.name, "")
+    tg_say(f"📋 Untuk YouTube:\nJudul: {naskah['judul']}\n\nChapter (tempel di deskripsi):\n{chap}" + (f"\n\n{kredit}" if kredit else ""))
 
 
 if __name__ == "__main__":
