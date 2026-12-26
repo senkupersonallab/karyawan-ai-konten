@@ -8,7 +8,7 @@ import { feature } from "topojson-client";
 import dunia from "world-atlas/land-50m.json";
 import { B1, B2, B3, B4, BATA, BS, clamp, Diki, DS, EMAS, H, K, KR, lerp, ORA, PJ, rng, sp, ss, Svg, T, TS, W } from "./Borobudur";
 import { KAbu, KAndesit, KBukit, KKaki, KPemugaran, KPenemuan, KRelief } from "./BorobudurKustom";
-import { ILUSTRASI } from "./Ilustrasi";
+import { ILUSTRASI, Panggung } from "./Ilustrasi";
 
 export const KUSTOM = {
   telur: B1, candi: B2, kunci: B3, jaladwara: B4,
@@ -25,6 +25,7 @@ const Teks = ({ s, k }) => {
   const f = useCurrentFrame();
   const Latar = s.latar && ILUSTRASI[s.latar];
   if (Latar) return <TeksLatar s={s} Latar={Latar} />;
+  if (!s.polos_lama) return <TeksLatar s={s} Latar={() => <Panggung tema={["pagi", "senja", "hijau", "malam"][k % 4]} />} />;
   const [bg, fg] = LATAR[k % LATAR.length];
   const q = sp(f, 2, { damping: 13 });
   const kata = (s.judul || "").split(" ");
@@ -73,9 +74,11 @@ const Angka = ({ s, k }) => {
   const bg = teal ? "#0E5A66" : "#FFF1D6", fg = teal ? "#EAFBF8" : K, ak = teal ? EMAS : BATA;
   return (
     <AbsoluteFill style={{ background: bg, overflow: "hidden" }}>
+      <Panggung tema={teal ? "malam" : "senja"} candi={k % 3 !== 0} />
+      <div style={{ position: "absolute", left: 180, top: 250, width: 1160, height: 560, borderRadius: 40, background: teal ? "rgba(10,40,48,.72)" : "rgba(255,241,214,.86)", boxShadow: "0 24px 60px rgba(20,8,4,.35)", transform: `scale(${0.92 + 0.08 * clamp(sp(f, 0, { damping: 15 }))})` }} />
       <Svg>
-        <circle cx="760" cy="520" r={330 * sp(f, 0, { damping: 15 })} fill={ak} opacity=".14" />
-        <circle cx="760" cy="520" r={250 * sp(f, 4, { damping: 15 })} fill={ak} opacity=".16" />
+        <circle cx="760" cy="520" r={260 * sp(f, 0, { damping: 15 })} fill={ak} opacity=".12" />
+        <circle cx="760" cy="520" r={190 * sp(f, 4, { damping: 15 })} fill={ak} opacity=".14" />
       </Svg>
       <div style={{ position: "absolute", left: 160, width: 1200, top: 330, textAlign: "center", fontFamily: "Anton", fontSize: ukuran(tampil || "", 230, 170, 8), color: ak, lineHeight: 1, fontVariantNumeric: "tabular-nums", transform: `scale(${0.7 + 0.3 * clamp(sp(f, 2))})` }}>{tampil}</div>
       <div style={{ position: "absolute", left: 160, width: 1200, top: 620, textAlign: "center", fontFamily: PJ, fontWeight: 800, fontSize: 56, color: fg, opacity: ss(14, 26, f) }}>{s.judul}</div>
@@ -91,6 +94,7 @@ const Daftar = ({ s, k, from }) => {
   const isi = s.daftar || [];
   return (
     <AbsoluteFill style={{ background: k % 2 ? "#F9A03F" : "#FFD79A", overflow: "hidden" }}>
+      <Panggung tema={k % 2 ? "senja" : "pagi"} />
       <Svg><defs><DS id={`dd${k}`} dx={14} dy={18} b={12} o={0.3} /></defs>
         <rect x="120" y="150" width="1100" height={200 + isi.length * 140} rx="30" fill={KR} filter={`url(#dd${k})`} />
       </Svg>
@@ -119,6 +123,8 @@ const Waktu = ({ s, from }) => {
   const garis = interpolate(f, [6, akhir + 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill style={{ background: "#2B1B24", overflow: "hidden" }}>
+      <Panggung tema="malam" />
+      <div style={{ position: "absolute", left: 100, right: 100, top: 110, height: 820, borderRadius: 40, background: "rgba(16,24,30,.66)", boxShadow: "0 24px 60px rgba(0,0,0,.35)" }} />
       <T x={200} y={150} s={80} c={KR} style={{ letterSpacing: -2 }}>{s.judul || ""}</T>
       <Svg>
         <rect x={x0} y="580" width={(x1 - x0) * (isi.length > 1 ? garis : 0)} height="14" rx="7" fill={EMAS} />
