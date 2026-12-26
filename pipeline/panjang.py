@@ -459,11 +459,19 @@ def unduh_tg(file_id, dest):
 
     from .common import env, tg
 
-    f = tg("getFile", file_id=file_id)
-    r = requests.get(f"https://api.telegram.org/file/bot{env('TELEGRAM_BOT_TOKEN')}/{f['file_path']}", timeout=300)
-    r.raise_for_status()
-    dest.write_bytes(r.content)
-    return dest
+    import time
+
+    for i in range(4):  # Telegram sometimes resets the connection (26 Des: 2 of 25 pictures lost): retry
+        try:
+            f = tg("getFile", file_id=file_id)
+            r = requests.get(f"https://api.telegram.org/file/bot{env('TELEGRAM_BOT_TOKEN')}/{f['file_path']}", timeout=300)
+            r.raise_for_status()
+            dest.write_bytes(r.content)
+            return dest
+        except Exception:  # noqa: BLE001
+            if i == 3:
+                raise
+            time.sleep(5 * (i + 1))
 
 
 def unduh_drive(link, dest):
@@ -583,6 +591,19 @@ def siapkan():
             f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG (adegan {g['adegan'] + 1}, {int(a['start']) // 60}:{int(a['start']) % 60:02d})\n\n"
             f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. Bisa juga kirim gambar dengan caption "
             f"\"pj {n}\".\n\n{g['prompt']}")[:4000])
+    try:  # one more picture just for the YouTube thumbnail (fixed frame added by pipeline/thumb_panjang.py)
+        from .thumb_panjang import prompt_thumbnail
+
+        tg("sendMessage", chat_id=chat, text=(
+            "🖼️ PROMPT THUMBNAIL VIDEO PANJANG\n\nSalin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya "
+            "(atau kirim gambar dengan caption \"pj thumb\"). Teks, lencana seri, dan Diki ditambahkan bot.\n\n"
+            + prompt_thumbnail(naskah))[:4000])
+        from .thumb_panjang import baris_thumbnail, cari_episode
+
+        ep = cari_episode(naskah["judul"], " ".join(b["teks"] for b in naskah["blok"]))
+        (WORK / "thumb-teks.json").write_text(json.dumps(baris_thumbnail(naskah, ep), ensure_ascii=False))
+    except Exception as e:  # noqa: BLE001
+        print("pesan/teks thumbnail gagal:", e)
     tg("sendMessage", chat_id=chat, text=(
         f"Setelah gambar Gemini terkirim ({len(gambar)} gambar), tekan 🎬 Render. Foto di atas masih tanpa gambar Gemini; "
         "gambar yang tidak dikirim diganti animasi biasa. Video dirender dengan suaramu, musik latar, dan efek suara."),
@@ -603,7 +624,19 @@ def render_video():
     gambar = json.loads((WORK / "gambar.json").read_text()) if (WORK / "gambar.json").exists() else []
     gdir = WORK / "gemini"
     gdir.mkdir(exist_ok=True)
-    ada = []
+    if gambar and not any("tokoh" in g for g in gambar):  # made before the "Ilustrasi" tag existed: ask Gemini now
+        try:
+            from .common import gemini_json
+
+            daftar = "\n".join(f"{n}. {g['prompt'][:300]}" for n, g in enumerate(gambar, 1))
+            d = gemini_json("Mana gambar di bawah yang menampilkan wajah atau sosok tokoh nyata yang punya nama (raja, penjelajah, "
+                            "arsitek, pejabat)? Balas JSON {\"nomor\": [..]}.\n\n" + daftar, temperature=0.2, cadangan=True)
+            tk = {int(x) for x in (d.get("nomor") or []) if str(x).isdigit()}
+            for n, g in enumerate(gambar, 1):
+                g["tokoh"] = n in tk
+        except Exception as e:  # noqa: BLE001
+            print("tanda tokoh gagal:", e)
+    ada, gagal = [], []
     for n, g in enumerate(gambar, 1):  # ojan's Gemini pictures, by the number of the prompt message he replied to
         fid = (st.get("gemini") or {}).get(str(n))
         if fid:
@@ -612,10 +645,28 @@ def render_video():
                 ada.append({**g, "file": f"{n}.jpg"})
             except Exception as e:  # noqa: BLE001
                 print(f"gambar {n} gagal diunduh: {e}")
+                gagal.append(n)
+    if gagal:  # ojan (26 Des): say so, he sends it again; no hour-long render without his picture
+        Path("/tmp/render-batal").write_text(",".join(map(str, gagal)))
+        nomor = ", ".join(map(str, gagal))
+        tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=(
+            f"⚠️ Gambar Gemini {nomor} gagal diunduh dari Telegram, jadi render belum dimulai.\n\nKirim ulang gambarnya: balas pesan "
+            f"prompt aslinya, atau kirim gambar dengan caption \"pj {gagal[0]}\". Setelah itu tekan 🎬 Render."),
+           reply_markup={"inline_keyboard": [[{"text": "🎬 Render", "callback_data": "pj:render"}]]})
+        return
     if ada:
         adegan = [{"teks": " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"])} for sc in pr["scenes"]]
         flat.pasang_gambar(adegan, pr["scenes"], ada, gdir, PUBLIC)
         (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
+    for sc in pr["scenes"]:  # scenes planned before the latest updates (re-render of an older siapkan run)
+        if sc.get("titik") and not sc.get("peta_img"):
+            sc["peta_img"] = flat.peta_satelit(PUBLIC)
+        if sc.get("jenis") == "angka" and not re.search(r"\d", str(sc.get("angka") or "")):
+            sc["jenis"] = "teks"
+            if not sc.get("judul"):
+                sc["judul"] = " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"]).split()[:6]
+                sc["judul"] = " ".join(sc["judul"]).rstrip(".,")
+    (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     mentah = WORK / "video-bisu.mp4"
     subprocess.run(["npx", "remotion", "render", "src/index.ts", "FlatPanjang", str(mentah), f"--props={WORK / 'props.json'}",
                     "--codec=h264", "--crf=20", "--muted", "--concurrency=" + os.environ.get("REMOTION_CONCURRENCY", "3")],
@@ -641,8 +692,15 @@ def render_video():
            caption=teks[:1000], supports_streaming="true", width=1280, height=720, duration=int(dur))
     else:
         tg_say(teks)
-    kredit = json.loads((musik.parent / "kredit.json").read_text(encoding="utf-8")).get(musik.name, "")
-    tg_say(f"📋 Untuk YouTube:\nJudul: {naskah['judul']}\n\nChapter (tempel di deskripsi):\n{chap}" + (f"\n\n{kredit}" if kredit else ""))
+    try:  # thumbnail + YouTube text + upload button (pipeline/yt_panjang.py)
+        from . import yt_panjang
+
+        yt_panjang.kartu(WORK)
+    except Exception as e:  # noqa: BLE001
+        print("kartu YouTube gagal:", e)
+        kredit = json.loads((musik.parent / "kredit.json").read_text(encoding="utf-8")).get(musik.name, "")
+        tg_say(f"📋 Untuk YouTube:\nJudul: {naskah['judul']}\n\nChapter (tempel di deskripsi):\n{chap}" + (f"\n\n{kredit}" if kredit else "")
+               + f"\n\n(Thumbnail dan tombol unggah gagal dibuat: {str(e)[:150]})")
 
 
 if __name__ == "__main__":
@@ -661,6 +719,11 @@ if __name__ == "__main__":
         sys.exit(0)
     if a.tahap == "render":
         render_video()
+        sys.exit(0)
+    if a.tahap in ("kartu", "unggah"):  # YouTube: resend thumbnail + button / upload public (pipeline/yt_panjang.py)
+        from . import yt_panjang
+
+        yt_panjang.kartu(WORK) if a.tahap == "kartu" else yt_panjang.unggah(Path(a.naskah or "/tmp/hasil/video.mp4"))
         sys.exit(0)
     # test: python -m pipeline.panjang uji NASKAH AUDIO
     n = baca_naskah(Path(a.naskah).read_text(encoding="utf-8"))
