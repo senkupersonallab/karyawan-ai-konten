@@ -1,59 +1,32 @@
 {
-  "tanggal": "2026-12-26",
+  "tanggal": "2026-12-27",
   "ide": [
-    {
-      "tema": "Aturan Batas Laut Indonesia dan Kapal Asing",
-      "alasan": "Mengikuti pola wilayah dan laut Indonesia yang sangat diminati audiens.",
-      "sumber": "Pola penonton",
-      "hook": "Laut Indonesia seluas ini ternyata tidak bebas dilewati kapal asing."
-    },
-    {
-      "tema": "Alasan Rumput Lapangan Sepak Bola Dibuat Dua Warna",
-      "alasan": "Mengikuti pola sains fenomena objek populer sehari-hari.",
-      "sumber": "Shorts viral",
-      "hook": "Pernahkah kamu salah mengira garis rumput stadion itu dicat?"
-    },
-    {
-      "tema": "Kenapa Udara Terasa Sangat Gerah Sebelum Hujan Turun",
-      "alasan": "Mengikuti pola sains keseharian yang memicu rasa penasaran.",
-      "sumber": "Pola penonton",
-      "hook": "Udara gerah menyiksa sebelum hujan turun justru bukan karena panas."
-    },
-    {
-      "tema": "Rahasia di Balik Stiker Harga Piring Baru",
-      "alasan": "Mengikuti pola fakta unik objek harian yang relevan.",
-      "sumber": "Shorts viral",
-      "hook": "Kamu pasti langsung menarik stiker harga di piring baru."
-    },
-    {
-      "tema": "Pulau Terluar Indonesia yang Berbatasan Langsung dengan Negara Lain",
-      "alasan": "Mengikuti pola geopolitik perbatasan dan kedaulatan maritim.",
-      "sumber": "Pola penonton",
-      "hook": "Pulau terpencil ini berdiri tepat di garis batas terluar Indonesia."
-    },
-    {
-      "tema": "Tsunami Aceh 26 Desember 2004 sampai ke Afrika (Somalia)",
-      "hook": "Tsunami dari Aceh menewaskan ratusan orang di Somalia.",
-      "alasan": "Video andalan minggu ini (tsunami punya retensi tertinggi). Bingkai sebagai sains alam, bukan peringatan seremonial; beda sudut dan gambar dari video tsunami Selat Sunda 22 Des.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Tsunami Aceh Sampai Afrika\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"7 Jam Kemudian\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-26-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Tsunami dari Aceh menewaskan ratusan orang di Somalia.\" (rumus pembuka \"Terdengar mustahil\").\n- Adegan 2 LANGSUNG memberi bukti ini: Gempa magnitudo 9,1 merobek patahan sekitar 1.300 km; tsunami sampai pantai Somalia sekitar 7 jam kemudian dan menewaskan 289 orang di sana. Total korban sekitar 230.000 di 14 negara, 167.540 di Indonesia.\n- Judul YouTube sudah ditetapkan bot: \"Tsunami Aceh 2004 Sampai Afrika, Kok Bisa Sejauh Itu?\". Isi naskah harus menepati janji judul itu.\n- Tayang Sabtu 26 Des, 06.30 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-26-pagi"
-    },
-    {
-      "tema": "HP basah dimasukkan ke beras, kata Apple justru jangan",
-      "hook": "HP basah jangan dimasukkan ke beras, kata Apple.",
-      "alasan": "Musim hujan.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"HP Basah dan Beras\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Salah Kaprah\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-26-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"HP basah jangan dimasukkan ke beras, kata Apple.\" (rumus pembuka \"Kesalahan yang sedang dilakukan\").\n- Adegan 2 LANGSUNG memberi bukti ini: Februari 2024 Apple menulis bahwa butiran beras kecil bisa merusak iPhone, dan menyarankan HP diketuk pelan dengan lubang charger menghadap bawah lalu dibiarkan di tempat kering.\n- Judul YouTube sudah ditetapkan bot: \"Masih Taruh HP Basah di Beras? Ini Kata Apple 2024\". Isi naskah harus menepati janji judul itu.\n- Tayang Sabtu 26 Des, 17.00 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-26-sore"
-    },
+    null,
+    null,
+    null,
+    null,
+    null,
     {
       "tema": "27 Desember 1949 penyerahan kedaulatan; Belanda baru mengakui 17 Agustus 1945 sepenuhnya tahun 2023",
       "hook": "Dulu Belanda bilang 1949, baru 2023 mengakui 1945.",
       "alasan": "Hari ini 77 tahun penyerahan kedaulatan. Kedaulatan Indonesia (pola laku). Di naskah sebut 'mengakui sepenuhnya'.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Belanda dan Hari Merdeka\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Bukan 1949\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-27-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Dulu Belanda bilang 1949, baru 2023 mengakui 1945.\" (rumus pembuka \"Dulu dan sekarang\").\n- Adegan 2 LANGSUNG memberi bukti ini: Penyerahan kedaulatan hasil KMB terjadi 27 Desember 1949. Tahun 2005 Belanda menerima 1945 secara politik dan moral, dan baru 14 Juni 2023 PM Rutte mengakuinya sepenuhnya.\n- Judul YouTube sudah ditetapkan bot: \"Indonesia Merdeka 1945, Kenapa Belanda Baru Mengakui 2023?\". Isi naskah harus menepati janji judul itu.\n- Tayang Minggu 27 Des, 06.30 WIB.",
       "sumber": "Rencana",
       "rencana": "2026-12-27-pagi"
+    },
+    {
+      "tema": "Jupiter tampak di samping bulan malam 27 Desember 2026",
+      "hook": "Planet terbesar muncul di samping bulan malam ini.",
+      "alasan": "Harus tayang sebelum 21.00 WIB tanggal 27.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Jupiter di Samping Bulan\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Planet Raksasa\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-27-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Planet terbesar muncul di samping bulan malam ini.\" (rumus pembuka \"Paling atau satu-satunya\").\n- Adegan 2 LANGSUNG memberi bukti ini: Mulai sekitar 21.30 WIB bulan tampak hanya 1,4 derajat dari Jupiter (waktu Jakarta, WITA tambah 1 jam).\n- Judul YouTube sudah ditetapkan bot: \"Bintang Terang Dekat Bulan 27 Desember Ternyata Jupiter?\". Isi naskah harus menepati janji judul itu.\n- Tayang Minggu 27 Des, 17.00 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-27-sore"
+    },
+    {
+      "tema": "Tiga Alur Laut Kepulauan Indonesia (ALKI): kapal asing boleh lewat tapi dilarang berhenti",
+      "hook": "Ada tiga jalur resmi kapal asing melintasi Indonesia.",
+      "alasan": "Paling dekat dengan judul terlaris (Djuanda, Selat Malaka).\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Jalur Kapal Asing\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"3 Jalur ALKI\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-28-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Ada tiga jalur resmi kapal asing melintasi Indonesia.\" (rumus pembuka \"Daftar berhitung\").\n- Adegan 2 LANGSUNG memberi bukti ini: PP 37/2002 menetapkan ALKI I (Selat Sunda), ALKI II (Selat Makassar-Lombok) dan ALKI III (Maluku-Banda). Kapal harus lewat terus, tidak boleh berhenti atau melenceng lebih dari 25 mil laut dari garis tengah.\n- Judul YouTube sudah ditetapkan bot: \"Kapal Asing Boleh Lewat Indonesia, Tapi Dilarang Berhenti?\". Isi naskah harus menepati janji judul itu.\n- Tayang Senin 28 Des, 06.30 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-28-pagi"
     }
   ],
-  "shorts_viral": 15,
-  "pola": "2026-12-20",
-  "rencana_terkirim": "2026-12-26"
+  "rencana_terkirim": "2026-12-27"
 }
