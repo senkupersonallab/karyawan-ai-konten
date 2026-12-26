@@ -518,5 +518,13 @@
     "pola_hook": "salah-kaprah",
     "rencana": "2026-12-26-sore",
     "jadwal": "2026-12-26T17:00:00+07:00"
+  },
+  {
+    "id": "20261226-2102",
+    "judul": "Belanda dan Hari Merdeka",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "dulu-sekarang",
+    "rencana": "2026-12-27-pagi"
   }
 ]
