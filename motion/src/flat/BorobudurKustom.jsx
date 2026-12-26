@@ -43,6 +43,7 @@ export const KBukit = () => {
         </g>
       </Svg>
       <Diki x={250} bawah={1050} t={520} pose="pikir" masuk={6} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1300, height: 560, background: "radial-gradient(ellipse at 0% 0%, rgba(0,0,0,.5), transparent 70%)" }} />
       <div style={{ opacity: ss(4, 20, f) }}><JudulDepan teks="Di dalamnya ada bukit" x={96} y={96} w={760} ukuran={96} /></div>
     </AbsoluteFill>
   );

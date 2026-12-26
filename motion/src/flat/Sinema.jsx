@@ -161,7 +161,7 @@ export const JudulBelakang = ({ teks, y = 120, c = "#fff", ukuran = 190, atas })
   return (
     <div style={{ position: "absolute", left: 60, right: 60, top: y, textAlign: "center", transform: `translateY(${(1 - q) * 60}px)`, opacity: q }}>
       {atas && <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 52, color: c, opacity: 0.9, letterSpacing: 1, textTransform: "uppercase", textShadow: "0 4px 18px rgba(0,0,0,.35)" }}>{atas}</div>}
-      <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: teks.length > 16 ? ukuran * 0.62 : teks.length > 10 ? ukuran * 0.8 : ukuran, lineHeight: 0.95, color: c, opacity: 0.32, letterSpacing: -2, textTransform: "uppercase" }}>{teks}</div>
+      <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: teks.length > 16 ? ukuran * 0.62 : teks.length > 10 ? ukuran * 0.8 : ukuran, lineHeight: 0.95, color: c, opacity: 0.62, letterSpacing: -2, textTransform: "uppercase", textShadow: "0 8px 30px rgba(0,0,0,.35)" }}>{teks}</div>
     </div>
   );
 };
