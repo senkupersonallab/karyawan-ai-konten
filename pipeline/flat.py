@@ -59,7 +59,6 @@ LATAR = {
     "pahat": "pemahat memukul pahat ke dinding batu, serpihan beterbangan",
     "pekerja": "barisan pekerja memikul batu naik ke bangunan",
     "hujan": "hujan deras di teras candi, air mengalir di saluran",
-    "gunung": "gunung api meletus, abu bergulung",
     "kitab": "naskah daun lontar terbuka, tulisan muncul",
     "prasasti": "batu prasasti, tulisan kuno terpahat baris demi baris",
     "kerajaan": "balai kerajaan dengan raja, payung dan bendera",
@@ -387,6 +386,11 @@ def pasang_gambar(adegan, scenes, daftar, src_dir, dest, log=print):
         pasang[i], pakai[n] = n, 1
     for sk, _, n, i in pasangan:  # a second use for a clear match that is not next to the first
         if sk < 2 or i in pasang or pakai.get(n, 0) >= 2 or any(pasang.get(j) == n for j in (i - 1, i + 1)):
+            continue
+        pasang[i], pakai[n] = n, pakai.get(n, 0) + 1
+    for sk, _, n, i in pasangan:  # text scenes still on a code drawing take a fitting picture again (a code volcano or
+        # king next to Gemini pictures looks too plain, ojan 26 Des), up to 3 uses and never twice in a row
+        if sk < 1 or i in pasang or scenes[i]["jenis"] != "teks" or pakai.get(n, 0) >= 3 or any(pasang.get(j) == n for j in (i - 1, i + 1)):
             continue
         pasang[i], pakai[n] = n, pakai.get(n, 0) + 1
     for k, (i, n) in enumerate(sorted(pasang.items())):

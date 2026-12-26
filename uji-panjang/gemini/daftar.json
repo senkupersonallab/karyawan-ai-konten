@@ -1,17 +1,153 @@
 [
- {"file": "04-borobudur-pagi.jpg", "kata": ["ukuran", "magelang", "berdiri di", "dataran"], "efek": "kabut"},
- {"file": "05-batu-progo.jpg", "kata": ["andesit", "progo", "kubik"], "efek": "debu"},
- {"file": "01-relief.jpg", "kata": ["terpahat", "panel relief", "enam ratus tujuh puluh dua"], "efek": "debu"},
- {"file": "06-pemahat.jpg", "kata": ["pemahat", "dipahat", "menyambung", "dinding candi"], "efek": "debu"},
- {"file": "07-stupa-arca.jpg", "kata": ["stupa", "arca", "puncak", "teras melingkar"], "efek": "kabut"},
- {"file": "08-jaladwara-hujan.jpg", "kata": ["jaladwara", "pancuran", "hujan", "talang"], "efek": "hujan"},
- {"file": "02-raja-syailendra.jpg", "kata": ["syailendra", "wangsa", "samaratungga", "raja"], "efek": "debu"},
- {"file": "09-prasasti.jpg", "kata": ["prasasti", "karangtengah", "bhumisambhara", "jinalaya"], "efek": "asap"},
- {"file": "10-gunadharma.jpg", "kata": ["gunadharma", "arsitek", "cerita rakyat"], "efek": "kabut"},
- {"file": "11-fotografer-1890.jpg", "kata": ["karmawibhangga", "dipotret", "ijzerman", "tenggara"], "efek": "debu"},
- {"file": "12-candi-ditinggalkan.jpg", "kata": ["ditinggalkan", "jarang dikunjungi", "hutan", "ziarah"], "efek": "kabut"},
- {"file": "03-merapi.jpg", "kata": ["letusan", "meletus", "merapi", "abu"], "efek": "abu"},
- {"file": "13-cornelius-1814.jpg", "kata": ["cornelius", "raffles", "menebang", "membakar"], "efek": "asap"},
- {"file": "14-pemugaran-unesco.jpg", "kata": ["pemugaran", "unesco", "dibongkar", "diberi kode"], "efek": "debu"},
- {"file": "15-abu-merapi-2010.jpg", "kata": ["dua ribu sepuluh", "menyumbat", "dibersihkan"], "efek": "abu"}
+ {
+  "file": "04-borobudur-pagi.jpg",
+  "kata": [
+   "ukuran",
+   "magelang",
+   "berdiri di",
+   "dataran"
+  ],
+  "efek": "kabut"
+ },
+ {
+  "file": "05-batu-progo.jpg",
+  "kata": [
+   "andesit",
+   "progo",
+   "kubik"
+  ],
+  "efek": "debu"
+ },
+ {
+  "file": "01-relief.jpg",
+  "kata": [
+   "terpahat",
+   "panel relief",
+   "enam ratus tujuh puluh dua",
+   "relief di borobudur",
+   "dipahat setelah"
+  ],
+  "efek": "debu"
+ },
+ {
+  "file": "06-pemahat.jpg",
+  "kata": [
+   "pemahat",
+   "dipahat",
+   "menyambung",
+   "dinding candi"
+  ],
+  "efek": "debu"
+ },
+ {
+  "file": "07-stupa-arca.jpg",
+  "kata": [
+   "stupa",
+   "arca",
+   "puncak",
+   "teras melingkar"
+  ],
+  "efek": "kabut"
+ },
+ {
+  "file": "08-jaladwara-hujan.jpg",
+  "kata": [
+   "jaladwara",
+   "pancuran",
+   "hujan",
+   "talang"
+  ],
+  "efek": "hujan"
+ },
+ {
+  "file": "02-raja-syailendra.jpg",
+  "kata": [
+   "syailendra",
+   "wangsa",
+   "samaratungga",
+   "raja"
+  ],
+  "efek": "debu"
+ },
+ {
+  "file": "09-prasasti.jpg",
+  "kata": [
+   "prasasti",
+   "karangtengah",
+   "bhumisambhara",
+   "jinalaya"
+  ],
+  "efek": "asap"
+ },
+ {
+  "file": "10-gunadharma.jpg",
+  "kata": [
+   "gunadharma",
+   "arsitek",
+   "cerita rakyat"
+  ],
+  "efek": "kabut"
+ },
+ {
+  "file": "11-fotografer-1890.jpg",
+  "kata": [
+   "karmawibhangga",
+   "dipotret",
+   "ijzerman",
+   "tenggara"
+  ],
+  "efek": "debu"
+ },
+ {
+  "file": "12-candi-ditinggalkan.jpg",
+  "kata": [
+   "ditinggalkan",
+   "jarang dikunjungi",
+   "hutan",
+   "ziarah",
+   "terkubur"
+  ],
+  "efek": "kabut"
+ },
+ {
+  "file": "03-merapi.jpg",
+  "kata": [
+   "letusan",
+   "meletus",
+   "merapi",
+   "abu"
+  ],
+  "efek": "abu"
+ },
+ {
+  "file": "13-cornelius-1814.jpg",
+  "kata": [
+   "cornelius",
+   "raffles",
+   "menebang",
+   "membakar"
+  ],
+  "efek": "asap"
+ },
+ {
+  "file": "14-pemugaran-unesco.jpg",
+  "kata": [
+   "pemugaran",
+   "unesco",
+   "dibongkar",
+   "diberi kode",
+   "disusun ulang",
+   "batu demi batu"
+  ],
+  "efek": "debu"
+ },
+ {
+  "file": "15-abu-merapi-2010.jpg",
+  "kata": [
+   "dua ribu sepuluh",
+   "menyumbat",
+   "dibersihkan"
+  ],
+  "efek": "abu"
+ }
 ]
