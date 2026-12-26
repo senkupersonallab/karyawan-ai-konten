@@ -94,7 +94,6 @@
   "kata": [
    "karmawibhangga",
    "dipotret",
-   "ijzerman",
    "tenggara"
   ],
   "efek": "debu"
@@ -153,52 +152,90 @@
  },
  {
   "file": "26-ambarawa-1945.jpg",
-  "adegan": 51,
-  "efek": "asap"
+  "efek": "asap",
+  "kata": [
+   "ambarawa",
+   "hari juang",
+   "playlist"
+  ]
  },
  {
   "file": "25-warisan-dunia-1991.jpg",
-  "adegan": 46,
-  "efek": "debu"
+  "efek": "debu",
+  "kata": [
+   "warisan dunia",
+   "sembilan puluh satu"
+  ]
  },
  {
   "file": "24-dinding-retak-1950an.jpg",
-  "adegan": 42,
-  "efek": "debu"
+  "efek": "debu",
+  "kata": [
+   "miring",
+   "retak",
+   "terancam runtuh",
+   "lima puluhan"
+  ]
  },
  {
   "file": "23-restorasi-van-erp.jpg",
-  "adegan": 40,
-  "efek": "debu"
+  "efek": "debu",
+  "kata": [
+   "van erp",
+   "theodoor",
+   "restorasi pertama"
+  ]
  },
  {
   "file": "22-kompleks-terbuka-1835.jpg",
-  "adegan": 39,
-  "efek": "kabut"
+  "efek": "kabut",
+  "kata": [
+   "hartmann",
+   "tiga puluh lima",
+   "residen kedu"
+  ]
  },
  {
   "file": "21-nagarakretagama-1365.jpg",
-  "adegan": 35,
-  "efek": "debu"
+  "efek": "debu",
+  "kata": [
+   "nagarakretagama",
+   "seribu tiga ratus"
+  ]
  },
  {
   "file": "20-ijzerman-1885.jpg",
-  "adegan": 29,
-  "efek": "debu"
+  "efek": "debu",
+  "kata": [
+   "ijzerman",
+   "delapan puluh lima"
+  ]
  },
  {
   "file": "19-ribuan-pekerja.jpg",
-  "adegan": 26,
-  "efek": "debu"
+  "efek": "debu",
+  "kata": [
+   "banyak sekali pekerja",
+   "lintas generasi",
+   "perencana"
+  ]
  },
  {
   "file": "18-air-lorong.jpg",
-  "adegan": 18,
-  "efek": "hujan"
+  "efek": "hujan",
+  "kata": [
+   "menggenang",
+   "meresap",
+   "lantai lorong"
+  ]
  },
  {
   "file": "16-batu-ditumpuk.jpg",
-  "adegan": 13,
-  "efek": "debu"
+  "efek": "debu",
+  "kata": [
+   "menekan batu",
+   "berat batu",
+   "makin tinggi"
+  ]
  }
 ]
