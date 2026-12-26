@@ -9,29 +9,29 @@ import "@fontsource/plus-jakarta-sans/latin-500.css";
 import "@fontsource/plus-jakarta-sans/latin-700.css";
 import "@fontsource/plus-jakarta-sans/latin-800.css";
 
-const W = 1920, H = 1080;
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const sp = (f, d = 0, c = {}) => spring({ frame: f - d, fps: 30, config: { damping: 12, ...c } });
-const rng = (s) => { let a = (Math.imul(s + 1, 2654435761)) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+export const W = 1920, H = 1080;
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+export const sp = (f, d = 0, c = {}) => spring({ frame: f - d, fps: 30, config: { damping: 12, ...c } });
+export const rng = (s) => { let a = (Math.imul(s + 1, 2654435761)) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
 // warm palette for history (same as the Tambora sample)
-const PJ = "'Plus Jakarta Sans'", K = "#2B1B24", KR = "#FFF1D6", ORA = "#F9A03F", BATA = "#C9402E", EMAS = "#FFC94A";
-const BATU = "#9A8A78", BATU2 = "#7C6D5E", BATU3 = "#B5A692", GELAP = "#5E5146";
-const TS = { textShadow: "0 6px 16px rgba(90,40,20,.22)" }, BS = { boxShadow: "0 8px 18px rgba(90,30,10,.28)" };
+export const PJ = "'Plus Jakarta Sans'", K = "#2B1B24", KR = "#FFF1D6", ORA = "#F9A03F", BATA = "#C9402E", EMAS = "#FFC94A";
+export const BATU = "#9A8A78", BATU2 = "#7C6D5E", BATU3 = "#B5A692", GELAP = "#5E5146";
+export const TS = { textShadow: "0 6px 16px rgba(90,40,20,.22)" }, BS = { boxShadow: "0 8px 18px rgba(90,30,10,.28)" };
 
-const Svg = ({ children, style }) => <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ position: "absolute", left: 0, top: 0, ...style }}>{children}</svg>;
-const T = ({ x, y, s = 60, w = 800, c = K, children, style }) => (
+export const Svg = ({ children, style }) => <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ position: "absolute", left: 0, top: 0, ...style }}>{children}</svg>;
+export const T = ({ x, y, s = 60, w = 800, c = K, children, style }) => (
   <div style={{ position: "absolute", left: x, top: y, fontFamily: PJ, fontWeight: w, fontSize: s, color: c, lineHeight: 1, whiteSpace: "pre", ...style }}>{children}</div>
 );
-const DS = ({ id, dx = 8, dy = 12, b = 8, o = 0.28, c = "#3A1A10" }) => (
+export const DS = ({ id, dx = 8, dy = 12, b = 8, o = 0.28, c = "#3A1A10" }) => (
   <filter id={id} x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx={dx} dy={dy} stdDeviation={b} floodColor={c} floodOpacity={o} /></filter>
 );
 
 /* ---------- shared pieces ---------- */
 const RASIO = { sapa: 1200 / 640, tunjuk: 1200 / 672, kaget: 1200 / 704, pikir: 1200 / 575 };
-const Diki = ({ x, bawah, t, pose, balik, masuk = 0 }) => {
+export const Diki = ({ x, bawah, t, pose, balik, masuk = 0 }) => {
   const f = useCurrentFrame();
   const m = clamp(sp(f, masuk, { damping: 13 }));
   const b = Math.sin(f / 9) * 6;
@@ -57,7 +57,7 @@ const Subtitle = ({ teks }) => (
   </div>
 );
 
-const Bel = ({ x, yb, s, c = BATU, c2 = BATU2, menara = true }) => (
+export const Bel = ({ x, yb, s, c = BATU, c2 = BATU2, menara = true }) => (
   <g>
     <path d={`M${x - s} ${yb}C${x - s} ${yb - s * 1.15} ${x - s * 0.62} ${yb - s * 1.55} ${x} ${yb - s * 1.55}C${x + s * 0.62} ${yb - s * 1.55} ${x + s} ${yb - s * 1.15} ${x + s} ${yb}Z`} fill={c} />
     <path d={`M${x} ${yb - s * 1.55}C${x + s * 0.62} ${yb - s * 1.55} ${x + s} ${yb - s * 1.15} ${x + s} ${yb}H${x + s * 0.2}C${x + s * 0.35} ${yb - s * 0.8} ${x + s * 0.2} ${yb - s * 1.3} ${x} ${yb - s * 1.55}Z`} fill={c2} />
@@ -105,13 +105,13 @@ export const Candi = ({ cx, base, w, f = 999, naik = 0 }) => {
   return <g>{parts}</g>;
 };
 
-const Awan = ({ x, y, k = 1, c = "#fff", o = 1 }) => (
+export const Awan = ({ x, y, k = 1, c = "#fff", o = 1 }) => (
   <g transform={`translate(${x} ${y}) scale(${k})`} opacity={o}>
     <g fill="#B9784A" opacity=".22" transform="translate(10 12)"><rect x="-130" y="0" width="260" height="56" rx="28" /><rect x="-72" y="-46" width="150" height="84" rx="42" /></g>
     <g fill={c}><rect x="-130" y="0" width="260" height="56" rx="28" /><rect x="-72" y="-46" width="150" height="84" rx="42" /></g>
   </g>
 );
-const Palem = ({ x, y, s = 1, r = 0 }) => (
+export const Palem = ({ x, y, s = 1, r = 0 }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <path d="M-15 0C-6-120 10-230 60-330L82-322C44-226 30-110 24 0Z" fill="#6B3B2E" />
     <g transform={`translate(70 -330) rotate(${r})`}>{[-172, -140, -100, -62, -28, 8].map((a, i) => <path key={i} transform={`rotate(${a})`} d="M0 0C50-46 130-52 196 8C130-8 60 6 0 0Z" fill={i % 2 ? "#5E7A33" : "#46602A"} />)}</g>
@@ -119,7 +119,7 @@ const Palem = ({ x, y, s = 1, r = 0 }) => (
 );
 
 /* ---------- 1. KINETIC: "putih telur?" crossed out (hook) ---------- */
-export const B1 = () => {
+export const B1 = ({ polos }) => {
   const f = useCurrentFrame();
   const q = sp(f, 4, { damping: 13 }), telur = sp(f, 14, { damping: 10 }), coret = ss(48, 70, f), b = sp(f, 74, { damping: 15 });
   const retak = ss(60, 80, f);
@@ -152,13 +152,13 @@ export const B1 = () => {
         </g>
       </Svg>
       <Diki x={1660} bawah={1060} t={560} pose="kaget" masuk={66} />
-      <Subtitle teks="Kenyataannya, tidak ada perekat sama sekali." />
+      {!polos && <Subtitle teks="Kenyataannya, tidak ada perekat sama sekali." />}
     </AbsoluteFill>
   );
 };
 
 /* ---------- 2. FLAT: Borobudur on its hill, mountains and morning mist, Diki says hello ---------- */
-export const B2 = () => {
+export const B2 = ({ polos }) => {
   const f = useCurrentFrame();
   const t1 = sp(f, 70, { damping: 14 }), ukur = ss(95, 125, f);
   return (
@@ -187,14 +187,14 @@ export const B2 = () => {
       <Diki x={250} bawah={1060} t={560} pose="sapa" masuk={20} />
       <T x={96} y={92 + (1 - t1) * -200} s={40} w={700} c="#fff" style={{ ...BS, background: BATA, padding: "14px 26px 17px", borderRadius: 14, opacity: clamp(t1) }}>Magelang, Jawa Tengah</T>
       <T x={96} y={196} s={104} c={K} style={{ ...TS, letterSpacing: -3, opacity: ss(78, 96, f) }}>{"Ini Borobudur"}</T>
-      <Bab no="02" nama="Gunung batu di atas bukit" />
-      <Subtitle teks="Sisi dasarnya sekitar seratus dua puluh tiga meter." />
+      {!polos && <Bab no="02" nama="Gunung batu di atas bukit" />}
+      {!polos && <Subtitle teks="Sisi dasarnya sekitar seratus dua puluh tiga meter." />}
     </AbsoluteFill>
   );
 };
 
 /* ---------- 3. BLUEPRINT: two stones lock with a dovetail joint ---------- */
-export const B3 = () => {
+export const B3 = ({ polos }) => {
   const f = useCurrentFrame();
   const S = "#EAFBF8", s2 = "#8FD6D0", G = "#0E5A66";
   const masuk = ss(20, 75, f), gambar = ss(0, 30, f);
@@ -241,14 +241,14 @@ export const B3 = () => {
           </g>
         ))}
       </Svg>
-      <Bab no="03" nama="Rahasia batu mengunci" gelap />
-      <Subtitle teks="Yang paling banyak disebut ekor burung, dipakai hampir di semua batu dinding." />
+      {!polos && <Bab no="03" nama="Rahasia batu mengunci" gelap />}
+      {!polos && <Subtitle teks="Yang paling banyak disebut ekor burung, dipakai hampir di semua batu dinding." />}
     </AbsoluteFill>
   );
 };
 
 /* ---------- 4. FLAT: rain runs off a terrace through a makara spout (jaladwara) ---------- */
-const Makara = ({ x, y, s = 1 }) => (
+export const Makara = ({ x, y, s = 1 }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <path d="M0 -70H120C190 -70 236 -40 250 4C258 30 246 52 222 56L120 62C80 64 40 60 0 56Z" fill={BATU} />
     <path d="M0 10H130C170 10 210 22 222 56L120 62C80 64 40 60 0 56Z" fill={BATU2} />
@@ -258,7 +258,7 @@ const Makara = ({ x, y, s = 1 }) => (
     {[0, 1, 2, 3].map((i) => <path key={i} d={`M${20 + i * 26} -60L${32 + i * 26} -44L${44 + i * 26} -60`} fill="none" stroke={GELAP} strokeWidth="5" opacity=".6" />)}
   </g>
 );
-export const B4 = () => {
+export const B4 = ({ polos }) => {
   const f = useCurrentFrame();
   const n = Math.round(lerp(0, 100, ss(30, 100, f)));
   const kartu = sp(f, 24, { damping: 14 });
@@ -293,8 +293,8 @@ export const B4 = () => {
       </Svg>
       <Diki x={1640} bawah={1060} t={500} pose="tunjuk" balik masuk={40} />
       <T x={96} y={92} s={40} w={700} c={K} style={{ ...BS, background: EMAS, padding: "14px 26px 17px", borderRadius: 14 }}>Talang air ± 1.200 tahun</T>
-      <Bab no="05" nama="Melawan hujan" gelap />
-      <Subtitle teks="Air dari lantai atas dialirkan turun lewat pancuran ini." />
+      {!polos && <Bab no="05" nama="Melawan hujan" gelap />}
+      {!polos && <Subtitle teks="Air dari lantai atas dialirkan turun lewat pancuran ini." />}
     </AbsoluteFill>
   );
 };

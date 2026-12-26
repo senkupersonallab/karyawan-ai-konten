@@ -1,0 +1,256 @@
+"""Long horizontal video in flat design (motion/src/flat/Panjang.jsx): plan the scenes from the script and the voice
+timings, make the sound effects in code, and mix voice + music + effects. Uses pipeline/panjang.py for the script,
+the Whisper timings and the scene cuts. Nothing here touches the Shorts pipeline."""
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+
+from .panjang import _norm, _waktu_kata
+
+ROOT = Path(__file__).resolve().parent.parent
+SR = 48000
+
+# hand-drawn key scenes per video (motion/src/flat/*Kustom.jsx / Borobudur.jsx), with what each one shows
+KUSTOM = {
+    "telur": "mitos putih telur dibantah: tulisan PUTIH TELUR? dicoret, telur pecah kosong, 'tanpa perekat sama sekali'",
+    "candi": "Borobudur di atas bukit dengan gunung Merbabu dan Merapi, kabut pagi, ukuran sisi dasar ±123 m, Diki menyapa",
+    "bukit": "potongan candi: bukit asli di dalam, dibungkus lapisan batu",
+    "andesit": "balok batu andesit diangkut dari Sungai Progo, angka 55.000 meter kubik",
+    "relief": "dinding batu dengan relief yang menyambung melewati banyak batu, 2.672 panel relief, dipahat setelah batu terpasang",
+    "kunci": "blueprint dua batu terkunci sambungan ekor burung, daftar 4 jenis sambungan",
+    "jaladwara": "hujan, air mengalir keluar dari pancuran makara (jaladwara), angka 100 pancuran",
+    "kaki": "kaki asli candi dengan relief Karmawibhangga tertutup batu tambahan, sudut tenggara terbuka",
+    "abu": "candi ditinggalkan, tertimbun abu gunung dan ditumbuhi hutan",
+    "penemuan": "tahun 1814, 200 pekerja menebang pohon membuka candi dari hutan",
+    "pemugaran": "pemugaran UNESCO 1973-1983, batu bernomor dibongkar dan dipasang lagi, angka 1 juta batu",
+}
+
+PROMPT = """Kamu sutradara video YouTube mendatar 16:9 bergaya ANIMASI FLAT DESIGN (semua digambar, maskot Diki sebagai pemandu).
+Judul video: "{judul}". Saran visual penulis naskah per blok:
+{saran}
+
+Jenis adegan yang tersedia:
+- "kustom": adegan khusus yang sudah digambar, isi "kustom" dengan salah satu nama ini (masing-masing PALING BANYAK SEKALI,
+  taruh di adegan yang narasinya paling cocok):
+{kustom}
+- "teks": kalimat judul besar bergerak (2-6 kata) dengan satu kata disorot. Untuk pertanyaan, penegasan, peralihan.
+- "angka": angka besar yang menghitung naik (misal "123 m", "504 arca", "1.200 tahun") + keterangan singkat.
+- "daftar": 2-4 poin yang muncul satu per satu saat disebut di narasi.
+- "waktu": garis waktu 2-4 tahun yang muncul saat disebut.
+- "peta": peta Jawa dengan 1-3 titik bernama (koordinat akurat), "panah": true kalau narasi menyebut perpindahan dari titik 1 ke titik 2.
+- "komik": panel komik kejutan dengan kata seru (maks 2-3 kali di seluruh video, di momen paling mengejutkan).
+- "foto": foto asli dari Wikimedia Commons, HANYA 3-4 kali di seluruh video, untuk hal yang lebih kuat dengan foto asli
+  (misal foto arsip lama, potret tokoh terkenal).
+
+Adegan:
+{adegan}
+
+Jawab JSON: daftar objek, satu per adegan, urut, dengan kunci:
+"no", "jenis", "kustom" (nama atau ""), "judul" (teks besar/judul adegan, maks 6 kata, Bahasa Indonesia), "sorot" (satu kata dari judul
+untuk diwarnai, atau ""), "label" (pita kecil maks 28 huruf: tempat/tahun/tokoh, atau ""), "angka" (untuk "angka"), "seru" (untuk
+"komik", 1-2 kata seru, misal "DUARR!", "HAH?!", "KETEMU!"), "daftar" ([{{"teks": "maks 4 kata", "kata": "satu kata PERSIS dari narasi
+saat poin disebut"}}]), "waktu" ([{{"tahun": "1814", "teks": "maks 3 kata", "kata": "satu kata PERSIS dari narasi saat disebut"}}]),
+"titik" ([{{"nama": "Magelang", "lat": -7.6079, "lon": 110.2038}}]), "panah" (true/false), "foto" (2-4 kata kunci BAHASA INGGRIS untuk
+Wikimedia Commons, hanya untuk "foto"), "pose" ("sapa", "tunjuk", "kaget", "pikir", atau "" tanpa Diki).
+Variasikan jenis: jangan lebih dari 2 adegan berurutan berjenis sama. Hanya fakta yang ada di narasi."""
+
+
+def rencana(naskah, adegan, log=print):
+    from .common import gemini_json
+
+    saran = "\n".join(f"Blok {n}: {v}" for n, v in sorted(naskah["visual"].items())) or "-"
+    kus = "\n".join(f"  - {k}: {v}" for k, v in KUSTOM.items())
+    teks = "\n".join(f"{i + 1}. [blok {a['blok']}, {a['end'] - a['start']:.0f} detik] {a['teks']}" for i, a in enumerate(adegan))
+    d = gemini_json(PROMPT.format(judul=naskah["judul"], saran=saran, kustom=kus, adegan=teks), temperature=0.6, cadangan=True)
+    d = d if isinstance(d, list) else d.get("adegan", [])
+    per = {int(x.get("no", i + 1)): x for i, x in enumerate(d) if isinstance(x, dict)}
+    out = [per.get(i + 1, {"jenis": "teks", "judul": ""}) for i in range(len(adegan))]
+    dipakai, batas, hitung = set(), {"foto": 4, "komik": 3, "waktu": 3, "peta": 4, "daftar": 5}, {}
+    for x in out:  # each hand-drawn scene once, the special kinds capped
+        j = str(x.get("jenis") or "teks")
+        if j == "kustom":
+            k = str(x.get("kustom") or "")
+            if k not in KUSTOM or k in dipakai:
+                x["jenis"] = "teks"
+            else:
+                dipakai.add(k)
+        hitung[j] = hitung.get(j, 0) + 1
+        if hitung[j] > batas.get(j, 999):
+            x["jenis"] = "teks"
+    log(f"  rencana flat: {len(out)} adegan, kustom {sorted(dipakai)}, " + ", ".join(
+        f"{j} {sum(1 for x in out if x.get('jenis') == j)}" for j in ("teks", "angka", "daftar", "waktu", "peta", "komik", "foto")))
+    return out
+
+
+def bangun(naskah, words, adegan, ren, dest, log=print):
+    """Scene props for FlatPanjang."""
+    from .panjang import cari_foto
+
+    used, out = set(), []
+    for i, (a, r) in enumerate(zip(adegan, ren)):
+        j = str(r.get("jenis") or "teks")
+        sc = {"start": round(a["start"], 3), "end": round(a["end"], 3), "blok": a["blok"], "jenis": j,
+              "kustom": str(r.get("kustom") or ""), "judul": str(r.get("judul") or "")[:60], "sorot": str(r.get("sorot") or "")[:20],
+              "label": str(r.get("label") or "")[:30], "angka": str(r.get("angka") or "")[:16], "seru": str(r.get("seru") or "")[:14],
+              "pose": r.get("pose") if r.get("pose") in ("sapa", "tunjuk", "kaget", "pikir") else ""}
+        if j == "daftar":
+            sc["daftar"] = []
+            for x in (r.get("daftar") or [])[:4]:
+                t = _waktu_kata(str(x.get("kata") or ""), words, a["start"], a["end"])
+                sc["daftar"].append({"teks": str(x.get("teks") or "")[:30], "at": round(t if t is not None else a["start"] + 0.5, 3)})
+        if j == "waktu":
+            sc["waktu"] = []
+            for x in (r.get("waktu") or [])[:4]:
+                t = _waktu_kata(str(x.get("kata") or x.get("tahun") or ""), words, a["start"], a["end"])
+                sc["waktu"].append({"tahun": str(x.get("tahun") or "")[:8], "teks": str(x.get("teks") or "")[:24], "at": round(t if t is not None else a["start"] + 0.5, 3)})
+        if j == "peta":
+            sc["titik"] = []
+            for x in (r.get("titik") or [])[:3]:
+                try:
+                    sc["titik"].append({"nama": str(x.get("nama") or "")[:22], "lat": float(x["lat"]), "lon": float(x["lon"])})
+                except (KeyError, TypeError, ValueError):
+                    pass
+            sc["panah"] = bool(r.get("panah")) and len(sc["titik"]) > 1
+        if j == "foto":
+            sc["foto"] = cari_foto(str(r.get("foto") or naskah["judul"]), a["teks"], dest / f"foto{i}.jpg", used, log) if str(r.get("foto") or "").strip() else None
+        # nothing to show in the planned layout: big text instead
+        if (j == "daftar" and not sc.get("daftar")) or (j == "waktu" and not sc.get("waktu")) or (j == "peta" and not sc.get("titik")) \
+                or (j == "foto" and not sc.get("foto")) or (j == "angka" and not sc["angka"]):
+            sc["jenis"] = "teks"
+        if sc["jenis"] == "teks" and not sc["judul"]:
+            sc["judul"] = " ".join(a["teks"].split()[:6]).rstrip(".,")
+        out.append(sc)
+    return out
+
+
+# ---------------------------------------------------------------- sound effects (made in code, no samples)
+def _lp(x, a):
+    from scipy.signal import lfilter
+
+    return lfilter([a], [1, -(1 - a)], x)
+
+
+def _bp_sweep(x, f0, f1):
+    from scipy.signal import butter, sosfilt
+
+    n, out, blk = len(x), np.zeros(len(x)), 1024
+    for i in range(0, n, blk):
+        f = f0 + (f1 - f0) * (i / n)
+        sos = butter(2, [max(f * 0.6, 40) / (SR / 2), min(f * 1.6, 20000) / (SR / 2)], btype="band", output="sos")
+        seg = x[max(0, i - 512):i + blk]
+        y = sosfilt(sos, seg)
+        out[i:i + blk] = y[-len(out[i:i + blk]):]
+    return out
+
+
+def efek():
+    """All effects as mono float arrays at 48 kHz, each normalised to peak 0.9."""
+    rng = np.random.default_rng(7)
+    e = {}
+    n = int(0.6 * SR); t = np.linspace(0, 1, n)
+    e["whoosh"] = _bp_sweep(rng.standard_normal(n), 300, 3500) * np.sin(np.pi * t) ** 2
+    n = int(2.5 * SR); t = np.arange(n) / SR; f = 60 * np.exp(-t * 1.2) + 28
+    e["boom"] = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 1.8) + 0.6 * _lp(rng.standard_normal(n), 0.02) * np.exp(-t * 2.5) + 0.25 * rng.standard_normal(n) * np.exp(-t * 25)
+    n = int(3 * SR); t = np.arange(n) / SR
+    e["gemuruh"] = _lp(_lp(rng.standard_normal(n), 0.01), 0.05) * (t / 3) ** 1.5 * (1 - np.exp(-(3 - t) * 8))
+    n = int(2 * SR); t = np.arange(n) / SR; g = _lp(rng.standard_normal(n), 0.02) * np.exp(-t * 1.2); k = np.zeros(n)
+    for _ in range(60):
+        p = int(rng.uniform(0, 1.6) * SR); L = int(0.03 * SR)
+        k[p:p + L] += rng.standard_normal(L) * np.exp(-np.linspace(0, 6, L)) * rng.uniform(0.2, 0.6)
+    e["runtuh"] = g + k * 0.5
+    n = int(0.5 * SR); t = np.arange(n) / SR
+    e["hentak"] = np.sin(2 * np.pi * (55 + 40 * np.exp(-t * 30)) * t) * np.exp(-t * 9) + 0.3 * rng.standard_normal(n) * np.exp(-t * 60)
+    n = int(0.15 * SR); t = np.arange(n) / SR
+    e["blip"] = np.sin(2 * np.pi * (900 + 500 * t / 0.15) * t) * np.exp(-t * 30)
+    n = int(0.25 * SR); t = np.arange(n) / SR  # stone on stone: a short low knock
+    e["klak"] = (np.sin(2 * np.pi * 180 * t) + 0.5 * np.sin(2 * np.pi * 410 * t)) * np.exp(-t * 28) + 0.4 * _lp(rng.standard_normal(n), 0.3) * np.exp(-t * 40)
+    n = int(0.2 * SR); t = np.arange(n) / SR  # a soft pop for numbers and labels
+    e["pop"] = np.sin(2 * np.pi * (300 + 600 * np.exp(-t * 40)) * t) * np.exp(-t * 22)
+    n = int(1.2 * SR); t = np.arange(n) / SR  # counting ticks under a number that runs up
+    e["hitung"] = sum(np.sin(2 * np.pi * 1500 * (t - q)) * np.exp(-np.maximum(t - q, 0) * 120) * (t >= q) for q in np.arange(0, 1.1, 0.07))
+    n = int(4 * SR)  # rain: filtered noise with drops, looped under rain scenes
+    hujan = _lp(rng.standard_normal(n), 0.35) * 0.4
+    for _ in range(400):
+        p = int(rng.uniform(0, 3.95) * SR); L = int(0.01 * SR)
+        hujan[p:p + L] += rng.standard_normal(L) * np.exp(-np.linspace(0, 5, L)) * rng.uniform(0.3, 1)
+    e["hujan"] = hujan
+    n = int(1.5 * SR); t = np.arange(n) / SR  # wood chops for the clearing of 1814
+    e["tebang"] = sum((np.sin(2 * np.pi * 220 * (t - q)) + 0.6 * rng.standard_normal(n)) * np.exp(-np.maximum(t - q, 0) * 35) * (t >= q) for q in (0, 0.45, 0.9))
+    return {k: v / (np.abs(v).max() + 1e-9) * 0.9 for k, v in e.items()}
+
+
+def jadwal_efek(scenes, bab, fps=30):
+    """(name, start seconds, volume) for every effect, from what each scene shows."""
+    ev = []
+    for i, s in enumerate(scenes):
+        a, j, k = s["start"], s["jenis"], s.get("kustom")
+        if i:
+            ev.append(("whoosh", a, 0.28))
+        if j == "teks":
+            ev.append(("hentak", a + 0.15, 0.35))
+        if j == "angka":
+            ev += [("pop", a + 0.1, 0.4), ("hitung", a + 0.25, 0.2)]
+        for x in s.get("daftar") or []:
+            ev.append(("blip", max(a + 0.2, x["at"]), 0.35))
+        for x in s.get("waktu") or []:
+            ev.append(("pop", max(a + 0.2, x["at"]), 0.4))
+        for q in range(len(s.get("titik") or [])):
+            ev.append(("blip", a + (10 + q * 18) / fps, 0.35))
+        if j == "komik":
+            ev.append(("boom", a + 0.1, 0.8))
+        if j == "kustom":
+            ev += {
+                "telur": [("hentak", a + 0.15, 0.5), ("runtuh", a + 2.0, 0.25)],
+                "kunci": [("klak", a + 2.5, 0.8)],
+                "jaladwara": [("hujan", a, 0.35), ("pop", a + 0.9, 0.35), ("hitung", a + 1.1, 0.2)],
+                "andesit": [("klak", a + 0.6, 0.5), ("klak", a + 1.4, 0.4), ("hitung", a + 0.8, 0.2)],
+                "abu": [("gemuruh", a + 0.2, 0.45)],
+                "penemuan": [("tebang", a + 0.7, 0.5), ("tebang", a + 2.2, 0.4)],
+                "pemugaran": [("klak", a + 0.5, 0.5), ("klak", a + 1.2, 0.45), ("hitung", a + 0.7, 0.2)],
+                "kaki": [("runtuh", a + 1.0, 0.3)],
+                "relief": [("blip", a + 1.0, 0.25)],
+            }.get(k, [])
+    for b in bab[1:]:
+        ev.append(("hentak", b["start"] + 0.1, 0.5))
+    return ev
+
+
+def jalur_efek(scenes, bab, durasi, dest):
+    """One WAV with every effect at its time (rain is looped over its whole scene)."""
+    import wave
+
+    fx = efek()
+    out = np.zeros(int((durasi + 3) * SR))
+    for nama, t, vol in jadwal_efek(scenes, bab):
+        x = fx[nama]
+        if nama == "hujan":  # loop over the scene it starts
+            akhir = next((s["end"] for s in scenes if abs(s["start"] - t) < 0.01), t + 8)
+            n = int((akhir - t) * SR)
+            x = np.tile(x, n // len(x) + 1)[:n] * np.minimum(1, np.minimum(np.arange(n), n - np.arange(n)) / (0.6 * SR))
+        p = int(t * SR)
+        out[p:p + len(x)] += x[:len(out) - p] * vol
+    out = np.clip(out, -0.98, 0.98)
+    st = (np.stack([out, out], 1) * 32767).astype(np.int16)
+    with wave.open(str(dest), "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(st.tobytes())
+    return dest
+
+
+def campur(video, suara, efek_wav, musik, out, musik_vol=0.32):
+    """Voice on top, music ducked under the voice, effects; loudness -14 LUFS like YouTube."""
+    import subprocess
+
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+                               capture_output=True, text=True, check=True).stdout)
+    fc = (f"[1:a]aresample=48000,asplit[v1][v2];"
+          f"[2:a]aresample=48000,volume={musik_vol},afade=t=in:d=2,afade=t=out:st={max(dur - 3, 0):.2f}:d=3,atrim=0:{dur:.2f}[m];"
+          f"[m][v1]sidechaincompress=threshold=0.025:ratio=7:attack=15:release=450[md];"
+          f"[3:a]aresample=48000[fx];"
+          f"[v2][md][fx]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(video), "-i", str(suara), "-stream_loop", "-1", "-i", str(musik),
+                    "-i", str(efek_wav), "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast",
+                    "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart",
+                    "-t", f"{dur:.2f}", str(out)], check=True)
+    return out

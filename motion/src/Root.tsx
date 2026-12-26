@@ -10,6 +10,8 @@ import { FaktaCard, Kolase, KolaseProps, KolaseThumb } from "./Kolase";
 import { KolaseMendatar, PanjangProps } from "./KolaseMendatar";
 // @ts-ignore flat-design samples are plain JSX
 import { B1, B2, B3, B4 } from "./flat/Borobudur";
+// @ts-ignore plain JSX
+import { FlatPanjang } from "./flat/Panjang";
 
 const FPS = 30;
 const defaults: Props = {
@@ -91,6 +93,16 @@ export const Root: React.FC = () => (
   {[B1, B2, B3, B4].map((C, i) => (
     <Composition key={i} id={`FlatBorobudur${i + 1}`} component={C} width={1920} height={1080} fps={FPS} durationInFrames={300} />
   ))}
+  <Composition
+    id="FlatPanjang"
+    component={FlatPanjang as React.FC<any>}
+    width={1920}
+    height={1080}
+    fps={FPS}
+    durationInFrames={90}
+    defaultProps={{ words: [], scenes: [], bab: [], duration: 3 }}
+    calculateMetadata={({ props }: { props: any }) => ({ durationInFrames: Math.ceil(props.duration * FPS) })}
+  />
   <Composition
     id="KolaseMendatar"
     component={KolaseMendatar}
