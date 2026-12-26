@@ -26,6 +26,10 @@ def main(naskah_path, audio, out):
     adegan = panjang.bagi_adegan(naskah, words, durasi)
     ren = flat.rencana(naskah, adegan)
     scenes = flat.bangun(naskah, words, adegan, ren, work)
+    try:  # what the bot would ask ojan to make in Gemini for this script (saved only, nothing is sent)
+        (out / "rencana-gambar.json").write_text(json.dumps(flat.rencana_gambar(naskah, adegan, scenes), ensure_ascii=False, indent=1))
+    except Exception as e:  # noqa: BLE001
+        print("rencana gambar gagal:", e)
     gdir = Path(naskah_path).parent / "gemini"
     if (gdir / "daftar.json").exists():
         flat.pasang_gambar(adegan, scenes, json.loads((gdir / "daftar.json").read_text()), gdir, work)
