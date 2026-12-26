@@ -311,8 +311,11 @@ def jadwal_efek(scenes, bab, fps=30):
             ev.append(("hentak", a + 0.15, 0.35))
         if j == "angka":
             ev += [("pop", a + 0.1, 0.4), ("hitung", a + 0.25, 0.2)]
-        for x in s.get("daftar") or []:
-            ev.append(("blip", max(a + 0.2, x["at"]), 0.35))
+        sebelum = -99.0
+        for x in s.get("daftar") or []:  # same spacing as Daftar in Panjang.jsx (items at least 0.7 s apart)
+            t = max(a + 8 / fps, x["at"], sebelum + 21 / fps)
+            sebelum = t
+            ev += [("whoosh", t, 0.16), ("blip", t + 0.13, 0.35)]
         for x in s.get("waktu") or []:
             ev.append(("pop", max(a + 0.2, x["at"]), 0.4))
         for q in range(len(s.get("titik") or [])):

@@ -89,17 +89,17 @@ const Angka = ({ s, k }) => {
   const { palet, jauh, depan } = panggungDiki(k);
   const p = PALET[palet];
   const q = clamp(sp(f, 2, { damping: 13 }));
-  const kiri = k % 2 === 1;  // Diki on the left every other time, the number moves over
-  const cx = kiri ? 1120 : 800;
+  const kiri = k % 2 === 1;  // Diki on the left every other time
+  const cx = 960;  // the number always sits in the middle (ojan 26 Des)
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <Ruang palet={palet} fx={cx} fy={500} jauh={jauh} jenisDepan={depan} seed={k + 2} />
       <Svg><Cahaya x={cx} y={500} r={420} c={p.cahaya} o={0.35} /></Svg>
       {(s.judul || s.label) && <Label x={cx} y={250} s={40} style={{ transform: "translateX(-50%)", opacity: ss(10, 22, f) }}>{s.judul || s.label}</Label>}
-      <div style={{ position: "absolute", left: cx - 700, width: 1400, top: 340, textAlign: "center", fontFamily: PJ, fontWeight: 800, fontSize: ukuran(tampil || "", 250, 180, 8), color: p.teks, lineHeight: 1, letterSpacing: -6, fontVariantNumeric: "tabular-nums", textShadow: `0 0 60px ${p.cahaya}88, 0 10px 30px rgba(0,0,0,.4)`, transform: `scale(${0.7 + 0.3 * q})` }}>{tampil}</div>
-      {s.judul && s.label && <div style={{ position: "absolute", left: cx - 700, width: 1400, top: 640, textAlign: "center", fontFamily: PJ, fontWeight: 700, fontSize: 46, color: p.teks, opacity: ss(20, 32, f) * 0.85, textShadow: "0 4px 16px rgba(0,0,0,.4)" }}>{s.label}</div>}
-      <Svg><Bayang cx={kiri ? 280 : 1640} cy={1062} rx={170} o={0.5} /></Svg>
-      <Diki x={kiri ? 280 : 1640} bawah={1060} t={540} pose={s.pose || "tunjuk"} balik={!kiri} masuk={10} />
+      <div style={{ position: "absolute", left: cx - 560, width: 1120, top: 340, textAlign: "center", fontFamily: PJ, fontWeight: 800, fontSize: ukuran(tampil || "", 250, 170, 7), color: p.teks, lineHeight: 1, letterSpacing: -6, fontVariantNumeric: "tabular-nums", textShadow: `0 0 60px ${p.cahaya}88, 0 10px 30px rgba(0,0,0,.4)`, transform: `scale(${0.7 + 0.3 * q})` }}>{tampil}</div>
+      {s.judul && s.label && <div style={{ position: "absolute", left: cx - 560, width: 1120, top: 640, textAlign: "center", fontFamily: PJ, fontWeight: 700, fontSize: 46, color: p.teks, opacity: ss(20, 32, f) * 0.85, textShadow: "0 4px 16px rgba(0,0,0,.4)" }}>{s.label}</div>}
+      <Svg><Bayang cx={kiri ? 250 : 1670} cy={1062} rx={150} o={0.5} /></Svg>
+      <Diki x={kiri ? 250 : 1670} bawah={1060} t={470} pose={s.pose || "tunjuk"} balik={!kiri} masuk={10} />
     </AbsoluteFill>
   );
 };
@@ -114,16 +114,36 @@ const Daftar = ({ s, k, from }) => {
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <Ruang palet={palet} fx={620} fy={460} jauh={jauh} jenisDepan={depan} seed={k + 4} />
       <JudulDepan teks={s.judul || s.label || ""} x={130} y={150} w={1200} ukuran={78} c={p.teks} />
-      {isi.map((x, i) => {
-        const mulai = Math.max(6, Math.round(x.at * fps) - from);
-        const q = clamp(sp(f, mulai, { damping: 14 }));
-        return (
-          <div key={i} style={{ position: "absolute", left: 130, top: 300 + i * 130, display: "flex", alignItems: "center", gap: 26, padding: "16px 40px 16px 18px", borderRadius: 18, background: "rgba(6,10,14,.42)", boxShadow: "0 14px 30px rgba(0,0,0,.25)", opacity: q, transform: `translateX(${(1 - q) * -80}px)` }}>
-            <div style={{ width: 76, height: 76, borderRadius: 10, background: MERAH, color: "#fff", fontFamily: PJ, fontWeight: 800, fontSize: 44, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>
-            <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 54, color: p.teks }}>{x.teks}</div>
-          </div>
-        );
-      })}
+      {(() => {
+        // ojan (26 Des): items come in one by one with real motion. Each item flies in from the left with a springy
+        // overshoot, its number box pops and spins, a light sweep runs over it, and it stays bright while it is the
+        // newest; earlier items step back a little. At least 0.7 s between items even when the narration lists fast.
+        let sebelum = -99;
+        const mulaiItem = isi.map((x) => {
+          const m = Math.max(8, Math.round(x.at * fps) - from, sebelum + 21);
+          sebelum = m;
+          return m;
+        });
+        return isi.map((x, i) => {
+          const mulai = mulaiItem[i];
+          const q = sp(f, mulai, { damping: 10, stiffness: 140 });  // may overshoot past 1
+          const o = clamp(q * 1.6);
+          const kotak = sp(f, mulai + 4, { damping: 8, stiffness: 180 });
+          const baru = i === isi.length - 1 || f < (mulaiItem[i + 1] ?? 1e9);
+          const mundur = baru ? 0 : ss(mulaiItem[i + 1], mulaiItem[i + 1] + 10, f);
+          const kilau = ss(mulai + 6, mulai + 22, f);
+          return (
+            <div key={i} style={{ position: "absolute", left: 130, top: 300 + i * 130, display: "flex", alignItems: "center", gap: 26, padding: "16px 40px 16px 18px", borderRadius: 18, overflow: "hidden",
+              background: `rgba(6,10,14,${0.42 + 0.12 * (1 - mundur)})`, boxShadow: `0 14px 30px rgba(0,0,0,.25)${baru && o > 0.5 ? `, 0 0 0 3px ${MERAH}cc` : ""}`,
+              opacity: o * (1 - 0.35 * mundur), transform: `translateX(${(1 - q) * -520}px) scale(${0.92 + 0.08 * clamp(q) - 0.04 * mundur})`, transformOrigin: "left center" }}>
+              <div style={{ width: 76, height: 76, borderRadius: 10, background: MERAH, color: "#fff", fontFamily: PJ, fontWeight: 800, fontSize: 44, display: "flex", alignItems: "center", justifyContent: "center",
+                transform: `scale(${clamp(kotak, 0, 1.3)}) rotate(${(1 - clamp(kotak)) * -180}deg)` }}>{i + 1}</div>
+              <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 54, color: p.teks }}>{x.teks}</div>
+              <div style={{ position: "absolute", top: 0, bottom: 0, width: 140, left: `${-20 + kilau * 120}%`, background: "linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent)", opacity: kilau < 1 ? 1 : 0 }} />
+            </div>
+          );
+        });
+      })()}
       <Svg><Bayang cx={1600} cy={1062} rx={170} o={0.5} /></Svg>
       <Diki x={1600} bawah={1060} t={580} pose={s.pose || "tunjuk"} balik masuk={8} />
     </AbsoluteFill>
