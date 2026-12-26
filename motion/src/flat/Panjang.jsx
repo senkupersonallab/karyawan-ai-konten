@@ -9,6 +9,7 @@ import dunia from "world-atlas/land-50m.json";
 import { B1, B2, B3, B4, BATA, BS, Candi, clamp, Diki, DS, EMAS, H, K, KR, lerp, ORA, PJ, rng, sp, ss, Svg, T, TS, W } from "./Borobudur";
 import { KAbu, KAndesit, KBukit, KKaki, KPemugaran, KPenemuan, KRelief } from "./BorobudurKustom";
 import { ILUSTRASI, Panggung } from "./Ilustrasi";
+import { Bayang, Cahaya, JudulBelakang, JudulDepan, Label, MERAH, PALET, PALET_URUT, Ruang, Sorot } from "./Sinema";
 
 export const KUSTOM = {
   telur: B1, candi: B2, kunci: B3, jaladwara: B4,
@@ -25,9 +26,18 @@ const Teks = ({ s, k }) => {
   const f = useCurrentFrame();
   const Latar = s.latar && ILUSTRASI[s.latar];
   if (Latar) return <TeksLatar s={s} Latar={Latar} />;
-  if (!s.polos_lama) {  // no drawing left for this scene: a full landscape with the temple big and Diki as host
+  if (!s.polos_lama) {  // no drawing left: the temple in focus under a glow, its title huge behind it (cinematic look)
+    const palet = PALET_URUT[k % PALET_URUT.length];
+    const p = PALET[palet];
     const pose = s.pose || ["sapa", "tunjuk", "pikir", "kaget"][k % 4];
-    return <TeksLatar s={s} Latar={() => (<AbsoluteFill><Panggung tema={["pagi", "senja", "hijau", "malam"][k % 4]} candi={false} /><Svg><Candi cx={1040} base={930} w={760} /></Svg><Diki x={1620} bawah={1062} t={640} pose={pose} balik={pose === "tunjuk"} masuk={10} /></AbsoluteFill>)} />;
+    return (
+      <AbsoluteFill style={{ overflow: "hidden" }}>
+        <Ruang palet={palet} fx={960} fy={560} jauh="bukit" seed={k} />
+        <JudulBelakang teks={s.judul || ""} atas={s.label} y={110} c={p.teks} />
+        <Svg><Bayang cx={960} cy={902} rx={480} o={0.55} /><Candi cx={960} base={900} w={820} /></Svg>
+        <Diki x={1640} bawah={1062} t={560} pose={pose} balik={pose === "tunjuk"} masuk={10} />
+      </AbsoluteFill>
+    );
   }
   const [bg, fg] = LATAR[k % LATAR.length];
   const q = sp(f, 2, { damping: 13 });
@@ -52,16 +62,13 @@ const Teks = ({ s, k }) => {
 const TeksLatar = ({ s, Latar }) => {
   const f = useCurrentFrame();
   const q = sp(f, 3, { damping: 14 });
-  const kata = (s.judul || "").split(" ");
-  const sorot = (s.sorot || "").toLowerCase();
   return (
     <AbsoluteFill>
       <Latar />
-      <div style={{ position: "absolute", left: 90, top: 110, maxWidth: 820, background: KR, borderRadius: 26, padding: "30px 40px 36px", boxShadow: "0 14px 34px rgba(40,15,5,.3)", transform: `translateX(${(1 - q) * -900}px)` }}>
-        {s.label && <div style={{ display: "inline-block", background: BATA, color: "#fff", fontFamily: PJ, fontWeight: 800, fontSize: 32, padding: "8px 18px 10px", borderRadius: 10, marginBottom: 16 }}>{s.label}</div>}
-        <div style={{ fontFamily: "Anton", fontSize: ukuran(s.judul || "", 104, 80, 18), lineHeight: 1.06, color: K, textTransform: "uppercase", letterSpacing: 1.5 }}>
-          {kata.map((w, i) => <span key={i} style={{ color: sorot && w.toLowerCase().includes(sorot) ? BATA : undefined, opacity: clamp(ss(6 + i * 4, 12 + i * 4, f) * 1.2) }}>{w} </span>)}
-        </div>
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1300, height: 560, background: "radial-gradient(ellipse at 0% 0%, rgba(0,0,0,.5), transparent 70%)" }} />
+      <div style={{ position: "absolute", left: 0, top: 0, transform: `translateX(${(1 - q) * -700}px)` }}>
+        {s.label && <Label x={90} y={110} s={34}>{s.label}</Label>}
+        <JudulDepan teks={s.judul || ""} sorot={s.sorot} x={90} y={s.label ? 180 : 120} w={1000} ukuran={100} />
       </div>
     </AbsoluteFill>
   );
@@ -73,20 +80,18 @@ const Angka = ({ s, k }) => {
   const nilai = m ? Number(m[1].replace(/\./g, "").replace(",", ".")) : NaN;
   const naik = ss(6, 50, f);
   const tampil = m && Number.isFinite(nilai) && nilai >= 10 ? (s.angka || "").replace(m[1], Math.round(nilai * naik).toLocaleString("id-ID")) : s.angka;
-  const teal = k % 2 === 0;
-  const bg = teal ? "#0E5A66" : "#FFF1D6", fg = teal ? "#EAFBF8" : K, ak = teal ? EMAS : BATA;
+  const palet = k % 2 === 0 ? "biru" : "malam";
+  const p = PALET[palet];
+  const q = clamp(sp(f, 2, { damping: 13 }));
   return (
-    <AbsoluteFill style={{ background: bg, overflow: "hidden" }}>
-      <Panggung tema={teal ? "malam" : "senja"} candi={k % 3 !== 0} />
-      <div style={{ position: "absolute", left: 180, top: 250, width: 1160, height: 560, borderRadius: 40, background: teal ? "rgba(10,40,48,.72)" : "rgba(255,241,214,.86)", boxShadow: "0 24px 60px rgba(20,8,4,.35)", transform: `scale(${0.92 + 0.08 * clamp(sp(f, 0, { damping: 15 }))})` }} />
-      <Svg>
-        <circle cx="760" cy="520" r={260 * sp(f, 0, { damping: 15 })} fill={ak} opacity=".12" />
-        <circle cx="760" cy="520" r={190 * sp(f, 4, { damping: 15 })} fill={ak} opacity=".14" />
-      </Svg>
-      <div style={{ position: "absolute", left: 160, width: 1200, top: 330, textAlign: "center", fontFamily: "Anton", fontSize: ukuran(tampil || "", 230, 170, 8), color: ak, lineHeight: 1, fontVariantNumeric: "tabular-nums", transform: `scale(${0.7 + 0.3 * clamp(sp(f, 2))})` }}>{tampil}</div>
-      <div style={{ position: "absolute", left: 160, width: 1200, top: 620, textAlign: "center", fontFamily: PJ, fontWeight: 800, fontSize: 56, color: fg, opacity: ss(14, 26, f) }}>{s.judul}</div>
-      {s.label && <div style={{ position: "absolute", left: 160, width: 1200, top: 710, textAlign: "center", fontFamily: PJ, fontWeight: 600, fontSize: 38, color: fg, opacity: ss(20, 32, f) * 0.8 }}>{s.label}</div>}
-      <Diki x={1600} bawah={1060} t={560} pose={s.pose || "tunjuk"} balik masuk={10} />
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <Ruang palet={palet} fx={800} fy={500} jauh="stupa" seed={k + 2} />
+      <Svg><Cahaya x={800} y={500} r={420} c={p.cahaya} o={0.35} /></Svg>
+      {s.judul && <Label x={800} y={250} s={40} style={{ transform: "translateX(-50%)", opacity: ss(10, 22, f) }}>{s.judul}</Label>}
+      <div style={{ position: "absolute", left: 100, width: 1400, top: 340, textAlign: "center", fontFamily: PJ, fontWeight: 800, fontSize: ukuran(tampil || "", 250, 180, 8), color: p.teks, lineHeight: 1, letterSpacing: -6, fontVariantNumeric: "tabular-nums", textShadow: `0 0 60px ${p.cahaya}88, 0 10px 30px rgba(0,0,0,.4)`, transform: `scale(${0.7 + 0.3 * q})` }}>{tampil}</div>
+      {s.label && <div style={{ position: "absolute", left: 100, width: 1400, top: 640, textAlign: "center", fontFamily: PJ, fontWeight: 700, fontSize: 46, color: p.teks, opacity: ss(20, 32, f) * 0.85, textShadow: "0 4px 16px rgba(0,0,0,.4)" }}>{s.label}</div>}
+      <Svg><Bayang cx={1640} cy={1062} rx={170} o={0.5} /></Svg>
+      <Diki x={1640} bawah={1060} t={540} pose={s.pose || "tunjuk"} balik masuk={10} />
     </AbsoluteFill>
   );
 };
@@ -95,24 +100,24 @@ const Daftar = ({ s, k, from }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isi = s.daftar || [];
+  const palet = k % 2 ? "senja" : "hijau";
+  const p = PALET[palet];
   return (
-    <AbsoluteFill style={{ background: k % 2 ? "#F9A03F" : "#FFD79A", overflow: "hidden" }}>
-      <Panggung tema={k % 2 ? "senja" : "pagi"} />
-      <Svg><defs><DS id={`dd${k}`} dx={14} dy={18} b={12} o={0.3} /></defs>
-        <rect x="120" y="150" width="1100" height={200 + isi.length * 140} rx="30" fill={KR} filter={`url(#dd${k})`} />
-      </Svg>
-      <T x={180} y={200} s={68} c={K} style={{ letterSpacing: -2 }}>{s.judul || ""}</T>
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <Ruang palet={palet} fx={620} fy={460} jauh="stupa" seed={k + 4} />
+      <JudulDepan teks={s.judul || ""} x={130} y={150} w={1200} ukuran={78} c={p.teks} />
       {isi.map((x, i) => {
         const mulai = Math.max(6, Math.round(x.at * fps) - from);
         const q = clamp(sp(f, mulai, { damping: 14 }));
         return (
-          <div key={i} style={{ position: "absolute", left: 180, top: 330 + i * 140, display: "flex", alignItems: "center", gap: 28, opacity: q, transform: `translateX(${(1 - q) * -80}px)` }}>
-            <div style={{ width: 84, height: 84, borderRadius: 42, background: BATA, color: "#fff", fontFamily: PJ, fontWeight: 800, fontSize: 46, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>
-            <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 56, color: K }}>{x.teks}</div>
+          <div key={i} style={{ position: "absolute", left: 130, top: 300 + i * 130, display: "flex", alignItems: "center", gap: 26, padding: "16px 40px 16px 18px", borderRadius: 18, background: "rgba(6,10,14,.42)", boxShadow: "0 14px 30px rgba(0,0,0,.25)", opacity: q, transform: `translateX(${(1 - q) * -80}px)` }}>
+            <div style={{ width: 76, height: 76, borderRadius: 10, background: MERAH, color: "#fff", fontFamily: PJ, fontWeight: 800, fontSize: 44, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>
+            <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 54, color: p.teks }}>{x.teks}</div>
           </div>
         );
       })}
-      <Diki x={1580} bawah={1060} t={600} pose={s.pose || "tunjuk"} balik masuk={8} />
+      <Svg><Bayang cx={1600} cy={1062} rx={170} o={0.5} /></Svg>
+      <Diki x={1600} bawah={1060} t={580} pose={s.pose || "tunjuk"} balik masuk={8} />
     </AbsoluteFill>
   );
 };
@@ -125,20 +130,22 @@ const Waktu = ({ s, from }) => {
   const akhir = Math.max(10, Math.round((isi[isi.length - 1]?.at ?? 0) * fps) - from);
   const garis = interpolate(f, [6, akhir + 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <AbsoluteFill style={{ background: "#2B1B24", overflow: "hidden" }}>
-      <Panggung tema="malam" />
-      <div style={{ position: "absolute", left: 100, right: 100, top: 110, height: 820, borderRadius: 40, background: "rgba(16,24,30,.66)", boxShadow: "0 24px 60px rgba(0,0,0,.35)" }} />
-      <T x={200} y={150} s={80} c={KR} style={{ letterSpacing: -2 }}>{s.judul || ""}</T>
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <Ruang palet="malam" fx={960} fy={600} jauh="bukit" seed={7} />
+      <JudulDepan teks={s.judul || ""} x={200} y={150} w={1500} ukuran={78} c={PALET.malam.teks} />
       <Svg>
-        <rect x={x0} y="580" width={(x1 - x0) * (isi.length > 1 ? garis : 0)} height="14" rx="7" fill={EMAS} />
+        <defs><filter id="wglow" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="10" /></filter></defs>
+        <rect x={x0} y="580" width={(x1 - x0) * (isi.length > 1 ? garis : 0)} height="14" rx="7" fill="#FFE7A8" filter="url(#wglow)" opacity=".8" />
+        <rect x={x0} y="580" width={(x1 - x0) * (isi.length > 1 ? garis : 0)} height="14" rx="7" fill="#FFE7A8" />
         {isi.map((x, i) => {
           const q = clamp(sp(f, Math.max(6, Math.round(x.at * fps) - from), { damping: 12 }));
           const cx = isi.length > 1 ? x0 + i * step : 960;
           return (
             <g key={i} opacity={q} transform={`translate(${cx} 587) scale(${0.6 + 0.4 * q})`}>
-              <circle r="34" fill={BATA} stroke={KR} strokeWidth="8" />
-              <text y={i % 2 ? 130 : -80} textAnchor="middle" fontFamily="Anton" fontSize="96" fill={KR}>{x.tahun}</text>
-              <text y={i % 2 ? 190 : -190} textAnchor="middle" fontFamily={PJ} fontWeight="700" fontSize="36" fill={EMAS}>{x.teks}</text>
+              <circle r="44" fill={MERAH} opacity=".35" />
+              <circle r="30" fill={MERAH} stroke="#fff" strokeWidth="7" />
+              <text y={i % 2 ? 130 : -80} textAnchor="middle" fontFamily={PJ} fontWeight="800" fontSize="92" letterSpacing="-3" fill="#fff">{x.tahun}</text>
+              <text y={i % 2 ? 190 : -190} textAnchor="middle" fontFamily={PJ} fontWeight="700" fontSize="36" fill="#FFE7A8">{x.teks}</text>
             </g>
           );
         })}
@@ -265,12 +272,13 @@ const Gambar = ({ s, dur }) => {
       {s.efek !== "hujan" && <div style={{ position: "absolute", inset: 0, background: `linear-gradient(105deg, transparent ${(sapu / 30).toFixed(1)}%, rgba(255,230,170,.16) ${(sapu / 30 + 8).toFixed(1)}%, transparent ${(sapu / 30 + 18).toFixed(1)}%)`, mixBlendMode: "screen" }} />}
       <Partikel jenis={s.efek} f={f} dur={dur} />
       {s.judul && (
-        <div style={{ position: "absolute", left: 80, top: 96, maxWidth: 760, background: "rgba(255,241,214,.94)", borderRadius: 22, padding: "24px 34px 30px", boxShadow: "0 16px 36px rgba(20,8,4,.35)", transform: `translateX(${(1 - q) * -900}px)` }}>
-          {s.label && <div style={{ display: "inline-block", background: BATA, color: "#fff", fontFamily: PJ, fontWeight: 800, fontSize: 28, padding: "7px 16px 9px", borderRadius: 9, marginBottom: 12 }}>{s.label}</div>}
-          <div style={{ fontFamily: "Anton", fontSize: ukuran(s.judul, 84, 66, 18), lineHeight: 1.06, color: K, textTransform: "uppercase", letterSpacing: 1.2 }}>
-            {kata.map((w, i) => <span key={i} style={{ color: sorot && w.toLowerCase().includes(sorot) ? BATA : undefined, opacity: clamp(ss(8 + i * 4, 14 + i * 4, f) * 1.2) }}>{w} </span>)}
+        <>
+          <div style={{ position: "absolute", left: 0, top: 0, width: 1300, height: 520, background: "radial-gradient(ellipse at 0% 0%, rgba(0,0,0,.55), transparent 70%)", opacity: clamp(q) }} />
+          <div style={{ position: "absolute", left: 0, top: 0, transform: `translateX(${(1 - q) * -700}px)` }}>
+            {s.label && <Label x={80} y={100} s={30}>{s.label}</Label>}
+            <JudulDepan teks={s.judul} sorot={s.sorot} x={80} y={s.label ? 164 : 110} w={900} ukuran={84} />
           </div>
-        </div>
+        </>
       )}
     </AbsoluteFill>
   );

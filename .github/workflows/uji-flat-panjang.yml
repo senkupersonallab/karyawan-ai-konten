@@ -1,0 +1,65 @@
+name: Uji video panjang flat
+# SEMENTARA (cabang video-panjang): foto tiap adegan (dan render penuh kalau ada uji-panjang/render-flat) ke cabang
+# pratinjau-flat-panjang; video jadi di artifact. Tidak mengirim apa pun ke Telegram. Dihapus sebelum digabung.
+on:
+  push:
+    branches: [gaya-berlapis]
+    paths: ["uji-panjang/gemini/**", "pipeline/flat.py", "tools/pratinjau_flat.py", "motion/src/flat/**", "uji-panjang/render-flat", ".github/workflows/uji-flat-panjang.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: uji-flat-panjang
+  cancel-in-progress: true
+jobs:
+  flat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q -r requirements.txt faster-whisper
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd motion && npm ci --no-audit --no-fund
+      - name: Pratinjau flat
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: python tools/pratinjau_flat.py uji-panjang/naskah.txt uji-panjang/suara.mp3 /tmp/pf
+      - name: Foto adegan ke cabang pratinjau-flat-panjang
+        run: |
+          cp -r /tmp/pf /tmp/kirim && cd /tmp/kirim && rm -f video-flat.mp4 video-flat-480p.mp4 efek.wav bisu.mp4
+          git init -q && git checkout -q -b pratinjau-flat-panjang && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau flat ${{ github.sha }}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-flat-panjang
+      - name: Render penuh
+        if: hashFiles('uji-panjang/render-flat') != ''
+        run: python tools/pratinjau_flat.py render uji-panjang/suara.mp3 /tmp/pf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video-flat
+          path: |
+            /tmp/pf/video-flat.mp4
+            /tmp/pf/video-flat-480p.mp4
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Catatan render ke cabang pratinjau-flat-panjang
+        if: always()
+        run: |
+          rm -rf /tmp/kirim
+          cp -r /tmp/pf /tmp/kirim && cd /tmp/kirim && rm -f video-flat.mp4 efek.wav bisu.mp4
+          git init -q && git checkout -q -b pratinjau-flat-panjang && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau flat ${{ github.sha }}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-flat-panjang

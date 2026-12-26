@@ -2,6 +2,7 @@
 // whole background and puts its title in a card at the top left, so the drawings keep the top-left area light.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { Bayang, Ruang } from "./Sinema";
 import { Awan, BATA, BATU, BATU2, BATU3, Bel, Candi, clamp, Diki, EMAS, GELAP, K, KR, lerp, ORA, Palem, rng, sp, ss, Svg } from "./Borobudur";
 
 const KULIT = "#B9784E", RAMBUT = "#2B1B24";
@@ -49,47 +50,13 @@ const TEMA = {
   hijau: { langit: ["#BFE0D6", "#DCEFE3", "#F3F7E8"], gunung: ["#8FB3A1", "#6D9483", "#4C7465"], tanah: "#7FA45A", depan: "#3E5E36", matahari: "#FFFBEA" },
 };
 export const Panggung = ({ tema = "pagi", candi = true, kiri = false }) => {
-  const f = useCurrentFrame();
-  const t = TEMA[tema] || TEMA.pagi;
-  const id = `pg-${tema}`;
-  const r = rng(tema.length * 13 + 1);
-  const awan = Array.from({ length: 6 }).map((_, i) => [r() * 2200, 90 + r() * 260, 0.6 + r() * 0.9, 0.15 + r() * 0.25]);
-  const sx = kiri ? 1480 : 1450, sy = tema === "malam" ? 220 : 300;
-  const goyang = (a) => Math.sin(f / 28 + a) * 1.6;
+  // since ojan's 26 Des reference: the cinematic layered stage (light shafts, glow, silhouettes, vignette)
+  const palet = { pagi: "pasir", senja: "senja", malam: "malam", hijau: "hijau", biru: "biru" }[tema] || "pasir";
+  const cx = kiri ? 560 : 1360;
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      <Svg>
-        <defs>
-          <linearGradient id={`${id}-l`} x1="0" y1="0" x2="0" y2="1">{t.langit.map((c, i) => <stop key={i} offset={i / 2} stopColor={c} />)}</linearGradient>
-          <radialGradient id={`${id}-m`}><stop offset="0" stopColor={t.matahari} stopOpacity=".95" /><stop offset=".35" stopColor={t.matahari} stopOpacity=".35" /><stop offset="1" stopColor={t.matahari} stopOpacity="0" /></radialGradient>
-          {t.gunung.map((c, i) => (
-            <linearGradient key={i} id={`${id}-g${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c} /><stop offset="1" stopColor={t.langit[2]} stopOpacity={0.55 - i * 0.18} /></linearGradient>
-          ))}
-          <linearGradient id={`${id}-k`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={t.langit[2]} stopOpacity="0" /><stop offset="1" stopColor={t.langit[2]} stopOpacity=".75" /></linearGradient>
-        </defs>
-        <rect width="1920" height="1080" fill={`url(#${id}-l)`} />
-        {tema === "malam" && Array.from({ length: 70 }).map((_, i) => <circle key={i} cx={(i * 389) % 1920} cy={(i * 211) % 560} r={1 + (i % 3)} fill="#fff" opacity={0.3 + 0.5 * Math.abs(Math.sin(f / 20 + i))} />)}
-        <circle cx={sx} cy={sy} r="420" fill={`url(#${id}-m)`} />
-        <circle cx={sx} cy={sy} r={tema === "malam" ? 70 : 105} fill={t.matahari} />
-        {tema !== "malam" && Array.from({ length: 14 }).map((_, i) => { const a = i / 14 * 6.283 + f * 0.0025; return <path key={i} d={`M${sx} ${sy}L${sx + 2200 * Math.cos(a)} ${sy + 2200 * Math.sin(a)}L${sx + 2200 * Math.cos(a + 0.09)} ${sy + 2200 * Math.sin(a + 0.09)}Z`} fill={t.matahari} opacity=".09" />; })}
-        {awan.map(([x, y, k, o], i) => { const xx = ((x + f * (0.25 + k * 0.3)) % 2400) - 300; return <g key={i} opacity={o + 0.35} transform={`translate(${xx} ${y}) scale(${k})`}><ellipse cx="0" cy="0" rx="150" ry="34" fill="#fff" /><ellipse cx="-60" cy="-22" rx="80" ry="40" fill="#fff" /><ellipse cx="50" cy="-30" rx="95" ry="48" fill="#fff" /></g>; })}
-        {Array.from({ length: 5 }).map((_, i) => { const x = ((f * 2.2 + i * 90) % 2300) - 200, y = 330 + i * 22 + Math.sin(f / 7 + i) * 6; return <path key={i} d={`M${x} ${y}q14 -12 28 0q14 -12 28 0`} stroke={tema === "malam" ? "#cfe" : "#5A3A2A"} strokeWidth="4" fill="none" opacity=".55" />; })}
-        <path d="M-40 760L180 600L340 650L560 520L760 640L980 560L1180 660L1380 540L1560 620L1760 520L1960 600V1100H-40Z" fill={`url(#${id}-g0)`} />
-        <path d={`M${kiri ? 1080 : 380} 820L${kiri ? 1420 : 720} 470L${kiri ? 1500 : 800} 460L${kiri ? 1880 : 1180} 820Z`} fill={`url(#${id}-g1)`} />
-        <path d={`M${kiri ? 1420 : 720} 470Q${kiri ? 1460 : 760} 440 ${kiri ? 1500 : 800} 460`} stroke={t.matahari} strokeWidth="6" fill="none" opacity=".5" />
-        {Array.from({ length: 4 }).map((_, i) => { const tt = ((f / 140 + i / 4) % 1); return <circle key={i} cx={(kiri ? 1460 : 760) + Math.sin(i * 2 + f / 50) * 40 * tt} cy={455 - tt * 220} r={24 + tt * 60} fill={t.gunung[0]} opacity={(1 - tt) * 0.35} />; })}
-        <path d="M-40 860C200 780 420 800 640 760C900 720 1100 800 1360 770C1600 740 1780 790 1960 760V1100H-40Z" fill={`url(#${id}-g2)`} />
-        {candi && <g opacity=".85"><Candi cx={kiri ? 560 : 1360} base={800} w={300} /></g>}
-        {[0, 1].map((i) => { const x = ((f * (0.8 + i * 0.4) + i * 900) % 3000) - 1000; return <ellipse key={i} cx={x} cy={800 + i * 40} rx="900" ry="60" fill="#fff" opacity={tema === "malam" ? 0.06 : 0.22} />; })}
-        <rect y="700" width="1920" height="380" fill={`url(#${id}-k)`} />
-        <path d="M-40 930C400 880 900 900 1300 880C1600 868 1800 890 1960 880V1100H-40Z" fill={t.tanah} />
-        {Array.from({ length: 6 }).map((_, i) => <path key={i} d={`M-40 ${950 + i * 24}C500 ${930 + i * 22} 1200 ${945 + i * 23} 1960 ${935 + i * 24}`} stroke={t.depan} strokeWidth="3" fill="none" opacity=".35" />)}
-        <path d="M-40 1010C500 990 1400 1000 1960 990V1100H-40Z" fill={t.depan} />
-        <g transform={`rotate(${goyang(0)} 120 1080)`}><Palem x={120} y={1090} s={1.6} /></g>
-        <g transform={`rotate(${goyang(1.5)} 300 1080)`}><Palem x={300} y={1100} s={1.15} /></g>
-        <g transform={`rotate(${goyang(2.3)} 1820 1080)`}><Palem x={1820} y={1100} s={1.4} /></g>
-        {Array.from({ length: 9 }).map((_, i) => { const x = 40 + i * 230 + (i % 2) * 60, h = 40 + (i % 3) * 22; return <path key={i} d={`M${x} 1080Q${x - 20 + goyang(i) * 4} ${1080 - h} ${x - 8} ${1080 - h * 1.6}M${x} 1080Q${x + 16 + goyang(i) * 4} ${1080 - h} ${x + 30} ${1080 - h * 1.4}`} stroke={t.depan} strokeWidth="9" fill="none" strokeLinecap="round" />; })}
-      </Svg>
+      <Ruang palet={palet} fx={candi ? cx : 960} fy={520} jauh={candi ? "bukit" : "stupa"} seed={tema.length} />
+      {candi && <Svg><Bayang cx={cx} cy={872} rx={260} /><Candi cx={cx} base={870} w={420} /></Svg>}
     </AbsoluteFill>
   );
 };
