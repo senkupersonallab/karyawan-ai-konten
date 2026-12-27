@@ -1,5 +1,5 @@
 {
- "status": "disiapkan",
+ "status": "menunggu_render",
  "naskah_file_id": "BQACAgUAAxkBAAIG32sw71lcsnEesc-frrdI4wtZsm5hAAKHIgACkPKIVcKxkhkTjMh9PQQ",
  "judul": "Benarkah Merapi Mengusir Mataram Kuno ke Jawa Timur?",
  "blok": 11,
@@ -8,5 +8,6 @@
  "gemini": {},
  "buang": [],
  "waktu": "2026-12-27T10:58:35.412Z",
- "suara_link": "https://drive.google.com/file/d/1vvKqQS-dhfj8UuTMoUSMDjrcSyFZ4nam/view?usp=drive_link"
+ "suara_link": "https://drive.google.com/file/d/1vvKqQS-dhfj8UuTMoUSMDjrcSyFZ4nam/view?usp=drive_link",
+ "run_siapkan": "52098507042"
 }
