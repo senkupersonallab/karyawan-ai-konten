@@ -527,5 +527,13 @@
     "pola_hook": "dulu-sekarang",
     "rencana": "2026-12-27-pagi",
     "jadwal": "2026-12-27T06:30:00+07:00"
+  },
+  {
+    "id": "20261227-0818",
+    "judul": "Jupiter di Samping Bulan",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "paling",
+    "rencana": "2026-12-27-sore"
   }
 ]
