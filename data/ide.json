@@ -1,11 +1,36 @@
 {
   "tanggal": "2026-12-27",
   "ide": [
-    null,
-    null,
-    null,
-    null,
-    null,
+    {
+      "tema": "Kenapa Kapal Perang Indonesia Harus Sering 'Parkir' Miring di Laut",
+      "alasan": "Masuk pola wilayah, laut, dan batas Indonesia yang terbukti paling tinggi views-nya.",
+      "sumber": "Pola penonton",
+      "hook": "Satu-satunya kapal perang dunia yang sengaja dimiringkan saat bersandar di dermaga."
+    },
+    {
+      "tema": "Rahasia Lapangan Sepak Bola Indonesia Tetap Hijau Saat Musim Hujan",
+      "alasan": "Masuk pola hal sehari-hari yang dialami banyak orang dan sangat relevan dengan musim hujan.",
+      "sumber": "Google Trends",
+      "hook": "Kamu mungkin menyiram rumput lapangan bola padahal sedang hujan lebat."
+    },
+    {
+      "tema": "Kenapa Awak Kabin Pesawat Sering Sembunyikan Jemari Saat Terbang",
+      "alasan": "Masuk pola fakta sains keseharian dengan sudut pandang operasional unik.",
+      "sumber": "Pola penonton",
+      "hook": "Tiga jari pramugari selalu disembunyikan rapat saat menyambut penumpang di pintu."
+    },
+    {
+      "tema": "Kenapa Perbatasan Darat Indonesia dan Malaysia Dipasang Patok Besi Unik",
+      "alasan": "Masuk pola wilayah dan batas Indonesia yang selalu disukai penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Dua negara berbeda tapi berdiri di atas satu patok batas wilayah yang sama."
+    },
+    {
+      "tema": "Bahaya Nyata Menaruh Botol Air Mineral di Dashboard Mobil Siang Hari",
+      "alasan": "Masuk pola hal sehari-hari yang dialami penonton dengan peringatan nyata.",
+      "sumber": "Pola penonton",
+      "hook": "Mobilmu bisa mendadak terbakar hanya karena botol air di atas dashboard."
+    },
     {
       "tema": "27 Desember 1949 penyerahan kedaulatan; Belanda baru mengakui 17 Agustus 1945 sepenuhnya tahun 2023",
       "hook": "Dulu Belanda bilang 1949, baru 2023 mengakui 1945.",
@@ -28,5 +53,7 @@
       "rencana": "2026-12-28-pagi"
     }
   ],
+  "shorts_viral": 15,
+  "pola": "2026-12-27",
   "rencana_terkirim": "2026-12-27"
 }
