@@ -542,7 +542,7 @@ def siapkan():
     import shutil
 
     from . import flat
-    from .common import env, load_json, tg, tg_say
+    from .common import env, load_json, teks_prompt, tg, tg_say
 
     st = load_json(DATA, {})
     WORK.mkdir(parents=True, exist_ok=True)
@@ -589,17 +589,17 @@ def siapkan():
     (WORK / "gambar.json").write_text(json.dumps(gambar, ensure_ascii=False))
     for n, g in enumerate(gambar, 1):  # one message per picture: ojan replies to it with the Gemini image
         a = adegan[g["adegan"]]
-        tg("sendMessage", chat_id=chat, text=(
+        tg("sendMessage", chat_id=chat, **teks_prompt(
             f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG (adegan {g['adegan'] + 1}, {int(a['start']) // 60}:{int(a['start']) % 60:02d})\n\n"
-            f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. Bisa juga kirim gambar dengan caption "
-            f"\"pj {n}\".\n\n{g['prompt']}")[:4000])
+            f"Ketuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. Bisa juga kirim "
+            f"gambar dengan caption \"pj {n}\".", g["prompt"]))
     try:  # one more picture just for the YouTube thumbnail (fixed frame added by pipeline/thumb_panjang.py)
         from .thumb_panjang import prompt_thumbnail
 
-        tg("sendMessage", chat_id=chat, text=(
-            "🖼️ PROMPT THUMBNAIL VIDEO PANJANG\n\nSalin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya "
-            "(atau kirim gambar dengan caption \"pj thumb\"). Teks, lencana seri, dan Diki ditambahkan bot.\n\n"
-            + prompt_thumbnail(naskah))[:4000])
+        tg("sendMessage", chat_id=chat, **teks_prompt(
+            "🖼️ PROMPT THUMBNAIL VIDEO PANJANG\n\nKetuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan "
+            "ini dengan gambarnya (atau kirim gambar dengan caption \"pj thumb\"). Teks, lencana seri, dan Diki ditambahkan bot.",
+            prompt_thumbnail(naskah)))
         from .thumb_panjang import baris_thumbnail, cari_episode
 
         ep = cari_episode(naskah["judul"], " ".join(b["teks"] for b in naskah["blok"]))

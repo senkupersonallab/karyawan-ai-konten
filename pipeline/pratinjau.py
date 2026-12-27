@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from .common import env, tg
+from .common import env, teks_prompt, tg
 
 BAHAN = Path("out/bahan")  # uploaded as artifact "bahan" by generate.yml
 
@@ -64,11 +64,10 @@ def kirim_prompt_gemini(script, nomor, log=print):
     He replies to the message with the picture; the worker saves it as "adegan N" for this regular video."""
     for k, n in enumerate(nomor, 1):
         sc = script["adegan"][n - 1]
-        teks = (f"📸 Gambar {k}/{len(nomor)} VIDEO BIASA ADEGAN {n}: {sc.get('narasi', '')[:160]}\n\n"
-                f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
-                f"Bisa juga kirim gambar dengan caption \"biasa {n}\". Setelah semua masuk, tekan ✅ Lanjut render.\n\n"
-                f"{sc['prompt_gambar'].strip()}\n{GAYA_GEMINI}")
-        tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=teks[:4000])
+        kepala = (f"📸 Gambar {k}/{len(nomor)} VIDEO BIASA ADEGAN {n}: {sc.get('narasi', '')[:160]}\n\n"
+                  f"Ketuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
+                  f"Bisa juga kirim gambar dengan caption \"biasa {n}\". Setelah semua masuk, tekan ✅ Lanjut render.")
+        tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), **teks_prompt(kepala, f"{sc['prompt_gambar'].strip()}\n{GAYA_GEMINI}"))
     if nomor:
         log(f"prompt Gemini terkirim untuk adegan {', '.join(map(str, nomor))}")
 

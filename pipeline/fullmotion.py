@@ -28,7 +28,7 @@ import requests
 from fullmotion.latar import LATAR as LATAR_KOLEKSI, tebak_latar, teks_adegan
 
 from . import rumus_hook
-from .common import DATA, ROOT, env, gemini_json, load_config, load_json, pendekkan_pembuka, save_json, tg, tg_say
+from .common import DATA, ROOT, env, gemini_json, load_config, load_json, pendekkan_pembuka, save_json, teks_prompt, tg, tg_say
 
 WIB = dt.timezone(dt.timedelta(hours=7))
 STATE = DATA / "full-motion.json"
@@ -433,21 +433,23 @@ def kirim_prompt_gambar(d, nomor):
     for k, (n, i, x) in enumerate(tugas, 1):
         if i is None:
             tanpa = ", ".join(o["prompt"].split(",")[0] for o in x.get("objek") or [])
-            teks = (f"🖼️ Gambar {k}/{len(tugas)} LATAR ADEGAN {n}: {x.get('apa') or x.get('judul_layar') or ''}\n\n"
-                    f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
-                    f"Bisa juga kirim gambar dengan caption \"fm {n}\". Mau bergerak? Jadikan video atau GIF tegak "
-                    f"9:16 di Gemini, lalu balas pesan ini dengan video itu (maks 20 MB).\n\n{STYLE}\n\n{x['prompt_gambar']}\n"
+            kepala = (f"🖼️ Gambar {k}/{len(tugas)} LATAR ADEGAN {n}: {x.get('apa') or x.get('judul_layar') or ''}\n\n"
+                      f"Ketuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
+                      f"Bisa juga kirim gambar dengan caption \"fm {n}\". Mau bergerak? Jadikan video atau GIF tegak "
+                      f"9:16 di Gemini, lalu balas pesan ini dengan video itu (maks 20 MB).")
+            teks = (f"{STYLE}\n\n{x['prompt_gambar']}\n"
                     "Vertical 9:16. Leave calm space in the top third for a title."
                     + (f" Do not draw these, they are added later as separate animated objects: {tanpa}." if tanpa else "")
                     # anything drawn in the picture stays still; the moving reserve objects are added later (ojan, 18 Des)
                     + (SELINGAN_KOSONG if d.get("selingan") else ""))
             kunci = n
         else:
-            teks = (f"🖼️ Gambar {k}/{len(tugas)} ADEGAN {n} OBJEK {i}: {x['apa']} (bergerak, 4 pose)\n\n"
-                    f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
-                    f"Bisa juga kirim gambar dengan caption \"fm {n}.{i}\".\n\n{STYLE}\n\n{prompt_objek(x)}")
+            kepala = (f"🖼️ Gambar {k}/{len(tugas)} ADEGAN {n} OBJEK {i}: {x['apa']} (bergerak, 4 pose)\n\n"
+                      f"Ketuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
+                      f"Bisa juga kirim gambar dengan caption \"fm {n}.{i}\".")
+            teks = f"{STYLE}\n\n{prompt_objek(x)}"
             kunci = f"{n}.{i}"
-        r = tg("sendMessage", chat_id=chat, text=teks[:4000])
+        r = tg("sendMessage", chat_id=chat, **teks_prompt(kepala, teks))
         pesan[str(r["message_id"])] = kunci
         butuh.append(kunci)
     return pesan, butuh

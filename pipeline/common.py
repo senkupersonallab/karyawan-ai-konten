@@ -172,6 +172,15 @@ def tg(method, files=None, **params):
     return body["result"]
 
 
+def teks_prompt(kepala, prompt):
+    """ojan 27 Des ("teks prompt... 1 klik langsung tercopas, kaya pas buat bot dpt api key"): the prompt goes in a code
+    block, which Telegram copies with one tap; the explanation above it stays plain. Pass as **teks_prompt(...) to tg."""
+    import html
+
+    prompt = prompt.strip()[:3600]
+    return {"text": f"{html.escape(kepala.strip())}\n\n<code>{html.escape(prompt)}</code>", "parse_mode": "HTML"}
+
+
 def tg_say(text):
     if os.environ.get("CONTOH"):  # trial renders (contoh-*.yml): nothing goes to Telegram
         print("[telegram dilewati]", text[:200])
