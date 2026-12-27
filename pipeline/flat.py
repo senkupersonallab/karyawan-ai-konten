@@ -180,6 +180,29 @@ def rencana(naskah, adegan, log=print):
     return out
 
 
+ZOOM_DETIK = 1.5  # length of the camera flight into the place (Panjang.jsx Peta uses the same 45 frames at 30 fps)
+
+
+def waktu_zoom(sc, words):
+    """ojan (27 Des): the map flies in to the place named last, as its name is spoken. Sets sc["zoom_at"] (seconds)
+    and sc["zoom_ke"] (index of that pin). Without a spoken name: near the end of the scene."""
+    titik = sc.get("titik") or []
+    if not titik:
+        return sc
+    kapan = []
+    for i, x in enumerate(titik):
+        kata = max(re.findall(r"[A-Za-z]+", x.get("nama") or "") or [""], key=len)  # the most telling word of the name
+        tt = _waktu_kata(kata, words, sc["start"], sc["end"]) if kata else None
+        if tt is not None:
+            kapan.append((tt, i))
+    t, i = max(kapan) if kapan else (None, len(titik) - 1)
+    akhir = sc["end"] - ZOOM_DETIK - 0.4  # room to land before the next scene
+    t = max(sc["start"] + 1.2, sc["end"] - ZOOM_DETIK - 1.2) if t is None else t
+    sc["zoom_at"] = round(max(sc["start"] + 0.8, min(t, akhir)), 3)
+    sc["zoom_ke"] = i
+    return sc
+
+
 def peta_satelit(dest, log=print):
     """Real satellite relief for the map scenes (ojan 26 Des: "peta buat yang realistis"): NASA Blue Marble with shaded
     relief and sea floor (public domain), cut from NASA GIBS to exactly the Mercator frame that Panjang.jsx draws its
@@ -245,6 +268,7 @@ def bangun(naskah, words, adegan, ren, dest, log=print):
                 except (KeyError, TypeError, ValueError):
                     pass
             sc["panah"] = bool(r.get("panah")) and len(sc["titik"]) > 1
+            waktu_zoom(sc, words)
             if sc["titik"]:
                 sc["peta_img"] = peta_satelit(dest, log)
         if j == "foto":
@@ -310,6 +334,10 @@ def efek():
         p = int(rng.uniform(0, 3.95) * SR); L = int(0.01 * SR)
         hujan[p:p + L] += rng.standard_normal(L) * np.exp(-np.linspace(0, 5, L)) * rng.uniform(0.3, 1)
     e["hujan"] = hujan
+    n = int(1.5 * SR); t = np.arange(n) / SR  # the map camera flying in: a rising whoosh that swells and cuts at landing
+    e["terbang"] = _bp_sweep(rng.standard_normal(n), 250, 4200) * (t / 1.5) ** 1.6 * (1 - np.exp(-(1.5 - t) * 30))
+    n = int(1.0 * SR); t = np.arange(n) / SR  # and landing: a soft deep thump
+    e["dentum"] = np.sin(2 * np.pi * np.cumsum(70 * np.exp(-t * 3) + 38) / SR) * np.exp(-t * 4.5) + 0.25 * _lp(rng.standard_normal(n), 0.05) * np.exp(-t * 9)
     n = int(1.5 * SR); t = np.arange(n) / SR  # wood chops for the clearing of 1814
     e["tebang"] = sum((np.sin(2 * np.pi * 220 * (t - q)) + 0.6 * rng.standard_normal(n)) * np.exp(-np.maximum(t - q, 0) * 35) * (t >= q) for q in (0, 0.45, 0.9))
     return {k: v / (np.abs(v).max() + 1e-9) * 0.9 for k, v in e.items()}
@@ -335,6 +363,9 @@ def jadwal_efek(scenes, bab, fps=30):
             ev.append(("pop", max(a + 0.2, x["at"]), 0.4))
         for q in range(len(s.get("titik") or [])):
             ev.append(("blip", a + (10 + q * 18) / fps, 0.35))
+        if s.get("zoom_at") is not None:  # the camera flies in to the place (ojan 27 Des)
+            z = s["zoom_at"]
+            ev += [("terbang", z, 0.42), ("dentum", z + ZOOM_DETIK - 0.12, 0.5), ("pop", z + ZOOM_DETIK, 0.35)]
         if j == "komik":
             ev.append(("boom", a + 0.1, 0.4))
         if j == "kustom":

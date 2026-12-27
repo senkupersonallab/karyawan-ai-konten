@@ -657,6 +657,8 @@ def render_video():
             sc["latar"] = "candi_jauh"
         if sc.get("titik") and not sc.get("peta_img"):
             sc["peta_img"] = flat.peta_satelit(PUBLIC)
+        if sc.get("titik") and sc.get("zoom_at") is None:  # planned before the map zoom existed
+            flat.waktu_zoom(sc, pr["words"])
         if sc.get("jenis") == "angka" and not re.search(r"\d", str(sc.get("angka") or "")):
             sc["jenis"] = "teks"
             if not sc.get("judul"):

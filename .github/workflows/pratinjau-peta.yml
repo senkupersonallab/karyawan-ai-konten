@@ -1,0 +1,47 @@
+name: Pratinjau zoom peta (sementara)
+
+# Uji saja: foto adegan kode video panjang terakhir (Prambanan) zoom peta: sebelum, saat terbang, sesudah mendarat. Hasil ke branch pratinjau-peta-hasil.
+on:
+  push:
+    branches: [peta-zoom]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd motion && npm ci --no-audit --no-fund
+      - name: Ambil bahan siapkan Prambanan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh run list -w panjang.yml --status success --limit 15 --json databaseId -q '.[].databaseId'); do
+            rm -rf /tmp/bahan && mkdir -p /tmp/bahan
+            gh run download "$id" -n panjang -D /tmp/bahan 2>/dev/null || continue
+            if grep -qi prambanan /tmp/bahan/panjang/naskah.json 2>/dev/null; then echo "run $id"; break; fi
+          done
+          grep -qi prambanan /tmp/bahan/panjang/naskah.json
+          cp /tmp/bahan/panjang/props.json /tmp/props.json
+          mkdir -p motion/public && rm -rf motion/public/work && mv /tmp/bahan/work motion/public/work
+      - name: Foto
+        run: cd motion && node pratinjau-peta.mjs /tmp/props.json /tmp/foto
+      - name: Lembar dan simpan
+        run: |
+          sudo apt-get install -y -qq imagemagick > /dev/null
+          cd /tmp/foto
+          montage peta*-a.png peta*-b.png peta*-c.png -tile 3x -geometry +8+8 -background '#222' lembar-peta.jpg || true
+          ls
+          for k in 1 2 3 4; do if [ -f peta$k-a.png ]; then montage peta$k-a.png peta$k-b.png peta$k-c.png -tile 3x -geometry +8+8 -background '#222' lembar-peta$k.jpg; fi; done
+          mkdir -p /tmp/out && cp lembar-*.jpg peta*.png peta.json /tmp/out/ && cd /tmp/out
+          git init -q && git checkout -q -b pratinjau-peta-hasil && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau peta" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-peta-hasil

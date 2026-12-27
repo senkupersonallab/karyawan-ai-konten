@@ -186,17 +186,31 @@ const proyeksi = geoMercator().center([110.4, -7.4]).scale(9000).translate([1000
 const jalur = geoPath(proyeksi);
 let DARAT = null;
 const darat = () => (DARAT ??= jalur(feature(dunia, dunia.objects.land)));
+// ojan (27 Des): as the last place is named, the camera flies in to it (fast start, soft landing, a little motion
+// blur) and a pulsing ring marks it; the sound (rising whoosh, soft thump, pop) is in pipeline/flat.py jadwal_efek
+const ZOOM_F = 45, ZOOM_KALI = 3;
+const terbang = (f, zf) => { if (zf == null || f <= zf) return 0; const u = clamp((f - zf) / ZOOM_F); return 1 - Math.pow(1 - (0.35 * ss(0, 1, u) + 0.65 * u), 3); };
 const Peta = ({ s }) => {
   const f = useCurrentFrame();
-  const z = lerp(1.25, 1, ss(0, 60, f));
+  const { fps } = useVideoConfig();
   const titik = (s.titik || []).map((t) => ({ ...t, p: proyeksi([t.lon, t.lat]) }));
+  const ke = titik[Math.min(s.zoom_ke ?? titik.length - 1, titik.length - 1)];
+  const zf = s.zoom_at != null && ke ? Math.round((s.zoom_at - s.start) * fps) : null;
+  const e = terbang(f, zf);
+  const laju = Math.abs(terbang(f + 1, zf) - e);  // how fast the camera moves now, for the blur
+  const kabur = Math.min(5, laju * 160);
+  const z = lerp(1.25, 1, ss(0, 60, f)) * lerp(1, ZOOM_KALI, e);
+  const cx = ke ? lerp(1000, ke.p[0], e) : 1000, cy = ke ? lerp(560, ke.p[1], e) : 560;  // map point at the centre
+  const ox = lerp(1000, 960, e), oy = lerp(560, 600, e);  // where on screen that point sits
+  const layar = (p) => [ox + (p[0] - cx) * z, oy + (p[1] - cy) * z];
   const panah = s.panah && titik.length > 1 ? ss(30, 80, f) : 0;
-  const zoom = `translate(1000 560) scale(${z}) translate(-1000 -560)`;
+  const zoom = `translate(${ox} ${oy}) scale(${z}) translate(${-cx} ${-cy})`;
+  const mendarat = zf == null ? 0 : ss(zf + ZOOM_F - 8, zf + ZOOM_F + 6, f);
   return (
     <AbsoluteFill style={{ background: "#0B2A3C", overflow: "hidden" }}>
       {s.peta_img ? (
         // real satellite relief (NASA Blue Marble, public domain), cut to the same Mercator frame as the pins
-        <Img src={staticFile(s.peta_img)} style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `translate(1000px,560px) scale(${z}) translate(-1000px,-560px)`, transformOrigin: "0 0", filter: "saturate(1.15) contrast(1.05)" }} />
+        <Img src={staticFile(s.peta_img)} style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `translate(${ox}px,${oy}px) scale(${z}) translate(${-cx}px,${-cy}px)`, transformOrigin: "0 0", filter: `saturate(1.15) contrast(1.05) blur(${kabur}px)` }} />
       ) : null}
       <Svg>
         <defs>
@@ -204,15 +218,27 @@ const Peta = ({ s }) => {
           <filter id="pglow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8" /></filter>
           <radialGradient id="pvig" cx="50%" cy="50%" r="72%"><stop offset=".55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient>
         </defs>
-        <g transform={zoom}>
+        <g transform={zoom} style={{ filter: kabur > 0.3 ? `blur(${kabur}px)` : undefined }}>
           {!s.peta_img && <><path d={darat()} fill="#F4CE95" stroke="#F4CE95" strokeWidth="22" strokeLinejoin="round" /><path d={darat()} fill="#C96A3A" stroke="#8E3B34" strokeWidth="2" /></>}
           {s.peta_img && <path d={darat()} fill="none" stroke="#FFF4DC" strokeWidth="2" opacity=".35" />}
           {panah > 0 && <path d={`M${titik[0].p[0]} ${titik[0].p[1]}Q${(titik[0].p[0] + titik[1].p[0]) / 2} ${Math.min(titik[0].p[1], titik[1].p[1]) - 160} ${titik[1].p[0]} ${titik[1].p[1]}`} fill="none" stroke="#FFD35A" strokeWidth="10" strokeLinecap="round" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - panah} />}
         </g>
         <rect width="1920" height="1080" fill="url(#pvig)" />
+        {ke && mendarat > 0 && (() => {  // after landing: the rest of the map dims and a ring pulses around the place
+          const [x, y] = layar(ke.p);
+          const d = ((f - zf - ZOOM_F) / 30) % 1;
+          return (
+            <g>
+              <defs><radialGradient id="psorot" cx={x / 1920} cy={y / 1080} r=".55"><stop offset=".12" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".5" /></radialGradient></defs>
+              <rect width="1920" height="1080" fill="url(#psorot)" opacity={mendarat} />
+              <circle cx={x} cy={y} r={70 + Math.max(0, d) * 90} fill="none" stroke="#FFD35A" strokeWidth="6" opacity={mendarat * (1 - Math.max(0, d))} />
+              <circle cx={x} cy={y} r={58} fill="none" stroke="#fff" strokeWidth="4" opacity={mendarat * 0.9} />
+            </g>
+          );
+        })()}
         {titik.map((t, i) => {
           const q = clamp(sp(f, 10 + i * 18));
-          const [x, y] = [1000 + (t.p[0] - 1000) * z, 560 + (t.p[1] - 560) * z];
+          const [x, y] = layar(t.p);
           const w = Math.max(t.nama.length * 23, 140) + 48;
           const denyut = (f / 40 + i * 0.3) % 1;
           return (
