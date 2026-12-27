@@ -65,10 +65,10 @@ const TeksLatar = ({ s, Latar }) => {
   return (
     <AbsoluteFill>
       <Latar />
-      <div style={{ position: "absolute", left: 0, top: 0, width: 1300, height: 560, background: "radial-gradient(ellipse at 0% 0%, rgba(0,0,0,.5), transparent 70%)" }} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1300, height: 560, background: `radial-gradient(ellipse at 0% 0%, ${suasana() === "gelap" ? "rgba(0,0,0,.5)" : "rgba(255,255,255,.6)"}, transparent 70%)` }} />
       <div style={{ position: "absolute", left: 0, top: 0, transform: `translateX(${(1 - q) * -700}px)` }}>
         {s.label && <Label x={90} y={110} s={34}>{s.label}</Label>}
-        <JudulDepan teks={s.judul || ""} sorot={s.sorot} x={90} y={s.label ? 180 : 120} w={1000} ukuran={100} />
+        <JudulDepan teks={s.judul || ""} sorot={s.sorot} x={90} y={s.label ? 180 : 120} w={1000} ukuran={100} c={suasana() === "gelap" ? "#fff" : "#14304D"} />
       </div>
     </AbsoluteFill>
   );

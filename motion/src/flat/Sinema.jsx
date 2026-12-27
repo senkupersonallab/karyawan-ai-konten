@@ -18,7 +18,7 @@ const PALET_GELAP = {
   pasir: { atas: "#FBE6C2", tengah: "#C4976A", bawah: "#2E1E14", sil: ["#CFA77E", "#86603F", "#1E130B"], cahaya: "#FFF4DC", teks: "#FFF7EA" },
 };
 const PALET_TERANG = {
-  biru: { atas: "#5FBDE6", tengah: "#D4F0F7", bawah: "#6DAA66", sil: ["#A3CFCB", "#5EA06E", "#2F6B45"], cahaya: "#FFFFFF", teks: "#14304D", awan: true },
+  biru: { atas: "#45ABE4", tengah: "#CDEEFB", bawah: "#6DAA66", sil: ["#9ED2C4", "#4E9A63", "#2A6640"], cahaya: "#FFFFFF", teks: "#14304D", awan: true },
   senja: { atas: "#F2A766", tengah: "#FDE0B0", bawah: "#B7864C", sil: ["#E8BF92", "#C27E4F", "#7C4C2D"], cahaya: "#FFF1D2", teks: "#3A1D10", awan: true },
   malam: { atas: "#3A6CA6", tengah: "#86AED8", bawah: "#2B4E78", sil: ["#6690BD", "#3B6595", "#203F66"], cahaya: "#EEF5FF", teks: "#FFFFFF", awan: true },
   hijau: { atas: "#8FD2E6", tengah: "#E6F6D6", bawah: "#5A9C4A", sil: ["#ACD39C", "#5F9F54", "#2E6A35"], cahaya: "#FFFFF0", teks: "#16391F", awan: true },
@@ -29,7 +29,7 @@ let SUASANA = "terang";
 export const aturSuasana = (s) => { SUASANA = s === "gelap" ? "gelap" : "terang"; Object.assign(PALET, SUASANA === "gelap" ? PALET_GELAP : PALET_TERANG); };
 export const suasana = () => SUASANA;
 // a shadow that keeps text readable: dark text gets a white halo, light text a dark one
-export const bayangTeks = (c, kuat = 1) => (/^#(0|1|2|3)/i.test(c || "") ? `0 3px 0 rgba(255,255,255,${0.55 * kuat}), 0 0 24px rgba(255,255,255,${0.6 * kuat})` : `0 6px 26px rgba(0,0,0,${0.45 * kuat})`);
+export const bayangTeks = (c, kuat = 1) => (/^#(0|1|2|3)/i.test(c || "") ? `0 3px 0 rgba(255,255,255,${0.5 * kuat}), 0 0 18px rgba(255,255,255,${0.35 * kuat})` : `0 6px 26px rgba(0,0,0,${0.45 * kuat})`);
 export const PALET_URUT = ["biru", "senja", "hijau", "malam", "pasir"];
 
 let uid = 0;
@@ -127,15 +127,15 @@ export const Ruang = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sina
             <stop offset="0" stopColor={p.atas} /><stop offset=".55" stopColor={p.tengah} /><stop offset="1" stopColor={p.bawah} />
           </linearGradient>
           <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={p.cahaya} stopOpacity=".55" /><stop offset="1" stopColor={p.cahaya} stopOpacity="0" /></linearGradient>
-          <linearGradient id={`${id}h`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={p.tengah} stopOpacity="0" /><stop offset="1" stopColor={p.tengah} stopOpacity=".6" /></linearGradient>
+          <linearGradient id={`${id}h`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={p.tengah} stopOpacity="0" /><stop offset="1" stopColor={p.tengah} stopOpacity={SUASANA === "gelap" ? 0.6 : 0.22} /></linearGradient>
           <filter id={`${id}b`} x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="22" /></filter>
           <filter id={`${id}m`}><feGaussianBlur stdDeviation="1.6" /></filter>
           <radialGradient id={`${id}v`} cx="50%" cy="46%" r="75%"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity={SUASANA === "gelap" ? 0.62 : 0.22} /></radialGradient>
         </defs>
         <rect width="1920" height="1080" fill={`url(#${id}l)`} />
-        <Cahaya x={fx} y={fy} r={760} c={p.cahaya} o={0.42} />
+        <Cahaya x={fx} y={fy} r={760} c={p.cahaya} o={SUASANA === "gelap" ? 0.42 : 0.3} />
         {sinar && [[-260, 160], [140, 120], [560, 190], [1060, 140], [1480, 170], [1840, 130]].map(([x, w], i) => {
-          const o = 0.35 + 0.25 * Math.sin(f / 45 + i * 1.7);
+          const o = (0.35 + 0.25 * Math.sin(f / 45 + i * 1.7)) * (SUASANA === "gelap" ? 1 : 0.5);
           const x2 = x + 260 + Math.sin(f / 90 + i) * 30;
           return <path key={i} d={`M${x} -40L${x + w} -40L${x2 + w * 2.2} 1100L${x2} 1100Z`} fill={`url(#${id}s)`} opacity={o} filter={`url(#${id}b)`} />;
         })}
@@ -213,7 +213,7 @@ export const JudulBelakang = ({ teks, y = 120, c = "#fff", ukuran = 190, atas })
   return (
     <div style={{ position: "absolute", left: 60, right: 60, top: y, textAlign: "center", transform: `translateY(${(1 - q) * 60}px)`, opacity: q }}>
       {atas && <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 52, color: c, opacity: 0.9, letterSpacing: 1, textTransform: "uppercase", textShadow: bayangTeks(c, 0.8) }}>{atas}</div>}
-      <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: teks.length > 16 ? ukuran * 0.62 : teks.length > 10 ? ukuran * 0.8 : ukuran, lineHeight: 0.95, color: c, opacity: SUASANA === "gelap" ? 0.62 : 0.5, letterSpacing: -2, textTransform: "uppercase", textShadow: bayangTeks(c, 0.8) }}>{teks}</div>
+      <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: teks.length > 16 ? ukuran * 0.62 : teks.length > 10 ? ukuran * 0.8 : ukuran, lineHeight: 0.95, color: c, opacity: SUASANA === "gelap" || !/^#(0|1|2|3)/i.test(c) ? 0.62 : 0.8, letterSpacing: -2, textTransform: "uppercase", textShadow: bayangTeks(c, 0.8) }}>{teks}</div>
     </div>
   );
 };

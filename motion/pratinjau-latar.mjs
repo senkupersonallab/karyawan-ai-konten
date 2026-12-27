@@ -7,6 +7,7 @@ import path from "node:path";
 
 const [propsPath, outDir] = process.argv.slice(2);
 const base = JSON.parse(fs.readFileSync(propsPath, "utf8"));
+base.scenes.forEach((s) => { if (s.latar === "stupa") s.latar = "candi_jauh"; });  // as render_video does for Prambanan
 const pilih = [];
 const sudah = {};
 base.scenes.forEach((s, i) => {  // a spread of kinds: at most 3 of each, no Gemini or photo scenes
