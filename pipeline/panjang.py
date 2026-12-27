@@ -564,7 +564,8 @@ def siapkan():
     ren = flat.rencana(naskah, adegan)
     scenes = flat.bangun(naskah, words, adegan, ren, PUBLIC)
     pr = {"words": [{"start": w["start"], "end": w["end"], "text": w["text"]} for w in words], "scenes": scenes,
-          "bab": [{"no": b["no"], "nama": b["nama"], "start": b["start"], "end": b["end"]} for b in blok], "duration": round(durasi + 0.8, 3)}
+          "bab": [{"no": b["no"], "nama": b["nama"], "start": b["start"], "end": b["end"]} for b in blok], "duration": round(durasi + 0.8, 3),
+          "candi": flat.gaya_candi(naskah["judul"]), "suasana": "terang"}
     (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     (WORK / "naskah.json").write_text(json.dumps(naskah, ensure_ascii=False))
     import subprocess
@@ -649,7 +650,11 @@ def render_video():
         adegan = [{"teks": " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"])} for sc in pr["scenes"]]
         flat.pasang_gambar(adegan, pr["scenes"], ada, gdir, PUBLIC)
         (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
+    pr.setdefault("suasana", "terang")  # ojan 27 Des: bright Kok Bisa daylight look
+    pr["candi"] = pr.get("candi") or flat.gaya_candi(naskah["judul"])
     for sc in pr["scenes"]:  # scenes planned before the latest updates (re-render of an older siapkan run)
+        if sc.get("latar") == "stupa" and pr["candi"] == "prambanan":  # planned before the Prambanan temple existed
+            sc["latar"] = "candi_jauh"
         if sc.get("titik") and not sc.get("peta_img"):
             sc["peta_img"] = flat.peta_satelit(PUBLIC)
         if sc.get("jenis") == "angka" and not re.search(r"\d", str(sc.get("angka") or "")):

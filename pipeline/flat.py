@@ -31,6 +31,20 @@ KUSTOM = {
 KUSTOM_VIDEO = {"borobudur": list(KUSTOM)}
 
 
+# which temple the code-drawn scenes show (ojan 27 Des: the Prambanan video showed a Borobudur-shaped temple)
+CANDI_HINDU = ("prambanan", "plaosan", "siwagrha", "roro jonggrang", "rara jonggrang")
+
+
+def gaya_candi(judul):
+    j = (judul or "").lower()
+    return "prambanan" if any(k in j for k in CANDI_HINDU) else "borobudur"
+
+
+def latar_untuk(judul):
+    """The moving backgrounds this video may use: no Borobudur bell stupas in a Prambanan video."""
+    return {k: v for k, v in LATAR.items() if not (gaya_candi(judul) == "prambanan" and k == "stupa")}
+
+
 def kustom_untuk(judul):
     j = (judul or "").lower()
     return {k: KUSTOM[k] for kunci, daftar in KUSTOM_VIDEO.items() if kunci in j for k in daftar}
@@ -112,7 +126,8 @@ def rencana(naskah, adegan, log=print):
     tersedia = kustom_untuk(naskah["judul"])
     kus = "\n".join(f"  - {k}: {v}" for k, v in tersedia.items()) or "  (belum ada untuk video ini, jangan pakai jenis kustom)"
     teks = "\n".join(f"{i + 1}. [blok {a['blok']}, {a['end'] - a['start']:.0f} detik] {a['teks']}" for i, a in enumerate(adegan))
-    lat = "\n".join(f"  - {k}: {v}" for k, v in LATAR.items())
+    LAT = latar_untuk(naskah["judul"])
+    lat = "\n".join(f"  - {k}: {v}" for k, v in LAT.items())
     d = gemini_json(PROMPT.format(judul=naskah["judul"], saran=saran, kustom=kus, latar=lat, adegan=teks), temperature=0.6, cadangan=True)
     d = d if isinstance(d, list) else d.get("adegan", [])
     per = {int(x.get("no", i + 1)): x for i, x in enumerate(d) if isinstance(x, dict)}
@@ -153,11 +168,11 @@ def rencana(naskah, adegan, log=print):
         if x.get("jenis") != "teks":
             continue
         sebelum = out[i - 1].get("latar") if i and out[i - 1].get("jenis") == "teks" else None
-        if x.get("latar") not in LATAR or x.get("latar") == sebelum or pakai.get(x.get("latar"), 0) >= 1:
+        if x.get("latar") not in LAT or x.get("latar") == sebelum or pakai.get(x.get("latar"), 0) >= 1:
             kata = _kata(adegan[i]["teks"])
             netral = ["candi_jauh", "arsip", "lorong", "stupa", "tanya"]  # when no drawing fits the words, a plain one
-            calon = sorted((n for n in LATAR if n != sebelum and pakai.get(n, 0) < 1),
-                           key=lambda n: (-len(kata & _kata(LATAR[n])), netral.index(n) if n in netral else 9, pakai.get(n, 0)))
+            calon = sorted((n for n in LAT if n != sebelum and pakai.get(n, 0) < 1),
+                           key=lambda n: (-len(kata & _kata(LAT[n])), netral.index(n) if n in netral else 9, pakai.get(n, 0)))
             x["latar"] = calon[0] if calon else ""  # all drawings used: this scene waits for a Gemini picture
         pakai[x["latar"]] = pakai.get(x["latar"], 0) + 1
     log(f"  rencana flat: {len(out)} adegan, kustom {sorted(dipakai)}, " + ", ".join(

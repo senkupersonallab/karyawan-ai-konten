@@ -4,10 +4,12 @@
 // foreground silhouettes at the edges and a heavy vignette. Each scene keeps to one palette plus a red accent.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { Bel, PJ, rng, sp, ss, clamp, Svg } from "./Borobudur";
+import { Awan, Bel, gayaCandi, PJ, rng, sp, ss, clamp, SiluetHindu, Svg } from "./Borobudur";
 
 export const MERAH = "#E23B3B";
-export const PALET = {
+// ojan 27 Des ("buat kaya di youtube Kok Bisa itu", "jgn sepi, tetap realistis bayangan"): the default look is now bright
+// daylight, still layered with light, haze and soft shadows; the dark 26 Des look stays as suasana "gelap".
+const PALET_GELAP = {
   // atas/tengah/bawah: sky to ground; sil: far, middle, near silhouettes; cahaya: glow and light shafts
   biru: { atas: "#A9DCE2", tengah: "#3F8494", bawah: "#0D2630", sil: ["#5A97A3", "#2D5F6B", "#0B1E25"], cahaya: "#EAFDFF", teks: "#EAFBFF" },
   senja: { atas: "#F7CFA4", tengah: "#B4706A", bawah: "#241425", sil: ["#C48E85", "#7B4659", "#1B0E1C"], cahaya: "#FFE9C9", teks: "#FFF4E6" },
@@ -15,6 +17,19 @@ export const PALET = {
   hijau: { atas: "#D3EAC5", tengah: "#5B8C68", bawah: "#0F2117", sil: ["#7FA987", "#3A6449", "#0A170F"], cahaya: "#F4FFE8", teks: "#F2FFF0" },
   pasir: { atas: "#FBE6C2", tengah: "#C4976A", bawah: "#2E1E14", sil: ["#CFA77E", "#86603F", "#1E130B"], cahaya: "#FFF4DC", teks: "#FFF7EA" },
 };
+const PALET_TERANG = {
+  biru: { atas: "#5FBDE6", tengah: "#D4F0F7", bawah: "#6DAA66", sil: ["#A3CFCB", "#5EA06E", "#2F6B45"], cahaya: "#FFFFFF", teks: "#14304D", awan: true },
+  senja: { atas: "#F2A766", tengah: "#FDE0B0", bawah: "#B7864C", sil: ["#E8BF92", "#C27E4F", "#7C4C2D"], cahaya: "#FFF1D2", teks: "#3A1D10", awan: true },
+  malam: { atas: "#3A6CA6", tengah: "#86AED8", bawah: "#2B4E78", sil: ["#6690BD", "#3B6595", "#203F66"], cahaya: "#EEF5FF", teks: "#FFFFFF", awan: true },
+  hijau: { atas: "#8FD2E6", tengah: "#E6F6D6", bawah: "#5A9C4A", sil: ["#ACD39C", "#5F9F54", "#2E6A35"], cahaya: "#FFFFF0", teks: "#16391F", awan: true },
+  pasir: { atas: "#F0C27F", tengah: "#FFF0D0", bawah: "#C79457", sil: ["#E8C89A", "#BA8650", "#7A5230"], cahaya: "#FFF8E6", teks: "#3A2312", awan: true },
+};
+export const PALET = { ...PALET_TERANG };
+let SUASANA = "terang";
+export const aturSuasana = (s) => { SUASANA = s === "gelap" ? "gelap" : "terang"; Object.assign(PALET, SUASANA === "gelap" ? PALET_GELAP : PALET_TERANG); };
+export const suasana = () => SUASANA;
+// a shadow that keeps text readable: dark text gets a white halo, light text a dark one
+export const bayangTeks = (c, kuat = 1) => (/^#(0|1|2|3)/i.test(c || "") ? `0 3px 0 rgba(255,255,255,${0.55 * kuat}), 0 0 24px rgba(255,255,255,${0.6 * kuat})` : `0 6px 26px rgba(0,0,0,${0.45 * kuat})`);
 export const PALET_URUT = ["biru", "senja", "hijau", "malam", "pasir"];
 
 let uid = 0;
@@ -44,6 +59,7 @@ const Batu = ({ x, y, s = 1, c }) => <path transform={`translate(${x} ${y}) scal
 
 // a far stepped temple with bell stupas on top, as one flat shape
 const SiluetCandi = ({ cx, base, w, c }) => {
+  if (gayaCandi() === "prambanan") return <SiluetHindu cx={cx} base={base} w={w * 0.8} c={c} />;
   const st = [];
   let y = base, tw = w;
   for (let i = 0; i < 6; i++) { const th = w * 0.055; st.push(<rect key={i} x={cx - tw / 2} y={y - th} width={tw} height={th} fill={c} />); y -= th; tw *= 0.9; }
@@ -97,6 +113,7 @@ export const Sorot = ({ x, y, a = 0, len = 900, lebar = 26, c = "#FFF4C8", o = 0
 export const Ruang = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sinar = true, seed = 3, depan = true, jenisDepan = "kelapa" }) => {
   const f = useCurrentFrame();
   const p = PALET[palet] || PALET.biru;
+  if (jauh === "stupa" && gayaCandi() === "prambanan") jauh = "candi";  // no Borobudur bell stupas in a Prambanan video
   const id = useId("ru");
   const r = rng(seed * 31 + palet.length);
   const motes = Array.from({ length: 46 }).map(() => [r() * 1920, r() * 1100, 2 + r() * 5, r() * 6.28, 0.3 + r() * 0.7]);
@@ -113,7 +130,7 @@ export const Ruang = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sina
           <linearGradient id={`${id}h`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={p.tengah} stopOpacity="0" /><stop offset="1" stopColor={p.tengah} stopOpacity=".6" /></linearGradient>
           <filter id={`${id}b`} x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="22" /></filter>
           <filter id={`${id}m`}><feGaussianBlur stdDeviation="1.6" /></filter>
-          <radialGradient id={`${id}v`} cx="50%" cy="46%" r="75%"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".62" /></radialGradient>
+          <radialGradient id={`${id}v`} cx="50%" cy="46%" r="75%"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity={SUASANA === "gelap" ? 0.62 : 0.22} /></radialGradient>
         </defs>
         <rect width="1920" height="1080" fill={`url(#${id}l)`} />
         <Cahaya x={fx} y={fy} r={760} c={p.cahaya} o={0.42} />
@@ -122,6 +139,9 @@ export const Ruang = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sina
           const x2 = x + 260 + Math.sin(f / 90 + i) * 30;
           return <path key={i} d={`M${x} -40L${x + w} -40L${x2 + w * 2.2} 1100L${x2} 1100Z`} fill={`url(#${id}s)`} opacity={o} filter={`url(#${id}b)`} />;
         })}
+        {p.awan && [[260, 150, 1.1], [980, 90, 0.8], [1640, 190, 1.3], [620, 280, 0.6]].map(([x, y, k], i) => (
+          <Awan key={i} x={((x + f * (0.25 + i * 0.08)) % 2300) - 190} y={y} k={k} o={0.85} />
+        ))}
         {/* far layer, faded into the sky */}
         <g transform={`translate(${geser(0.3)} 0)`} opacity=".72">
           {jauh === "gunung" && <path d="M-60 760L420 420L560 450L760 330L980 470L1260 380L1520 520L1980 470V1100H-60Z" fill={p.sil[0]} />}
@@ -192,8 +212,8 @@ export const JudulBelakang = ({ teks, y = 120, c = "#fff", ukuran = 190, atas })
   const q = clamp(sp(f, 2, { damping: 16 }));
   return (
     <div style={{ position: "absolute", left: 60, right: 60, top: y, textAlign: "center", transform: `translateY(${(1 - q) * 60}px)`, opacity: q }}>
-      {atas && <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 52, color: c, opacity: 0.9, letterSpacing: 1, textTransform: "uppercase", textShadow: "0 4px 18px rgba(0,0,0,.35)" }}>{atas}</div>}
-      <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: teks.length > 16 ? ukuran * 0.62 : teks.length > 10 ? ukuran * 0.8 : ukuran, lineHeight: 0.95, color: c, opacity: 0.62, letterSpacing: -2, textTransform: "uppercase", textShadow: "0 8px 30px rgba(0,0,0,.35)" }}>{teks}</div>
+      {atas && <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 52, color: c, opacity: 0.9, letterSpacing: 1, textTransform: "uppercase", textShadow: bayangTeks(c, 0.8) }}>{atas}</div>}
+      <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: teks.length > 16 ? ukuran * 0.62 : teks.length > 10 ? ukuran * 0.8 : ukuran, lineHeight: 0.95, color: c, opacity: SUASANA === "gelap" ? 0.62 : 0.5, letterSpacing: -2, textTransform: "uppercase", textShadow: bayangTeks(c, 0.8) }}>{teks}</div>
     </div>
   );
 };
@@ -205,8 +225,8 @@ export const JudulDepan = ({ teks, sorot, x = 90, y = 200, w = 1000, ukuran = 96
   const so = (sorot || "").toLowerCase();
   const u = teks.length > 26 ? ukuran * 0.72 : teks.length > 16 ? ukuran * 0.86 : ukuran;
   return (
-    <div style={{ position: "absolute", left: x, top: y, width: w, fontFamily: PJ, fontWeight: 800, fontSize: u, lineHeight: 1.02, color: c, letterSpacing: -2, textTransform: "uppercase", textShadow: "0 6px 26px rgba(0,0,0,.45)" }}>
-      {kata.map((k, i) => <span key={i} style={{ color: so && k.toLowerCase().includes(so) ? "#FFD35A" : undefined, opacity: clamp(ss(6 + i * 4, 12 + i * 4, f) * 1.2) }}>{k} </span>)}
+    <div style={{ position: "absolute", left: x, top: y, width: w, fontFamily: PJ, fontWeight: 800, fontSize: u, lineHeight: 1.02, color: c, letterSpacing: -2, textTransform: "uppercase", textShadow: bayangTeks(c) }}>
+      {kata.map((k, i) => <span key={i} style={{ color: so && k.toLowerCase().includes(so) ? (/^#(0|1|2|3)/i.test(c) ? MERAH : "#FFD35A") : undefined, opacity: clamp(ss(6 + i * 4, 12 + i * 4, f) * 1.2) }}>{k} </span>)}
     </div>
   );
 };

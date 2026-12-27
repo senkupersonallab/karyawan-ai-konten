@@ -2,6 +2,7 @@
 // no outside photos, slim Diki as host. Four scenes for ojan to judge the look from stills.
 import React from "react";
 import { AbsoluteFill, Img, spring, staticFile, useCurrentFrame } from "remotion";
+import { candiHindu } from "./candiHindu";
 import "@fontsource/anton/latin-400.css";
 import "@fontsource/bangers/latin-400.css";
 import "@fontsource/share-tech-mono/latin-400.css";
@@ -66,8 +67,27 @@ export const Bel = ({ x, yb, s, c = BATU, c2 = BATU2, menara = true }) => (
   </g>
 );
 
+// which temple the drawn scenes show (ojan 27 Des: the Prambanan video showed Borobudur): set once per render from props
+let GAYA_CANDI = "borobudur";
+export const aturCandi = (g) => { GAYA_CANDI = g === "prambanan" ? "prambanan" : "borobudur"; };
+export const gayaCandi = () => GAYA_CANDI;
+const WARNA_CANDI = { a: BATU, b: BATU2, c: BATU3, g: GELAP };
+const CandiHinduSvg = ({ cx, base, w, f, naik, warna }) => (
+  <g>{candiHindu(cx, base, w).map((s, i) => {
+    const muncul = ss(naik + s.d0, naik + s.d0 + 16, f);
+    const c = warna || WARNA_CANDI[s.c];
+    const tr = `translate(0 ${(1 - muncul) * 40})`;
+    return s.t === "rect"
+      ? <rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} fill={c} opacity={muncul} transform={tr} />
+      : <path key={i} d={s.d} fill={c} opacity={muncul} transform={tr} />;
+  })}</g>
+);
+export const SiluetHindu = ({ cx, base, w, c }) => <CandiHinduSvg cx={cx} base={base} w={w} f={999} naik={0} warna={c} />;
+
 // Borobudur seen from the side: six square terraces with niches, three round terraces with small stupas, the main stupa
+// (or, in a Prambanan video, the Hindu temple group from candiHindu.js)
 export const Candi = ({ cx, base, w, f = 999, naik = 0 }) => {
+  if (GAYA_CANDI === "prambanan") return <CandiHinduSvg cx={cx} base={base} w={w * 0.9} f={f} naik={naik} />;
   const parts = [];
   let y = base;
   const tinggi = [0.07, 0.05, 0.048, 0.046, 0.044, 0.042];
