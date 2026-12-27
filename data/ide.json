@@ -1,59 +1,32 @@
 {
-  "tanggal": "2026-12-27",
+  "tanggal": "2026-12-28",
   "ide": [
-    {
-      "tema": "Kenapa Kapal Perang Indonesia Harus Sering 'Parkir' Miring di Laut",
-      "alasan": "Masuk pola wilayah, laut, dan batas Indonesia yang terbukti paling tinggi views-nya.",
-      "sumber": "Pola penonton",
-      "hook": "Satu-satunya kapal perang dunia yang sengaja dimiringkan saat bersandar di dermaga."
-    },
-    {
-      "tema": "Rahasia Lapangan Sepak Bola Indonesia Tetap Hijau Saat Musim Hujan",
-      "alasan": "Masuk pola hal sehari-hari yang dialami banyak orang dan sangat relevan dengan musim hujan.",
-      "sumber": "Google Trends",
-      "hook": "Kamu mungkin menyiram rumput lapangan bola padahal sedang hujan lebat."
-    },
-    {
-      "tema": "Kenapa Awak Kabin Pesawat Sering Sembunyikan Jemari Saat Terbang",
-      "alasan": "Masuk pola fakta sains keseharian dengan sudut pandang operasional unik.",
-      "sumber": "Pola penonton",
-      "hook": "Tiga jari pramugari selalu disembunyikan rapat saat menyambut penumpang di pintu."
-    },
-    {
-      "tema": "Kenapa Perbatasan Darat Indonesia dan Malaysia Dipasang Patok Besi Unik",
-      "alasan": "Masuk pola wilayah dan batas Indonesia yang selalu disukai penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Dua negara berbeda tapi berdiri di atas satu patok batas wilayah yang sama."
-    },
-    {
-      "tema": "Bahaya Nyata Menaruh Botol Air Mineral di Dashboard Mobil Siang Hari",
-      "alasan": "Masuk pola hal sehari-hari yang dialami penonton dengan peringatan nyata.",
-      "sumber": "Pola penonton",
-      "hook": "Mobilmu bisa mendadak terbakar hanya karena botol air di atas dashboard."
-    },
-    {
-      "tema": "27 Desember 1949 penyerahan kedaulatan; Belanda baru mengakui 17 Agustus 1945 sepenuhnya tahun 2023",
-      "hook": "Dulu Belanda bilang 1949, baru 2023 mengakui 1945.",
-      "alasan": "Hari ini 77 tahun penyerahan kedaulatan. Kedaulatan Indonesia (pola laku). Di naskah sebut 'mengakui sepenuhnya'.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Belanda dan Hari Merdeka\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Bukan 1949\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-27-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Dulu Belanda bilang 1949, baru 2023 mengakui 1945.\" (rumus pembuka \"Dulu dan sekarang\").\n- Adegan 2 LANGSUNG memberi bukti ini: Penyerahan kedaulatan hasil KMB terjadi 27 Desember 1949. Tahun 2005 Belanda menerima 1945 secara politik dan moral, dan baru 14 Juni 2023 PM Rutte mengakuinya sepenuhnya.\n- Judul YouTube sudah ditetapkan bot: \"Indonesia Merdeka 1945, Kenapa Belanda Baru Mengakui 2023?\". Isi naskah harus menepati janji judul itu.\n- Tayang Minggu 27 Des, 06.30 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-27-pagi"
-    },
-    {
-      "tema": "Jupiter tampak di samping bulan malam 27 Desember 2026",
-      "hook": "Planet terbesar muncul di samping bulan malam ini.",
-      "alasan": "Harus tayang sebelum 21.00 WIB tanggal 27.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Jupiter di Samping Bulan\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Planet Raksasa\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-27-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Planet terbesar muncul di samping bulan malam ini.\" (rumus pembuka \"Paling atau satu-satunya\").\n- Adegan 2 LANGSUNG memberi bukti ini: Mulai sekitar 21.30 WIB bulan tampak hanya 1,4 derajat dari Jupiter (waktu Jakarta, WITA tambah 1 jam).\n- Judul YouTube sudah ditetapkan bot: \"Bintang Terang Dekat Bulan 27 Desember Ternyata Jupiter?\". Isi naskah harus menepati janji judul itu.\n- Tayang Minggu 27 Des, 17.00 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-27-sore"
-    },
+    null,
+    null,
+    null,
+    null,
+    null,
     {
       "tema": "Tiga Alur Laut Kepulauan Indonesia (ALKI): kapal asing boleh lewat tapi dilarang berhenti",
       "hook": "Ada tiga jalur resmi kapal asing melintasi Indonesia.",
       "alasan": "Paling dekat dengan judul terlaris (Djuanda, Selat Malaka).\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Jalur Kapal Asing\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"3 Jalur ALKI\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-28-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Ada tiga jalur resmi kapal asing melintasi Indonesia.\" (rumus pembuka \"Daftar berhitung\").\n- Adegan 2 LANGSUNG memberi bukti ini: PP 37/2002 menetapkan ALKI I (Selat Sunda), ALKI II (Selat Makassar-Lombok) dan ALKI III (Maluku-Banda). Kapal harus lewat terus, tidak boleh berhenti atau melenceng lebih dari 25 mil laut dari garis tengah.\n- Judul YouTube sudah ditetapkan bot: \"Kapal Asing Boleh Lewat Indonesia, Tapi Dilarang Berhenti?\". Isi naskah harus menepati janji judul itu.\n- Tayang Senin 28 Des, 06.30 WIB.",
       "sumber": "Rencana",
       "rencana": "2026-12-28-pagi"
+    },
+    {
+      "tema": "Berteduh di bawah pohon saat hujan petir justru berbahaya",
+      "hook": "Jangan berteduh di bawah pohon saat ada petir!",
+      "alasan": "Musim hujan.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Petir dan Pohon\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Cari Atap\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-28-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Jangan berteduh di bawah pohon saat ada petir!\" (rumus pembuka \"Peringatan\").\n- Adegan 2 LANGSUNG memberi bukti ini: BMKG mengimbau tidak berlindung di bawah pohon tinggi saat hujan petir, karena petir mencari benda tertinggi di sekitarnya.\n- Judul YouTube sudah ditetapkan bot: \"Berteduh di Bawah Pohon Saat Petir, Aman atau Bahaya?\". Isi naskah harus menepati janji judul itu.\n- Tayang Senin 28 Des, 17.00 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-28-sore"
+    },
+    {
+      "tema": "Warna kembang api tahun baru berasal dari logam; biru paling sulit dibuat",
+      "hook": "Warna kembang api sebenarnya datang dari logam yang dibakar.",
+      "alasan": "Menjelang malam tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Warna Kembang Api\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Biru = Tembaga\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-29-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Warna kembang api sebenarnya datang dari logam yang dibakar.\" (rumus pembuka \"Hal yang jarang disadari\").\n- Adegan 2 LANGSUNG memberi bukti ini: Merah dari stronsium, hijau dari barium, kuning dari natrium, biru dari tembaga. Biru paling sulit karena kalau apinya terlalu panas, warnanya pudar jadi putih.\n- Judul YouTube sudah ditetapkan bot: \"Kembang Api Tahun Baru 2027: Kenapa Biru Jarang Ada?\". Isi naskah harus menepati janji judul itu.\n- Tayang Selasa 29 Des, 06.30 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-29-pagi"
     }
   ],
-  "shorts_viral": 15,
-  "pola": "2026-12-27",
-  "rencana_terkirim": "2026-12-27"
+  "rencana_terkirim": "2026-12-28"
 }
