@@ -666,6 +666,7 @@ def render_video():
             if not sc.get("judul"):
                 sc["judul"] = " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"]).split()[:6]
                 sc["judul"] = " ".join(sc["judul"]).rstrip(".,")
+    flat.info_gambar(naskah["judul"], pr["scenes"], pr["words"])  # ojan 27 Des: moving graphics over the Gemini pictures
     (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     mentah = WORK / "video-bisu.mp4"
     subprocess.run(["npx", "remotion", "render", "src/index.ts", "FlatPanjang", str(mentah), f"--props={WORK / 'props.json'}",

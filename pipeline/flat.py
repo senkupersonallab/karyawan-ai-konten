@@ -381,6 +381,8 @@ def jadwal_efek(scenes, bab, fps=30):
             ev += [("whoosh", t, 0.16), ("blip", t + 0.13, 0.35)]
         for x in s.get("waktu") or []:
             ev.append(("pop", max(a + 0.2, x["at"]), 0.4))
+        for x in s.get("info") or []:  # graphics over a Gemini picture (ojan 27 Des)
+            ev += [("whoosh", x["at"] - 0.08, 0.14), ("pop", x["at"] + 0.05, 0.32)] + ([("hitung", x["at"] + 0.2, 0.18)] if x["tipe"] == "angka" else [])
         for q in range(len(s.get("titik") or [])):
             ev.append(("blip", a + (10 + q * 18) / fps, 0.35))
         if s.get("zoom_at") is not None:  # the camera flies in to the place (ojan 27 Des)
@@ -582,6 +584,58 @@ def rencana_gambar(naskah, adegan, scenes, log=print):
     out.sort(key=lambda g: g["adegan"])
     log(f"  rencana gambar Gemini: {len(out)} gambar")
     return out[:30]
+
+
+PROMPT_INFO = """Video sejarah "{judul}". Adegan di bawah menampilkan gambar ilustrasi penuh. Supaya tidak sepi, di atas gambar akan
+muncul grafik kecil bergerak tepat saat narasi menyebut hal penting. Untuk tiap adegan, pilih 1-2 hal dari narasinya:
+- "angka": jumlah atau ukuran dengan satuan, nilai pakai angka, contoh "3 ton", "47 meter", "1.200 tahun"
+- "tahun": tahun atau tanggal, contoh "929 M", "12 Nov 856"
+- "tempat": nama tempat, contoh "Malang"
+- "tokoh": nama orang, label perannya, contoh nilai "Mpu Sindok", label "Raja Medang"
+- "fakta": inti kalimat dalam 3-7 kata, kalau tidak ada angka, tahun, tempat atau tokoh
+Hanya fakta yang ada di narasi. Tulis angka dengan digit walau di narasi dieja. nilai paling banyak 28 huruf, label paling banyak 30.
+"kata": satu kata PERSIS dari narasi saat hal itu diucapkan (untuk waktu munculnya).
+
+Adegan:
+{adegan}
+
+Jawab JSON: daftar objek {{"adegan": nomor, "tipe": "angka|tahun|tempat|tokoh|fakta", "nilai": "...", "label": "...", "kata": "..."}}."""
+
+
+def info_gambar(judul, scenes, words, log=print):
+    """ojan (27 Des): numbers, years, places, names or a short fact shown as moving graphics over the Gemini pictures."""
+    from .common import gemini_json
+
+    idx = [i for i, s in enumerate(scenes) if s["jenis"] == "gambar" and "info" not in s]
+    if not idx:
+        return scenes
+    teks = lambda s: " ".join(w["text"] for w in words if s["start"] <= w["start"] < s["end"])  # noqa: E731
+    daftar = "\n".join(f"{n + 1}. {teks(scenes[i])}" for n, i in enumerate(idx))
+    try:
+        d = gemini_json(PROMPT_INFO.format(judul=judul, adegan=daftar), temperature=0.3, cadangan=True)
+    except Exception as e:  # noqa: BLE001
+        log(f"  info gambar gagal: {e}")
+        return scenes
+    d = d if isinstance(d, list) else d.get("info", [])
+    for i in idx:
+        scenes[i]["info"] = []
+    for x in d:
+        try:
+            i = idx[int(x.get("adegan")) - 1]
+        except (TypeError, ValueError, IndexError):
+            continue
+        s = scenes[i]
+        tipe, nilai = str(x.get("tipe") or ""), str(x.get("nilai") or "").strip()[:28]
+        if tipe not in ("angka", "tahun", "tempat", "tokoh", "fakta") or not nilai or len(s["info"]) >= 2:
+            continue
+        kata = re.sub(r"\W", "", str(x.get("kata") or "").lower())
+        at = next((w["start"] for w in words if s["start"] <= w["start"] < s["end"] and kata and kata in re.sub(r"\W", "", w["text"].lower())), None)
+        at = min(max(at if at is not None else s["start"] + 1.0 + 1.6 * len(s["info"]), s["start"] + 0.5), s["end"] - 1.2)
+        if any(abs(at - y["at"]) < 1.0 for y in s["info"]):
+            at += 1.0
+        s["info"].append({"tipe": tipe, "nilai": nilai, "label": str(x.get("label") or "").strip()[:30], "at": round(at, 2)})
+    log(f"  info di gambar: {sum(len(scenes[i]['info']) for i in idx)} grafik di {len(idx)} adegan")
+    return scenes
 
 
 def atur_latar(adegan, scenes):

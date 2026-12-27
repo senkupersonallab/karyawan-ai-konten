@@ -9,6 +9,7 @@ import dunia from "world-atlas/land-50m.json";
 import { aturCandi, B1, B2, B3, B4, BATA, BS, Candi, clamp, Diki, DS, EMAS, H, K, KR, lerp, ORA, PJ, rng, sp, ss, Svg, T, TS, W } from "./Borobudur";
 import { KAbu, KAndesit, KBukit, KKaki, KPemugaran, KPenemuan, KRelief } from "./BorobudurKustom";
 import { ILUSTRASI, Panggung } from "./Ilustrasi";
+import { InfoGambar } from "./InfoGambar";
 import { aturEpisode, aturSuasana, Bayang, IkonLukis, bayangTeks, Cahaya, JudulBelakang, JudulDepan, Label, MERAH, PALET, PALET_URUT, Ruang, Sorot, suasana } from "./Sinema";
 
 export const KUSTOM = {
@@ -340,6 +341,7 @@ const Gambar = ({ s, dur }) => {
       <Img src={staticFile(s.gambar)} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", transform: `scale(${sc}) translate(${x}%, ${y}%)` }} />
       {s.efek !== "hujan" && <div style={{ position: "absolute", inset: 0, background: `linear-gradient(105deg, transparent ${(sapu / 30).toFixed(1)}%, rgba(255,230,170,.16) ${(sapu / 30 + 8).toFixed(1)}%, transparent ${(sapu / 30 + 18).toFixed(1)}%)`, mixBlendMode: "screen" }} />}
       <Partikel jenis={s.efek} f={f} dur={dur} />
+      <InfoGambar s={s} dur={dur} />
       {s.tokoh && <div style={{ position: "absolute", right: 44, bottom: 132, fontFamily: PJ, fontWeight: 700, fontSize: 28, color: "rgba(255,255,255,.95)", background: "rgba(0,0,0,.5)", padding: "6px 16px 8px", borderRadius: 6, letterSpacing: 1 }}>Ilustrasi</div>}
       {s.judul && (
         <>
