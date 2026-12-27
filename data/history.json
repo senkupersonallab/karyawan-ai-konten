@@ -536,5 +536,13 @@
     "pola_hook": "paling",
     "rencana": "2026-12-27-sore",
     "jadwal": "2026-12-27T17:00:00+07:00"
+  },
+  {
+    "id": "20261227-1031",
+    "judul": "Jalur Kapal Asing",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "daftar",
+    "rencana": "2026-12-28-pagi"
   }
 ]
