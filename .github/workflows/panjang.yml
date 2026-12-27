@@ -89,14 +89,14 @@ jobs:
         with:
           name: panjang
           path: /tmp/bahan
-          retention-days: 7
+          retention-days: 90  # ojan 27 Des: long videos are stocked weeks ahead
       - uses: actions/upload-artifact@v4
         if: github.event.inputs.tahap == 'render' && hashFiles('out/panjang/video.mp4') != ''
         with:
           name: video-panjang-1080p
           path: |
             out/panjang/video.mp4
-          retention-days: 14
+          retention-days: 90
       - name: Catat status
         run: |
           git config user.name karyawan-ai; git config user.email karyawan-ai@users.noreply.github.com
