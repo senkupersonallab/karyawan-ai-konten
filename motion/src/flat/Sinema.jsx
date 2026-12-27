@@ -4,7 +4,7 @@
 // foreground silhouettes at the edges and a heavy vignette. Each scene keeps to one palette plus a red accent.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { Awan, Bel, gayaCandi, PJ, rng, sp, ss, clamp, SiluetHindu, Svg } from "./Borobudur";
+import { Awan, Bel, Candi, gayaCandi, PJ, rng, sp, ss, clamp, SiluetHindu, Svg } from "./Borobudur";
 
 export const MERAH = "#E23B3B";
 // ojan 27 Des ("buat kaya di youtube Kok Bisa itu", "jgn sepi, tetap realistis bayangan"): the default look is now bright
@@ -24,9 +24,72 @@ const PALET_TERANG = {
   hijau: { atas: "#8FD2E6", tengah: "#E6F6D6", bawah: "#5A9C4A", sil: ["#ACD39C", "#5F9F54", "#2E6A35"], cahaya: "#FFFFF0", teks: "#16391F", awan: true },
   pasir: { atas: "#F0C27F", tengah: "#FFF0D0", bawah: "#C79457", sil: ["#E8C89A", "#BA8650", "#7A5230"], cahaya: "#FFF8E6", teks: "#3A2312", awan: true },
 };
+// "lukis" (ojan 27 Des, from episode 3: "jgn gunakan flat design episode 1 dan 2, buat berbeda ya, dan selalu realistis dan
+// detail" ... "flat designnya yg bagus dan realistis, mungkin dri segi efek"): still flat shapes, but painted like a film
+// matte: golden-hour or misty light, five layers that each shade from a lit top edge to a dark foot, rim light on every
+// ridge, a sun with bloom and god rays, fog drifting between layers, a smoking volcano, a blurred near layer, film grain
+// and a slow camera push. sil: far to near; rim: the light caught on the ridges.
+const PALET_LUKIS = {
+  biru: { atas: "#7FB4CF", tengah: "#E7E2CF", bawah: "#2C4A4F", sil: ["#A9C2C6", "#7F9FA4", "#567C7E", "#33585A", "#13282B"], rim: "#FFF3D6", cahaya: "#FFF1D0", kabut: "#E9EEE6", teks: "#FFFFFF" },
+  senja: { atas: "#3B3566", tengah: "#F4A35F", bawah: "#2A1626", sil: ["#C97E6E", "#9B5A62", "#6C3D55", "#45263F", "#1C0E1B"], rim: "#FFD08A", cahaya: "#FFC977", kabut: "#F6B98A", teks: "#FFFFFF" },
+  hijau: { atas: "#9CC9C4", tengah: "#F3E7B9", bawah: "#1E3A22", sil: ["#A9C3A0", "#7BA175", "#527C4F", "#2F5733", "#0F2312"], rim: "#FFF0B8", cahaya: "#FFF3C4", kabut: "#E8F0D8", teks: "#FFFFFF" },
+  malam: { atas: "#0E1630", tengah: "#3D5A86", bawah: "#060A14", sil: ["#4C6489", "#36507A", "#253B60", "#172744", "#070D1A"], rim: "#BFD8FF", cahaya: "#DCE9FF", kabut: "#7F9CC6", teks: "#FFFFFF" },
+  pasir: { atas: "#C9805A", tengah: "#FBD9A0", bawah: "#3A2316", sil: ["#E2B086", "#BF8660", "#946045", "#653E2C", "#2A1810"], rim: "#FFE2A8", cahaya: "#FFE6B0", kabut: "#F3CFA0", teks: "#FFFFFF" },
+};
+// ojan 27 Des: "tiap episode beda ya tdk boleh sama". Each episode gets its own recipe: palettes shifted to its own hue
+// (no two episodes share a shift), its own order of palettes, sun side, what stands far away and in focus, particles,
+// hatch angle and grain. Episodes 1-2 use the bright drawn look and never reach this.
+const RESEP_EP = {
+  3: { hue: 0, putar: 1, matahari: 0.78, ikon: "gunung", jauh: "gunung", partikel: "abu", arsir: -24, butir: 0.9 },
+  4: { hue: -22, putar: 0, matahari: 0.25, ikon: "kapal", jauh: "laut", partikel: "debu", arsir: 30, butir: 0.7 },
+  5: { hue: 19, putar: 2, matahari: 0.7, ikon: "masjid", jauh: "masjid", partikel: "kunang", arsir: -40, butir: 1.1 },
+  6: { hue: -41, putar: 3, matahari: 0.3, ikon: "menara", jauh: "masjid", partikel: "debu", arsir: 16, butir: 0.8 },
+  7: { hue: 35, putar: 4, matahari: 0.82, ikon: "kapal", jauh: "laut", partikel: "hujan", arsir: -10, butir: 1.2 },
+  8: { hue: -12, putar: 1, matahari: 0.2, ikon: "joglo", jauh: "sawah", partikel: "kelopak", arsir: 44, butir: 0.6 },
+  9: { hue: 28, putar: 0, matahari: 0.65, ikon: "joglo", jauh: "gunung", partikel: "hujan", arsir: -32, butir: 1 },
+  10: { hue: -32, putar: 2, matahari: 0.35, ikon: "kapal", jauh: "laut", partikel: "debu", arsir: 8, butir: 0.75 },
+  11: { hue: 9, putar: 3, matahari: 0.75, ikon: "joglo", jauh: "kota", partikel: "abu", arsir: -48, butir: 1.15 },
+  12: { hue: 41, putar: 4, matahari: 0.28, ikon: "gedung", jauh: "laut", partikel: "kelopak", arsir: 36, butir: 0.85 },
+  13: { hue: -6, putar: 1, matahari: 0.6, ikon: "joglo", jauh: "kota", partikel: "kunang", arsir: -18, butir: 0.95 },
+  14: { hue: 22, putar: 2, matahari: 0.4, ikon: "joglo", jauh: "sawah", partikel: "debu", arsir: 24, butir: 0.65 },
+  15: { hue: -28, putar: 0, matahari: 0.8, ikon: "gunung", jauh: "gunung", partikel: "kelopak", arsir: -36, butir: 1.05 },
+  16: { hue: 16, putar: 3, matahari: 0.22, ikon: "gedung", jauh: "kota", partikel: "debu", arsir: 50, butir: 0.8 },
+  17: { hue: -38, putar: 4, matahari: 0.7, ikon: "gunung", jauh: "gunung", partikel: "hujan", arsir: -6, butir: 1.1 },
+  18: { hue: 6, putar: 1, matahari: 0.33, ikon: "kereta", jauh: "kota", partikel: "abu", arsir: 20, butir: 0.9 },
+  19: { hue: 32, putar: 2, matahari: 0.76, ikon: "gedung", jauh: "kota", partikel: "kelopak", arsir: -28, butir: 0.7 },
+  20: { hue: -16, putar: 0, matahari: 0.3, ikon: "gedung", jauh: "kota", partikel: "kunang", arsir: 40, butir: 1.2 },
+  21: { hue: 25, putar: 3, matahari: 0.68, ikon: "joglo", jauh: "kota", partikel: "debu", arsir: -44, butir: 0.85 },
+  22: { hue: -35, putar: 4, matahari: 0.24, ikon: "gedung", jauh: "kota", partikel: "abu", arsir: 12, butir: 1.25 },
+  23: { hue: 12, putar: 1, matahari: 0.8, ikon: "gunung", jauh: "gunung", partikel: "hujan", arsir: -14, butir: 1 },
+};
+let RESEP = RESEP_EP[3];
+const URUT_LUKIS = ["biru", "senja", "hijau", "malam", "pasir"];
+const hsl = (hex) => {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  const h = !d ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+};
+const hex = ([h, s, l]) => {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return "#" + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("");
+};
+const geserWarna = (c, dh) => (typeof c === "string" && c[0] === "#" ? hex(((h, s, l) => [(h + dh + 360) % 360, s, l])(...hsl(c))) : c);
+const geserPalet = (pl, dh) => Object.fromEntries(Object.entries(pl).map(([k, v]) => [k, Array.isArray(v) ? v.map((c) => geserWarna(c, dh)) : geserWarna(v, dh)]));
+const paletEpisode = () => Object.fromEntries(URUT_LUKIS.map((nm, i) => [nm, geserPalet(PALET_LUKIS[URUT_LUKIS[(i + RESEP.putar) % 5]], RESEP.hue)]));
+export const aturEpisode = (no) => {
+  RESEP = RESEP_EP[no] || RESEP_EP[3 + (Math.abs(Number(no) || 0) % 21)];
+  if (SUASANA === "lukis") Object.assign(PALET, paletEpisode());
+};
+export const resep = () => RESEP;
 export const PALET = { ...PALET_TERANG };
 let SUASANA = "terang";
-export const aturSuasana = (s) => { SUASANA = s === "gelap" ? "gelap" : "terang"; Object.assign(PALET, SUASANA === "gelap" ? PALET_GELAP : PALET_TERANG); };
+export const aturSuasana = (s) => {
+  SUASANA = ["gelap", "lukis"].includes(s) ? s : "terang";
+  Object.assign(PALET, SUASANA === "lukis" ? paletEpisode() : SUASANA === "gelap" ? PALET_GELAP : PALET_TERANG);
+};
 export const suasana = () => SUASANA;
 // a shadow that keeps text readable: dark text gets a white halo, light text a dark one
 export const bayangTeks = (c, kuat = 1) => (/^#(0|1|2|3)/i.test(c || "") ? `0 3px 0 rgba(255,255,255,${0.5 * kuat}), 0 0 18px rgba(255,255,255,${0.35 * kuat})` : `0 6px 26px rgba(0,0,0,${0.45 * kuat})`);
@@ -110,7 +173,363 @@ export const Sorot = ({ x, y, a = 0, len = 900, lebar = 26, c = "#FFF4C8", o = 0
 
 /* the whole stage. fx,fy: where the glow sits. jauh: what stands on the far layer ("stupa" | "bukit" | "gunung").
    kosong: leave the middle of the ground clear for the object in focus. */
-export const Ruang = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sinar = true, seed = 3, depan = true, jenisDepan = "kelapa" }) => {
+export const Ruang = (props) => (SUASANA === "lukis" ? <RuangLukis {...props} /> : <RuangDatar {...props} />);
+
+// a band of fog with a wavy top and bottom, rolling sideways
+const kabut = (y, h, x0, seed) => {
+  const n = 8, step = 2400 / n;
+  let top = "", bot = "";
+  for (let i = 0; i <= n; i++) {
+    const x = -240 + i * step + (((x0 % step) + step) % step);
+    top += `${i ? "L" : "M"}${x - step} ${y + Math.sin(i * 1.9 + seed) * 18}`;
+    bot = `L${x - step} ${y + h + Math.cos(i * 1.3 + seed) * 16}` + bot;
+  }
+  return `${top}${bot}Z`;
+};
+
+// a small flock crossing the sky, wings beating
+const Burung = ({ f, seed, c }) => {
+  const r = rng(seed * 7 + 3);
+  const dir = seed % 2 ? 1 : -1;
+  return (
+    <g>
+      {Array.from({ length: 6 }).map((_, i) => {
+        const dx = r() * 160, dy = r() * 70, s = 0.6 + r() * 0.5;
+        const x = dir > 0 ? ((f * 2.4 + dx + seed * 200) % 2400) - 240 : 2160 - ((f * 2.4 + dx + seed * 200) % 2400);
+        const y = 220 + dy + Math.sin(f / 30 + i) * 12;
+        const k = Math.sin(f / 3 + i * 1.7) * 12;
+        return <path key={i} d={`M${x - 18 * s} ${y - k * s}Q${x - 8 * s} ${y - 4 * s} ${x} ${y}Q${x + 8 * s} ${y - 4 * s} ${x + 18 * s} ${y - k * s}`} stroke={c} strokeWidth="3" fill="none" strokeLinecap="round" />;
+      })}
+    </g>
+  );
+};
+
+// a tropical tree as two tones: the shadow side and the side that catches the light
+const Pohon = ({ x, y, s = 1, c, l, r = 0, seed = 1 }) => {
+  const q = rng(seed * 13 + 7);
+  const daun = Array.from({ length: 9 }).map(() => [(q() - 0.5) * 300, -260 - q() * 260, 70 + q() * 70]);
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-16 0C-10 -120 -18 -220 -4 -330L14 -330C10 -220 18 -120 22 0Z" fill={c} />
+      <g transform={`rotate(${r} 0 -330)`}>
+        {daun.map(([dx, dy, rr], i) => <circle key={i} cx={dx} cy={dy} r={rr} fill={c} />)}
+        {daun.map(([dx, dy, rr], i) => <path key={`l${i}`} d={`M${dx - rr * 0.2} ${dy - rr}A${rr} ${rr} 0 0 1 ${dx + rr} ${dy + rr * 0.1}A${rr * 1.1} ${rr * 1.1} 0 0 0 ${dx - rr * 0.2} ${dy - rr}Z`} fill={l} opacity=".55" />)}
+      </g>
+    </g>
+  );
+};
+
+// an active volcano: the cone, gullies picked out by the light, and a plume that leans with the wind
+const Gunung = ({ cx, base, w, c, l, f }) => {
+  const h = w * 0.42;
+  const pun = (k) => `${cx - w * 0.06 * k} ${base - h}`;
+  return (
+    <g>
+      {Array.from({ length: 7 }).map((_, i) => {
+        const t = ((f / 6 + i * 26) % 180) / 180;
+        return <circle key={i} cx={cx + t * w * 0.35 + Math.sin(f / 40 + i) * 12} cy={base - h - 30 - t * h * 0.9} r={w * (0.035 + t * 0.09)} fill={l} opacity={(1 - t) * 0.5} />;
+      })}
+      <path d={`M${cx - w * 0.75} ${base}C${cx - w * 0.4} ${base - h * 0.35} ${cx - w * 0.14} ${base - h * 0.8} ${pun(1)}L${cx + w * 0.06} ${base - h}C${cx + w * 0.16} ${base - h * 0.78} ${cx + w * 0.42} ${base - h * 0.3} ${cx + w * 0.8} ${base}Z`} fill={c} />
+      {[-0.03, 0.01, 0.05].map((d, i) => <path key={i} d={`M${cx + w * d} ${base - h * 0.96}C${cx + w * (d - 0.04 + i * 0.05)} ${base - h * 0.6} ${cx + w * (d - 0.1 + i * 0.12)} ${base - h * 0.3} ${cx + w * (d - 0.16 + i * 0.2)} ${base - h * 0.05}`} stroke={l} strokeWidth={w * 0.006} fill="none" opacity=".45" />)}
+      <path d={`M${pun(1)}L${cx + w * 0.06} ${base - h}C${cx + w * 0.16} ${base - h * 0.78} ${cx + w * 0.42} ${base - h * 0.3} ${cx + w * 0.8} ${base}`} stroke={l} strokeWidth="4" fill="none" opacity=".7" />
+    </g>
+  );
+};
+
+// far skylines for the other episodes: the sea with a sail, a tiered Javanese mosque roof, an old town
+const JauhLain = ({ jenis, c, l, f, sw }) => {
+  if (jenis === "laut") return (
+    <g>
+      <rect x="-100" y="700" width="2120" height="420" fill={c} />
+      {Array.from({ length: 14 }).map((_, i) => <path key={i} d={`M${((i * 173 + f * (0.6 + (i % 3) * 0.2)) % 2200) - 140} ${712 + (i % 7) * 14}h${60 + (i % 4) * 30}`} stroke={l} strokeWidth="2" opacity=".55" />)}
+      <path d={`M${sw - 220} 700h440`} stroke={l} strokeWidth="5" opacity=".7" filter="blur(2px)" />
+      <g transform={`translate(${1300 + Math.sin(f / 90) * 20} 700)`} fill={c}><path d="M-70 0L-60 -18H60L76 0Z" /><path d="M-30 -18V-120L18 -30Z" /><path d="M8 -18V-96L44 -26Z" /></g>
+    </g>
+  );
+  if (jenis === "masjid") return (
+    <g fill={c}>
+      <rect x="560" y="640" width="520" height="80" />
+      <path d="M520 650L820 560L1120 650Z" /><path d="M620 572L820 500L1020 572Z" /><path d="M700 508L820 452L940 508Z" /><rect x="814" y="420" width="12" height="36" />
+      <rect x="1240" y="470" width="70" height="250" /><path d="M1226 480L1275 430L1324 480Z" />
+      <path d="M-100 720C300 690 600 730 900 712S1600 690 2020 716V1100H-100Z" />
+    </g>
+  );
+  if (jenis === "kota") return (
+    <g fill={c}>
+      {[[180, 150, 120], [340, 120, 170], [500, 180, 110], [1180, 140, 150], [1340, 200, 120], [1560, 150, 160]].map(([x, w, h], i) => (
+        <g key={i}><rect x={x} y={720 - h} width={w} height={h} /><path d={`M${x - 8} ${720 - h}L${x + w / 2} ${720 - h - 46}L${x + w + 8} ${720 - h}Z`} /></g>
+      ))}
+      <rect x="780" y="560" width="300" height="160" /><path d="M820 560A110 110 0 0 1 1040 560Z" /><rect x="920" y="420" width="20" height="40" />
+      <path d="M-100 720H2020V1100H-100Z" />
+    </g>
+  );
+  return <path d={bukit(690, 160, 11, 5)} fill={c} />;
+};
+
+// the object in focus on a title scene, drawn flat with a lit side, a dark side and a rim of light
+// light, bevel and grain over the flat object, so it reads as stone, wood or iron in the episode's sunlight
+export const IkonLukis = (pr) => {
+  const id = useId("rf");
+  const az = RESEP.matahari > 0.5 ? 320 : 220;
+  if (RESEP.ikon === "candi") return <Candi cx={pr.cx} base={pr.base} w={pr.w} />;
+  return (
+    <g>
+      <defs>
+        <filter id={id} x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b" />
+          <feSpecularLighting in="b" surfaceScale="5" specularConstant=".75" specularExponent="16" lightingColor="#FFE2B0" result="sp"><feDistantLight azimuth={az} elevation="38" /></feSpecularLighting>
+          <feComposite in="sp" in2="SourceAlpha" operator="in" result="spi" />
+          <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" seed="4" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0" result="na" />
+          <feComposite in="na" in2="SourceAlpha" operator="in" result="ni" />
+          <feComposite in="SourceGraphic" in2="spi" operator="arithmetic" k2="1" k3=".55" result="lit" />
+          <feMerge><feMergeNode in="lit" /><feMergeNode in="ni" /></feMerge>
+        </filter>
+        <radialGradient id={`${id}g`}><stop offset="0" stopColor="#FFB45A" stopOpacity=".8" /><stop offset="1" stopColor="#FFB45A" stopOpacity="0" /></radialGradient>
+      </defs>
+      <g filter={`url(#${id})`}><IkonDasar {...pr} /></g>
+    </g>
+  );
+};
+
+const IkonDasar = ({ cx = 960, base = 900, w = 820 }) => {
+  const f = useCurrentFrame();
+  const jenis = RESEP.ikon;
+  if (jenis === "menara") w *= 0.7;
+  const g = "#3A2E2A", gl = "#6B5648", t = "#F6D9A8";
+  const id = useId("ik");
+  const sisi = (d, gelap = g, terang = gl) => <path d={d} fill={`url(#${id})`} stroke={t} strokeWidth="3" strokeOpacity=".55" />;
+  const grad = <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={gl} /><stop offset=".55" stopColor={gl} /><stop offset=".56" stopColor={g} /><stop offset="1" stopColor={g} /></linearGradient></defs>;
+  if (jenis === "candi") return <Candi cx={cx} base={base} w={w} />;
+  if (jenis === "gunung") return (
+    <g>{grad}
+      {Array.from({ length: 9 }).map((_, i) => { const q = ((f / 5 + i * 20) % 180) / 180; return <circle key={i} cx={cx + w * 0.05 + q * w * 0.75} cy={base - w * 0.58 - q * w * 0.2} r={w * (0.05 + q * 0.1)} fill="#D9CFC6" opacity={(1 - q) * 0.75} />; })}
+      {sisi(`M${cx - w * 0.62} ${base}C${cx - w * 0.3} ${base - w * 0.2} ${cx - w * 0.12} ${base - w * 0.46} ${cx - w * 0.05} ${base - w * 0.56}H${cx + w * 0.06}C${cx + w * 0.14} ${base - w * 0.44} ${cx + w * 0.34} ${base - w * 0.18} ${cx + w * 0.62} ${base}Z`)}
+      {[-0.4, -0.25, 0.22, 0.38].map((d, i) => <path key={`r${i}`} d={`M${cx + w * d * 0.25} ${base - w * 0.5}Q${cx + w * d * 0.7} ${base - w * 0.25} ${cx + w * d * 1.3} ${base}`} stroke={i < 2 ? t : "#1E1714"} strokeWidth="5" fill="none" opacity=".35" />)}
+      {Array.from({ length: 14 }).map((_, i) => <path key={`b${i}`} d={`M${cx - w * 0.5 + i * w * 0.075} ${base - 6}l${w * 0.03} ${-w * 0.02}l${w * 0.03} ${w * 0.02}Z`} fill="#1E1714" opacity=".5" />)}
+      <ellipse cx={cx} cy={base - w * 0.56} rx={w * 0.12} ry={w * 0.05} fill="#FF7A2E" opacity={0.35 + 0.2 * Math.sin(f / 7)} filter="blur(6px)" />
+      {[-0.03, 0.02].map((d, i) => <path key={i} d={`M${cx + w * d} ${base - w * 0.55}C${cx + w * (d - 0.05 + i * 0.12)} ${base - w * 0.3} ${cx + w * (d - 0.1 + i * 0.25)} ${base - w * 0.12} ${cx + w * (d - 0.14 + i * 0.32)} ${base}`} stroke="#E8743B" strokeWidth={w * 0.008} fill="none" opacity={0.5 + 0.3 * Math.sin(f / 9 + i)} />)}
+    </g>
+  );
+  if (jenis === "kapal") return (
+    <g transform={`translate(0 ${Math.sin(f / 22) * 8}) rotate(${Math.sin(f / 30) * 1.2} ${cx} ${base})`}>{grad}
+      {sisi(`M${cx - w * 0.55} ${base - w * 0.16}L${cx + w * 0.55} ${base - w * 0.2}L${cx + w * 0.42} ${base - w * 0.02}H${cx - w * 0.4}Z`)}
+      {[0.07, 0.11, 0.15].map((y, i) => <path key={`p${i}`} d={`M${cx - w * (0.52 - i * 0.04)} ${base - w * (0.15 - i * 0.03) + w * 0.0}L${cx + w * (0.5 - i * 0.03)} ${base - w * (0.19 - i * 0.04)}`} stroke={t} strokeWidth="2.5" opacity=".35" />)}
+      {Array.from({ length: 7 }).map((_, i) => <circle key={`o${i}`} cx={cx - w * 0.3 + i * w * 0.1} cy={base - w * 0.1} r={w * 0.012} fill="#1E1714" />)}
+      {[[-0.28, 0.42], [0.02, 0.56], [0.3, 0.38]].map(([dx, h], i) => <path key={`t${i}`} d={`M${cx + w * dx} ${base - w * (0.18 + h)}L${cx + w * (dx + 0.22)} ${base - w * 0.19}M${cx + w * dx} ${base - w * (0.18 + h)}L${cx + w * (dx - 0.22)} ${base - w * 0.17}`} stroke={g} strokeWidth="2" opacity=".7" />)}
+      {[[-0.28, 0.42], [0.02, 0.56], [0.3, 0.38]].map(([dx, h], i) => (
+        <g key={i}><rect x={cx + w * dx - 5} y={base - w * (0.18 + h)} width="10" height={w * h} fill={g} />
+          <path d={`M${cx + w * (dx - 0.12)} ${base - w * (0.2 + h * 0.95)}H${cx + w * (dx + 0.12)}L${cx + w * (dx + 0.14)} ${base - w * 0.24}H${cx + w * (dx - 0.1)}Z`} fill="#B5543F" stroke={t} strokeOpacity=".5" strokeWidth="3" />
+          {Array.from({ length: 5 }).map((_, j) => <path key={j} d={`M${cx + w * (dx - 0.12)} ${base - w * (0.2 + h * 0.95) + j * w * h * 0.16}H${cx + w * (dx + 0.13)}`} stroke="#5A2A20" strokeWidth="3" opacity=".6" />)}
+        </g>
+      ))}
+    </g>
+  );
+  if (jenis === "masjid" || jenis === "joglo") {
+    const tingkat = jenis === "masjid" ? 3 : 2;
+    return (
+      <g>{grad}
+        <rect x={cx - w * 0.42} y={base - w * 0.16} width={w * 0.84} height={w * 0.16} fill={g} stroke={t} strokeOpacity=".4" strokeWidth="3" />
+        {Array.from({ length: 7 }).map((_, i) => <rect key={i} x={cx - w * 0.38 + i * w * 0.125} y={base - w * 0.16} width={w * 0.02} height={w * 0.16} fill={gl} />)}
+        {Array.from({ length: tingkat }).map((_, i) => { const lb = w * (0.6 - i * 0.17), y0 = base - w * (0.16 + i * 0.14); return (
+          <g key={i}>{sisi(`M${cx - lb} ${y0}L${cx - lb * 0.45} ${y0 - w * 0.13}H${cx + lb * 0.45}L${cx + lb} ${y0}Z`)}
+            {Array.from({ length: 4 }).map((_, j) => { const yy = y0 - w * 0.13 * (j + 1) / 5, k = 1 - (j + 1) / 5 * 0.55; return <path key={j} d={`M${cx - lb * k} ${yy}H${cx + lb * k}`} stroke="#1E1714" strokeWidth="2.5" opacity=".45" />; })}
+            {Array.from({ length: 9 }).map((_, j) => <path key={`v${j}`} d={`M${cx - lb + j * lb / 4} ${y0}L${cx - lb * 0.45 + j * lb * 0.1125} ${y0 - w * 0.13}`} stroke="#1E1714" strokeWidth="1.5" opacity=".3" />)}
+          </g>); })}
+        {[0, 1, 2].map((i) => <rect key={`s${i}`} x={cx - w * (0.5 - i * 0.03)} y={base - w * 0.02 * (i + 1) + w * 0.02} width={w * (1 - i * 0.06)} height={w * 0.02} fill={i % 2 ? gl : g} />)}
+        {jenis === "masjid" && <path d={`M${cx - w * 0.05} ${base - w * (0.16 + tingkat * 0.14) + 2}L${cx} ${base - w * (0.16 + tingkat * 0.14) - w * 0.08}L${cx + w * 0.05} ${base - w * (0.16 + tingkat * 0.14) + 2}Z`} fill={g} />}
+      </g>
+    );
+  }
+  if (jenis === "menara") return (
+    <g>{grad}
+      {[[0.2, 0.3], [0.17, 0.22], [0.15, 0.18], [0.11, 0.12]].reduce((acc, [lb, h], i) => { const y0 = acc.y; acc.el.push(<g key={i}>{sisi(`M${cx - w * lb} ${y0}L${cx - w * lb * 0.9} ${y0 - w * h}H${cx + w * lb * 0.9}L${cx + w * lb} ${y0}Z`)}{Array.from({ length: 4 }).map((_, j) => <rect key={j} x={cx - w * lb * 0.8} y={y0 - w * h * (0.25 + j * 0.18)} width={w * lb * 1.6} height="4" fill={t} opacity=".25" />)}</g>); acc.y = y0 - w * h; return acc; }, { y: base, el: [] }).el}
+      {sisi(`M${cx - w * 0.16} ${base - w * 0.82}L${cx} ${base - w * 0.98}L${cx + w * 0.16} ${base - w * 0.82}Z`)}
+    </g>
+  );
+  if (jenis === "kereta") {
+    // ojan 27 Des: the old box train was "jelek bgt". An 1860s steam engine like those of the first Semarang line:
+    // balloon funnel, long banded boiler, domes, cab with a lit window, cowcatcher, lamp, spoked wheels that turn with
+    // their rods, and a tender with coal. It chugs, puffs and lets off steam at the cylinders.
+    const X = (k) => cx + w * k, Y = (k) => base - w * k;
+    const putar = f * 9;
+    const bob = Math.abs(Math.sin(f / 4)) * 3;
+    const roda = (k, rr, n) => (
+      <g key={`w${k}`} transform={`translate(${X(k)} ${Y(rr)})`}>
+        <circle r={w * rr} fill="#241C19" stroke={t} strokeOpacity=".5" strokeWidth="4" />
+        <circle r={w * rr * 0.8} fill="none" stroke="#5A4638" strokeWidth={w * rr * 0.12} />
+        <g transform={`rotate(${putar * (0.11 / rr)})`}>{Array.from({ length: n }).map((_, i) => <path key={i} d={`M0 0L0 ${-w * rr * 0.78}`} stroke="#7A6250" strokeWidth={w * 0.008} transform={`rotate(${(i * 360) / n})`} />)}</g>
+        <circle r={w * rr * 0.18} fill="#8A715C" />
+      </g>
+    );
+    const ang = (putar * (0.11 / 0.11) * Math.PI) / 180;
+    const pin = (k) => [X(k) + Math.cos(ang) * w * 0.06, Y(0.11) + Math.sin(ang) * w * 0.06];
+    const [p1x, p1y] = pin(-0.08), [p2x, p2y] = pin(0.16);
+    return (
+      <g>{grad}
+        {/* rails and sleepers */}
+        {Array.from({ length: 22 }).map((_, i) => <rect key={`s${i}`} x={cx - w * 0.75 + i * w * 0.07 - ((f * 3) % (w * 0.07))} y={base - 4} width={w * 0.035} height="14" fill="#3A2E2A" />)}
+        <rect x={cx - w * 0.8} y={base - 8} width={w * 1.6} height="6" fill="#9A8E86" />
+        <g transform={`translate(0 ${-bob})`}>
+          {/* smoke from the funnel, drifting back */}
+          {Array.from({ length: 10 }).map((_, i) => { const q = ((f * 1.4 + i * 18) % 180) / 180; return <circle key={`a${i}`} cx={X(-0.33) + q * w * 1.0} cy={Y(0.62) - q * w * 0.1 - Math.sin(q * 6 + i) * 8} r={w * (0.04 + q * 0.11)} fill={i % 2 ? "#E9E4DE" : "#CFC7BF"} opacity={(1 - q) * 0.85} />; })}
+          {/* tender */}
+          {sisi(`M${X(0.4)} ${Y(0.1)}V${Y(0.33)}H${X(0.7)}V${Y(0.1)}Z`)}
+          <path d={`M${X(0.41)} ${Y(0.33)}Q${X(0.55)} ${Y(0.42)} ${X(0.69)} ${Y(0.33)}Z`} fill="#15100E" />
+          {[0.45, 0.65].map((k) => roda(k, 0.055, 8))}
+          {/* frame and cowcatcher */}
+          <rect x={X(-0.48)} y={Y(0.13)} width={w * 0.84} height={w * 0.035} fill="#241C19" />
+          <path d={`M${X(-0.48)} ${Y(0.13)}L${X(-0.6)} ${Y(0.01)}H${X(-0.46)}Z`} fill="#5A2A20" />
+          {Array.from({ length: 5 }).map((_, i) => <path key={`c${i}`} d={`M${X(-0.48 - i * 0.022)} ${Y(0.13 - i * 0.024)}V${Y(0.01)}`} stroke="#2A1612" strokeWidth="3" />)}
+          {/* boiler with brass bands */}
+          {sisi(`M${X(-0.44)} ${Y(0.38)}H${X(0.14)}V${Y(0.16)}H${X(-0.44)}A${w * 0.03} ${w * 0.11} 0 0 1 ${X(-0.44)} ${Y(0.38)}Z`)}
+          {[-0.36, -0.2, -0.04, 0.1].map((k, i) => <rect key={`b${i}`} x={X(k)} y={Y(0.38)} width={w * 0.012} height={w * 0.22} fill="#D9A441" opacity=".85" />)}
+          <ellipse cx={X(-0.44)} cy={Y(0.27)} rx={w * 0.03} ry={w * 0.11} fill="#241C19" stroke="#D9A441" strokeWidth="3" />
+          {/* balloon funnel, steam dome, sand dome */}
+          <path d={`M${X(-0.35)} ${Y(0.38)}L${X(-0.345)} ${Y(0.5)}L${X(-0.4)} ${Y(0.6)}H${X(-0.27)}L${X(-0.315)} ${Y(0.5)}L${X(-0.31)} ${Y(0.38)}Z`} fill="#241C19" stroke={t} strokeOpacity=".5" strokeWidth="3" />
+          <rect x={X(-0.405)} y={Y(0.615)} width={w * 0.14} height={w * 0.018} fill="#D9A441" />
+          <path d={`M${X(-0.16)} ${Y(0.38)}Q${X(-0.16)} ${Y(0.46)} ${X(-0.12)} ${Y(0.465)}Q${X(-0.08)} ${Y(0.46)} ${X(-0.08)} ${Y(0.38)}Z`} fill="#D9A441" />
+          <path d={`M${X(-0.0)} ${Y(0.38)}Q${X(0)} ${Y(0.44)} ${X(0.03)} ${Y(0.445)}Q${X(0.06)} ${Y(0.44)} ${X(0.06)} ${Y(0.38)}Z`} fill={g} />
+          {/* lamp on the front with its glow */}
+          <rect x={X(-0.47)} y={Y(0.44)} width={w * 0.05} height={w * 0.06} fill="#3A2E2A" />
+          <circle cx={X(-0.445)} cy={Y(0.41)} r={w * 0.08} fill="#FFE7A0" opacity={0.25 + 0.1 * Math.sin(f / 5)} filter="blur(8px)" />
+          <circle cx={X(-0.445)} cy={Y(0.41)} r={w * 0.016} fill="#FFF3C8" />
+          {/* cab */}
+          {sisi(`M${X(0.12)} ${Y(0.14)}V${Y(0.5)}H${X(0.38)}V${Y(0.14)}Z`)}
+          <path d={`M${X(0.09)} ${Y(0.5)}H${X(0.41)}L${X(0.39)} ${Y(0.54)}H${X(0.11)}Z`} fill="#241C19" />
+          <rect x={X(0.17)} y={Y(0.45)} width={w * 0.07} height={w * 0.09} rx="6" fill="#FFD27A" opacity={0.75 + 0.15 * Math.sin(f / 7)} />
+          <rect x={X(0.27)} y={Y(0.45)} width={w * 0.07} height={w * 0.09} rx="6" fill="#FFD27A" opacity={0.6 + 0.15 * Math.sin(f / 9)} />
+          {/* cylinder and its steam */}
+          <rect x={X(-0.36)} y={Y(0.2)} width={w * 0.14} height={w * 0.07} rx="8" fill="#3A2E2A" stroke="#D9A441" strokeWidth="3" />
+          {Array.from({ length: 5 }).map((_, i) => { const q = ((f * 2 + i * 36) % 180) / 180; return <circle key={`u${i}`} cx={X(-0.36) - q * w * 0.12} cy={Y(0.1) + q * w * 0.04} r={w * (0.02 + q * 0.05)} fill="#F2EEE8" opacity={(1 - q) * 0.6} />; })}
+          {/* leading wheels, driving wheels and their rod */}
+          {[-0.38, -0.27].map((k) => roda(k, 0.06, 8))}
+          {[-0.08, 0.16].map((k) => roda(k, 0.11, 12))}
+          <path d={`M${p1x} ${p1y}L${p2x} ${p2y}`} stroke="#B8B0A8" strokeWidth={w * 0.014} strokeLinecap="round" />
+          <path d={`M${X(-0.22)} ${Y(0.165)}L${p1x} ${p1y}`} stroke="#9A9088" strokeWidth={w * 0.011} strokeLinecap="round" />
+        </g>
+      </g>
+    );
+  }
+  return ( // gedung: an old colonial building with columns and a dome
+    <g>{grad}
+      {sisi(`M${cx - w * 0.5} ${base}V${base - w * 0.32}H${cx + w * 0.5}V${base}Z`)}
+      {Array.from({ length: 8 }).map((_, i) => <rect key={i} x={cx - w * 0.44 + i * w * 0.125} y={base - w * 0.3} width={w * 0.04} height={w * 0.3} fill={t} opacity=".35" />)}
+      {Array.from({ length: 7 }).map((_, i) => <path key={`w${i}`} d={`M${cx - w * 0.38 + i * w * 0.125} ${base - w * 0.04}V${base - w * 0.2}A${w * 0.032} ${w * 0.032} 0 0 1 ${cx - w * 0.316 + i * w * 0.125} ${base - w * 0.2}V${base - w * 0.04}Z`} fill={i === 3 ? "#FFD27A" : "#1E1714"} opacity={i === 3 ? 0.75 : 0.6} />)}
+      <rect x={cx - w * 0.52} y={base - w * 0.33} width={w * 1.04} height={w * 0.018} fill={t} opacity=".4" />
+      {sisi(`M${cx - w * 0.54} ${base - w * 0.32}L${cx} ${base - w * 0.46}L${cx + w * 0.54} ${base - w * 0.32}Z`)}
+      {sisi(`M${cx - w * 0.14} ${base - w * 0.44}A${w * 0.14} ${w * 0.16} 0 0 1 ${cx + w * 0.14} ${base - w * 0.44}Z`)}
+    </g>
+  );
+};
+
+const Partikel = ({ jenis, f, c, motes, id }) => {
+  if (jenis === "hujan") return <g opacity=".45">{motes.map(([x, y, rr, a, v], i) => { const yy = ((y + f * (18 + v * 10)) % 1200) - 60; return <path key={i} d={`M${x + yy * 0.15} ${yy}l${-8} ${-38 - rr * 6}`} stroke="#E6F0FF" strokeWidth={1 + rr * 0.3} />; })}</g>;
+  if (jenis === "abu") return <g filter={`url(#${id}s)`}>{motes.map(([x, y, rr, a, v], i) => <rect key={i} x={x + Math.sin(f / 30 + a) * 40} y={((y + f * v * 1.3) % 1150) - 40} width={rr * 1.6} height={rr} fill="#D8D2CC" opacity={0.35 + 0.3 * Math.sin(f / 15 + a)} transform={`rotate(${f * 2 + a * 60} ${x} ${y})`} />)}</g>;
+  if (jenis === "kunang") return <g style={{ mixBlendMode: "screen" }}>{motes.slice(0, 40).map(([x, y, rr, a], i) => <circle key={i} cx={x + Math.sin(f / 40 + a) * 60} cy={600 + (y % 480) + Math.cos(f / 35 + a) * 40} r={rr * 1.4} fill="#FFF3A0" opacity={Math.max(0, Math.sin(f / 12 + a * 3))} filter={`url(#${id}s)`} />)}</g>;
+  if (jenis === "kelopak") return <g>{motes.slice(0, 36).map(([x, y, rr, a, v], i) => <ellipse key={i} cx={((x + f * (1 + v)) % 2050) - 60} cy={((y + f * v * 0.8 + Math.sin(f / 25 + a) * 30) % 1150) - 40} rx={rr * 2.2} ry={rr} fill="#F7C6CF" opacity=".7" transform={`rotate(${f * 3 + a * 50})`} style={{ transformBox: "fill-box", transformOrigin: "center" }} />)}</g>;
+  return <g filter={`url(#${id}s)`} style={{ mixBlendMode: "screen" }}>{motes.map(([x, y, rr, a, v, z], i) => <circle key={i} cx={x + Math.sin(f / 50 + a) * 30} cy={((y - f * v) % 1150 + 1150) % 1150 - 40} r={rr * (z > 0.85 ? 3 : 1)} fill={c} opacity={(0.2 + 0.35 * Math.sin(f / 18 + a)) * (z > 0.85 ? 0.35 : 1)} />)}</g>;
+};
+
+const RuangLukis = ({ palet = "senja", fx = 960, fy = 470, jauh = "gunung", seed = 3, depan = true, jenisDepan = "hutan" }) => {
+  const f = useCurrentFrame();
+  const p = PALET[palet] || PALET.senja;
+  if (jauh === "stupa" && gayaCandi() === "prambanan") jauh = "candi";
+  const id = useId("rl");
+  const r = rng(seed * 31 + palet.length);
+  const motes = Array.from({ length: 70 }).map(() => [r() * 1920, r() * 1100, 1.5 + r() * 4.5, r() * 6.28, 0.2 + r() * 0.6, r()]);
+  // ojan 27 Des ("latar flat bergerak2... biar tdk garing"): wind that comes in gusts, a camera that pans so the layers
+  // slide past each other, birds, cloud shadows crossing the hills, fog that rolls, leaves that fall, grass in the wind
+  const angin = 1 + 0.8 * Math.max(0, Math.sin(f / 70 + seed));
+  const goyang = (a, k = 1) => (Math.sin(f / 22 + a) * 2.6 + Math.sin(f / 9 + a * 2) * 0.9) * k * angin;
+  const arah = seed % 2 ? 1 : -1;
+  const geser = (k) => Math.sin(f / 160) * 22 * k + f * 0.16 * k * arah;
+  const dorong = 1.04 + f * 0.00018;  // slow camera push
+  const sx = 1920 * RESEP.matahari, sy = 300 + (fy - 470) * 0.3;  // each episode keeps its sun on its own side
+  const lapis = (i, y, amp, n) => bukit(y, amp, seed + i * 3, n);
+  const L = (i, y, amp, n, k, isi) => (
+    <g transform={`translate(${geser(k)} 0)`}>
+      <path d={lapis(i, y, amp, n)} fill={`url(#${id}g${i})`} />
+      <path d={lapis(i, y, amp, n).replace(/ V1100 H-60 Z$/, "")} stroke={p.rim} strokeWidth={2.5 + i * 0.6} fill="none" opacity={0.75 - i * 0.1} />
+      {isi}
+      <path d={lapis(i, y, amp, n)} fill={`url(#${id}t)`} opacity={0.18 + i * 0.04} />
+    </g>
+  );
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", background: p.bawah }}>
+      <Svg>
+        <defs>
+          <linearGradient id={`${id}l`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={p.atas} /><stop offset=".62" stopColor={p.tengah} /><stop offset="1" stopColor={p.sil[0]} /></linearGradient>
+          {p.sil.map((c, i) => (
+            <linearGradient key={i} id={`${id}g${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c} /><stop offset="1" stopColor={p.sil[Math.min(i + 1, 4)]} /></linearGradient>
+          ))}
+          <radialGradient id={`${id}m`}><stop offset="0" stopColor="#fff" stopOpacity="1" /><stop offset=".12" stopColor={p.cahaya} stopOpacity=".95" /><stop offset=".35" stopColor={p.cahaya} stopOpacity=".35" /><stop offset="1" stopColor={p.cahaya} stopOpacity="0" /></radialGradient>
+          <linearGradient id={`${id}k`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={p.kabut} stopOpacity="0" /><stop offset=".5" stopColor={p.kabut} stopOpacity=".55" /><stop offset="1" stopColor={p.kabut} stopOpacity="0" /></linearGradient>
+          <filter id={`${id}b`} x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="26" /></filter>
+          <filter id={`${id}d`}><feGaussianBlur stdDeviation="7" /></filter>
+          <filter id={`${id}s`}><feGaussianBlur stdDeviation="1.8" /></filter>
+          {/* painted texture: fine noise laid over each layer */}
+          <filter id={`${id}n`} x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency={RESEP.butir} numOctaves="2" seed={seed} result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0" />
+          </filter>
+          <pattern id={`${id}t`} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform={`rotate(${RESEP.arsir})`}><path d="M0 6H12" stroke="#000" strokeWidth="1.2" opacity=".35" /></pattern>
+          <radialGradient id={`${id}v`} cx="50%" cy="46%" r="75%"><stop offset=".45" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient>
+        </defs>
+        <g transform={`translate(960 600) scale(${dorong}) translate(-960 -600)`}>
+          <rect x="-100" y="-100" width="2120" height="1300" fill={`url(#${id}l)`} />
+          <circle cx={sx} cy={sy} r={520} fill={`url(#${id}m)`} />
+          {/* god rays from the sun */}
+          {Array.from({ length: 9 }).map((_, i) => {
+            const a = -70 + i * 17 + Math.sin(f / 80 + i) * 2;
+            const o = 0.2 + 0.2 * Math.sin(f / 26 + i * 1.3);
+            return <path key={i} d="M0 0L1500 -70L1500 70Z" transform={`translate(${sx} ${sy}) rotate(${a + 90})`} fill={p.cahaya} opacity={o} filter={`url(#${id}b)`} style={{ mixBlendMode: "screen" }} />;
+          })}
+          {[[300, 170, 1.2], [1100, 110, 0.9], [1700, 230, 1.4]].map(([x, y, k], i) => (
+            <g key={i} opacity=".55"><Awan x={((x + f * (0.7 + i * 0.25)) % 2300) - 190} y={y} k={k} o={0.7} /></g>
+          ))}
+          {/* farthest: volcano or temple, almost the colour of the sky */}
+          <g transform={`translate(${geser(0.15)} 0)`} opacity=".85">
+            {(() => {
+              const j = ["bukit", "sawah"].includes(jauh) && seed % 2 ? "bukit" : jauh === "candi" ? "candi" : RESEP.jauh;
+              if (j === "candi") return <SiluetCandi cx={760} base={700} w={720} c={p.sil[0]} />;
+              if (j === "gunung") return <Gunung cx={720} base={720} w={980} c={p.sil[0]} l={p.rim} f={f} />;
+              return <JauhLain jenis={j} c={p.sil[0]} l={p.rim} f={f} sw={sx} />;
+            })()}
+          </g>
+          <Burung f={f} seed={seed} c={p.sil[3]} />
+          <path d={kabut(600, 90, f * 0.9, seed)} fill={`url(#${id}k)`} />
+          {L(1, 760, 130, 8, 0.35, null)}
+          <path d={kabut(720, 80, -f * 1.3, seed + 1)} fill={`url(#${id}k)`} opacity=".8" />
+          {L(2, 850, 110, 7, 0.6, [260, 640, 1320, 1690].map((x, i) => <Pohon key={i} x={x} y={860 + (i % 2) * 18} s={0.42 + (i % 3) * 0.07} c={p.sil[2]} l={p.rim} r={goyang(i, 0.6)} seed={seed + i} />))}
+          <path d={kabut(840, 70, f * 1.8, seed + 2)} fill={`url(#${id}k)`} opacity=".55" />
+          {/* shadows of passing clouds sliding over the land */}
+          {[0, 1].map((i) => <ellipse key={`bk${i}`} cx={((f * (2.2 + i) + i * 1100 + seed * 90) % 2900) - 500} cy={820 + i * 90} rx={520} ry={90} fill="#000" opacity=".16" filter={`url(#${id}b)`} />)}
+          {L(3, 950, 90, 6, 0.9, <>
+            {[[140, 960, 0.75], [1820, 965, 0.85]].map(([x, y, s], i) => <Pohon key={i} x={x} y={y} s={s} c={p.sil[3]} l={p.rim} r={goyang(i + 2)} seed={seed + 9 + i} />)}
+            {Array.from({ length: 70 }).map((_, i) => { const x = i * 29 - 40, y = 900 + Math.sin(i * 1.7 + seed) * 22 + 60, h = 26 + (i * 37 % 30); const b = Math.sin(f / 14 - i * 0.35) * 9 * angin; return <path key={`r${i}`} d={`M${x} ${y}Q${x + b * 0.4} ${y - h * 0.6} ${x + b} ${y - h}`} stroke={p.sil[3]} strokeWidth="3" fill="none" />; })}
+          </>)}
+          {/* leaves torn off by the wind */}
+          {Array.from({ length: 12 }).map((_, i) => { const q = ((f * (0.9 + (i % 4) * 0.25) + i * 97) % 520) / 520; const x = ((i * 233 + f * (2 + (i % 3)) * arah) % 2100 + 2100) % 2100 - 90; return <ellipse key={`dn${i}`} cx={x + Math.sin(f / 15 + i) * 40} cy={-30 + q * 1150} rx="9" ry="4" fill={p.sil[3]} transform={`rotate(${f * (4 + i % 3) + i * 40} ${x} ${-30 + q * 1150})`} opacity=".8" />; })}
+          <Partikel jenis={RESEP.partikel} f={f} c={p.cahaya} motes={motes} id={id} />
+        </g>
+        {/* nearest layer, out of focus like a lens */}
+        {depan && (
+          <g transform={`translate(${geser(1.6)} 0)`} filter={`url(#${id}d)`}>
+            <path d="M-80 1100L-80 950C100 920 260 980 380 1060L420 1100Z" fill={p.sil[4]} />
+            <path d="M2000 1100L2000 930C1840 910 1690 980 1580 1060L1540 1100Z" fill={p.sil[4]} />
+            {jenisDepan === "kelapa" ? <Kelapa x={30} y={1130} s={1.6} c={p.sil[4]} r={goyang(0.4, 1.2)} /> : <Pohon x={-10} y={1140} s={1.5} c={p.sil[4]} l={p.sil[3]} r={goyang(0.4, 1.2)} seed={seed + 20} />}
+            <Pakis x={1700} y={1120} s={1.5} c={p.sil[4]} r={goyang(2.2, 1.2)} />
+          </g>
+        )}
+        <rect width="1920" height="1080" filter={`url(#${id}n)`} opacity=".14" />
+        <rect width="1920" height="1080" fill={`url(#${id}v)`} />
+      </Svg>
+    </AbsoluteFill>
+  );
+};
+
+const RuangDatar = ({ palet = "biru", fx = 960, fy = 470, jauh = "stupa", sinar = true, seed = 3, depan = true, jenisDepan = "kelapa" }) => {
   const f = useCurrentFrame();
   const p = PALET[palet] || PALET.biru;
   if (jauh === "stupa" && gayaCandi() === "prambanan") jauh = "candi";  // no Borobudur bell stupas in a Prambanan video
@@ -213,7 +632,7 @@ export const JudulBelakang = ({ teks, y = 120, c = "#fff", ukuran = 190, atas })
   return (
     <div style={{ position: "absolute", left: 60, right: 60, top: y, textAlign: "center", transform: `translateY(${(1 - q) * 60}px)`, opacity: q }}>
       {atas && <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 52, color: c, opacity: 0.9, letterSpacing: 1, textTransform: "uppercase", textShadow: bayangTeks(c, 0.8) }}>{atas}</div>}
-      <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: teks.length > 16 ? ukuran * 0.62 : teks.length > 10 ? ukuran * 0.8 : ukuran, lineHeight: 0.95, color: c, opacity: SUASANA === "gelap" || !/^#(0|1|2|3)/i.test(c) ? 0.62 : 0.8, letterSpacing: -2, textTransform: "uppercase", textShadow: bayangTeks(c, 0.8) }}>{teks}</div>
+      <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: teks.length > 16 ? ukuran * 0.62 : teks.length > 10 ? ukuran * 0.8 : ukuran, lineHeight: 0.95, color: c, opacity: SUASANA === "lukis" ? 0.92 : SUASANA !== "terang" || !/^#(0|1|2|3)/i.test(c) ? 0.62 : 0.8, letterSpacing: -2, textTransform: "uppercase", textShadow: bayangTeks(c, 0.8) }}>{teks}</div>
     </div>
   );
 };

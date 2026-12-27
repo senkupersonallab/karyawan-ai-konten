@@ -565,7 +565,8 @@ def siapkan():
     scenes = flat.bangun(naskah, words, adegan, ren, PUBLIC)
     pr = {"words": [{"start": w["start"], "end": w["end"], "text": w["text"]} for w in words], "scenes": scenes,
           "bab": [{"no": b["no"], "nama": b["nama"], "start": b["start"], "end": b["end"]} for b in blok], "duration": round(durasi + 0.8, 3),
-          "candi": flat.gaya_candi(naskah["judul"]), "suasana": "terang"}
+          "candi": flat.gaya_candi(naskah["judul"]), "suasana": flat.gaya_video(naskah["judul"]),
+          "episode": flat.nomor_episode(naskah["judul"])}
     (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     (WORK / "naskah.json").write_text(json.dumps(naskah, ensure_ascii=False))
     import subprocess
@@ -650,8 +651,9 @@ def render_video():
         adegan = [{"teks": " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"])} for sc in pr["scenes"]]
         flat.pasang_gambar(adegan, pr["scenes"], ada, gdir, PUBLIC)
         (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
-    pr.setdefault("suasana", "terang")  # ojan 27 Des: bright Kok Bisa daylight look
-    pr["candi"] = pr.get("candi") or flat.gaya_candi(naskah["judul"])
+    pr.setdefault("episode", flat.nomor_episode(naskah["judul"]))
+    pr["suasana"] = flat.gaya_video(naskah["judul"]) if pr.get("suasana") != "gelap" else "gelap"  # ojan 27 Des: ep 1-2 bright drawn, later ones "lukis"; follows the title, also for videos prepared before
+    pr["candi"] = flat.gaya_candi(naskah["judul"])
     for sc in pr["scenes"]:  # scenes planned before the latest updates (re-render of an older siapkan run)
         if sc.get("latar") == "stupa" and pr["candi"] == "prambanan":  # planned before the Prambanan temple existed
             sc["latar"] = "candi_jauh"

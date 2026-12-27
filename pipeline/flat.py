@@ -32,7 +32,7 @@ KUSTOM_VIDEO = {"borobudur": list(KUSTOM)}
 
 
 # which temple the code-drawn scenes show (ojan 27 Des: the Prambanan video showed a Borobudur-shaped temple)
-CANDI_HINDU = ("prambanan", "plaosan", "siwagrha", "roro jonggrang", "rara jonggrang")
+CANDI_HINDU = ("prambanan", "plaosan", "siwagrha", "roro jonggrang", "rara jonggrang", "mataram kuno", "medang", "mpu sindok")
 
 
 def gaya_candi(judul):
@@ -40,8 +40,28 @@ def gaya_candi(judul):
     return "prambanan" if any(k in j for k in CANDI_HINDU) else "borobudur"
 
 
+def gaya_video(judul):
+    """ojan (27 Des): "jgn gunakan flat design episode 1 dan 2, buat berbeda ya, dan selalu realistis dan detail", then
+    "flat designnya yg bagus dan realistis, mungkin dri segi efek". Episodes 1-2 of the series keep the bright drawn look
+    they were made in; every other video gets the painted film-matte flat look "lukis"."""
+    from .thumb_panjang import cari_episode
+
+    ep = cari_episode(judul or "")
+    return "terang" if ep and ep.get("no") in (1, 2) else "lukis"
+
+
+def nomor_episode(judul):
+    """Episode number in the series (each one gets its own colours and objects in the "lukis" look), 0 if none."""
+    from .thumb_panjang import cari_episode
+
+    ep = cari_episode(judul or "")
+    return int(ep.get("no") or 0) if ep else 0
+
+
 def latar_untuk(judul):
     """The moving backgrounds this video may use: no Borobudur bell stupas in a Prambanan video."""
+    if gaya_video(judul) == "lukis":  # the full-frame drawings belong to the episode 1-2 look
+        return {}
     return {k: v for k, v in LATAR.items() if not (gaya_candi(judul) == "prambanan" and k == "stupa")}
 
 
@@ -489,6 +509,12 @@ GAYA_GAMBAR = ("Style: detailed flat vector illustration with soft cel shading, 
                "sage green and deep teal. No text, no letters, no watermark. Keep the upper-left quarter calm and simple for a title "
                "overlay. Landscape 16:9.")
 
+GAYA_GAMBAR_LUKIS = ("Style: highly detailed cinematic flat illustration, like a painted film matte: clean flat shapes with soft "
+                     "gradient shading, golden-hour volumetric light and god rays, atmospheric haze between layers, rim light on "
+                     "edges, realistic soft shadows, fine painterly grain texture, deep layered depth with a slightly blurred "
+                     "foreground. Rich realistic colours of stone, earth, foliage and sky, accurate period details. No text, no "
+                     "letters, no watermark. Keep the upper-left quarter calm for a title overlay. Landscape 16:9.")
+
 PROMPT_GAMBAR = """Video YouTube mendatar "{judul}" memakai animasi buatan kode, ditambah beberapa ilustrasi yang dibuat di Gemini untuk
 momen yang butuh gambar nyata: tokoh, tempat, peristiwa, benda bersejarah, suasana zaman dulu. Peta, angka, daftar dan diagram TIDAK perlu.
 Tulis prompt gambar untuk SEMUA {n} adegan di bawah (satu gambar per adegan), karena animasi kode untuk adegan-adegan ini akan
@@ -549,7 +575,8 @@ def rencana_gambar(naskah, adegan, scenes, log=print):
         if i not in boleh or i in dipakai or not str(x.get("prompt") or "").strip():
             continue
         dipakai.add(i)
-        out.append({"adegan": i, "prompt": str(x["prompt"]).strip() + " " + GAYA_GAMBAR,
+        gaya = GAYA_GAMBAR_LUKIS if gaya_video(naskah["judul"]) == "lukis" else GAYA_GAMBAR
+        out.append({"adegan": i, "prompt": str(x["prompt"]).strip() + " " + gaya,
                     "efek": x.get("efek") if x.get("efek") in ("debu", "kabut", "hujan", "abu", "asap") else "debu",
                     "tokoh": x.get("tokoh") is True})
     out.sort(key=lambda g: g["adegan"])

@@ -9,7 +9,7 @@ import dunia from "world-atlas/land-50m.json";
 import { aturCandi, B1, B2, B3, B4, BATA, BS, Candi, clamp, Diki, DS, EMAS, H, K, KR, lerp, ORA, PJ, rng, sp, ss, Svg, T, TS, W } from "./Borobudur";
 import { KAbu, KAndesit, KBukit, KKaki, KPemugaran, KPenemuan, KRelief } from "./BorobudurKustom";
 import { ILUSTRASI, Panggung } from "./Ilustrasi";
-import { aturSuasana, Bayang, bayangTeks, Cahaya, JudulBelakang, JudulDepan, Label, MERAH, PALET, PALET_URUT, Ruang, Sorot, suasana } from "./Sinema";
+import { aturEpisode, aturSuasana, Bayang, IkonLukis, bayangTeks, Cahaya, JudulBelakang, JudulDepan, Label, MERAH, PALET, PALET_URUT, Ruang, Sorot, suasana } from "./Sinema";
 
 export const KUSTOM = {
   telur: B1, candi: B2, kunci: B3, jaladwara: B4,
@@ -24,7 +24,7 @@ const ukuran = (teks, besar, kecil, batas) => (teks.length > batas ? kecil : bes
 /* ---------- templates ---------- */
 const Teks = ({ s, k }) => {
   const f = useCurrentFrame();
-  const Latar = s.latar && ILUSTRASI[s.latar];
+  const Latar = suasana() !== "lukis" && s.latar && ILUSTRASI[s.latar];  // the full-frame drawings belong to episodes 1-2
   if (Latar) return <TeksLatar s={s} Latar={Latar} />;
   if (!s.polos_lama) {  // no drawing left: the temple in focus under a glow, its title huge behind it (cinematic look)
     const palet = PALET_URUT[k % PALET_URUT.length];
@@ -34,7 +34,7 @@ const Teks = ({ s, k }) => {
       <AbsoluteFill style={{ overflow: "hidden" }}>
         <Ruang palet={palet} fx={960} fy={560} jauh={JAUH[k % JAUH.length] === "candi" ? "bukit" : JAUH[k % JAUH.length]} seed={k} />
         <JudulBelakang teks={s.judul || ""} atas={s.label} y={110} c={p.teks} />
-        <Svg><Bayang cx={960} cy={902} rx={480} o={0.55} /><Candi cx={960} base={900} w={820} /></Svg>
+        <Svg><Bayang cx={960} cy={902} rx={480} o={0.55} />{suasana() === "lukis" ? <IkonLukis cx={900} base={900} w={760} /> : <Candi cx={960} base={900} w={820} />}</Svg>
         <Diki x={1640} bawah={1062} t={560} pose={pose} balik={pose === "tunjuk"} masuk={10} />
       </AbsoluteFill>
     );
@@ -65,10 +65,10 @@ const TeksLatar = ({ s, Latar }) => {
   return (
     <AbsoluteFill>
       <Latar />
-      <div style={{ position: "absolute", left: 0, top: 0, width: 1300, height: 560, background: `radial-gradient(ellipse at 0% 0%, ${suasana() === "gelap" ? "rgba(0,0,0,.5)" : "rgba(255,255,255,.6)"}, transparent 70%)` }} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1300, height: 560, background: `radial-gradient(ellipse at 0% 0%, ${suasana() !== "terang" ? "rgba(0,0,0,.5)" : "rgba(255,255,255,.6)"}, transparent 70%)` }} />
       <div style={{ position: "absolute", left: 0, top: 0, transform: `translateX(${(1 - q) * -700}px)` }}>
         {s.label && <Label x={90} y={110} s={34}>{s.label}</Label>}
-        <JudulDepan teks={s.judul || ""} sorot={s.sorot} x={90} y={s.label ? 180 : 120} w={1000} ukuran={100} c={suasana() === "gelap" ? "#fff" : "#14304D"} />
+        <JudulDepan teks={s.judul || ""} sorot={s.sorot} x={90} y={s.label ? 180 : 120} w={1000} ukuran={100} c={suasana() !== "terang" ? "#fff" : "#14304D"} />
       </div>
     </AbsoluteFill>
   );
@@ -96,7 +96,7 @@ const Angka = ({ s, k }) => {
       <Ruang palet={palet} fx={cx} fy={500} jauh={jauh} jenisDepan={depan} seed={k + 2} />
       <Svg><Cahaya x={cx} y={500} r={420} c={p.cahaya} o={0.35} /></Svg>
       {(s.judul || s.label) && <Label x={cx} y={250} s={40} style={{ transform: "translateX(-50%)", opacity: ss(10, 22, f) }}>{s.judul || s.label}</Label>}
-      <div style={{ position: "absolute", left: cx - 560, width: 1120, top: 340, textAlign: "center", fontFamily: PJ, fontWeight: 800, fontSize: ukuran(tampil || "", 250, 170, 7), color: p.teks, lineHeight: 1, letterSpacing: -6, fontVariantNumeric: "tabular-nums", textShadow: suasana() === "gelap" ? `0 0 60px ${p.cahaya}88, 0 10px 30px rgba(0,0,0,.4)` : bayangTeks(p.teks, 1.2), transform: `scale(${0.7 + 0.3 * q})` }}>{tampil}</div>
+      <div style={{ position: "absolute", left: cx - 560, width: 1120, top: 340, textAlign: "center", fontFamily: PJ, fontWeight: 800, fontSize: ukuran(tampil || "", 250, 170, 7), color: p.teks, lineHeight: 1, letterSpacing: -6, fontVariantNumeric: "tabular-nums", textShadow: suasana() !== "terang" ? `0 0 60px ${p.cahaya}88, 0 10px 30px rgba(0,0,0,.4)` : bayangTeks(p.teks, 1.2), transform: `scale(${0.7 + 0.3 * q})` }}>{tampil}</div>
       {s.judul && s.label && <div style={{ position: "absolute", left: cx - 560, width: 1120, top: 640, textAlign: "center", fontFamily: PJ, fontWeight: 700, fontSize: 46, color: p.teks, opacity: ss(20, 32, f) * 0.85, textShadow: bayangTeks(p.teks, 0.8) }}>{s.label}</div>}
       <Svg><Bayang cx={kiri ? 250 : 1670} cy={1062} rx={150} o={0.5} /></Svg>
       <Diki x={kiri ? 250 : 1670} bawah={1060} t={470} pose={s.pose || "tunjuk"} balik={!kiri} masuk={10} />
@@ -134,11 +134,11 @@ const Daftar = ({ s, k, from }) => {
           const kilau = ss(mulai + 6, mulai + 22, f);
           return (
             <div key={i} style={{ position: "absolute", left: 130, top: 300 + i * 130, display: "flex", alignItems: "center", gap: 26, padding: "16px 40px 16px 18px", borderRadius: 18, overflow: "hidden",
-              background: suasana() === "gelap" ? `rgba(6,10,14,${0.42 + 0.12 * (1 - mundur)})` : `rgba(255,255,255,${0.82 + 0.1 * (1 - mundur)})`, boxShadow: `0 14px 30px rgba(0,0,0,.25)${baru && o > 0.5 ? `, 0 0 0 3px ${MERAH}cc` : ""}`,
-              opacity: o * (1 - 0.35 * mundur), transform: `translateX(${(1 - q) * -520}px) scale(${0.92 + 0.08 * clamp(q) - 0.04 * mundur})`, transformOrigin: "left center" }}>
+              background: suasana() !== "terang" ? `rgba(6,10,14,${0.42 + 0.12 * (1 - mundur)})` : `rgba(255,255,255,${0.82 + 0.1 * (1 - mundur)})`, boxShadow: `0 14px 30px rgba(0,0,0,.25)${baru && o > 0.5 ? `, 0 0 0 3px ${MERAH}cc` : ""}`,
+              backdropFilter: suasana() === "lukis" ? "blur(8px)" : undefined, opacity: o * (1 - 0.35 * mundur), transform: `translateX(${(1 - q) * -520}px) scale(${0.92 + 0.08 * clamp(q) - 0.04 * mundur})`, transformOrigin: "left center" }}>
               <div style={{ width: 76, height: 76, borderRadius: 10, background: MERAH, color: "#fff", fontFamily: PJ, fontWeight: 800, fontSize: 44, display: "flex", alignItems: "center", justifyContent: "center",
                 transform: `scale(${clamp(kotak, 0, 1.3)}) rotate(${(1 - clamp(kotak)) * -180}deg)` }}>{i + 1}</div>
-              <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 54, color: suasana() === "gelap" ? p.teks : "#1E2433" }}>{x.teks}</div>
+              <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 54, color: suasana() !== "terang" ? p.teks : "#1E2433" }}>{x.teks}</div>
               <div style={{ position: "absolute", top: 0, bottom: 0, width: 140, left: `${-20 + kilau * 120}%`, background: "linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent)", opacity: kilau < 1 ? 1 : 0 }} />
             </div>
           );
@@ -466,7 +466,8 @@ const Silang = ({ dur, children }) => {
 
 export const FlatPanjang = (p) => {
   aturCandi(p.candi);  // which temple the drawings show (Borobudur or Prambanan)
-  aturSuasana(p.suasana);  // bright Kok Bisa daylight (default) or the dark 26 Des look
+  aturSuasana(p.suasana);  // bright Kok Bisa daylight (ep 1-2), the dark 26 Des look, or the painted "lukis" look
+  aturEpisode(p.episode);  // ojan 27 Des: every episode its own colours, sun, focus object and particles
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = f / fps;
