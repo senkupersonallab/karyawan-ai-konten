@@ -545,5 +545,13 @@
     "pola_hook": "daftar",
     "rencana": "2026-12-28-pagi",
     "jadwal": "2026-12-28T06:30:00+07:00"
+  },
+  {
+    "id": "20261228-2358",
+    "judul": "Petir dan Pohon",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "peringatan",
+    "rencana": "2026-12-28-sore"
   }
 ]
