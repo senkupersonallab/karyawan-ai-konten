@@ -676,8 +676,9 @@ def pilih_latar(scenes, words):
             w = "senja"
         else:
             w = WAKTU[n % 4]
-        s["waktu"] = w if w != seb_w else WAKTU[(WAKTU.index(w) + 1) % 4]
-        seb_p, seb_w, n = s["pemandangan"], s["waktu"], n + 1
+        # "jam", not "waktu": "waktu" is the year timeline of a timeline scene (the 28 Des render broke on that)
+        s["jam"] = w if w != seb_w else WAKTU[(WAKTU.index(w) + 1) % 4]
+        seb_p, seb_w, n = s["pemandangan"], s["jam"], n + 1
     return scenes
 
 

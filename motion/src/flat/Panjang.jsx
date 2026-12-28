@@ -484,7 +484,7 @@ export const FlatPanjang = (p) => {
         if (!C) return null;
         return (
           <Sequence key={k} from={from} durationInFrames={dur + 8} layout="none">
-            <Silang dur={dur}><LatarCtx.Provider value={{ pemandangan: s.pemandangan, waktu: s.waktu }}><C s={s} k={k} from={from} dur={dur} polos /></LatarCtx.Provider>{s.jenis === "kustom" && <Grade />}{s.jenis !== "gambar" && s.jenis !== "peta" && <Debu />}</Silang>
+            <Silang dur={dur}><LatarCtx.Provider value={{ pemandangan: s.pemandangan, waktu: s.jam }}><C s={s} k={k} from={from} dur={dur} polos /></LatarCtx.Provider>{s.jenis === "kustom" && <Grade />}{s.jenis !== "gambar" && s.jenis !== "peta" && <Debu />}</Silang>
           </Sequence>
         );
       })}
