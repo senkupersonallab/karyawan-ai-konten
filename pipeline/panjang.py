@@ -735,7 +735,7 @@ def tambah_gambar(jumlah=10):
     baru = flat.prompt_gambar_untuk(naskah, adegan, calon)
     simpan = {n: g["adegan"] for n, g in enumerate(gambar, 1)}
     lepas = []
-    while len(lepas) < len(baru) and len(simpan) > 2:  # drop the picture whose neighbours sit closest, never the first
+    while False and len(lepas) < len(baru) and len(simpan) > 2:  # ojan 28 Des: no upper limit any more, nothing is dropped
         k = sorted(simpan.items(), key=lambda x: x[1])
         jarak = [(k[i + 1][1] - k[i - 1][1], k[i][0]) for i in range(1, len(k) - 1)]
         n = min(jarak)[1]
@@ -753,8 +753,7 @@ def tambah_gambar(jumlah=10):
             f"Ketuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. Bisa juga kirim "
             f"gambar dengan caption \"pj {n}\".", g["prompt"]))
     tg("sendMessage", chat_id=chat, text=(
-        f"Ada {len(out)} gambar tambahan untuk bagian akhir video ({mulai}-{mulai + len(out) - 1}). Supaya tetap 30 gambar, "
-        f"gambar nomor {', '.join(map(str, sorted(lepas)))} tidak dipakai lagi dan adegannya diganti animasi flat. "
+        f"Ada {len(out)} gambar tambahan untuk bagian akhir video ({mulai}-{mulai + len(out) - 1}). "
         "Setelah gambar tambahan terkirim, tekan 🎬 Render."),
        reply_markup={"inline_keyboard": [[{"text": "🎬 Render", "callback_data": "pj:render"}]]})
     Path("/tmp/panjang-tambahan.json").write_text(json.dumps({"run": st.get("run_siapkan"), "lepas": sorted(lepas), "gambar": out}, ensure_ascii=False))

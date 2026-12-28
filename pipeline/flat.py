@@ -578,6 +578,9 @@ def tandai_tokoh(gambar, adegan, log=print):
     return gambar
 
 
+GAMBAR_MIN = 40  # ojan 28 Des: at least 40 Gemini pictures per long video, more where drawing a scene is hard
+
+
 def rencana_gambar(naskah, adegan, scenes, log=print):
     """The Gemini pictures this video should get: one per ~40 s, for scenes that are not maps, numbers, lists or diagrams."""
     from .common import gemini_json
@@ -585,11 +588,15 @@ def rencana_gambar(naskah, adegan, scenes, log=print):
     # ojan (26 Des): whatever code cannot draw well goes to a Gemini picture. Code keeps only what it draws well: maps,
     # numbers, lists, timelines, comic bursts and the hand-drawn diagrams in TETAP; every other scene gets a picture.
     boleh = [i for i, sc in enumerate(scenes) if sc["jenis"] in ("teks", "kustom", "foto") and sc.get("kustom") not in TETAP]
+    # ojan 28 Des: "gambar gemini minimal 40 gambar ya, bsa lebih": no upper limit any more, and when the drawable scenes
+    # give fewer than 40, number, list and timeline scenes are turned into pictures too (their graphics then move over the
+    # picture), spread evenly over the video
+    if len(boleh) < GAMBAR_MIN:
+        lain = [i for i, sc in enumerate(scenes) if sc["jenis"] in ("angka", "daftar", "waktu", "komik") and i not in boleh]
+        perlu = min(GAMBAR_MIN - len(boleh), len(lain))
+        if perlu:
+            boleh = sorted(boleh + [lain[round(k * (len(lain) - 1) / max(perlu - 1, 1))] for k in range(perlu)])
     out = prompt_gambar_untuk(naskah, adegan, boleh, log)
-    # ojan 28 Des: only the first 30 got a picture, so from chapter 9 on every scene was a drawn title. With more than 30
-    # candidates the 30 pictures are spread evenly over the whole video, between the drawn scenes.
-    if len(out) > 30:
-        out = [out[round(k * (len(out) - 1) / 29)] for k in range(30)]
     log(f"  rencana gambar Gemini: {len(out)} gambar, adegan {[g['adegan'] + 1 for g in out]}")
     return out
 
