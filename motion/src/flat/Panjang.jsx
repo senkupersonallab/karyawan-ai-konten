@@ -318,10 +318,11 @@ const Partikel = ({ jenis, f, dur }) => {
     return <Svg>{t.map(([x, y, rr, v], i) => <circle key={i} cx={(x + Math.sin(f / 25 + i) * 30) % 1920} cy={(y + f * v * 1.6) % 1100} r={rr} fill="#8C8580" opacity=".55" />)}</Svg>;
   }
   if (jenis === "asap") {
-    return <Svg>{Array.from({ length: 7 }).map((_, i) => { const t = ((f / 160 + i / 7) % 1); return <circle key={i} cx={300 + i * 230 + Math.sin(i * 3 + f / 60) * 60} cy={1120 - t * 700} r={120 + t * 200} fill="#E8E2DA" opacity={Math.sin(t * 3.14) * 0.22} />; })}</Svg>;
+    return <Svg><defs><radialGradient id="pudarAsap"><stop offset="0" stopColor="#E8E2DA" stopOpacity="1" /><stop offset=".55" stopColor="#E8E2DA" stopOpacity=".55" /><stop offset="1" stopColor="#E8E2DA" stopOpacity="0" /></radialGradient></defs>{Array.from({ length: 7 }).map((_, i) => { const t = ((f / 160 + i / 7) % 1); return <circle key={i} cx={300 + i * 230 + Math.sin(i * 3 + f / 60) * 60} cy={1120 - t * 700} r={(120 + t * 200) * 1.4} fill="url(#pudarAsap)" opacity={Math.sin(t * 3.14) * 0.3} />; })}</Svg>;
   }
   if (jenis === "kabut") {
-    return <Svg>{[0, 1, 2].map((i) => { const x = ((f * (0.6 + i * 0.3) + i * 700) % 2800) - 900; return <ellipse key={i} cx={x} cy={760 + i * 90} rx={900} ry={120} fill="#FFF6E6" opacity={0.18 + i * 0.05} />; })}</Svg>;
+    // ojan 28 Des: the mist fades to nothing at its edge, so it never shows as an oval
+    return <Svg><defs><radialGradient id="pudarKabut"><stop offset="0" stopColor="#FFF6E6" stopOpacity="1" /><stop offset=".5" stopColor="#FFF6E6" stopOpacity=".6" /><stop offset="1" stopColor="#FFF6E6" stopOpacity="0" /></radialGradient></defs>{[0, 1, 2].map((i) => { const x = ((f * (0.6 + i * 0.3) + i * 700) % 2800) - 900; return <ellipse key={i} cx={x} cy={760 + i * 90} rx={1100} ry={190} fill="url(#pudarKabut)" opacity={0.3 + i * 0.07} />; })}</Svg>;
   }
   // debu: warm dust motes floating in the light
   const t = Array.from({ length: 50 }).map(() => [r() * 1920, r() * 1080, 2 + r() * 4, r() * 6.28]);

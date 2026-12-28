@@ -38,15 +38,27 @@ const Angka = ({ x, f }) => {
   );
 };
 
+const besarTahun = (s) => (s.length <= 4 ? 96 : s.length <= 5 ? 84 : s.length <= 7 ? 64 : 50);
+// "Juli 1966" -> ["1966", "Juli"], "856 M" -> ["856", "M"], "Abad ke-9" -> ["Abad ke-9", ""] when no part holds digits alone
+const pisahTahun = (nilai) => {
+  const kata = String(nilai || "").trim().split(/\s+/);
+  const i = kata.findIndex((w) => /\d/.test(w));
+  if (kata.length < 2 || i < 0 || kata[i].length > 7) return [String(nilai || ""), ""];
+  return [kata[i], kata.filter((w, j) => j !== i && !/^(m|masehi)$/i.test(w)).join(" ")];
+};
+
 const Tahun = ({ x, f }) => {
+  const [pokok, sisa] = pisahTahun(x.nilai);
   const q = sp(f, 0, { damping: 9, stiffness: 120 });
   const debu = clamp(ss(4, 22, f));
   return (
     <div style={{ position: "relative", transform: `scale(${2.2 - 1.2 * q}) rotate(${-14 + 6 * q}deg)`, opacity: clamp(q * 1.6), transformOrigin: "center" }}>
       <div style={{ position: "absolute", inset: -30, borderRadius: "50%", border: `3px solid rgba(255,220,170,${0.6 * (1 - debu)})`, transform: `scale(${1 + debu * 0.6})` }} />
       <div style={{ width: 300, height: 300, borderRadius: "50%", border: `8px solid ${MERAH}`, outline: "3px solid rgba(226,59,59,.6)", outlineOffset: 8, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "rgba(20,8,8,.55)", backdropFilter: "blur(6px)" }}>
-        <div style={{ fontFamily: PJ, fontWeight: 700, fontSize: 19, letterSpacing: 3, lineHeight: 1.2, color: "#FFD9A0", textTransform: "uppercase", textAlign: "center", maxWidth: 210 }}>{x.label || "Tahun"}</div>
-        <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: x.nilai.length <= 4 ? 70 : x.nilai.length <= 6 ? 54 : x.nilai.length <= 8 ? 44 : 34, color: "#fff", lineHeight: 1.05, whiteSpace: "nowrap", letterSpacing: -1 }}>{x.nilai}</div>
+        <div style={{ fontFamily: PJ, fontWeight: 700, fontSize: 22, letterSpacing: 3, lineHeight: 1.2, color: "#FFD9A0", textTransform: "uppercase", textAlign: "center", maxWidth: 230 }}>{[x.label || "Tahun", sisa].filter(Boolean).join(" · ")}</div>
+        {/* ojan 28 Des ("dilingkaran tahun msh ada yg kekecilan", "Buat tahun lingkaran kaya yang 1006"): only the number,
+            big, like "1006"; a month or "SM" goes up into the small line, a plain "M" is left out */}
+        <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: besarTahun(pokok), color: "#fff", lineHeight: 1, whiteSpace: "nowrap", letterSpacing: -2, marginTop: 4 }}>{pokok}</div>
       </div>
     </div>
   );
