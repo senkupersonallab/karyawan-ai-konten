@@ -496,7 +496,7 @@ const Kamera = ({ z, children }) => {
   const pukul = d >= 0 ? 0.05 * Math.exp(-d / 14) * (1 + 0.25 * Math.sin(d / 2.5)) : 0;
   const goyang = d >= 0 ? Math.exp(-d / 6) : 0;
   const gx = goyang * 16 * Math.sin(d * 2.1), gy = goyang * 11 * Math.cos(d * 2.7);
-  const kilat = interpolate(d, [-1, 0, 2, 7], [0, 0.55, 0.28, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const kilat = interpolate(d, [-1, 0, 1, 6], [0, 0.32, 0.14, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ transform: `translate(${gx}px, ${gy}px) scale(${1 - mundur + pukul})` }}>{children}</AbsoluteFill>
