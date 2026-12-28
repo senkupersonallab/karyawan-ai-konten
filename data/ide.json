@@ -1,11 +1,36 @@
 {
   "tanggal": "2026-12-28",
   "ide": [
-    null,
-    null,
-    null,
-    null,
-    null,
+    {
+      "tema": "Kenapa Titik Terdalam Laut Indonesia Tidak Ada di Samudra Hindia",
+      "alasan": "Masuk kelompok wilayah/laut Indonesia dan mengikuti pola penonton yang sangat diminati.",
+      "sumber": "Pola penonton",
+      "hook": "Palung Sunda bukan yang terdalam di wilayah laut kita."
+    },
+    {
+      "tema": "Rahasia Lapangan Sepak Bola Indonesia yang Cepat Kering Saat Hujan",
+      "alasan": "Masuk kelompok hal sehari-hari yang dialami banyak orang, sesuai tren liga sepak bola.",
+      "sumber": "Google Trends",
+      "hook": "Kamu salah mengira rumput stadion menyerap air hujan."
+    },
+    {
+      "tema": "Alasan Utama Penumpang Pesawat Domestik Dilarang Bawa Powerbank di Bagasi",
+      "alasan": "Mengangkat hal sehari-hari penerbangan yang relevan dan dekat dengan keseharian penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Ada 300 kasus powerbank meledak di bagasi pesawat."
+    },
+    {
+      "tema": "Kenapa Pulau Terluar Indonesia Penjaganya Hanya Sedikit Orang",
+      "alasan": "Fokus pada wilayah perbatasan dan kedaulatan maritim Indonesia yang selalu viral.",
+      "sumber": "Pola penonton",
+      "hook": "Pulau Miangas dijaga kurang dari seratus orang saja."
+    },
+    {
+      "tema": "Kenapa Jembatan Suramadu Punya Celah Pemisah yang Lebar",
+      "alasan": "Membahas infrastruktur keseharian yang sering dilalui dengan sudut pandang sains teknik.",
+      "sumber": "Pola penonton",
+      "hook": "Jembatan Suramadu sengaja dibelah agar tidak roboh."
+    },
     {
       "tema": "Tiga Alur Laut Kepulauan Indonesia (ALKI): kapal asing boleh lewat tapi dilarang berhenti",
       "hook": "Ada tiga jalur resmi kapal asing melintasi Indonesia.",
@@ -28,5 +53,7 @@
       "rencana": "2026-12-29-pagi"
     }
   ],
+  "shorts_viral": 15,
+  "pola": "2026-12-27",
   "rencana_terkirim": "2026-12-28"
 }
