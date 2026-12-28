@@ -454,7 +454,7 @@ def jadwal_efek(scenes, bab, fps=30):
 
 SUNYI = 0.28  # seconds of silence (music and effects) right before a big moment
 KATA_PUNCAK = ("meletus", "letusan", "perang", "menyerang", "serangan", "hancur", "runtuh", "gempa", "tewas", "terbunuh",
-               "membakar", "terbakar", "ledakan", "meledak", "tenggelam", "menghancurkan", "pemberontakan", "bencana", "tumbang", "jatuh")
+               "membakar", "terbakar", "ledakan", "meledak", "tenggelam", "menghancurkan", "pemberontakan", "tumbang", "porak")
 
 
 def pilih_puncak(scenes, words, maks=5, jarak=60.0):
