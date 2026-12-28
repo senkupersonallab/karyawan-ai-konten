@@ -630,7 +630,11 @@ def render_video():
         teks_adegan = [{"teks": " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"])} for sc in pr["scenes"]]
         flat.tandai_tokoh(gambar, teks_adegan)
     ada, gagal = [], []
-    for n, g in enumerate(gambar, 1):  # ojan's Gemini pictures, by the number of the prompt message he replied to
+    tb = st.get("tambahan") or {}
+    nomor = list(enumerate(gambar, 1))
+    if tb and str(tb.get("run")) == str(st.get("run_siapkan")):  # pictures added later, others dropped (ojan 28 Des)
+        nomor = [(n, g) for n, g in nomor if n not in tb.get("lepas", [])] + [(x["n"], x) for x in tb.get("gambar", [])]
+    for n, g in nomor:  # ojan's Gemini pictures, by the number of the prompt message he replied to
         fid = (st.get("gemini") or {}).get(str(n))
         if fid:
             try:
@@ -666,6 +670,12 @@ def render_video():
             if not sc.get("judul"):
                 sc["judul"] = " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"]).split()[:6]
                 sc["judul"] = " ".join(sc["judul"]).rstrip(".,")
+    if not pr.get("judul_dicek"):  # ojan 28 Des: titles must fit their own narration, also for videos prepared earlier
+        flat.perbaiki_judul(naskah["judul"], pr["scenes"], pr["words"])
+        pr["judul_dicek"] = True
+    if pr["suasana"] == "lukis":  # the object in each drawn title scene follows its narration
+        flat.pilih_ikon(pr["scenes"], pr["words"], flat.ikon_episode(pr.get("episode")))
+        flat.pilih_latar(pr["scenes"], pr["words"])
     flat.info_gambar(naskah["judul"], pr["scenes"], pr["words"])  # ojan 27 Des: moving graphics over the Gemini pictures
     (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     mentah = WORK / "video-bisu.mp4"
@@ -704,6 +714,53 @@ def render_video():
                + f"\n\n(Thumbnail dan tombol unggah gagal dibuat: {str(e)[:150]})")
 
 
+def tambah_gambar(jumlah=10):
+    """ojan 28 Des ("10 gambar baru dri gemini sja yg episode 3"): for a video prepared before the pictures were spread,
+    send prompts for `jumlah` new pictures in the later scenes and drop as many where the pictures crowd together, so the
+    video keeps at most 30 and mixes pictures and drawn scenes to the end. Saved in data/panjang.json as "tambahan"."""
+    from . import flat
+    from .common import env, teks_prompt, tg
+
+    pr = json.loads((WORK / "props.json").read_text())
+    naskah = json.loads((WORK / "naskah.json").read_text())
+    st = json.loads(DATA.read_text()) if DATA.exists() else {}
+    gambar = json.loads((WORK / "gambar.json").read_text())
+    scenes, words = pr["scenes"], pr["words"]
+    adegan = [{"teks": " ".join(w["text"] for w in words if s["start"] <= w["start"] < s["end"]), "start": s["start"]} for s in scenes]
+    ada = sorted(g["adegan"] for g in gambar)
+    boleh = [i for i, s in enumerate(scenes) if s["jenis"] in ("teks", "kustom", "foto") and s.get("kustom") not in flat.TETAP and i not in ada]
+    calon = [i for i in boleh if i > ada[-1] + 1] or boleh
+    if len(calon) > jumlah:
+        calon = [calon[round(k * (len(calon) - 1) / (jumlah - 1))] for k in range(jumlah)]
+    baru = flat.prompt_gambar_untuk(naskah, adegan, calon)
+    simpan = {n: g["adegan"] for n, g in enumerate(gambar, 1)}
+    lepas = []
+    while len(lepas) < len(baru) and len(simpan) > 2:  # drop the picture whose neighbours sit closest, never the first
+        k = sorted(simpan.items(), key=lambda x: x[1])
+        jarak = [(k[i + 1][1] - k[i - 1][1], k[i][0]) for i in range(1, len(k) - 1)]
+        n = min(jarak)[1]
+        lepas.append(n)
+        del simpan[n]
+    mulai = len(gambar) + 1
+    chat = env("TELEGRAM_CHAT_ID")
+    out = []
+    for j, g in enumerate(baru):
+        n = mulai + j
+        a = adegan[g["adegan"]]
+        out.append({**g, "n": n})
+        tg("sendMessage", chat_id=chat, **teks_prompt(
+            f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG (adegan {g['adegan'] + 1}, {int(a['start']) // 60}:{int(a['start']) % 60:02d}, tambahan)\n\n"
+            f"Ketuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. Bisa juga kirim "
+            f"gambar dengan caption \"pj {n}\".", g["prompt"]))
+    tg("sendMessage", chat_id=chat, text=(
+        f"Ada {len(out)} gambar tambahan untuk bagian akhir video ({mulai}-{mulai + len(out) - 1}). Supaya tetap 30 gambar, "
+        f"gambar nomor {', '.join(map(str, sorted(lepas)))} tidak dipakai lagi dan adegannya diganti animasi flat. "
+        "Setelah gambar tambahan terkirim, tekan 🎬 Render."),
+       reply_markup={"inline_keyboard": [[{"text": "🎬 Render", "callback_data": "pj:render"}]]})
+    Path("/tmp/panjang-tambahan.json").write_text(json.dumps({"run": st.get("run_siapkan"), "lepas": sorted(lepas), "gambar": out}, ensure_ascii=False))
+    print("tambahan:", [g["adegan"] + 1 for g in out], "lepas:", sorted(lepas))
+
+
 if __name__ == "__main__":
     import argparse
     import sys
@@ -717,6 +774,9 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.tahap == "siapkan":
         siapkan()
+        sys.exit(0)
+    if a.tahap == "tambah":
+        tambah_gambar()
         sys.exit(0)
     if a.tahap == "render":
         render_video()

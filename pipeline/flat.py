@@ -139,18 +139,39 @@ def _kata(t):
     return {w for w in re.findall(r"[a-z0-9]+", t.lower()) if len(w) > 4 and w not in UMUM}
 
 
+PARTISI = 16  # scenes per planning request
+
+
 def rencana(naskah, adegan, log=print):
     from .common import gemini_json
 
     saran = "\n".join(f"Blok {n}: {v}" for n, v in sorted(naskah["visual"].items())) or "-"
     tersedia = kustom_untuk(naskah["judul"])
     kus = "\n".join(f"  - {k}: {v}" for k, v in tersedia.items()) or "  (belum ada untuk video ini, jangan pakai jenis kustom)"
-    teks = "\n".join(f"{i + 1}. [blok {a['blok']}, {a['end'] - a['start']:.0f} detik] {a['teks']}" for i, a in enumerate(adegan))
     LAT = latar_untuk(naskah["judul"])
-    lat = "\n".join(f"  - {k}: {v}" for k, v in LAT.items())
-    d = gemini_json(PROMPT.format(judul=naskah["judul"], saran=saran, kustom=kus, latar=lat, adegan=teks), temperature=0.6, cadangan=True)
-    d = d if isinstance(d, list) else d.get("adegan", [])
-    per = {int(x.get("no", i + 1)): x for i, x in enumerate(d) if isinstance(x, dict)}
+    lat = "\n".join(f"  - {k}: {v}" for k, v in LAT.items()) or "  (tidak ada: tulis saja judulnya, latar dipilih otomatis)"
+    prompt = PROMPT.format(judul=naskah["judul"], saran=saran, kustom=kus, latar=lat, adegan="@@ADEGAN@@")
+    # ojan 28 Des: in episode 3 the titles drifted one or two scenes behind the narration from the middle on, and the last
+    # scenes got none. The plan is now asked in parts of PARTISI scenes, so each answer stays short and in step.
+    per = {}
+    for a0 in range(0, len(adegan), PARTISI):
+        bag = adegan[a0:a0 + PARTISI]
+        teks = "\n".join(f"{a0 + i + 1}. [blok {a['blok']}, {a['end'] - a['start']:.0f} detik] {a['teks']}" for i, a in enumerate(bag))
+        try:
+            d = gemini_json(prompt.replace("@@ADEGAN@@", teks), temperature=0.6, cadangan=True)
+        except Exception as e:  # noqa: BLE001
+            log(f"  rencana bagian {a0 + 1}-{a0 + len(bag)} gagal: {e}")
+            continue
+        d = d if isinstance(d, list) else d.get("adegan", [])
+        for i, x in enumerate(d):
+            if not isinstance(x, dict):
+                continue
+            try:
+                no = int(x.get("no", a0 + i + 1))
+            except (TypeError, ValueError):
+                continue
+            if a0 < no <= a0 + len(bag):
+                per[no] = x
     out = [per.get(i + 1, {"jenis": "teks", "judul": ""}) for i in range(len(adegan))]
     dipakai, batas, hitung = set(), {"foto": 4, "komik": 3, "waktu": 3, "peta": 4, "daftar": 5}, {}
     for x in out:  # each hand-drawn scene once, the special kinds capped
@@ -564,10 +585,29 @@ def rencana_gambar(naskah, adegan, scenes, log=print):
     # ojan (26 Des): whatever code cannot draw well goes to a Gemini picture. Code keeps only what it draws well: maps,
     # numbers, lists, timelines, comic bursts and the hand-drawn diagrams in TETAP; every other scene gets a picture.
     boleh = [i for i, sc in enumerate(scenes) if sc["jenis"] in ("teks", "kustom", "foto") and sc.get("kustom") not in TETAP]
-    n = max(8, min(30, len(boleh)))
-    teks = "\n".join(f"{i + 1}. [{int(adegan[i]['start']) // 60}:{int(adegan[i]['start']) % 60:02d}] {adegan[i]['teks']}" for i in boleh)
-    d = gemini_json(PROMPT_GAMBAR.format(judul=naskah["judul"], n=n, adegan=teks), temperature=0.5, cadangan=True)
-    d = d if isinstance(d, list) else d.get("gambar", [])
+    out = prompt_gambar_untuk(naskah, adegan, boleh, log)
+    # ojan 28 Des: only the first 30 got a picture, so from chapter 9 on every scene was a drawn title. With more than 30
+    # candidates the 30 pictures are spread evenly over the whole video, between the drawn scenes.
+    if len(out) > 30:
+        out = [out[round(k * (len(out) - 1) / 29)] for k in range(30)]
+    log(f"  rencana gambar Gemini: {len(out)} gambar, adegan {[g['adegan'] + 1 for g in out]}")
+    return out
+
+
+def prompt_gambar_untuk(naskah, adegan, boleh, log=print):
+    """Gemini picture prompts for the given scenes, asked in parts of PARTISI scenes."""
+    from .common import gemini_json
+
+    d = []
+    for a0 in range(0, len(boleh), PARTISI):  # in parts, like the plan (ojan 28 Des)
+        bag = boleh[a0:a0 + PARTISI]
+        teks = "\n".join(f"{i + 1}. [{int(adegan[i]['start']) // 60}:{int(adegan[i]['start']) % 60:02d}] {adegan[i]['teks']}" for i in bag)
+        try:
+            r = gemini_json(PROMPT_GAMBAR.format(judul=naskah["judul"], n=len(bag), adegan=teks), temperature=0.5, cadangan=True)
+        except Exception as e:  # noqa: BLE001
+            log(f"  prompt gambar bagian {a0 + 1} gagal: {e}")
+            continue
+        d += r if isinstance(r, list) else r.get("gambar", [])
     out, dipakai = [], set()
     for x in d:
         try:
@@ -582,8 +622,128 @@ def rencana_gambar(naskah, adegan, scenes, log=print):
                     "efek": x.get("efek") if x.get("efek") in ("debu", "kabut", "hujan", "abu", "asap") else "debu",
                     "tokoh": x.get("tokoh") is True})
     out.sort(key=lambda g: g["adegan"])
-    log(f"  rencana gambar Gemini: {len(out)} gambar")
-    return out[:30]
+    return out
+
+
+IKON_KATA = [  # ojan 28 Des: every drawn title scene showed the same volcano; the object in focus now follows the narration
+    ("perang", ("serang", "pasukan", "perang", "pemberontak", "ancaman", "menyerbu", "musuh", "kemenangan", "tentara", "pertempuran")),
+    ("prasasti", ("prasasti", "batu bertulis", "tulisan", "piagam", "bertanggal")),
+    ("kapal", ("kapal", "armada", "laut", "pelabuhan", "berlayar", "dagang", "perdagangan", "maluku", "laksamana", "pesisir")),
+    ("sungai", ("sungai", "brantas", "bendungan", "lembah", "aliran", "air ")),
+    ("gunung", ("merapi", "gunung", "letusan", "meletus", "abu", "sindoro", "gempa", "guntur", "endapan", "geologi")),
+    ("candi", ("candi", "prambanan", "borobudur", "situs", "bangunan suci", "tugu", "arca", "mahameru")),
+    ("lontar", ("kitab", "naskah", "daftar", "catatan", "sejarawan", "ahli", "teori", "penelitian", "peneliti", "dugaan", "wabah", "tafsir")),
+    ("joglo", ("istana", "raja", "kerajaan", "takhta", "ibu kota", "keraton", "wangsa", "rakyat", "pesta", "pernikahan", "desa", "permukiman")),
+]
+
+
+IKON_EPISODE = {3: "gunung", 4: "kapal", 5: "joglo", 6: "candi", 7: "kapal", 8: "joglo", 9: "perang", 10: "kapal", 11: "joglo",
+                12: "kapal", 13: "joglo", 14: "lontar", 15: "gunung", 16: "kapal", 17: "perang", 18: "sungai", 19: "lontar",
+                20: "lontar", 21: "joglo", 22: "perang", 23: "perang"}  # the fallback object when the narration names none
+
+
+def ikon_episode(no):
+    return IKON_EPISODE.get(int(no or 0), "lontar")
+
+
+LATAR_KATA = [  # ojan 28 Des: the scenery behind each drawn scene follows its narration and changes from scene to scene
+    ("laut", ("laut", "pelabuhan", "kapal", "armada", "berlayar", "pesisir", "pantai", "maluku", "samudra")),
+    ("sungai", ("sungai", "brantas", "bendungan", "lembah", "aliran")),
+    ("sawah", ("sawah", "panen", "petani", "rakyat", "pajak", "beras", "padi", "tanah")),
+    ("desa", ("desa", "warga", "permukiman", "rumah", "penduduk", "kampung")),
+    ("candi", ("candi", "prambanan", "borobudur", "tempat suci", "bangunan suci", "arca", "tugu")),
+    ("gunung", ("merapi", "gunung", "letusan", "meletus", "abu", "sindoro", "gempa", "mahameru", "penanggungan")),
+    ("kota", ("istana", "ibu kota", "keraton", "kota", "museum")),
+    ("hutan", ("hutan", "semak", "sunyi", "hilang", "terkubur", "tertimbun")),
+]
+WAKTU = ["pagi", "siang", "senja", "malam"]
+
+
+def pilih_latar(scenes, words):
+    """Scenery and time of day for each drawn scene: what its narration names, never the same as the drawn scene before."""
+    seb_p, seb_w, n = None, None, 0
+    for s in scenes:
+        if s["jenis"] not in ("teks", "angka", "daftar", "waktu"):
+            continue
+        t = (" ".join(w["text"] for w in words if s["start"] <= w["start"] < s["end"]) + " " + str(s.get("judul") or "")).lower()
+        skor = [(sum(len(re.findall(r"\b" + re.escape(k), t)) for k in kata), -i, nm) for i, (nm, kata) in enumerate(LATAR_KATA)]
+        cocok = [nm for sk, _, nm in sorted(skor, reverse=True) if sk > 0]
+        cadangan = ["padang", "hutan", "sawah", "desa", "gunung", "sungai"]
+        s["pemandangan"] = next(nm for nm in cocok + cadangan[n % 6:] + cadangan if nm != seb_p)
+        if re.search(r"\b(malam|bulan|bintang|gelap)\b", t):
+            w = "malam"
+        elif re.search(r"\b(senja|sore|akhir|runtuh|sunyi|terakhir)\b", t):
+            w = "senja"
+        else:
+            w = WAKTU[n % 4]
+        s["waktu"] = w if w != seb_w else WAKTU[(WAKTU.index(w) + 1) % 4]
+        seb_p, seb_w, n = s["pemandangan"], s["waktu"], n + 1
+    return scenes
+
+
+def pilih_ikon(scenes, words, ep_ikon="gunung"):
+    """The drawn object for each title scene, from its narration and title; never the same twice in a row."""
+    sebelum = None
+    for s in scenes:
+        if s["jenis"] != "teks":
+            continue
+        t = (" ".join(w["text"] for w in words if s["start"] <= w["start"] < s["end"]) + " " + str(s.get("judul") or "") + " " + str(s.get("label") or "")).lower()
+        skor = [(sum(len(re.findall(r"\b" + re.escape(k), t)) for k in kata), -n, ik) for n, (ik, kata) in enumerate(IKON_KATA)]
+        cocok = [ik for sk, _, ik in sorted(skor, reverse=True) if sk > 0]
+        if cocok and (cocok[0] != sebelum or len(cocok) == 1):  # what the narration names, even twice in a row
+            s["ikon"] = cocok[0]
+        else:  # otherwise the next match, or a fallback that differs from the scene before
+            s["ikon"] = next(ik for ik in cocok[1:] + [ep_ikon, "lontar", "joglo", "candi"] if ik != sebelum)
+        sebelum = s["ikon"]
+    return scenes
+
+
+PROMPT_JUDUL = """Video sejarah "{judul}". Tiap adegan di bawah punya judul layar dan label kecil, lalu narasinya. Periksa apakah judul dan
+label cocok dengan narasi ADEGAN ITU SENDIRI (bukan adegan sebelum atau sesudahnya). Kalau tidak cocok atau kosong, tulis yang baru:
+judul 2-5 kata (singkat, tanpa "dan"), label paling banyak 28 huruf (tempat, tahun, atau tokoh yang disebut di narasi itu, atau kosong), "sorot" satu kata dari
+judul. Hanya fakta yang ada di narasi itu. Kalau sudah cocok, jangan diubah.
+
+Adegan:
+{adegan}
+
+Jawab JSON: daftar objek HANYA untuk adegan yang diubah: {{"no": nomor, "judul": "...", "label": "...", "sorot": "..."}}."""
+
+
+def perbaiki_judul(judul, scenes, words, log=print):
+    """ojan 28 Des ("Armada Cheng Ho" over the narration about Mahendradatta): titles checked against their own narration,
+    in parts, at render time, so a video prepared before the fix gets right titles too."""
+    from .common import gemini_json
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    idx = [i for i, s in enumerate(scenes) if s["jenis"] in ("teks", "angka", "gambar", "daftar")]
+    ubah = 0
+
+    def tanya(bag):  # all parts at once and few retries: this runs inside the render, which should not wait long
+        teks = "\n".join(f"{i + 1}. judul: {scenes[i].get('judul') or '-'} | label: {scenes[i].get('label') or '-'} | narasi: "
+                         + " ".join(w["text"] for w in words if scenes[i]["start"] <= w["start"] < scenes[i]["end"]) for i in bag)
+        try:
+            return bag, gemini_json(PROMPT_JUDUL.format(judul=judul, adegan=teks), temperature=0.2, tries=3, timeout=90, cadangan=True)
+        except Exception as e:  # noqa: BLE001
+            log(f"  cek judul gagal: {e}")
+            return bag, []
+
+    with ThreadPoolExecutor(4) as ex:
+        hasil = list(ex.map(tanya, [idx[a0:a0 + PARTISI] for a0 in range(0, len(idx), PARTISI)]))
+    for bag, d in hasil:
+        for x in d if isinstance(d, list) else d.get("adegan", []):
+            try:
+                i = int(x.get("no")) - 1
+            except (TypeError, ValueError, AttributeError):
+                continue
+            if i in bag and str(x.get("judul") or "").strip() and len(str(x["judul"]).split()) <= 6:
+                s = scenes[i]
+                s["judul"] = str(x["judul"]).strip()[:60]
+                s["label"] = str(x.get("label") or "").strip()[:28]
+                s["sorot"] = str(x.get("sorot") or "").strip()
+                ubah += 1
+    log(f"  cek judul: {ubah} judul diperbaiki")
+    return scenes
 
 
 PROMPT_INFO = """Video sejarah "{judul}". Adegan di bawah menampilkan gambar ilustrasi penuh. Supaya tidak sepi, di atas gambar akan

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tahap:
-        description: "siapkan, render, kartu, atau unggah"
+        description: "siapkan, render, kartu, unggah, atau tambah"
         required: true
         default: siapkan
       run:
@@ -111,6 +111,9 @@ jobs:
               d["thumb_teks"] = json.load(open(t))
           if os.environ["TAHAP"] == "kartu":
               pass
+          elif os.environ["TAHAP"] == "tambah":  # extra Gemini pictures for an older video (ojan 28 Des)
+              if os.path.exists("/tmp/panjang-tambahan.json"):
+                  d.update(status="menunggu_render", tambahan=json.load(open("/tmp/panjang-tambahan.json")))
           elif os.environ["TAHAP"] == "siapkan":
               d.update(status="menunggu_render", run_siapkan=os.environ["GITHUB_RUN_ID"])
           elif os.environ["TAHAP"] == "unggah":

@@ -46,7 +46,7 @@ const Tahun = ({ x, f }) => {
       <div style={{ position: "absolute", inset: -30, borderRadius: "50%", border: `3px solid rgba(255,220,170,${0.6 * (1 - debu)})`, transform: `scale(${1 + debu * 0.6})` }} />
       <div style={{ width: 300, height: 300, borderRadius: "50%", border: `8px solid ${MERAH}`, outline: "3px solid rgba(226,59,59,.6)", outlineOffset: 8, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "rgba(20,8,8,.55)", backdropFilter: "blur(6px)" }}>
         <div style={{ fontFamily: PJ, fontWeight: 700, fontSize: 19, letterSpacing: 3, lineHeight: 1.2, color: "#FFD9A0", textTransform: "uppercase", textAlign: "center", maxWidth: 210 }}>{x.label || "Tahun"}</div>
-        <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: x.nilai.length > 6 ? 62 : 80, color: "#fff", lineHeight: 1.05 }}>{x.nilai}</div>
+        <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: x.nilai.length <= 4 ? 70 : x.nilai.length <= 6 ? 54 : x.nilai.length <= 8 ? 44 : 34, color: "#fff", lineHeight: 1.05, whiteSpace: "nowrap", letterSpacing: -1 }}>{x.nilai}</div>
       </div>
     </div>
   );

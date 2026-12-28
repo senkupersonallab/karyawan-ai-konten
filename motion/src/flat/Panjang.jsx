@@ -10,7 +10,7 @@ import { aturCandi, B1, B2, B3, B4, BATA, BS, Candi, clamp, Diki, DS, EMAS, H, K
 import { KAbu, KAndesit, KBukit, KKaki, KPemugaran, KPenemuan, KRelief } from "./BorobudurKustom";
 import { ILUSTRASI, Panggung } from "./Ilustrasi";
 import { InfoGambar } from "./InfoGambar";
-import { aturEpisode, aturSuasana, Bayang, IkonLukis, bayangTeks, Cahaya, JudulBelakang, JudulDepan, Label, MERAH, PALET, PALET_URUT, Ruang, Sorot, suasana } from "./Sinema";
+import { aturEpisode, aturSuasana, Bayang, IkonLukis, LatarCtx, bayangTeks, Cahaya, JudulBelakang, JudulDepan, Label, MERAH, PALET, PALET_URUT, Ruang, Sorot, suasana } from "./Sinema";
 
 export const KUSTOM = {
   telur: B1, candi: B2, kunci: B3, jaladwara: B4,
@@ -35,7 +35,7 @@ const Teks = ({ s, k }) => {
       <AbsoluteFill style={{ overflow: "hidden" }}>
         <Ruang palet={palet} fx={960} fy={560} jauh={JAUH[k % JAUH.length] === "candi" ? "bukit" : JAUH[k % JAUH.length]} seed={k} />
         <JudulBelakang teks={s.judul || ""} atas={s.label} y={110} c={p.teks} />
-        <Svg><Bayang cx={960} cy={902} rx={480} o={0.55} />{suasana() === "lukis" ? <IkonLukis cx={900} base={900} w={760} /> : <Candi cx={960} base={900} w={820} />}</Svg>
+        <Svg><Bayang cx={960} cy={902} rx={480} o={0.55} />{suasana() === "lukis" ? <IkonLukis cx={900} base={900} w={760} jenis={s.ikon} /> : <Candi cx={960} base={900} w={820} />}</Svg>
         <Diki x={1640} bawah={1062} t={560} pose={pose} balik={pose === "tunjuk"} masuk={10} />
       </AbsoluteFill>
     );
@@ -484,7 +484,7 @@ export const FlatPanjang = (p) => {
         if (!C) return null;
         return (
           <Sequence key={k} from={from} durationInFrames={dur + 8} layout="none">
-            <Silang dur={dur}><C s={s} k={k} from={from} dur={dur} polos />{s.jenis === "kustom" && <Grade />}{s.jenis !== "gambar" && s.jenis !== "peta" && <Debu />}</Silang>
+            <Silang dur={dur}><LatarCtx.Provider value={{ pemandangan: s.pemandangan, waktu: s.waktu }}><C s={s} k={k} from={from} dur={dur} polos /></LatarCtx.Provider>{s.jenis === "kustom" && <Grade />}{s.jenis !== "gambar" && s.jenis !== "peta" && <Debu />}</Silang>
           </Sequence>
         );
       })}
