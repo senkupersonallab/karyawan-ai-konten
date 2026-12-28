@@ -1,59 +1,25 @@
 {
-  "tanggal": "2026-12-28",
+  "tanggal": "2026-12-29",
   "ide": [
-    {
-      "tema": "Kenapa Titik Terdalam Laut Indonesia Tidak Ada di Samudra Hindia",
-      "alasan": "Masuk kelompok wilayah/laut Indonesia dan mengikuti pola penonton yang sangat diminati.",
-      "sumber": "Pola penonton",
-      "hook": "Palung Sunda bukan yang terdalam di wilayah laut kita."
-    },
-    {
-      "tema": "Rahasia Lapangan Sepak Bola Indonesia yang Cepat Kering Saat Hujan",
-      "alasan": "Masuk kelompok hal sehari-hari yang dialami banyak orang, sesuai tren liga sepak bola.",
-      "sumber": "Google Trends",
-      "hook": "Kamu salah mengira rumput stadion menyerap air hujan."
-    },
-    {
-      "tema": "Alasan Utama Penumpang Pesawat Domestik Dilarang Bawa Powerbank di Bagasi",
-      "alasan": "Mengangkat hal sehari-hari penerbangan yang relevan dan dekat dengan keseharian penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Ada 300 kasus powerbank meledak di bagasi pesawat."
-    },
-    {
-      "tema": "Kenapa Pulau Terluar Indonesia Penjaganya Hanya Sedikit Orang",
-      "alasan": "Fokus pada wilayah perbatasan dan kedaulatan maritim Indonesia yang selalu viral.",
-      "sumber": "Pola penonton",
-      "hook": "Pulau Miangas dijaga kurang dari seratus orang saja."
-    },
-    {
-      "tema": "Kenapa Jembatan Suramadu Punya Celah Pemisah yang Lebar",
-      "alasan": "Membahas infrastruktur keseharian yang sering dilalui dengan sudut pandang sains teknik.",
-      "sumber": "Pola penonton",
-      "hook": "Jembatan Suramadu sengaja dibelah agar tidak roboh."
-    },
-    {
-      "tema": "Tiga Alur Laut Kepulauan Indonesia (ALKI): kapal asing boleh lewat tapi dilarang berhenti",
-      "hook": "Ada tiga jalur resmi kapal asing melintasi Indonesia.",
-      "alasan": "Paling dekat dengan judul terlaris (Djuanda, Selat Malaka).\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Jalur Kapal Asing\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"3 Jalur ALKI\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-28-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Ada tiga jalur resmi kapal asing melintasi Indonesia.\" (rumus pembuka \"Daftar berhitung\").\n- Adegan 2 LANGSUNG memberi bukti ini: PP 37/2002 menetapkan ALKI I (Selat Sunda), ALKI II (Selat Makassar-Lombok) dan ALKI III (Maluku-Banda). Kapal harus lewat terus, tidak boleh berhenti atau melenceng lebih dari 25 mil laut dari garis tengah.\n- Judul YouTube sudah ditetapkan bot: \"Kapal Asing Boleh Lewat Indonesia, Tapi Dilarang Berhenti?\". Isi naskah harus menepati janji judul itu.\n- Tayang Senin 28 Des, 06.30 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-28-pagi"
-    },
-    {
-      "tema": "Berteduh di bawah pohon saat hujan petir justru berbahaya",
-      "hook": "Jangan berteduh di bawah pohon saat ada petir!",
-      "alasan": "Musim hujan.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Petir dan Pohon\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Cari Atap\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-28-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Jangan berteduh di bawah pohon saat ada petir!\" (rumus pembuka \"Peringatan\").\n- Adegan 2 LANGSUNG memberi bukti ini: BMKG mengimbau tidak berlindung di bawah pohon tinggi saat hujan petir, karena petir mencari benda tertinggi di sekitarnya.\n- Judul YouTube sudah ditetapkan bot: \"Berteduh di Bawah Pohon Saat Petir, Aman atau Bahaya?\". Isi naskah harus menepati janji judul itu.\n- Tayang Senin 28 Des, 17.00 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-28-sore"
-    },
+    null,
+    null,
+    null,
+    null,
+    null,
     {
       "tema": "Warna kembang api tahun baru berasal dari logam; biru paling sulit dibuat",
       "hook": "Warna kembang api sebenarnya datang dari logam yang dibakar.",
       "alasan": "Menjelang malam tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Warna Kembang Api\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Biru = Tembaga\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-29-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Warna kembang api sebenarnya datang dari logam yang dibakar.\" (rumus pembuka \"Hal yang jarang disadari\").\n- Adegan 2 LANGSUNG memberi bukti ini: Merah dari stronsium, hijau dari barium, kuning dari natrium, biru dari tembaga. Biru paling sulit karena kalau apinya terlalu panas, warnanya pudar jadi putih.\n- Judul YouTube sudah ditetapkan bot: \"Kembang Api Tahun Baru 2027: Kenapa Biru Jarang Ada?\". Isi naskah harus menepati janji judul itu.\n- Tayang Selasa 29 Des, 06.30 WIB.",
       "sumber": "Rencana",
       "rencana": "2026-12-29-pagi"
+    },
+    {
+      "tema": "Siapa duluan masuk tahun 2027: Kiribati atau Papua",
+      "hook": "Kiribati atau Papua, siapa duluan masuk tahun 2027?",
+      "alasan": "Menjelang malam tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Siapa Duluan Tahun Baru\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Paling Awal\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-29-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Kiribati atau Papua, siapa duluan masuk tahun 2027?\" (rumus pembuka \"Adu dua pilihan\").\n- Adegan 2 LANGSUNG memberi bukti ini: Kiritimati di Kiribati memakai UTC+14, jadi masuk 2027 saat Jakarta masih jam 17.00 WIB tanggal 31 Des. Papua (WIT) masuk 2027 saat Jakarta jam 22.00. Kiribati menang; sejak 1995 Kiribati menggeser garis tanggal supaya seluruh wilayahnya satu tanggal.\n- Judul YouTube sudah ditetapkan bot: \"Papua atau Kiribati, Siapa Duluan Masuk Tahun 2027?\". Isi naskah harus menepati janji judul itu.\n- Tayang Selasa 29 Des, 17.00 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-29-sore"
     }
   ],
-  "shorts_viral": 15,
-  "pola": "2026-12-27",
-  "rencana_terkirim": "2026-12-28"
+  "rencana_terkirim": "2026-12-29"
 }
