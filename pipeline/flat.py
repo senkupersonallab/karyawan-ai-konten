@@ -455,7 +455,7 @@ def jadwal_efek(scenes, bab, fps=30):
     # phone): no rising tone, silence, closing chord or panned whoosh; just one hit a phone can play
     for s in scenes:
         if s.get("puncak") is not None:
-            ev.append((DENTUMAN, s["puncak"], 0.6))
+            ev.append((DENTUMAN, s["puncak"], 1.2))  # ojan chose version A; louder so it carries over the voice
     for b in bab[1:]:
         ev.append(("hentak", b["start"] + 0.1, 0.5))
     return ev
