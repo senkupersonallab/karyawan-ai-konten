@@ -441,12 +441,8 @@ def jadwal_efek(scenes, bab, fps=30):
             ev += {"pahat": [("klak", a + 0.4 + q * 0.33, 0.25) for q in range(6)], "gunung": [("gemuruh", a + 0.1, 0.4)],
                    "hujan": [("hujan", a, 0.3)], "pekerja": [("klak", a + 1.0, 0.25), ("klak", a + 2.6, 0.25)],
                    "warisan": [("pop", a + 0.2, 0.45)], "prasasti": [("klak", a + 0.5 + q * 0.3, 0.2) for q in range(5)]}.get(s.get("latar"), [])
-    for s in scenes:  # the big moments: a rising tone, a short silence, then the hit
-        if s.get("puncak") is not None:
-            z = s["puncak"]
-            ev += [("naik", max(0.0, z - SUNYI - 1.4), 0.2), ("bas", z, 0.55), ("hentak", z, 0.3)]
-    if any(s.get("puncak") is not None for s in scenes) and scenes:  # Disney look (ep 4 on): a closing chord
-        ev.append(("lonceng", scenes[-1]["start"] + 0.4, 0.3))
+    # ojan 28 Des: "Jelek efek suara yg baru itu": the big moments keep the usual sounds (no rising tone, silence,
+    # bass drop, closing chord or panned whoosh)
     for b in bab[1:]:
         ev.append(("hentak", b["start"] + 0.1, 0.5))
     return ev
@@ -494,17 +490,13 @@ def jalur_efek(scenes, bab, durasi, dest):
             x = np.tile(x, n // len(x) + 1)[:n] * np.minimum(1, np.minimum(np.arange(n), n - np.arange(n)) / (0.6 * SR))
         p = int(t * SR)
         x = x[:len(out) - p] * vol
-        if nama in ("whoosh", "terbang"):  # sweeps across the stereo field, every other one the other way
+        if False:  # panned whoosh, turned off (ojan 28 Des)  # sweeps across the stereo field, every other one the other way
             u = np.linspace(0, 1, len(x)) if geser % 2 == 0 else np.linspace(1, 0, len(x))
             kiri[p:p + len(x)] += x * np.cos(u * np.pi / 2) * 1.2; kanan[p:p + len(x)] += x * np.sin(u * np.pi / 2) * 1.2
             geser += 1
         else:
             out[p:p + len(x)] += x
     kiri, kanan = kiri + out, kanan + out
-    for s in scenes:  # dead silence just before a big moment
-        if s.get("puncak") is not None:
-            a, b = int((s["puncak"] - SUNYI) * SR), int(s["puncak"] * SR)
-            kiri[a:b] = 0; kanan[a:b] = 0
     kiri, kanan = (np.clip(c * 0.55, -0.98, 0.98) for c in (kiri, kanan))  # effects sit well under the voice
     st = (np.stack([kiri, kanan], 1) * 32767).astype(np.int16)
     with wave.open(str(dest), "wb") as w:
