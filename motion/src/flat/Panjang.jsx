@@ -495,11 +495,12 @@ const Kamera = ({ z, children }) => {
   const mundur = d < 0 ? ss(-10, 0, d) * 0.015 : 0;
   const pukul = d >= 0 ? 0.05 * Math.exp(-d / 14) * (1 + 0.25 * Math.sin(d / 2.5)) : 0;
   const goyang = d >= 0 ? Math.exp(-d / 6) : 0;
-  const gx = goyang * 16 * Math.sin(d * 2.1), gy = goyang * 11 * Math.cos(d * 2.7);
+  const gx = goyang * 12 * Math.sin(d * 2.1), gy = goyang * 8 * Math.cos(d * 2.7);
+  const lebih = 0.03 * ss(-26, -14, d) * (1 - ss(40, 70, d));  // a little overscan so pulling back or shaking never shows an edge
   const kilat = interpolate(d, [-1, 0, 1, 6], [0, 0.32, 0.14, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{ transform: `translate(${gx}px, ${gy}px) scale(${1 - mundur + pukul})` }}>{children}</AbsoluteFill>
+      <AbsoluteFill style={{ transform: `translate(${gx}px, ${gy}px) scale(${1 + lebih - mundur + pukul})` }}>{children}</AbsoluteFill>
       {kilat > 0 && <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 45%, #FFF6E0, #FFD9A0)", opacity: kilat, pointerEvents: "none" }} />}
     </AbsoluteFill>
   );
