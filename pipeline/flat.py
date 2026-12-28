@@ -683,7 +683,7 @@ def pilih_latar(scenes, words):
 
 def pilih_ikon(scenes, words, ep_ikon="gunung"):
     """The drawn object for each title scene, from its narration and title; never the same twice in a row."""
-    sebelum = None
+    sebelum, hitung = None, {}
     for s in scenes:
         if s["jenis"] != "teks":
             continue
@@ -695,6 +695,8 @@ def pilih_ikon(scenes, words, ep_ikon="gunung"):
         else:  # otherwise the next match, or a fallback that differs from the scene before
             s["ikon"] = next(ik for ik in cocok[1:] + [ep_ikon, "lontar", "joglo", "candi"] if ik != sebelum)
         sebelum = s["ikon"]
+        s["varian"] = hitung.get(s["ikon"], 0)  # ojan 28 Des: the same kind of object drawn in another form each time
+        hitung[s["ikon"]] = s["varian"] + 1
     return scenes
 
 

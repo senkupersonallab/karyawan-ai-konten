@@ -35,7 +35,7 @@ const Teks = ({ s, k }) => {
       <AbsoluteFill style={{ overflow: "hidden" }}>
         <Ruang palet={palet} fx={960} fy={560} jauh={JAUH[k % JAUH.length] === "candi" ? "bukit" : JAUH[k % JAUH.length]} seed={k} />
         <JudulBelakang teks={s.judul || ""} atas={s.label} y={110} c={p.teks} />
-        <Svg><Bayang cx={960} cy={902} rx={480} o={0.55} />{suasana() === "lukis" ? <IkonLukis cx={900} base={900} w={760} jenis={s.ikon} /> : <Candi cx={960} base={900} w={820} />}</Svg>
+        <Svg><Bayang cx={960} cy={902} rx={480} o={0.55} />{suasana() === "lukis" ? <IkonLukis cx={900} base={900} w={760} jenis={s.ikon} varian={s.varian} /> : <Candi cx={960} base={900} w={820} />}</Svg>
         <Diki x={1640} bawah={1062} t={560} pose={pose} balik={pose === "tunjuk"} masuk={10} />
       </AbsoluteFill>
     );

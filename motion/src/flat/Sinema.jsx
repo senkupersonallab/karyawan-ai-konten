@@ -268,10 +268,19 @@ const JauhLain = ({ jenis, c, l, f, sw }) => {
 
 // the object in focus on a title scene, drawn flat with a lit side, a dark side and a rim of light
 // light, bevel and grain over the flat object, so it reads as stone, wood or iron in the episode's sunlight
+// ojan 28 Des ("adegan a24 dan a40 dan a53 jgn sama dong... flat design objeknya dibikin beda"): the same kind of object
+// comes back in another form each time it is used in a video (varian counts its earlier uses, from pipeline/flat.py)
+const VARIAN = {
+  joglo: ["joglo", "gapura", "kampung"], kapal: ["kapal", "jukung"], lontar: ["lontar", "gulungan", "kitab"],
+  gunung: ["gunung", "kembar", "lapisan"], prasasti: ["prasasti", "tembaga"], perang: ["perang", "keris"],
+  candi: ["candi", "reruntuhan"], sungai: ["sungai", "bendungan"],
+};
+
 export const IkonLukis = (pr) => {
   const id = useId("rf");
   const az = RESEP.matahari > 0.5 ? 320 : 220;
-  const jenis = pr.jenis || RESEP.ikon;
+  const dasar = pr.jenis || RESEP.ikon;
+  const jenis = VARIAN[dasar] ? VARIAN[dasar][(pr.varian || 0) % VARIAN[dasar].length] : dasar;
   if (jenis === "candi") return <Candi cx={pr.cx} base={pr.base} w={pr.w} />;
   return (
     <g>
@@ -347,6 +356,177 @@ const IkonDasar = ({ cx = 960, base = 900, w = 820, jenis = RESEP.ikon }) => {
       {sisi(`M${cx - w * 0.16} ${base - w * 0.82}L${cx} ${base - w * 0.98}L${cx + w * 0.16} ${base - w * 0.82}Z`)}
     </g>
   );
+  if (jenis === "gapura") {
+    // a split brick gate (candi bentar): two mirrored stepped towers with steps between them
+    const bata = "#8B4A32", bt = "#B86A48";
+    const separuh = (s) => (
+      <g transform={`translate(${cx} 0) scale(${s} 1)`}>
+        <path d={`M${w * 0.05} ${base}V${base - w * 0.5}L${w * 0.09} ${base - w * 0.56}L${w * 0.1} ${base - w * 0.66}L${w * 0.13} ${base - w * 0.7}L${w * 0.14} ${base - w * 0.78}L${w * 0.17} ${base - w * 0.8}V${base - w * 0.66}L${w * 0.24} ${base - w * 0.6}V${base - w * 0.44}L${w * 0.3} ${base - w * 0.4}V${base}Z`} fill={s > 0 ? bt : bata} stroke={t} strokeOpacity=".5" strokeWidth="3" />
+        {Array.from({ length: 16 }).map((_, i) => <path key={i} d={`M${w * 0.05} ${base - i * w * 0.03}H${w * (i < 13 ? 0.3 : 0.2)}`} stroke="#5A2A1E" strokeWidth="1.5" opacity=".45" />)}
+        <rect x={w * 0.07} y={base - w * 0.36} width={w * 0.06} height={w * 0.08} rx={w * 0.03} fill="#5A2A1E" opacity=".6" />
+      </g>
+    );
+    return (
+      <g>{separuh(-1)}{separuh(1)}
+        {[0, 1, 2].map((i) => <rect key={i} x={cx - w * (0.12 - i * 0.02)} y={base - w * 0.02 * (i + 1)} width={w * (0.24 - i * 0.04)} height={w * 0.02} fill={i % 2 ? bt : bata} />)}
+        {[-1, 1].map((s) => <g key={s} transform={`translate(${cx + s * w * 0.4} ${base})`}><path d={`M${-w * 0.04} 0V${-w * 0.1}Q0 ${-w * 0.16} ${w * 0.04} ${-w * 0.1}V0Z`} fill="#6E6A62" stroke={t} strokeOpacity=".4" strokeWidth="2" /><circle cy={-w * 0.12} r={w * 0.02} fill="#6E6A62" /></g>)}
+      </g>
+    );
+  }
+  if (jenis === "kampung") {
+    // a village of houses on stilts, a rice barn, a bamboo fence and smoke from the hearths
+    const rumah = (x, s, k) => (
+      <g key={k} transform={`translate(${x} ${base}) scale(${s})`}>
+        {[-60, -20, 20, 60].map((px) => <rect key={px} x={px - 4} y={-60} width="8" height="60" fill={g} />)}
+        <rect x="-80" y="-130" width="160" height="72" fill={gl} stroke={t} strokeOpacity=".4" strokeWidth="2" />
+        {Array.from({ length: 7 }).map((_, i) => <rect key={i} x={-76 + i * 22} y="-126" width="4" height="64" fill={g} opacity=".35" />)}
+        <path d="M-118 -128L0 -220L118 -128Z" fill="#8A6A3A" stroke={t} strokeOpacity=".5" strokeWidth="3" />
+        {Array.from({ length: 5 }).map((_, i) => <path key={i} d={`M${-100 + i * 10} ${-140 - i * 16}H${100 - i * 10}`} stroke="#5A4020" strokeWidth="2" opacity=".5" />)}
+        {Array.from({ length: 4 }).map((_, i) => { const q = ((f * 0.7 + i * 45 + k * 30) % 180) / 180; return <circle key={`a${i}`} cx={40 + q * 50} cy={-230 - q * 110} r={10 + q * 24} fill="#E8E2DA" opacity={(1 - q) * 0.5} />; })}
+      </g>
+    );
+    return (
+      <g>
+        {rumah(cx - w * 0.36, w / 1100, 0)}{rumah(cx + w * 0.02, w / 900, 1)}
+        <g transform={`translate(${cx + w * 0.38} ${base})`}>
+          {[-30, 30].map((px) => <rect key={px} x={px - 4} y={-70} width="8" height="70" fill={g} />)}
+          <rect x="-46" y="-130" width="92" height="62" fill={gl} />
+          <path d="M-70 -128Q0 -230 70 -128Z" fill="#8A6A3A" stroke={t} strokeOpacity=".5" strokeWidth="3" />
+        </g>
+        {Array.from({ length: 30 }).map((_, i) => <rect key={i} x={cx - w * 0.6 + i * w * 0.04} y={base - w * 0.06} width={w * 0.012} height={w * 0.06} fill="#A08850" />)}
+        <rect x={cx - w * 0.6} y={base - w * 0.045} width={w * 1.2} height={w * 0.008} fill="#7A6438" />
+      </g>
+    );
+  }
+  if (jenis === "jukung") {
+    // an outrigger boat with a slanted tanja sail, riding the swell
+    return (
+      <g transform={`translate(0 ${Math.sin(f / 18) * 7}) rotate(${Math.sin(f / 25) * 1.5} ${cx} ${base})`}>
+        {Array.from({ length: 6 }).map((_, i) => <path key={i} d={`M${cx - w * 0.7 + ((f * 2 + i * 90) % (w * 1.4))} ${base - w * 0.02 + (i % 2) * 10}q${w * 0.04} ${-w * 0.03} ${w * 0.08} 0`} stroke="#CFE6EE" strokeWidth="4" fill="none" opacity=".6" />)}
+        {sisi(`M${cx - w * 0.5} ${base - w * 0.12}Q${cx - w * 0.42} ${base - w * 0.03} ${cx} ${base - w * 0.03}Q${cx + w * 0.42} ${base - w * 0.03} ${cx + w * 0.52} ${base - w * 0.14}L${cx + w * 0.4} ${base - w * 0.1}H${cx - w * 0.4}Z`)}
+        {[-1, 1].map((s) => <g key={s}><path d={`M${cx - w * 0.22} ${base - w * 0.1}Q${cx - w * 0.2} ${base + s * w * 0.06} ${cx - w * 0.22} ${base + s * w * 0.12}M${cx + w * 0.22} ${base - w * 0.1}Q${cx + w * 0.24} ${base + s * w * 0.06} ${cx + w * 0.22} ${base + s * w * 0.12}`} stroke={g} strokeWidth="6" fill="none" /><rect x={cx - w * 0.34} y={base + s * w * 0.12 - w * 0.012} width={w * 0.68} height={w * 0.024} rx={w * 0.012} fill={gl} /></g>)}
+        <rect x={cx - 5} y={base - w * 0.6} width="10" height={w * 0.5} fill={g} />
+        <path d={`M${cx + 6} ${base - w * 0.58}L${cx + w * 0.36} ${base - w * 0.46}L${cx + w * 0.22} ${base - w * 0.14}L${cx + 6} ${base - w * 0.16}Z`} fill="#D9A441" stroke={t} strokeOpacity=".5" strokeWidth="3" />
+        {Array.from({ length: 4 }).map((_, i) => <path key={i} d={`M${cx + 6} ${base - w * (0.5 - i * 0.09)}L${cx + w * (0.32 - i * 0.03)} ${base - w * (0.42 - i * 0.07)}`} stroke="#8A5A20" strokeWidth="2.5" opacity=".6" />)}
+        <circle cx={cx - w * 0.12} cy={base - w * 0.15} r={w * 0.025} fill={g} /><rect x={cx - w * 0.135} y={base - w * 0.13} width={w * 0.03} height={w * 0.05} fill={g} />
+      </g>
+    );
+  }
+  if (jenis === "gulungan") {
+    // an unrolled map scroll with a route drawn on it, an ink pot and a brush
+    const gambar = clamp(ss(0, 60, f));
+    return (
+      <g>
+        <rect x={cx - w * 0.42} y={base - w * 0.44} width={w * 0.84} height={w * 0.4} fill="#E6C98C" stroke="#8A6A3A" strokeWidth="3" />
+        {[-0.44, 0.42].map((d, i) => <rect key={i} x={cx + w * d} y={base - w * 0.47} width={w * 0.04} height={w * 0.46} rx={w * 0.02} fill="#8A5A30" />)}
+        <path d={`M${cx - w * 0.38} ${base - w * 0.2}C${cx - w * 0.3} ${base - w * 0.34} ${cx - w * 0.1} ${base - w * 0.32} ${cx} ${base - w * 0.25}S${cx + w * 0.28} ${base - w * 0.14} ${cx + w * 0.36} ${base - w * 0.3}`} stroke="#6A8AA0" strokeWidth="5" fill="none" opacity=".8" />
+        <path d={`M${cx - w * 0.3} ${base - w * 0.12}L${cx - w * 0.05} ${base - w * 0.3}L${cx + w * 0.25} ${base - w * 0.2}`} stroke="#B5543F" strokeWidth="5" fill="none" strokeDasharray={`${gambar * w * 0.7} ${w}`} />
+        {[[-0.3, -0.12], [-0.05, -0.3], [0.25, -0.2]].map(([x, y], i) => <circle key={i} cx={cx + w * x} cy={base + w * y} r={w * 0.014} fill="#B5543F" opacity={gambar > i / 3 ? 1 : 0} />)}
+        {Array.from({ length: 5 }).map((_, i) => <path key={`b${i}`} d={`M${cx + w * 0.06} ${base - w * (0.4 - i * 0.025)}h${w * (0.12 + (i % 2) * 0.08)}`} stroke="#4A3420" strokeWidth="2" opacity=".6" />)}
+        <path d={`M${cx + w * 0.5} ${base}V${base - w * 0.06}Q${cx + w * 0.55} ${base - w * 0.1} ${cx + w * 0.6} ${base - w * 0.06}V${base}Z`} fill="#2A2420" />
+        <path d={`M${cx + w * 0.55} ${base - w * 0.08}L${cx + w * 0.62} ${base - w * 0.32}`} stroke="#8A5A30" strokeWidth="6" />
+      </g>
+    );
+  }
+  if (jenis === "kitab") {
+    // a stack of old books beside a candle whose flame flickers, spectacles on top
+    const nyala = 1 + Math.sin(f / 3) * 0.08 + Math.sin(f / 7) * 0.05;
+    return (
+      <g>
+        {[["#7A3A2E", 0.5], ["#3E5A4A", 0.46], ["#6B4A2E", 0.52], ["#2E3E5A", 0.44]].map(([c, lb], i) => (
+          <g key={i}><rect x={cx - w * lb / 2 - w * 0.1 + (i % 2) * 12} y={base - w * 0.07 * (i + 1)} width={w * lb} height={w * 0.065} rx="6" fill={c} stroke={t} strokeOpacity=".4" strokeWidth="2" /><rect x={cx - w * lb / 2 - w * 0.1 + (i % 2) * 12 + 6} y={base - w * 0.07 * (i + 1) + w * 0.01} width={w * lb - 12} height={w * 0.012} fill="#E6C98C" opacity=".7" /></g>
+        ))}
+        <g transform={`translate(${cx - w * 0.08} ${base - w * 0.3})`}><circle cx={-w * 0.06} r={w * 0.035} fill="none" stroke="#D9A441" strokeWidth="4" /><circle cx={w * 0.06} r={w * 0.035} fill="none" stroke="#D9A441" strokeWidth="4" /><path d={`M${-w * 0.025} 0h${w * 0.05}`} stroke="#D9A441" strokeWidth="4" /></g>
+        <rect x={cx + w * 0.3} y={base - w * 0.28} width={w * 0.06} height={w * 0.28} fill="#F2E8D2" />
+        <path d={`M${cx + w * 0.3} ${base - w * 0.24}q${w * 0.01} ${w * 0.04} 0 ${w * 0.08}`} stroke="#E6D8B8" strokeWidth="5" fill="none" />
+        <circle cx={cx + w * 0.33} cy={base - w * 0.34} r={w * 0.12 * nyala} fill="#FFD27A" opacity=".25" filter="blur(10px)" />
+        <path d={`M${cx + w * 0.33} ${base - w * (0.28 + 0.09 * nyala)}Q${cx + w * 0.355} ${base - w * 0.31} ${cx + w * 0.33} ${base - w * 0.285}Q${cx + w * 0.305} ${base - w * 0.31} ${cx + w * 0.33} ${base - w * (0.28 + 0.09 * nyala)}Z`} fill="#FFC24A" />
+        <rect x={cx + w * 0.26} y={base - w * 0.02} width={w * 0.14} height={w * 0.02} fill="#8A715C" />
+      </g>
+    );
+  }
+  if (jenis === "kembar") {
+    // two volcanoes side by side, the near one smoking
+    const kerucut = (x, s, c) => <path d={`M${x - w * 0.45 * s} ${base}C${x - w * 0.2 * s} ${base - w * 0.15 * s} ${x - w * 0.08 * s} ${base - w * 0.4 * s} ${x - w * 0.04 * s} ${base - w * 0.48 * s}H${x + w * 0.05 * s}C${x + w * 0.1 * s} ${base - w * 0.38 * s} ${x + w * 0.24 * s} ${base - w * 0.14 * s} ${x + w * 0.48 * s} ${base}Z`} fill={c} stroke={t} strokeOpacity=".45" strokeWidth="3" />;
+    return (
+      <g>{grad}
+        {kerucut(cx + w * 0.28, 0.85, gl)}{kerucut(cx - w * 0.15, 1.05, `url(#${id})`)}
+        {Array.from({ length: 8 }).map((_, i) => { const q = ((f / 5 + i * 22) % 180) / 180; return <circle key={i} cx={cx - w * 0.15 + q * w * 0.6} cy={base - w * 0.52 - q * w * 0.18} r={w * (0.04 + q * 0.09)} fill="#D9CFC6" opacity={(1 - q) * 0.7} />; })}
+        {[0.3, 0.55].map((d, i) => <path key={i} d={`M${cx + w * 0.28 - w * 0.03} ${base - w * 0.4}L${cx + w * 0.28 - w * d * 0.2} ${base - w * 0.32}L${cx + w * 0.28 + w * d * 0.15} ${base - w * 0.33}Z`} fill="#F4F1EA" opacity=".85" />)}
+      </g>
+    );
+  }
+  if (jenis === "lapisan") {
+    // a cut through the ground: layers of ash and soil, a buried temple step, the magma chamber glowing below
+    const lapis = ["#B89A70", "#8A7A6A", "#D8CFC0", "#7A5A40", "#A89880", "#5A4A3A"];
+    return (
+      <g>
+        {lapis.map((c, i) => <path key={i} d={`M${cx - w * 0.6} ${base - w * 0.5 + i * w * 0.08}C${cx - w * 0.2} ${base - w * 0.52 + i * w * 0.08 + (i % 2) * 14} ${cx + w * 0.2} ${base - w * 0.48 + i * w * 0.08} ${cx + w * 0.6} ${base - w * 0.5 + i * w * 0.08}V${base - w * 0.42 + i * w * 0.08}H${cx - w * 0.6}Z`} fill={c} stroke={t} strokeOpacity=".25" strokeWidth="2" />)}
+        <path d={`M${cx - w * 0.6} ${base - w * 0.02}H${cx + w * 0.6}V${base}H${cx - w * 0.6}Z`} fill="#3A2A20" />
+        <ellipse cx={cx + w * 0.25} cy={base - w * 0.04} rx={w * 0.18} ry={w * 0.06} fill="#E8743B" opacity={0.6 + 0.25 * Math.sin(f / 8)} filter="blur(4px)" />
+        <path d={`M${cx + w * 0.25} ${base - w * 0.06}C${cx + w * 0.22} ${base - w * 0.25} ${cx + w * 0.3} ${base - w * 0.38} ${cx + w * 0.26} ${base - w * 0.52}`} stroke="#E8743B" strokeWidth="7" fill="none" opacity=".8" />
+        {[0, 1, 2].map((i) => <rect key={i} x={cx - w * (0.34 - i * 0.04)} y={base - w * (0.22 + i * 0.04)} width={w * (0.26 - i * 0.08)} height={w * 0.04} fill="#6E6A62" stroke={t} strokeOpacity=".4" strokeWidth="2" />)}
+        {[[-0.5, -0.36], [0.45, -0.28], [-0.1, -0.44]].map(([x, y], i) => <path key={`p${i}`} d={`M${cx + w * x} ${base + w * y}l${w * 0.04} ${-w * 0.02}`} stroke="#fff" strokeWidth="3" opacity=".5" />)}
+      </g>
+    );
+  }
+  if (jenis === "tembaga") {
+    // copper plates with inscriptions, fanned out and held by a ring
+    return (
+      <g>
+        {[0, 1, 2].map((i) => (
+          <g key={i} transform={`translate(${cx} ${base - w * 0.18}) rotate(${-14 + i * 12})`}>
+            <rect x={-w * 0.34} y={-w * 0.1} width={w * 0.68} height={w * 0.18} rx={w * 0.02} fill={["#B5703A", "#C8844A", "#A8622F"][i]} stroke={t} strokeOpacity=".5" strokeWidth="3" />
+            {Array.from({ length: 5 }).map((_, j) => <path key={j} d={`M${-w * 0.3} ${-w * 0.07 + j * w * 0.03}h${w * 0.6}`} stroke="#5A2A10" strokeWidth="2.2" strokeDasharray="8 4 3 5" opacity={0.5 + 0.4 * clamp(ss(j * 5, j * 5 + 12, f))} />)}
+            <circle cx={-w * 0.28} r={w * 0.018} fill="#3A1A08" />
+          </g>
+        ))}
+        <circle cx={cx - w * 0.27} cy={base - w * 0.18} r={w * 0.05} fill="none" stroke="#D9A441" strokeWidth="7" />
+      </g>
+    );
+  }
+  if (jenis === "keris") {
+    // two crossed keris with wavy blades in front of two banners
+    const kibar = (k) => Math.sin(f / 6 + k) * 10;
+    const keris = (s) => (
+      <g transform={`translate(${cx} ${base - w * 0.3}) rotate(${s * 35})`}>
+        <path d={`M0 ${-w * 0.52}C${w * 0.03} ${-w * 0.46} ${-w * 0.03} ${-w * 0.4} ${w * 0.02} ${-w * 0.34}S${-w * 0.02} ${-w * 0.22} ${w * 0.025} ${-w * 0.14}S${-w * 0.01} ${-w * 0.06} ${w * 0.03} 0H${-w * 0.03}C${-w * 0.05} ${-w * 0.06} ${-w * 0.01} ${-w * 0.14} ${-w * 0.03} ${-w * 0.2}S${w * 0.02} ${-w * 0.34} ${-w * 0.02} ${-w * 0.4}S${-w * 0.01} ${-w * 0.48} 0 ${-w * 0.52}Z`} fill="#C9CED6" stroke={t} strokeOpacity=".6" strokeWidth="2" />
+        <path d={`M${-w * 0.06} 0H${w * 0.06}L${w * 0.04} ${w * 0.03}H${-w * 0.04}Z`} fill="#D9A441" />
+        <path d={`M${-w * 0.025} ${w * 0.03}Q${-w * 0.05} ${w * 0.12} 0 ${w * 0.16}Q${w * 0.04} ${w * 0.1} ${w * 0.025} ${w * 0.03}Z`} fill="#6B4A2E" />
+      </g>
+    );
+    return (
+      <g>
+        {[-0.42, 0.42].map((d, i) => <g key={i}><rect x={cx + w * d} y={base - w * 0.7} width="8" height={w * 0.7} fill="#6B4A2E" /><path d={`M${cx + w * d + (d < 0 ? 0 : 8)} ${base - w * 0.68}l${(d < 0 ? -1 : 1) * w * 0.07} ${w * 0.1 + kibar(i)}l${(d < 0 ? 1 : -1) * w * 0.02} ${w * 0.32}l${(d < 0 ? 1 : -1) * w * 0.05} ${-w * 0.36}Z`} fill={i ? "#F4F1EA" : "#C0392B"} /></g>)}
+        {keris(-1)}{keris(1)}
+      </g>
+    );
+  }
+  if (jenis === "reruntuhan") {
+    // a temple half buried under ash, its top stones fallen around it
+    return (
+      <g>{grad}
+        {sisi(`M${cx - w * 0.26} ${base - w * 0.1}V${base - w * 0.34}L${cx - w * 0.18} ${base - w * 0.4}L${cx - w * 0.1} ${base - w * 0.38}L${cx - w * 0.02} ${base - w * 0.46}L${cx + w * 0.08} ${base - w * 0.4}L${cx + w * 0.16} ${base - w * 0.42}L${cx + w * 0.26} ${base - w * 0.34}V${base - w * 0.1}Z`)}
+        <rect x={cx - w * 0.06} y={base - w * 0.3} width={w * 0.12} height={w * 0.2} fill="#2A2420" />
+        {Array.from({ length: 6 }).map((_, i) => <path key={i} d={`M${cx - w * 0.26} ${base - w * (0.14 + i * 0.04)}H${cx + w * 0.26}`} stroke="#1E1714" strokeWidth="2" opacity=".35" />)}
+        <path d={`M${cx - w * 0.7} ${base}C${cx - w * 0.4} ${base - w * 0.18} ${cx + w * 0.4} ${base - w * 0.2} ${cx + w * 0.7} ${base}Z`} fill="#B8AFA2" stroke={t} strokeOpacity=".4" strokeWidth="3" />
+        {[[-0.48, 0.05, 20], [0.4, 0.07, -15], [0.55, 0.04, 30], [-0.32, 0.12, -25]].map(([x, s, r], i) => <rect key={`b${i}`} x={cx + w * x} y={base - w * 0.12 - w * s} width={w * s * 1.4} height={w * s} fill={gl} stroke={t} strokeOpacity=".4" strokeWidth="2" transform={`rotate(${r} ${cx + w * x} ${base - w * 0.12})`} />)}
+      </g>
+    );
+  }
+  if (jenis === "bendungan") {
+    // a stone weir across a river, water pouring over it, an irrigation channel to the fields
+    return (
+      <g>
+        <path d={`M${cx - w * 0.7} ${base - w * 0.32}H${cx + w * 0.7}V${base - w * 0.22}H${cx - w * 0.7}Z`} fill="#3E6E82" />
+        <rect x={cx - w * 0.6} y={base - w * 0.24} width={w * 1.2} height={w * 0.08} fill={gl} stroke={t} strokeOpacity=".5" strokeWidth="3" />
+        {Array.from({ length: 12 }).map((_, i) => <rect key={i} x={cx - w * 0.6 + i * w * 0.1} y={base - w * 0.24} width={w * 0.09} height={w * 0.08} fill="none" stroke="#1E1714" strokeWidth="2" opacity=".35" />)}
+        {Array.from({ length: 16 }).map((_, i) => { const q = ((f * 2 + i * 23) % 60) / 60; return <path key={`a${i}`} d={`M${cx - w * 0.55 + i * w * 0.07} ${base - w * 0.16}q${w * 0.01} ${w * 0.06 * q} 0 ${w * 0.12 * q}`} stroke="#CFE6EE" strokeWidth="4" fill="none" opacity={0.7 * (1 - q)} />; })}
+        <path d={`M${cx - w * 0.7} ${base - w * 0.06}H${cx + w * 0.7}V${base}H${cx - w * 0.7}Z`} fill="#3E6E82" />
+        {Array.from({ length: 8 }).map((_, i) => <path key={`b${i}`} d={`M${cx - w * 0.65 + ((f * 1.5 + i * 120) % (w * 1.3))} ${base - w * 0.03}h${w * 0.06}`} stroke="#CFE6EE" strokeWidth="3" opacity=".6" />)}
+      </g>
+    );
+  }
   if (jenis === "prasasti") {
     // a standing inscription stone: rounded top, lines of carved script, moss, a stone base and offerings
     const r = rng(7);
