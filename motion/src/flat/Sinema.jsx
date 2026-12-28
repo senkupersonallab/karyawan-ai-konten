@@ -271,7 +271,7 @@ const JauhLain = ({ jenis, c, l, f, sw }) => {
 // ojan 28 Des ("adegan a24 dan a40 dan a53 jgn sama dong... flat design objeknya dibikin beda"): the same kind of object
 // comes back in another form each time it is used in a video (varian counts its earlier uses, from pipeline/flat.py)
 const VARIAN = {
-  joglo: ["joglo", "gapura", "kampung"], kapal: ["kapal", "jukung"], lontar: ["lontar", "gulungan", "kitab"],
+  joglo: ["joglo", "gapura", "kampung"], kapal: ["kapal", "armada", "jukung"], lontar: ["lontar", "gulungan", "kitab"],
   gunung: ["gunung", "kembar", "lapisan"], prasasti: ["prasasti", "tembaga"], perang: ["perang", "keris"],
   candi: ["candi", "reruntuhan"], sungai: ["sungai", "bendungan"],
 };
@@ -395,6 +395,23 @@ const IkonDasar = ({ cx = 960, base = 900, w = 820, jenis = RESEP.ikon }) => {
         </g>
         {Array.from({ length: 30 }).map((_, i) => <rect key={i} x={cx - w * 0.6 + i * w * 0.04} y={base - w * 0.06} width={w * 0.012} height={w * 0.06} fill="#A08850" />)}
         <rect x={cx - w * 0.6} y={base - w * 0.045} width={w * 1.2} height={w * 0.008} fill="#7A6438" />
+      </g>
+    );
+  }
+  if (jenis === "armada") {
+    // ojan 28 Des ("masa armada objeknya kapal kecil jelek"): a fleet of big junks, the lead ship in front and more behind it
+    // into the distance, each rocking on its own beat
+    const jauh = [[0.5, 0.18, 0.3, 0.45], [-0.55, 0.16, 0.32, 0.45], [0.15, 0.24, 0.24, 0.35], [-0.2, 0.26, 0.2, 0.3], [0.7, 0.28, 0.18, 0.3]];
+    return (
+      <g>
+        {jauh.slice().reverse().map(([dx, naik, s, op], i) => (
+          <g key={i} opacity={op + 0.35} transform={`translate(0 ${Math.sin(f / 20 + i * 1.7) * 5})`}>
+            <IkonDasar cx={cx + w * dx} base={base - w * naik} w={w * s * 1.6} jenis="kapal" />
+          </g>
+        ))}
+        <path d={`M${cx - w * 0.9} ${base - w * 0.12}H${cx + w * 0.9}`} stroke="#CFE6EE" strokeWidth="3" opacity=".25" />
+        <IkonDasar cx={cx - w * 0.05} base={base} w={w * 0.95} jenis="kapal" />
+        {Array.from({ length: 8 }).map((_, i) => <path key={`o${i}`} d={`M${cx - w * 0.8 + ((f * 2 + i * 110) % (w * 1.6))} ${base + (i % 2) * 12}q${w * 0.04} ${-w * 0.025} ${w * 0.08} 0`} stroke="#CFE6EE" strokeWidth="4" fill="none" opacity=".55" />)}
       </g>
     );
   }
