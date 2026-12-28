@@ -44,7 +44,7 @@ const pisahTahun = (nilai) => {
   const kata = String(nilai || "").trim().split(/\s+/);
   const i = kata.findIndex((w) => /\d/.test(w));
   if (kata.length < 2 || i < 0 || kata[i].length > 7) return [String(nilai || ""), ""];
-  return [kata[i], kata.filter((_, j) => j !== i).join(" ")];
+  return [kata[i], kata.filter((w, j) => j !== i && !/^(m|masehi)$/i.test(w)).join(" ")];
 };
 
 const Tahun = ({ x, f }) => {
@@ -55,11 +55,10 @@ const Tahun = ({ x, f }) => {
     <div style={{ position: "relative", transform: `scale(${2.2 - 1.2 * q}) rotate(${-14 + 6 * q}deg)`, opacity: clamp(q * 1.6), transformOrigin: "center" }}>
       <div style={{ position: "absolute", inset: -30, borderRadius: "50%", border: `3px solid rgba(255,220,170,${0.6 * (1 - debu)})`, transform: `scale(${1 + debu * 0.6})` }} />
       <div style={{ width: 300, height: 300, borderRadius: "50%", border: `8px solid ${MERAH}`, outline: "3px solid rgba(226,59,59,.6)", outlineOffset: 8, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "rgba(20,8,8,.55)", backdropFilter: "blur(6px)" }}>
-        <div style={{ fontFamily: PJ, fontWeight: 700, fontSize: 22, letterSpacing: 3, lineHeight: 1.2, color: "#FFD9A0", textTransform: "uppercase", textAlign: "center", maxWidth: 230 }}>{x.label || "Tahun"}</div>
-        {/* ojan 28 Des ("dilingkaran tahun msh ada yg kekecilan"): the number itself big on its own line, the words beside it
-            ("Juli", "M", "abad ke") smaller under it */}
+        <div style={{ fontFamily: PJ, fontWeight: 700, fontSize: 22, letterSpacing: 3, lineHeight: 1.2, color: "#FFD9A0", textTransform: "uppercase", textAlign: "center", maxWidth: 230 }}>{[x.label || "Tahun", sisa].filter(Boolean).join(" · ")}</div>
+        {/* ojan 28 Des ("dilingkaran tahun msh ada yg kekecilan", "Buat tahun lingkaran kaya yang 1006"): only the number,
+            big, like "1006"; a month or "SM" goes up into the small line, a plain "M" is left out */}
         <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: besarTahun(pokok), color: "#fff", lineHeight: 1, whiteSpace: "nowrap", letterSpacing: -2, marginTop: 4 }}>{pokok}</div>
-        {sisa && <div style={{ fontFamily: PJ, fontWeight: 800, fontSize: 34, color: "#fff", lineHeight: 1.1, whiteSpace: "nowrap", maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis" }}>{sisa}</div>}
       </div>
     </div>
   );
