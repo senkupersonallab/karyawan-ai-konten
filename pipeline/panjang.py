@@ -676,6 +676,8 @@ def render_video():
     if pr["suasana"] == "lukis":  # the object in each drawn title scene follows its narration
         flat.pilih_ikon(pr["scenes"], pr["words"], flat.ikon_episode(pr.get("episode")))
         flat.pilih_latar(pr["scenes"], pr["words"])
+        if int(pr.get("episode") or 0) >= 4:  # ojan 28 Des: Disney-style big moments from episode 4 on
+            flat.pilih_puncak(pr["scenes"], pr["words"])
     flat.info_gambar(naskah["judul"], pr["scenes"], pr["words"])  # ojan 27 Des: moving graphics over the Gemini pictures
     (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     mentah = WORK / "video-bisu.mp4"
@@ -686,7 +688,7 @@ def render_video():
     _ffmpeg("-i", str(PUBLIC / "suara.wav"), "-ar", "48000", "-ac", "2", str(suara))
     fx = flat.jalur_efek(pr["scenes"], pr["bab"], pr["duration"], WORK / "efek.wav")
     musik = ROOT / "assets" / "music" / "tenang-lightless-dawn.mp3"
-    final = flat.campur(mentah, suara, fx, musik, WORK / "video.mp4")
+    final = flat.campur(mentah, suara, fx, musik, WORK / "video.mp4", sunyi=[s["puncak"] for s in pr["scenes"] if s.get("puncak") is not None])
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(final)],
                                capture_output=True, text=True, check=True).stdout)
     # Telegram bots may send at most 50 MB: a lighter 720p copy to watch, the full 1080p file stays on GitHub

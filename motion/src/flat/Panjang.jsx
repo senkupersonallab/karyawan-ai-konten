@@ -35,7 +35,7 @@ const Teks = ({ s, k }) => {
       <AbsoluteFill style={{ overflow: "hidden" }}>
         <Ruang palet={palet} fx={960} fy={560} jauh={JAUH[k % JAUH.length] === "candi" ? "bukit" : JAUH[k % JAUH.length]} seed={k} />
         <JudulBelakang teks={s.judul || ""} atas={s.label} y={110} c={p.teks} />
-        <Svg><Bayang cx={960} cy={902} rx={480} o={0.55} />{suasana() === "lukis" ? <IkonLukis cx={900} base={900} w={760} jenis={s.ikon} varian={s.varian} /> : <Candi cx={960} base={900} w={820} />}</Svg>
+        <Svg><Bayang cx={960} cy={902} rx={480} o={0.55} />{suasana() === "lukis" ? <g transform={DISNEY ? remasNapas(f, 900, 900) : undefined}><IkonLukis cx={900} base={900} w={760} jenis={s.ikon} varian={s.varian} /></g> : <Candi cx={960} base={900} w={820} />}</Svg>
         <Diki x={1640} bawah={1062} t={560} pose={pose} balik={pose === "tunjuk"} masuk={10} />
       </AbsoluteFill>
     );
@@ -97,7 +97,7 @@ const Angka = ({ s, k }) => {
       <Ruang palet={palet} fx={cx} fy={500} jauh={jauh} jenisDepan={depan} seed={k + 2} />
       <Svg><Cahaya x={cx} y={500} r={420} c={p.cahaya} o={0.35} /></Svg>
       {(s.judul || s.label) && <Label x={cx} y={250} s={40} style={{ transform: "translateX(-50%)", opacity: ss(10, 22, f) }}>{s.judul || s.label}</Label>}
-      <div style={{ position: "absolute", left: cx - 560, width: 1120, top: 340, textAlign: "center", fontFamily: PJ, fontWeight: 800, fontSize: ukuran(tampil || "", 250, 170, 7), color: p.teks, lineHeight: 1, letterSpacing: -6, fontVariantNumeric: "tabular-nums", textShadow: suasana() !== "terang" ? `0 0 60px ${p.cahaya}88, 0 10px 30px rgba(0,0,0,.4)` : bayangTeks(p.teks, 1.2), transform: `scale(${0.7 + 0.3 * q})` }}>{tampil}</div>
+      <div style={{ position: "absolute", left: cx - 560, width: 1120, top: 340, textAlign: "center", fontFamily: PJ, fontWeight: 800, fontSize: ukuran(tampil || "", 250, 170, 7), color: p.teks, lineHeight: 1, letterSpacing: -6, fontVariantNumeric: "tabular-nums", textShadow: suasana() !== "terang" ? `0 0 60px ${p.cahaya}88, 0 10px 30px rgba(0,0,0,.4)` : bayangTeks(p.teks, 1.2), transform: DISNEY ? remasAngka(f) : `scale(${0.7 + 0.3 * q})` }}>{tampil}</div>
       {s.judul && s.label && <div style={{ position: "absolute", left: cx - 560, width: 1120, top: 640, textAlign: "center", fontFamily: PJ, fontWeight: 700, fontSize: 46, color: p.teks, opacity: ss(20, 32, f) * 0.85, textShadow: bayangTeks(p.teks, 0.8) }}>{s.label}</div>}
       <Svg><Bayang cx={kiri ? 250 : 1670} cy={1062} rx={150} o={0.5} /></Svg>
       <Diki x={kiri ? 250 : 1670} bawah={1060} t={470} pose={s.pose || "tunjuk"} balik={!kiri} masuk={10} />
@@ -466,7 +466,47 @@ const Silang = ({ dur, children }) => {
   return <AbsoluteFill style={{ opacity: interpolate(f, [0, 8, dur, dur + 8], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>{children}</AbsoluteFill>;
 };
 
+/* ---------- ojan 28 Des: Disney principles (from make-disney-animation, MIT), from episode 4 on ---------- */
+let DISNEY = false;
+// the object squashes down, springs up taller than itself and settles (anticipation, squash & stretch, follow-through),
+// then keeps breathing; width follows height so its volume stays the same. Pivot at its base.
+const remasNapas = (f, cx, base) => {
+  const turun = ss(0, 7, f) * (1 - ss(7, 12, f));                                // crouch
+  const pegas = f < 7 ? 0 : Math.exp(-(f - 7) / 9) * Math.sin((f - 7) / 3.2);    // spring up and settle
+  const napas = 0.012 * Math.sin(f / 24) * ss(20, 40, f);                       // slow breathing once settled
+  const sy = 1 - 0.1 * turun + 0.12 * pegas + napas;
+  const sx = 1 / Math.sqrt(sy);
+  const naik = f < 12 ? (1 - ss(0, 12, f)) * 60 : 0;                             // rises into place
+  return `translate(${cx} ${base + naik}) scale(${sx} ${sy}) translate(${-cx} ${-base})`;
+};
+// a number pulls in a little, then pops out wider and settles
+const remasAngka = (f) => {
+  const tarik = ss(0, 6, f) * (1 - ss(6, 9, f));
+  const pegas = f < 6 ? 0 : Math.exp(-(f - 6) / 8) * Math.sin((f - 6) / 2.8);
+  const s = (f < 6 ? 0.75 + 0.2 * ss(0, 6, f) : 1) - 0.06 * tarik + 0.1 * pegas;
+  return `scale(${s * (1 + 0.06 * pegas)}, ${s * (1 - 0.05 * pegas)})`;
+};
+// a big moment: the camera eases back a touch while the sound goes quiet, then punches in about 5%, shakes and settles,
+// with a short warm flash
+const Kamera = ({ z, children }) => {
+  const f = useCurrentFrame();
+  if (!DISNEY || z == null) return children;
+  const d = f - z;
+  const mundur = d < 0 ? ss(-10, 0, d) * 0.015 : 0;
+  const pukul = d >= 0 ? 0.05 * Math.exp(-d / 14) * (1 + 0.25 * Math.sin(d / 2.5)) : 0;
+  const goyang = d >= 0 ? Math.exp(-d / 6) : 0;
+  const gx = goyang * 16 * Math.sin(d * 2.1), gy = goyang * 11 * Math.cos(d * 2.7);
+  const kilat = interpolate(d, [-1, 0, 2, 7], [0, 0.55, 0.28, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ transform: `translate(${gx}px, ${gy}px) scale(${1 - mundur + pukul})` }}>{children}</AbsoluteFill>
+      {kilat > 0 && <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 45%, #FFF6E0, #FFD9A0)", opacity: kilat, pointerEvents: "none" }} />}
+    </AbsoluteFill>
+  );
+};
+
 export const FlatPanjang = (p) => {
+  DISNEY = (p.episode || 0) >= 4;
   aturCandi(p.candi);  // which temple the drawings show (Borobudur or Prambanan)
   aturSuasana(p.suasana);  // bright Kok Bisa daylight (ep 1-2), the dark 26 Des look, or the painted "lukis" look
   aturEpisode(p.episode);  // ojan 27 Des: every episode its own colours, sun, focus object and particles
@@ -484,7 +524,7 @@ export const FlatPanjang = (p) => {
         if (!C) return null;
         return (
           <Sequence key={k} from={from} durationInFrames={dur + 8} layout="none">
-            <Silang dur={dur}><LatarCtx.Provider value={{ pemandangan: s.pemandangan, waktu: s.jam }}><C s={s} k={k} from={from} dur={dur} polos /></LatarCtx.Provider>{s.jenis === "kustom" && <Grade />}{s.jenis !== "gambar" && s.jenis !== "peta" && <Debu />}</Silang>
+            <Silang dur={dur}><Kamera z={s.puncak != null ? Math.round((s.puncak - s.start) * fps) : null}><LatarCtx.Provider value={{ pemandangan: s.pemandangan, waktu: s.jam }}><C s={s} k={k} from={from} dur={dur} polos /></LatarCtx.Provider></Kamera>{s.jenis === "kustom" && <Grade />}{s.jenis !== "gambar" && s.jenis !== "peta" && <Debu />}</Silang>
           </Sequence>
         );
       })}

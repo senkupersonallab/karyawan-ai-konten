@@ -381,6 +381,16 @@ def efek():
     e["dentum"] = np.sin(2 * np.pi * np.cumsum(70 * np.exp(-t * 3) + 38) / SR) * np.exp(-t * 4.5) + 0.25 * _lp(rng.standard_normal(n), 0.05) * np.exp(-t * 9)
     n = int(1.5 * SR); t = np.arange(n) / SR  # wood chops for the clearing of 1814
     e["tebang"] = sum((np.sin(2 * np.pi * 220 * (t - q)) + 0.6 * rng.standard_normal(n)) * np.exp(-np.maximum(t - q, 0) * 35) * (t >= q) for q in (0, 0.45, 0.9))
+    # ojan 28 Des (Disney principles from make-disney-animation, MIT): sounds for the big moments
+    n = int(1.4 * SR); t = np.arange(n) / SR  # a rising tension tone before the moment, cut just before it
+    fr = 420 * (2400 / 420) ** (t / 1.4)
+    e["naik"] = (np.sin(2 * np.pi * np.cumsum(fr) / SR) * 0.5 + _bp_sweep(rng.standard_normal(n), 400, 3000) * 0.5) * (t / 1.4) ** 2 * (1 - np.exp(-(1.4 - t) * 40))
+    n = int(1.6 * SR); t = np.arange(n) / SR  # the hit: a deep bass drop under a short crack
+    e["bas"] = np.sin(2 * np.pi * np.cumsum(155 * (26 / 155) ** np.minimum(t / 0.9, 1)) / SR) * np.exp(-t * 2.2) \
+        + 0.35 * _lp(rng.standard_normal(n), 0.04) * np.exp(-t * 5) + 0.3 * rng.standard_normal(n) * np.exp(-t * 70)
+    n = int(3.5 * SR); t = np.arange(n) / SR  # a warm closing chord at the end card
+    e["lonceng"] = sum(a * np.sin(2 * np.pi * hz * t) * np.exp(-t * d) for hz, a, d in
+                       ((523.25, 1, 1.1), (659.25, 0.8, 1.3), (783.99, 0.7, 1.5), (1046.5, 0.35, 2.2), (1568, 0.15, 3))) * (1 - np.exp(-t * 300))
     return {k: v / (np.abs(v).max() + 1e-9) * 0.9 for k, v in e.items()}
 
 
@@ -431,9 +441,42 @@ def jadwal_efek(scenes, bab, fps=30):
             ev += {"pahat": [("klak", a + 0.4 + q * 0.33, 0.25) for q in range(6)], "gunung": [("gemuruh", a + 0.1, 0.4)],
                    "hujan": [("hujan", a, 0.3)], "pekerja": [("klak", a + 1.0, 0.25), ("klak", a + 2.6, 0.25)],
                    "warisan": [("pop", a + 0.2, 0.45)], "prasasti": [("klak", a + 0.5 + q * 0.3, 0.2) for q in range(5)]}.get(s.get("latar"), [])
+    for s in scenes:  # the big moments: a rising tone, a short silence, then the hit
+        if s.get("puncak") is not None:
+            z = s["puncak"]
+            ev += [("naik", max(0.0, z - SUNYI - 1.4), 0.2), ("bas", z, 0.55), ("hentak", z, 0.3)]
+    if any(s.get("puncak") is not None for s in scenes) and scenes:  # Disney look (ep 4 on): a closing chord
+        ev.append(("lonceng", scenes[-1]["start"] + 0.4, 0.3))
     for b in bab[1:]:
         ev.append(("hentak", b["start"] + 0.1, 0.5))
     return ev
+
+
+SUNYI = 0.28  # seconds of silence (music and effects) right before a big moment
+KATA_PUNCAK = ("meletus", "letusan", "perang", "menyerang", "serangan", "hancur", "runtuh", "gempa", "tewas", "terbunuh",
+               "membakar", "terbakar", "ledakan", "meledak", "tenggelam", "menghancurkan", "pemberontakan", "bencana", "tumbang", "jatuh")
+
+
+def pilih_puncak(scenes, words, maks=5, jarak=60.0):
+    """ojan 28 Des (Disney principles): a few big moments per video, at the word that names them (an eruption, a war,
+    a fall), at least a minute apart. The video punches in, shakes and flashes there; the sound goes quiet just before."""
+    calon = []
+    for s in scenes:
+        if s["jenis"] in ("peta", "komik", "foto") or s["end"] - s["start"] < 3:
+            continue
+        for w in words:
+            if s["start"] + 0.8 <= w["start"] < s["end"] - 0.8 and re.sub(r"[^a-z]", "", w["text"].lower()) in KATA_PUNCAK:
+                calon.append((w["start"], s))
+                break
+    pilih = []
+    for t, s in calon:
+        if all(abs(t - u) >= jarak for u, _ in pilih):
+            pilih.append((t, s))
+    if len(pilih) > maks:  # spread over the video
+        pilih = [pilih[round(k * (len(pilih) - 1) / (maks - 1))] for k in range(maks)]
+    for t, s in pilih:
+        s["puncak"] = round(t, 3)
+    return [t for t, _ in pilih]
 
 
 def jalur_efek(scenes, bab, durasi, dest):
@@ -442,6 +485,7 @@ def jalur_efek(scenes, bab, durasi, dest):
 
     fx = efek()
     out = np.zeros(int((durasi + 3) * SR))
+    kiri, kanan, geser = np.zeros_like(out), np.zeros_like(out), 0
     for nama, t, vol in jadwal_efek(scenes, bab):
         x = fx[nama]
         if nama == "hujan":  # loop over the scene it starts
@@ -449,22 +493,33 @@ def jalur_efek(scenes, bab, durasi, dest):
             n = int((akhir - t) * SR)
             x = np.tile(x, n // len(x) + 1)[:n] * np.minimum(1, np.minimum(np.arange(n), n - np.arange(n)) / (0.6 * SR))
         p = int(t * SR)
-        out[p:p + len(x)] += x[:len(out) - p] * vol
-    out = np.clip(out * 0.55, -0.98, 0.98)  # effects sit well under the voice
-    st = (np.stack([out, out], 1) * 32767).astype(np.int16)
+        x = x[:len(out) - p] * vol
+        if nama in ("whoosh", "terbang"):  # sweeps across the stereo field, every other one the other way
+            u = np.linspace(0, 1, len(x)) if geser % 2 == 0 else np.linspace(1, 0, len(x))
+            kiri[p:p + len(x)] += x * np.cos(u * np.pi / 2) * 1.2; kanan[p:p + len(x)] += x * np.sin(u * np.pi / 2) * 1.2
+            geser += 1
+        else:
+            out[p:p + len(x)] += x
+    kiri, kanan = kiri + out, kanan + out
+    for s in scenes:  # dead silence just before a big moment
+        if s.get("puncak") is not None:
+            a, b = int((s["puncak"] - SUNYI) * SR), int(s["puncak"] * SR)
+            kiri[a:b] = 0; kanan[a:b] = 0
+    kiri, kanan = (np.clip(c * 0.55, -0.98, 0.98) for c in (kiri, kanan))  # effects sit well under the voice
+    st = (np.stack([kiri, kanan], 1) * 32767).astype(np.int16)
     with wave.open(str(dest), "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(st.tobytes())
     return dest
 
 
-def campur(video, suara, efek_wav, musik, out, musik_vol=0.32):
+def campur(video, suara, efek_wav, musik, out, musik_vol=0.32, sunyi=()):
     """Voice on top, music ducked under the voice, effects; loudness -14 LUFS like YouTube."""
     import subprocess
 
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
                                capture_output=True, text=True, check=True).stdout)
     fc = (f"[1:a]aresample=48000,asplit[v1][v2];"
-          f"[2:a]aresample=48000,volume={musik_vol},afade=t=in:d=2,afade=t=out:st={max(dur - 3, 0):.2f}:d=3,atrim=0:{dur:.2f}[m];"
+          f"[2:a]aresample=48000,volume={musik_vol}{''.join(f",volume=0:enable='between(t,{z - SUNYI:.2f},{z:.2f})'" for z in sunyi)},afade=t=in:d=2,afade=t=out:st={max(dur - 3, 0):.2f}:d=3,atrim=0:{dur:.2f}[m];"
           f"[m][v1]sidechaincompress=threshold=0.025:ratio=7:attack=15:release=450[md];"
           f"[3:a]aresample=48000[fx];"
           f"[v2][md][fx]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
