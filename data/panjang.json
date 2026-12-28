@@ -1,5 +1,5 @@
 {
- "status": "render",
+ "status": "selesai",
  "naskah_file_id": "BQACAgUAAxkBAAIG32sw71lcsnEesc-frrdI4wtZsm5hAAKHIgACkPKIVcKxkhkTjMh9PQQ",
  "judul": "Benarkah Merapi Mengusir Mataram Kuno ke Jawa Timur?",
  "blok": 11,
@@ -61,7 +61,7 @@
    "MATARAM KUNO"
   ]
  },
- "run_render": "52131788027",
+ "run_render": "52228619740",
  "tambahan": {
   "run": "52121895336",
   "lepas": [
