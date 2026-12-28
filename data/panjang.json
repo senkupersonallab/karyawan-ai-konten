@@ -1,5 +1,5 @@
 {
- "status": "selesai",
+ "status": "menunggu_render",
  "naskah_file_id": "BQACAgUAAxkBAAIG32sw71lcsnEesc-frrdI4wtZsm5hAAKHIgACkPKIVcKxkhkTjMh9PQQ",
  "judul": "Benarkah Merapi Mengusir Mataram Kuno ke Jawa Timur?",
  "blok": 11,
@@ -51,5 +51,92 @@
    "MATARAM KUNO"
   ]
  },
- "run_render": "52131788027"
+ "run_render": "52131788027",
+ "tambahan": {
+  "run": "52121895336",
+  "lepas": [
+   2,
+   8,
+   14,
+   16,
+   18,
+   20,
+   22,
+   24,
+   27,
+   29
+  ],
+  "gambar": [
+   {
+    "adegan": 42,
+    "prompt": "An epigraphist inspecting an ancient stone inscription in a lush ancient Southeast Asian forest setting. Sunlight filters through the dense canopy onto weathered mossy stone under traditional thatched roofs. Historical atmosphere from the classical Java era with authentic local attire. Style: highly detailed cinematic flat illustration, like a painted film matte: clean flat shapes with soft gradient shading, golden-hour volumetric light and god rays, atmospheric haze between layers, rim light on edges, realistic soft shadows, fine painterly grain texture, deep layered depth with a slightly blurred foreground. Rich realistic colours of stone, earth, foliage and sky, accurate period details. No text, no letters, no watermark. Keep the upper-left quarter calm for a title overlay. Landscape 16:9.",
+    "efek": "kabut",
+    "tokoh": false,
+    "n": 31
+   },
+   {
+    "adegan": 44,
+    "prompt": "An ancient Javanese king standing proudly beside a newly erected stone victory monument. Surrounding him are royal guards in traditional classical armor holding spears. Dramatic historical atmosphere with overcast lighting casting long shadows. Style: highly detailed cinematic flat illustration, like a painted film matte: clean flat shapes with soft gradient shading, golden-hour volumetric light and god rays, atmospheric haze between layers, rim light on edges, realistic soft shadows, fine painterly grain texture, deep layered depth with a slightly blurred foreground. Rich realistic colours of stone, earth, foliage and sky, accurate period details. No text, no letters, no watermark. Keep the upper-left quarter calm for a title overlay. Landscape 16:9.",
+    "efek": "asap",
+    "tokoh": true,
+    "n": 32
+   },
+   {
+    "adegan": 45,
+    "prompt": "An ancient stone inscription artifact displayed inside a dimly lit museum hall with soft spotlights illuminating the ancient carved text. The stone has deep historical texture and weathered edges. Quiet and respectful atmosphere. Style: highly detailed cinematic flat illustration, like a painted film matte: clean flat shapes with soft gradient shading, golden-hour volumetric light and god rays, atmospheric haze between layers, rim light on edges, realistic soft shadows, fine painterly grain texture, deep layered depth with a slightly blurred foreground. Rich realistic colours of stone, earth, foliage and sky, accurate period details. No text, no letters, no watermark. Keep the upper-left quarter calm for a title overlay. Landscape 16:9.",
+    "efek": "debu",
+    "tokoh": false,
+    "n": 33
+   },
+   {
+    "adegan": 48,
+    "prompt": "A bustling ancient river valley port along a wide tropical river with traditional wooden boats docked near a fertile agricultural plain. Merchants and farmers in traditional ancient attire go about their daily trade. Warm golden hour lighting. Style: highly detailed cinematic flat illustration, like a painted film matte: clean flat shapes with soft gradient shading, golden-hour volumetric light and god rays, atmospheric haze between layers, rim light on edges, realistic soft shadows, fine painterly grain texture, deep layered depth with a slightly blurred foreground. Rich realistic colours of stone, earth, foliage and sky, accurate period details. No text, no letters, no watermark. Keep the upper-left quarter calm for a title overlay. Landscape 16:9.",
+    "efek": "kabut",
+    "tokoh": false,
+    "n": 34
+   },
+   {
+    "adegan": 50,
+    "prompt": "A majestic volcanic mountain peak towering in the distance behind a classical ancient Javanese kingdom landscape. Eerie and mysterious atmosphere with dramatic clouds swirling around the summit. Style: highly detailed cinematic flat illustration, like a painted film matte: clean flat shapes with soft gradient shading, golden-hour volumetric light and god rays, atmospheric haze between layers, rim light on edges, realistic soft shadows, fine painterly grain texture, deep layered depth with a slightly blurred foreground. Rich realistic colours of stone, earth, foliage and sky, accurate period details. No text, no letters, no watermark. Keep the upper-left quarter calm for a title overlay. Landscape 16:9.",
+    "efek": "asap",
+    "tokoh": false,
+    "n": 35
+   },
+   {
+    "adegan": 51,
+    "prompt": "An ancient stone temple structure half-buried in volcanic ash and dark soil within a desolate tropical valley. Gloomy apocalyptic atmosphere with gray skies and a lingering sense of past natural disaster. Style: highly detailed cinematic flat illustration, like a painted film matte: clean flat shapes with soft gradient shading, golden-hour volumetric light and god rays, atmospheric haze between layers, rim light on edges, realistic soft shadows, fine painterly grain texture, deep layered depth with a slightly blurred foreground. Rich realistic colours of stone, earth, foliage and sky, accurate period details. No text, no letters, no watermark. Keep the upper-left quarter calm for a title overlay. Landscape 16:9.",
+    "efek": "abu",
+    "tokoh": false,
+    "n": 36
+   },
+   {
+    "adegan": 53,
+    "prompt": "A grand royal courtyard of an ancient Javanese palace in flames during a sudden night raid. Distressed royal figures and guards in traditional battle gear react to the chaos and destruction. Dramatic fire glow and smoke illuminating the darkness. Style: highly detailed cinematic flat illustration, like a painted film matte: clean flat shapes with soft gradient shading, golden-hour volumetric light and god rays, atmospheric haze between layers, rim light on edges, realistic soft shadows, fine painterly grain texture, deep layered depth with a slightly blurred foreground. Rich realistic colours of stone, earth, foliage and sky, accurate period details. No text, no letters, no watermark. Keep the upper-left quarter calm for a title overlay. Landscape 16:9.",
+    "efek": "asap",
+    "tokoh": true,
+    "n": 37
+   },
+   {
+    "adegan": 55,
+    "prompt": "An ancient stone candi temple ruin in Central Java slowly being overtaken by wild vines, green bushes, and fallen leaves. Melancholic and forgotten atmosphere with soft overcast lighting filtering through overgrown trees. Style: highly detailed cinematic flat illustration, like a painted film matte: clean flat shapes with soft gradient shading, golden-hour volumetric light and god rays, atmospheric haze between layers, rim light on edges, realistic soft shadows, fine painterly grain texture, deep layered depth with a slightly blurred foreground. Rich realistic colours of stone, earth, foliage and sky, accurate period details. No text, no letters, no watermark. Keep the upper-left quarter calm for a title overlay. Landscape 16:9.",
+    "efek": "debu",
+    "tokoh": false,
+    "n": 38
+   },
+   {
+    "adegan": 56,
+    "prompt": "A busy ancient northern coastal port on the island of Java filled with traditional wooden sailing ships and merchants trading goods on the sandy shore. Bright daylight reflecting off the calm ocean water under a wide sky. Style: highly detailed cinematic flat illustration, like a painted film matte: clean flat shapes with soft gradient shading, golden-hour volumetric light and god rays, atmospheric haze between layers, rim light on edges, realistic soft shadows, fine painterly grain texture, deep layered depth with a slightly blurred foreground. Rich realistic colours of stone, earth, foliage and sky, accurate period details. No text, no letters, no watermark. Keep the upper-left quarter calm for a title overlay. Landscape 16:9.",
+    "efek": "kabut",
+    "tokoh": false,
+    "n": 39
+   },
+   {
+    "adegan": 58,
+    "prompt": "A grand ancient Chinese wooden junk ship anchored near a tropical Southeast Asian coastal port at sunset. Sailors in historical Ming dynasty attire prepare small boats to go ashore. Warm dramatic lighting reflecting on the calm sea. Style: highly detailed cinematic flat illustration, like a painted film matte: clean flat shapes with soft gradient shading, golden-hour volumetric light and god rays, atmospheric haze between layers, rim light on edges, realistic soft shadows, fine painterly grain texture, deep layered depth with a slightly blurred foreground. Rich realistic colours of stone, earth, foliage and sky, accurate period details. No text, no letters, no watermark. Keep the upper-left quarter calm for a title overlay. Landscape 16:9.",
+    "efek": "kabut",
+    "tokoh": true,
+    "n": 40
+   }
+  ]
+ }
 }
