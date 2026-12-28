@@ -391,6 +391,16 @@ def efek():
     n = int(3.5 * SR); t = np.arange(n) / SR  # a warm closing chord at the end card
     e["lonceng"] = sum(a * np.sin(2 * np.pi * hz * t) * np.exp(-t * d) for hz, a, d in
                        ((523.25, 1, 1.1), (659.25, 0.8, 1.3), (783.99, 0.7, 1.5), (1046.5, 0.35, 2.2), (1568, 0.15, 3))) * (1 - np.exp(-t * 300))
+    # ojan 28 Des ("Tdk ada suara dentuman" on a phone): hits whose weight sits where a phone speaker can play it.
+    # The low body is saturated so its harmonics carry the boom; no rising tone (it sounded like a whistle).
+    n = int(1.3 * SR); t = np.arange(n) / SR
+    badan = np.sin(2 * np.pi * np.cumsum(55 + 165 * np.exp(-t * 18)) / SR) * np.exp(-t * 3.2)
+    e["dentuman"] = np.tanh(2.8 * badan) * 0.8 + 0.5 * _bp_sweep(rng.standard_normal(n), 900, 250) * np.exp(-t * 9) \
+        + 0.45 * rng.standard_normal(n) * np.exp(-t * 90) + 0.3 * _lp(rng.standard_normal(n), 0.03) * np.exp(-t * 2.5)
+    n = int(2.2 * SR); t = np.arange(n) / SR  # version B: a heavier boom with a stone crack and a longer rumble
+    badan = np.sin(2 * np.pi * np.cumsum(45 + 120 * np.exp(-t * 10)) / SR) * np.exp(-t * 2)
+    krak = sum(rng.standard_normal(n) * np.exp(-np.maximum(t - q, 0) * 60) * (t >= q) for q in (0, 0.05, 0.11))
+    e["dentuman_b"] = np.tanh(3.5 * badan) * 0.75 + 0.35 * _bp_sweep(krak, 2500, 600) + 0.5 * _lp(_lp(rng.standard_normal(n), 0.04), 0.1) * np.exp(-t * 1.6)
     return {k: v / (np.abs(v).max() + 1e-9) * 0.9 for k, v in e.items()}
 
 
@@ -441,13 +451,17 @@ def jadwal_efek(scenes, bab, fps=30):
             ev += {"pahat": [("klak", a + 0.4 + q * 0.33, 0.25) for q in range(6)], "gunung": [("gemuruh", a + 0.1, 0.4)],
                    "hujan": [("hujan", a, 0.3)], "pekerja": [("klak", a + 1.0, 0.25), ("klak", a + 2.6, 0.25)],
                    "warisan": [("pop", a + 0.2, 0.45)], "prasasti": [("klak", a + 0.5 + q * 0.3, 0.2) for q in range(5)]}.get(s.get("latar"), [])
-    # ojan 28 Des: "Jelek efek suara yg baru itu": the big moments keep the usual sounds (no rising tone, silence,
-    # bass drop, closing chord or panned whoosh)
+    # ojan 28 Des: "Jelek efek suara yg baru itu" (the rising tone sounded like a whistle, the bass drop was too low for a
+    # phone): no rising tone, silence, closing chord or panned whoosh; just one hit a phone can play
+    for s in scenes:
+        if s.get("puncak") is not None:
+            ev.append((DENTUMAN, s["puncak"], 0.6))
     for b in bab[1:]:
         ev.append(("hentak", b["start"] + 0.1, 0.5))
     return ev
 
 
+DENTUMAN = "dentuman"  # or "dentuman_b"
 SUNYI = 0.28  # seconds of silence (music and effects) right before a big moment
 KATA_PUNCAK = ("meletus", "letusan", "perang", "menyerang", "serangan", "hancur", "runtuh", "gempa", "tewas", "terbunuh",
                "membakar", "terbakar", "ledakan", "meledak", "tenggelam", "menghancurkan", "pemberontakan", "tumbang", "porak")
