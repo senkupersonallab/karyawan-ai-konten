@@ -103,6 +103,7 @@ def ide_entri(v):
               f"- Tambahkan field utama \"pancing\": \"{v['pancing']}\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n"
               f"  dan field utama \"rencana\": \"{v['kode']}\" di JSON.\n"
               f"- Narasi adegan 1 PERSIS: \"{v['hook']}\" (rumus pembuka \"{r.get('nama', v.get('rumus'))}\").\n"
+              f"- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n"
               f"- Adegan 2 LANGSUNG memberi bukti ini: {v['bukti']}\n"
               f"- Judul YouTube sudah ditetapkan bot: \"{v['judul_youtube']}\". Isi naskah harus menepati janji judul itu.\n"
               f"- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata, JANGAN lebih dari 140 kata.\n"
@@ -149,7 +150,8 @@ def pesan(items, today=None):
             continue
         baris.append(f"{nama}, tayang {label_waktu(v)}\n"
                      f"   Topik: {v['tema']}\n"
-                     f"   ▶️ Judul YouTube: {v['judul_youtube']}\n"
+                     + (f"   🔁 Lanjutan dari: {v['lanjutan_dari']}\n" if v.get("lanjutan_dari") else "")
+                     + f"   ▶️ Judul YouTube: {v['judul_youtube']}\n"
                      f"   🪝 Pembuka ({r.get('nama', v.get('rumus'))}): \"{v['hook']}\"\n"
                      f"   🔎 Adegan 2: {v['bukti']}\n")
     baris.append("Tekan tombol untuk template /prompt yang sudah terisi. Kalau ✅ ditekan sebelum jam tayangnya, "
@@ -178,16 +180,19 @@ Buat {jumlah} video untuk slot ini (urutan sama):
 Topik yang SUDAH pernah dibuat (jangan diulang atau dibuat mirip): {recent}
 {pola}
 ATURAN TOPIK (dari statistik akun sendiri, paling penting):
-- Yang ramai (tembus 1.000-2.000 views): (1) hal sehari-hari yang dialami banyak orang, misal tol macet, HP basah
-  dimasukkan beras, udara gerah, rumput stadion; (2) wilayah, pulau, laut, batas, dan bencana di Indonesia, misal
-  Tsunami Aceh, Natuna, Djuanda, Selat Malaka. SEMUA video di rencana ini wajib masuk kelompok (1) atau (2).
+- Penonton datang karena hal yang mereka alami sendiri ("ini aku banget"), bukan karena kalender.
+- Yang ramai (tembus 1.000-2.000 views): (1) kejadian sehari-hari yang bikin penasaran atau kesal, misal tol macet
+  padahal tidak ada kecelakaan, HP basah dimasukkan beras, charger cepat panas, nasi cepat basi di rice cooker;
+  (2) wilayah, pulau, laut, batas, dan bencana di Indonesia, misal Natuna, Djuanda, Selat Malaka. Kejadian besar
+  boleh asal dekat dan emosional bagi orang Indonesia, seperti Tsunami Aceh. SEMUA video di rencana ini wajib masuk
+  kelompok (1) atau (2).
 - Yang sepi (macet di bawah 20 views, 23-29 Des 2026): peristiwa langit (bulan purnama, supermoon, planet, gerhana,
   hujan meteor), hari raya dan hari peringatan (Natal, Sinterklas, tahun baru, kembang api), lembaga, sejarah
   perusahaan asing, istilah sains teknis. JANGAN pakai topik seperti itu, juga kalau tanggalnya pas.
 - Slot sore sama pentingnya dengan pagi: beri sore topik yang SAMA KUAT. Jangan taruh topik cadangan di sore.
 - Dua video di hari yang sama harus beda kelompok atau beda bidang (misal satu sehari-hari, satu wilayah).
 - Fakta harus pasti benar dan diterima luas. Bukan gosip, politik praktis, kriminal, SARA, mitos, atau hoaks.
-
+{lanjutan}
 ISI SETIAP VIDEO:
 - "tema": topik singkat dan spesifik, maks 80 huruf.
 - "judul_youtube": judul YouTube berbentuk PERTANYAAN yang diakhiri tanda "?", maks 60 huruf, kata kunci topik di
@@ -195,13 +200,44 @@ ISI SETIAP VIDEO:
 - "judul": judul layar 2-5 kata yang jelas (bukan pertanyaan), misal "HP Basah dan Beras".
 - "pancing": teks pemancing 1-3 kata untuk sampul, misal "Ternyata Salah".
 - "hook": kalimat pembuka adegan 1, maksimal 9 kata, memakai rumus pembuka yang ditetapkan untuk slot itu, kata
-  kunci judul ada di hook. Jangan diawali "Kenapa" kecuali rumusnya "Pertanyaan penonton".
+  kunci judul ada di hook. Hook langsung menyebut masalah atau pengalaman penonton sendiri (penonton paling banyak
+  pergi di detik 5-10), bukan pengantar. Jangan diawali "Kenapa" kecuali rumusnya "Pertanyaan penonton".
 - "bukti": 2-3 kalimat fakta pasti (angka, tahun, tempat) yang langsung diberikan di adegan 2 sebagai bukti hook.
 - "kelompok": "sehari-hari" atau "wilayah".
 - "catatan": maks 80 huruf, kenapa topik ini cocok dengan pola penonton.
+- "lanjutan_dari": judul video pemenang yang dilanjutkan, hanya untuk slot bertanda LANJUTAN, selain itu "".
 
 Balas HANYA JSON: {{"video": [{{"tema": "", "judul_youtube": "", "judul": "", "pancing": "", "hook": "", "bukti": "",
-"kelompok": "", "catatan": ""}}]}}"""
+"kelompok": "", "catatan": "", "lanjutan_dari": ""}}]}}"""
+
+MIN_VIEWS_PEMENANG = 1000
+ATURAN_LANJUTAN = """- VIDEO PEMENANG akun ini (YouTube, views terbanyak):
+{daftar}
+  Untuk slot bertanda LANJUTAN, buat LANJUTAN dari salah satu pemenang: topik baru yang dekat dan dialami penonton
+  yang sama, bukan mengulang isinya. Contoh: HP basah dan beras -> HP kepanasan saat dicas atau HP jatuh ke kloset;
+  tol macet -> kenapa lampu merah terasa lama. Slot lain tetap topik baru.
+"""
+
+
+def pemenang(log=print):
+    """Proven winners: the account's YouTube Shorts with at least MIN_VIEWS_PEMENANG views (needs YT_API_KEY, about
+    5 quota units), else the examples in data/pola.json. Lines like "HP Basah dan Beras... (1.234 views)"."""
+    try:
+        from .analisis import youtube
+
+        vids = [v for v in youtube(None, log) if (v.get("durasi_detik") or 0) <= 180 and v["views"] >= MIN_VIEWS_PEMENANG]
+        if vids:
+            return [f"{v['judul'].replace('#Shorts', '').strip()} ({v['views']:,} views)".replace(",", ".")
+                    for v in vids[:8]]
+    except Exception as e:  # noqa: BLE001
+        log(f"video pemenang tidak terbaca: {e}")
+    cadangan = ["Macet di tol padahal tidak ada kecelakaan", "HP basah dimasukkan beras", "Tsunami Aceh sampai Afrika"]
+    return cadangan + [str(x).replace("#Shorts", "").strip() for x in load_json(DATA / "pola.json", {}).get("contoh_laku", [])][:5]
+
+
+def slot_lanjutan(tanggal, slot):
+    """One slot per day is a follow-up of a winner, alternating between pagi and sore from day to day."""
+    return (dt.date.fromisoformat(tanggal).toordinal() + (slot == "sore")) % 2 == 0
 
 
 def _rumus_slot(jumlah):
@@ -225,6 +261,8 @@ def _rapi(v, tanggal, slot, rumus, jam):
            "rumus": rumus["id"], "hook": teks("hook", 120), "bukti": teks("bukti", 600),
            "catatan": teks("catatan", 120), "pancing": teks("pancing", 30), "kelompok": teks("kelompok", 20),
            "otomatis": True}
+    if teks("lanjutan_dari", 120):
+        out["lanjutan_dari"] = teks("lanjutan_dari", 120)
     if not all(out[k] for k in ("judul", "tema", "judul_youtube", "hook", "bukti")):
         raise ValueError(f"rencana {out['kode']} tidak lengkap: {v}")
     if not out["judul_youtube"].endswith("?"):
@@ -248,10 +286,13 @@ def buat_otomatis(today=None, log=print, gemini=None):
     data = load_json(FILE, {})
     jam_slot = {"pagi": "06:30", "sore": "17:00", **(data.get("jam") or {})}
     rumus = _rumus_slot(len(kosong))
+    menang = pemenang(log) if any(slot_lanjutan(t, s) for t, s in kosong) else []
     slot_teks = "\n".join(
         f"{n}. {HARI[dt.date.fromisoformat(t).weekday()]} {t}, slot {s} (tayang {jam_slot[s]} WIB), "
         f"rumus pembuka \"{r['nama']}\": {r['bentuk']} (contoh topik lain: \"{r['contoh']}\")"
+        + (" [LANJUTAN]" if menang and slot_lanjutan(t, s) else "")
         for n, ((t, s), r) in enumerate(zip(kosong, rumus), 1))
+    lanjutan = ATURAN_LANJUTAN.format(daftar="\n".join(f"  - {x}" for x in menang)) if menang else ""
     recent = [h.get("judul") for h in load_json(DATA / "history.json", [])][-40:] + [v.get("tema") for v in semua()][-20:]
     try:
         from .ide import pola_akun, teks_pola
@@ -260,7 +301,8 @@ def buat_otomatis(today=None, log=print, gemini=None):
     except Exception:  # noqa: BLE001
         pola = ""
     prompt = PROMPT_RENCANA.format(tanggal=f"{today.day} {BULAN[today.month - 1]} {today.year}", jumlah=len(kosong),
-                                   slot=slot_teks, recent=json.dumps(recent, ensure_ascii=False), pola=pola)
+                                   slot=slot_teks, recent=json.dumps(recent, ensure_ascii=False), pola=pola,
+                                   lanjutan=lanjutan)
     try:
         d = (gemini or (lambda p: gemini_json(p, temperature=0.8, tries=2, timeout=90, cadangan=True)))(prompt)
         lst = d.get("video") if isinstance(d, dict) else d
