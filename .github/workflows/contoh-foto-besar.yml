@@ -1,0 +1,60 @@
+# TEMP (hapus sebelum digabung): pratinjau foto lebih besar, lama (main) vs baru (cabang foto-besar)
+name: Contoh foto besar
+on:
+  push:
+    branches: [foto-besar]
+concurrency:
+  group: contoh-foto-besar
+  cancel-in-progress: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  contoh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd motion && npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: bahan
+          path: /tmp/bahan1
+          run-id: "52504072824"
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: bahan
+          path: /tmp/bahan2
+          run-id: "52415749719"
+          github-token: ${{ github.token }}
+      - name: Baru
+        env:
+          REMOTION_GL: swangle
+        run: |
+          python tools/contoh_foto_besar.py /tmp/bahan1 /tmp/hasil/v1/baru /tmp/props1.json
+          python tools/contoh_foto_besar.py /tmp/bahan2 /tmp/hasil/v2/baru /tmp/props2.json
+      - name: Lama
+        env:
+          REMOTION_GL: swangle
+        run: |
+          git show origin/main:motion/src/Kolase.tsx > motion/src/Kolase.tsx
+          python tools/contoh_foto_besar.py /tmp/bahan1 /tmp/hasil/v1/lama /tmp/props1.json
+          python tools/contoh_foto_besar.py /tmp/bahan2 /tmp/hasil/v2/lama /tmp/props2.json
+          cp /tmp/props1.json /tmp/props2.json /tmp/hasil/
+      - name: Simpan ke cabang pratinjau-foto-besar
+        run: |
+          cd /tmp/hasil
+          git init -q -b pratinjau-foto-besar
+          git config user.name "karyawan-ai"; git config user.email "karyawan-ai@users.noreply.github.com"
+          git add -A && git commit -qm "Pratinjau foto besar"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-foto-besar
