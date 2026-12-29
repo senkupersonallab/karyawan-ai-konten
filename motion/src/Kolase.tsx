@@ -31,7 +31,8 @@ const pal = () => PALETTES[SEED % PALETTES.length];
 const POP = "'Poppins', 'Inter', sans-serif";
 const YEL = "#FFC93C";
 const NAVY = "#1F2A5C";
-const SPOT_DY = 1150;
+// 29 Des: groups further apart (was 1150), so the bottom of the bigger previous picture stays out of the header
+const SPOT_DY = 1300;
 // ojan 22 Des: the subtitles moved up out of the apps' caption area (SUB_BAWAH), so the collage sits higher (its centre
 // was at y 930) and tall photos are a little shorter (was 900), keeping the number and scribble tags clear of them.
 const CAM_Y = 870;
@@ -601,7 +602,8 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   // above the main picture: tape, then label, and the picture starts under them. Its top may go no higher than the
   // board under the header (screen y ~485, clear of the vector sticker in the top band) and its bottom no lower
   // than before, so a picture that doesn't fit is made smaller (a tall photo also narrower) instead of being covered.
-  const TOPLIM = c.y - (k === 0 ? BESAR.atasPertama : BESAR.atas);
+  // scene 1 starts under the hook line; photo + cut-out scenes too, because their push-in moves the picture up
+  const TOPLIM = c.y - (k === 0 || both ? BESAR.atasPertama : BESAR.atas);
   const GAP = 12;
   const tapeH = s.judul ? tapeSize * 0.85 * 1.1 + 34 : 0;
   const labH = s.label ? lSize * 1.5 + 24 : 0;
