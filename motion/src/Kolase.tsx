@@ -36,6 +36,11 @@ const SPOT_DY = 1150;
 // was at y 930) and tall photos are a little shorter (was 900), keeping the number and scribble tags clear of them.
 const CAM_Y = 870;
 const FOTO_MAKS = 860;
+// ojan 29 Des (his wife's note): the photo was too small, with a lot of empty space above and beside it, so viewers
+// didn't look at it. Photos and cut-outs now fill the screen width (980 px alone, 800 beside a cut-out) and the
+// height from just under the header (screen y ~440) to the subtitles (~1400). A tall photo may lose up to 15% of
+// its height (cropped) so it can be wider. Title tape and place label stay in rows above the picture.
+const BESAR = { lebar: 980, lebarSisi: 800, atas: 430, bawah: 530, bawahSisi: 400, potong: 0.85, objek: 820 };
 
 type Pic = { src: string; w: number; h: number; klip?: string };
 export type KolaseScene = {
@@ -591,8 +596,8 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   // above the main picture: tape, then label, and the picture starts under them. Its top may go no higher than the
   // board under the header (screen y ~485, clear of the vector sticker in the top band) and its bottom no lower
   // than before, so a picture that doesn't fit is made smaller (a tall photo also narrower) instead of being covered.
-  const TOPLIM = c.y - 385;
-  const GAP = 16;
+  const TOPLIM = c.y - BESAR.atas;
+  const GAP = 12;
   const tapeH = s.judul ? tapeSize * 0.85 * 1.1 + 34 : 0;
   const labH = s.label ? lSize * 1.5 + 24 : 0;
   // with no free slot around the picture the red scribble also needs a row up here (in the label's row when both fit)
@@ -604,16 +609,19 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const scrAtas = scrNaik && !scrSebaris ? SCR_H + GAP : 0;
   const atas = card ? 0 : (tapeH ? tapeH + GAP : 0) + (rowH ? rowH + GAP : 0) + scrAtas;
   const fyNat = both ? c.y - 90 : c.y;
-  const fBawahMaks = fyNat + (FOTO_MAKS + 44) / 2;
+  const fBawahMaks = c.y + (both ? BESAR.bawahSisi : BESAR.bawah);
   const mTopMin = TOPLIM + atas + (atas ? 4 : 0);
-  const fhMaks = Math.min(FOTO_MAKS + 44, fBawahMaks - mTopMin);
-  const fw0 = both ? 660 : 780;
+  const fhMaks = fBawahMaks - mTopMin;
+  const fw0 = both ? BESAR.lebarSisi : BESAR.lebar;
   const fRasio = s.foto ? s.foto.h / s.foto.w : 1;
-  const fw = s.foto && (fw0 - 28) * fRasio + 44 > fhMaks ? Math.max(both ? 480 : 560, (fhMaks - 44) / fRasio + 28) : fw0;
+  const fw = s.foto && (fw0 - 28) * fRasio + 44 > fhMaks
+    ? Math.min(fw0, Math.max(both ? 520 : 600, (fhMaks - 44) / (fRasio * BESAR.potong) + 28)) : fw0;
   const fMaxIn = fhMaks - 44;
   const fh = s.foto ? Math.min((fw - 28) * fRasio, fMaxIn) + 44 : 0;
   const fx = both ? c.x - 70 : c.x;
-  const fy = s.foto ? Math.max(fyNat, mTopMin + fh / 2) : fyNat;
+  // the rows and the picture together sit in the middle of the free band (no big gap above or under them)
+  const sisaH = Math.max(0, fBawahMaks - mTopMin - fh);
+  const fy = s.foto ? (both ? Math.max(fyNat, mTopMin + fh / 2) : mTopMin + sisaH / 2 + fh / 2) : fyNat;
   // ojan 24 Des (Sinterklas video): beside a photo the cut-out was 460 px wide and up to 820 px tall, centred on the photo's
   // lower-right corner, so a tall hourglass covered most of the photo and reached the subtitles after the push-in. Now it is
   // a small side piece: it fits in 330 x 360 px, only its upper-left corner touches the photo's lower-right corner, and it
@@ -624,11 +632,12 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const fotoBawah = fy + fh / 2;
   const sisiH = both ? Math.min(SISI_H, SISI_W * rasio, Math.max(170, (sisiBawah - fotoBawah) / 0.78)) : 0;
   // a cut-out on its own: 700 px wide, shorter when it has to fit under the tape and label
-  const ohMaks = c.y + 430 - mTopMin;
-  const ow = both ? sisiH / rasio : s.foto ? 0 : card ? 420 : Math.min(700, Math.min(820, ohMaks) / rasio);
-  const oh = s.objek ? Math.min(ow * rasio, 820) : 0;
+  const ohMaks = c.y + BESAR.bawah - 60 - mTopMin;
+  const ow = both ? sisiH / rasio : s.foto ? 0 : card ? 420 : Math.min(BESAR.objek, Math.min(900, ohMaks) / rasio);
+  const oh = s.objek ? Math.min(ow * rasio, 900) : 0;
   const ox = both ? Math.min(fx + fw / 2 + ow * 0.18, c.x + 430 - ow / 2) : card ? c.x + 200 : c.x;
-  const oy = both ? Math.min(fotoBawah + oh * 0.28, sisiBawah - oh / 2) : card ? c.y + 230 : s.objek ? Math.max(c.y, mTopMin + oh / 2) : c.y;
+  const oy = both ? Math.min(fotoBawah + oh * 0.28, sisiBawah - oh / 2) : card ? c.y + 230
+    : s.objek ? mTopMin + Math.max(0, ohMaks - oh) / 2 + oh / 2 : c.y;
   const topY = s.foto ? fy - fh / 2 : card ? c.y - (s.objek ? 220 : 0) - 190 : s.objek ? oy - oh / 2 : c.y - 120;
   // rows above the picture (centre y): the label right on top of it, the tape above the label
   const labelRowY = topY - 4 - GAP - rowH / 2;
@@ -1106,7 +1115,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
     <AbsoluteFill style={{ background: polos ? "#E6E2DA" : tema ? "#000" : bg, overflow: "hidden" }}>
       <Fonts />
       {polos ? null : tema ? <Latar tema={tema} i={i} from={sFrom} lok={lokAt(i)} prevLok={lokAt(i - 1)} /> : <><Grid /><Blobs /></>}
-      <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)", maskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 430px)" }}>
+      <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 410px)", maskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 410px)" }}>
       <div style={{
         position: "absolute", left: 0, top: 0, width: 1080, height: n * SPOT_DY + 1400,
         transform: `translate(540px, ${CAM_Y}px) rotate(${tilt}deg) scale(${zoom * zoomBump}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
@@ -1126,9 +1135,10 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       {f < ctaFrom - 6 && (s.stiker ?? []).slice(0, 2).map((nm, j) => {
         // vector stickers live in the free screen areas (never over photos, cut-outs, title, subtitles or Diki):
         // one in the top band just under the title (left/right alternating per scene), one bottom-right under the subtitles
-        const pos = j === 0 ? { x: i % 2 ? 940 : 140, y: 400 } : { x: 800, y: 1765 };
+        // (29 Des: the top one a bit higher and smaller, the bigger photos now start at y ~440)
+        const pos = j === 0 ? { x: i % 2 ? 950 : 130, y: 372 } : { x: 800, y: 1765 };
         const dur = Math.round((s.end - s.start) * fps);
-        return <StikerVektor key={`${i}-${nm}`} nama={nm} x={pos.x} y={pos.y} size={j === 0 ? 170 : 150} delay={polos ? sFrom : sFrom + Math.round(dur * (j === 0 ? 0.2 : 0.45))} rot={j === 0 ? (i % 2 ? 8 : -8) : 6} />;
+        return <StikerVektor key={`${i}-${nm}`} nama={nm} x={pos.x} y={pos.y} size={j === 0 ? 140 : 150} delay={polos ? sFrom : sFrom + Math.round(dur * (j === 0 ? 0.2 : 0.45))} rot={j === 0 ? (i % 2 ? 8 : -8) : 6} />;
       })}
       <Cta handle={p.handle} from={ctaFrom} rig={!!p.dikiHidup} amp={amp} />
       <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: polos || temaTerang(tema ?? "") ? "rgba(31,42,92,.75)" : "rgba(255,255,255,.8)" }}>
