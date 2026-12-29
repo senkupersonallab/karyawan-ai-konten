@@ -49,10 +49,29 @@ def untuk_tanggal(tanggal):
     return sorted([v for v in semua() if v.get("tanggal") == t], key=lambda v: v.get("jam", ""))
 
 
+def hari_tawaran(now=None):
+    """The day whose plan is offered now: today, or tomorrow once today's last slot (sore) has started. So after
+    17:00 WIB /ide offers tomorrow pagi + sore (+ the day after's pagi), at the same data/ide.json positions the
+    05:30 message uses next morning, and tonight's buttons keep pointing at the same videos."""
+    now = now or dt.datetime.now(WIB)
+    jam, menit = (int(x) for x in str((load_json(FILE, {}).get("jam") or {}).get("sore") or "17:00").split(":"))
+    return now.date() + dt.timedelta(days=1) if (now.hour, now.minute) >= (jam, menit) else now.date()
+
+
+def nama_slot(v, today, emoji=False):
+    """"pagi" / "besok sore" / "Kamis pagi" relative to `today`."""
+    d = dt.date.fromisoformat(v["tanggal"])
+    slot = (NAMA_SLOT.get(v["slot"], v["slot"]) if emoji else v["slot"])
+    if d == today:
+        return slot
+    hari = "besok" if d == today + dt.timedelta(days=1) else HARI[d.weekday()]
+    return f"{'🌙 ' if emoji else ''}{hari.capitalize() if emoji else hari} {v['slot']}"
+
+
 def tawaran(today=None):
     """Plan items offered on `today`: today's videos, then tomorrow's morning video (so it can be made the night
-    before)."""
-    today = today or hari_ini()
+    before). Without `today`: hari_tawaran()."""
+    today = today or hari_tawaran()
     besok = [v for v in untuk_tanggal(today + dt.timedelta(days=1)) if v.get("slot") == "pagi"]
     return untuk_tanggal(today) + besok
 
@@ -129,8 +148,7 @@ def tombol(items, today=None):
     for i, v in enumerate(items, PLAN_MULAI + 1):
         if not v or sudah_dibuat(v):
             continue
-        besok = v["tanggal"] != today.isoformat()
-        out.append({"text": f"Pakai rencana {'besok pagi' if besok else v['slot']}", "callback_data": f"ide:{i}"})
+        out.append({"text": f"Pakai rencana {nama_slot(v, today)}", "callback_data": f"ide:{i}"})
     return out
 
 
@@ -139,11 +157,11 @@ def pesan(items, today=None):
     from . import rumus_hook
 
     today = today or hari_ini()
-    baris = [f"📅 Rencana Tau Dikit hari ini ({HARI[today.weekday()]} {today.day} {BULAN[today.month - 1]})",
+    kapan = "hari ini" if today <= hari_ini() else "besok"
+    baris = [f"📅 Rencana Tau Dikit {kapan} ({HARI[today.weekday()]} {today.day} {BULAN[today.month - 1]})",
              "Disusun bot dari pola penonton akun. /ide tetap bisa dijalankan kapan saja untuk 5 ide lain.\n"]
     for v in items:
-        besok = v["tanggal"] != today.isoformat()
-        nama = ("🌙 Besok pagi" if besok else NAMA_SLOT.get(v["slot"], v["slot"]))
+        nama = nama_slot(v, today, emoji=True)
         r = rumus_hook.BY_ID.get(v.get("rumus"), {})
         if sudah_dibuat(v):
             baris.append(f"{nama}, tayang {label_waktu(v)}\n   ✅ Sudah dibuat: {v['judul_youtube']}\n")
@@ -163,8 +181,9 @@ def pesan(items, today=None):
 # ---- daily plan made by the bot itself ----------------------------------------------------------------------------
 
 def slot_kosong(today=None):
-    """(tanggal, slot) pairs the bot offers today that have no plan item yet: today pagi, today sore, tomorrow pagi."""
-    today = today or hari_ini()
+    """(tanggal, slot) pairs the bot offers today that have no plan item yet: today pagi, today sore, tomorrow pagi.
+    Slots already filled (by the bot or written by hand) are never overwritten."""
+    today = today or hari_tawaran()
     ada = {(v.get("tanggal"), v.get("slot")) for v in semua()}
     besok = today + dt.timedelta(days=1)
     return [(t.isoformat(), s) for t, s in ((today, "pagi"), (today, "sore"), (besok, "pagi"))
@@ -281,7 +300,7 @@ def buat_otomatis(today=None, log=print, gemini=None):
     from . import rumus_hook
     from .common import gemini_json, save_json
 
-    today = today or hari_ini()
+    today = today or hari_tawaran()
     kosong = slot_kosong(today)
     if not kosong:
         return []

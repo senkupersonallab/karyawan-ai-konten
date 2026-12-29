@@ -206,17 +206,33 @@
       "tanggal": "2026-12-30",
       "slot": "pagi",
       "jam": "06:30",
-      "judul": "Asal Usul Saus Ketchup",
-      "tema": "Sejarah saus ketchup global yang berakar dari kecap Nusantara",
-      "judul_youtube": "Saus Ketchup Dunia Ternyata Berasal dari Kecap Indonesia?",
-      "rumus": "kaitan-indonesia",
-      "hook": "Saus ketchup dunia ternyata berakar dari kecap Indonesia.",
-      "bukti": "Pelaut Inggris pada akhir abad ke-17 mencatat saus kedelai fermentasi bernama kecap saat berlayar di Nusantara. Kata catchup resmi tercatat di Inggris pada 1690, sebelum varian saus tomat modern diciptakan di Amerika Serikat tahun 1812.",
-      "catatan": "Sejarah bumbu makanan sehari-hari penonton yang punya kaitan global tak terduga.",
-      "pancing": "Berasal dari Sini",
+      "judul": "HP Panas Saat Dicas",
+      "tema": "HP panas saat dicas sambil main game mempercepat baterai soak",
+      "judul_youtube": "HP Panas Saat Dicas, Benarkah Bikin Baterai Cepat Soak?",
+      "rumus": "peringatan",
+      "hook": "Ngecas sambil main game bikin baterai HP cepat soak.",
+      "bukti": "Apple menulis iPhone bekerja paling baik di suhu sekitar 0 sampai 35 derajat Celsius, dan memakai atau menyimpan HP di atas 35 derajat bisa merusak kapasitas baterai secara permanen. Saat dicas baterai sudah ikut panas; main game berat menambah panas dari prosesor, jadi baterai lithium lebih cepat aus.",
+      "catatan": "Lanjutan HP basah: masalah HP yang dialami hampir semua penonton.",
+      "pancing": "Baterai Soak",
       "kelompok": "sehari-hari",
-      "otomatis": true,
-      "lanjutan_dari": "Kenapa Masakan Jawa Tengah Manis Padahal Dulu Gula Barang Mewah?"
+      "lanjutan_dari": "HP Basah dan Beras",
+      "penulis": "Claude"
+    },
+    {
+      "kode": "2026-12-30-sore",
+      "tanggal": "2026-12-30",
+      "slot": "sore",
+      "jam": "17:00",
+      "judul": "Smong dari Simeulue",
+      "tema": "Syair smong yang menyelamatkan warga Simeulue dari tsunami 2004",
+      "judul_youtube": "Kenapa Warga Simeulue Selamat dari Tsunami 2004?",
+      "rumus": "angka",
+      "hook": "Tsunami 2004 hanya menewaskan tujuh warga Simeulue.",
+      "bukti": "Pulau Simeulue di Aceh termasuk yang paling dekat dengan pusat gempa 26 Desember 2004, tapi korban jiwanya dilaporkan sekitar 7 orang dari kira-kira 78.000 penduduk. Warga mengenal smong, cerita dan syair turun-temurun sejak tsunami 1907: kalau gempa kuat lalu air laut surut, segera lari ke bukit.",
+      "catatan": "Wilayah dan bencana Indonesia yang dekat dan emosional, satu rumpun dengan Tsunami Aceh.",
+      "pancing": "Cuma 7 Korban",
+      "kelompok": "wilayah",
+      "penulis": "Claude"
     }
   ]
 }

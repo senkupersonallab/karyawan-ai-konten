@@ -8,6 +8,10 @@ on:
         description: "Tema khusus (opsional), misalnya Mesir. Kosong = ide yang ramai hari ini"
         required: false
         default: ""
+      hanya_rencana:
+        description: "Kirim pesan rencana saja (tanpa Gemini)"
+        required: false
+        default: "0"
 
 concurrency:
   group: ide
@@ -30,6 +34,7 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"  # show progress in the log as it happens, not only at the end
           TEMA_KHUSUS: ${{ inputs.tema }}  # optional theme, e.g. Mesir
+          HANYA_RENCANA: ${{ inputs.hanya_rencana }}  # "1" = send only the plan message (pipeline/ide.py kirim_rencana_saja)
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

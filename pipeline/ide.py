@@ -308,7 +308,27 @@ def kirim_rencana():
     return True
 
 
+def kirim_rencana_saja():
+    """Workflow input hanya_rencana: send only the plan message for the offered day (rencana.hari_tawaran), no
+    Gemini. Positions 1-5 of data/ide.json (the last 5 ideas) stay; the plan items take 6.. as usual."""
+    from . import rencana
+
+    hari = rencana.hari_tawaran()
+    items = rencana.tawaran(hari)
+    if not items:
+        tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text="Belum ada rencana untuk dikirim.")
+        return
+    lama = load_json(DATA / "ide.json", {})
+    data = _dengan_rencana({**lama, "ide": list(lama.get("ide") or [])[:rencana.PLAN_MULAI]}, items)
+    save_json(DATA / "ide.json", data)
+    teks, kb = rencana.pesan(items, hari)
+    tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=teks, reply_markup=kb)
+
+
 def main():
+    if os.environ.get("HANYA_RENCANA") == "1":
+        kirim_rencana_saja()
+        return
     if kirim_rencana():
         return
     from . import rencana
