@@ -2,34 +2,34 @@
   "tanggal": "2026-12-29",
   "ide": [
     {
-      "tema": "Kenapa Kaca Spion Mobil Tidak Pernah Rata Sebelah Kanan dan Kiri",
-      "alasan": "Masuk kelompok hal sehari-hari yang dialami pengendara, potensi views tinggi sesuai pola akun.",
+      "tema": "Kenapa Kaca Spion Mobil Terdistorsi dan Tidak Rata",
+      "alasan": "Masuk pola wilayah/benda sehari-hari yang dialami banyak orang (views tinggi).",
       "sumber": "Pola penonton",
-      "hook": "Kamu pasti salah paham fungsi asli kaca spion kiri."
+      "hook": "Benda di kaca spion selalu lebih dekat dari kelihatannya."
     },
     {
-      "tema": "Rahasia Garis Batas Laut Territorial Indonesia dan Kapal Asing",
-      "alasan": "Masuk kelompok wilayah dan laut Indonesia yang selalu diminati penonton sesuai pola akun.",
-      "sumber": "Google Trends",
-      "hook": "Tiga mil laut jadi batas mutlak kedaulatan kapal asing."
-    },
-    {
-      "tema": "Kenapa Cat Trotoar Jalan Raya Cepat Sekali Pudar",
-      "alasan": "Topik keseharian yang sering dilihat jutaan orang di jalan raya setiap hari.",
-      "sumber": "Shorts viral",
-      "hook": "Cat trotoar sengaja dibuat mudah terkelupas dalam setahun."
-    },
-    {
-      "tema": "Misteri Perbatasan Darat Indonesia dan Papua Nugini di Tengah Hutan",
-      "alasan": "Masuk kelompok perbatasan dan wilayah terluar Indonesia sesuai pola akun.",
+      "tema": "Kenapa Batas Perairan Laut Indonesia Pakai Garis Lurus Djuanda",
+      "alasan": "Masuk pola wilayah, pulau, laut, dan batas teritorial Indonesia yang sangat diminati.",
       "sumber": "Pola penonton",
-      "hook": "Garis batas negara ini membelah rumah warga secara langsung."
+      "hook": "Deklarasi Djuanda menyatukan ribuan pulau terpisah menjadi satu wilayah kedaulatan."
     },
     {
-      "tema": "Kenapa Rambut Penumpang Pesawat Bisa Berdiri Saat Turbulensi",
-      "alasan": "Mengangkat pengalaman sehari-hari naik transportasi umum dengan sudut sains unik.",
-      "sumber": "Shorts viral",
-      "hook": "Listrik statis di kabin pesawat meremangkan seluruh bulu roma."
+      "tema": "Alasan Garis Marka Jalan Tol Sengaja Dibuat Tebal dan Panjang",
+      "alasan": "Fakta sains keseharian benda di jalan raya yang sering dilihat pengendara.",
+      "sumber": "Pola penonton",
+      "hook": "Panjang marka putus-putus di jalan tol ternyata mencapai lima meter."
+    },
+    {
+      "tema": "Kenapa Jembatan Panjang Selalu Diberi Celah Sambungan Besi",
+      "alasan": "Sains keseharian infrastruktur yang sering dilewati masyarakat setiap hari.",
+      "sumber": "Pola penonton",
+      "hook": "Celah baja di sambungan jembatan tol sengaja dibiarkan renggang."
+    },
+    {
+      "tema": "Rahasia Lapangan Sepak Bola Memiliki Dua Warna Rumput Berbeda",
+      "alasan": "Hal sehari-hari yang dilihat jutaan penonton sepak bola tapi jarang disadari.",
+      "sumber": "Pola penonton",
+      "hook": "Pola belang rumput stadion sepak bola dibuat saat proses pemotongan."
     },
     {
       "tema": "Warna kembang api tahun baru berasal dari logam; biru paling sulit dibuat",
@@ -44,6 +44,13 @@
       "alasan": "Menjelang malam tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Siapa Duluan Tahun Baru\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Paling Awal\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-29-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Kiribati atau Papua, siapa duluan masuk tahun 2027?\" (rumus pembuka \"Adu dua pilihan\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Kiritimati di Kiribati memakai UTC+14, jadi masuk 2027 saat Jakarta masih jam 17.00 WIB tanggal 31 Des. Papua (WIT) masuk 2027 saat Jakarta jam 22.00. Kiribati menang; sejak 1995 Kiribati menggeser garis tanggal supaya seluruh wilayahnya satu tanggal.\n- Judul YouTube sudah ditetapkan bot: \"Papua atau Kiribati, Siapa Duluan Masuk Tahun 2027?\". Isi naskah harus menepati janji judul itu.\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata, JANGAN lebih dari 140 kata.\n- Tayang Selasa 29 Des, 17.00 WIB.",
       "sumber": "Rencana",
       "rencana": "2026-12-29-sore"
+    },
+    {
+      "tema": "Sejarah saus ketchup global yang berakar dari kecap Nusantara",
+      "hook": "Saus ketchup dunia ternyata berakar dari kecap Indonesia.",
+      "alasan": "Sejarah bumbu makanan sehari-hari penonton yang punya kaitan global tak terduga.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Asal Usul Saus Ketchup\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Berasal dari Sini\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-30-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Saus ketchup dunia ternyata berakar dari kecap Indonesia.\" (rumus pembuka \"Kaitan tak terduga dengan Indonesia\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Pelaut Inggris pada akhir abad ke-17 mencatat saus kedelai fermentasi bernama kecap saat berlayar di Nusantara. Kata catchup resmi tercatat di Inggris pada 1690, sebelum varian saus tomat modern diciptakan di Amerika Serikat tahun 1812.\n- Judul YouTube sudah ditetapkan bot: \"Saus Ketchup Dunia Ternyata Berasal dari Kecap Indonesia?\". Isi naskah harus menepati janji judul itu.\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata, JANGAN lebih dari 140 kata.\n- Tayang Rabu 30 Des, 06.30 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-30-pagi"
     }
   ],
   "shorts_viral": 15,
