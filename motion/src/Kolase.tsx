@@ -40,7 +40,9 @@ const FOTO_MAKS = 860;
 // didn't look at it. Photos and cut-outs now fill the screen width (980 px alone, 800 beside a cut-out) and the
 // height from just under the header (screen y ~440) to the subtitles (~1400). A tall photo may lose up to 15% of
 // its height (cropped) so it can be wider. Title tape and place label stay in rows above the picture.
-const BESAR = { lebar: 980, lebarSisi: 800, atas: 430, bawah: 530, bawahSisi: 400, potong: 0.85, objek: 820 };
+// A wide photo on its own gets a frame no flatter than 10:7 (its sides are cropped a little, the slow zoom pans over
+// it), and when tape and label fit side by side they share one row, so the picture keeps that height.
+const BESAR = { lebar: 980, lebarSisi: 800, atas: 430, bawah: 530, bawahSisi: 400, potong: 0.85, objek: 820, rasioMin: 0.7 };
 
 type Pic = { src: string; w: number; h: number; klip?: string };
 export type KolaseScene = {
@@ -228,10 +230,10 @@ const PhotoTape: React.FC<{ left: boolean }> = ({ left }) => (
 );
 
 // colour photo with a slow Ken Burns zoom/pan inside the white frame
-const Photo: React.FC<{ pic: Pic; w: number; maxH?: number; delay: number; tag?: string; hias?: Hias }> = ({ pic, w, maxH = FOTO_MAKS, delay, tag, hias = "lup" }) => {
+const Photo: React.FC<{ pic: Pic; w: number; maxH?: number; delay: number; tag?: string; hias?: Hias; rasio?: number }> = ({ pic, w, maxH = FOTO_MAKS, delay, tag, hias = "lup", rasio }) => {
   const f = useCurrentFrame();
   const t = Math.max(0, f - delay);
-  const h = Math.min((w - 28) * (pic.h / pic.w), maxH);
+  const h = Math.min((w - 28) * (rasio ?? pic.h / pic.w), maxH);
   const z = 1.04 + Math.min(t, 240) / 240 * 0.14;
   const dx = Math.sin(delay) * 18 * Math.min(t, 240) / 240;
   return (
@@ -605,7 +607,9 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const scrNaik = !!s.coretan && !card && slotBebas <= 0;
   const SCR_H = 90;
   const scrSebaris = scrNaik && (!s.label || lW + 20 + scrW <= SAFE);
-  const rowH = labH || (scrNaik ? SCR_H : 0);
+  // tape and label side by side in one row when both fit (29 Des: more height for the picture)
+  const labTape = !card && !!s.judul && !!s.label && !scrNaik && tW + 30 + lW + 20 + 30 <= SAFE;
+  const rowH = labTape ? 0 : labH || (scrNaik ? SCR_H : 0);
   const scrAtas = scrNaik && !scrSebaris ? SCR_H + GAP : 0;
   const atas = card ? 0 : (tapeH ? tapeH + GAP : 0) + (rowH ? rowH + GAP : 0) + scrAtas;
   const fyNat = both ? c.y - 90 : c.y;
@@ -613,7 +617,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const mTopMin = TOPLIM + atas + (atas ? 4 : 0);
   const fhMaks = fBawahMaks - mTopMin;
   const fw0 = both ? BESAR.lebarSisi : BESAR.lebar;
-  const fRasio = s.foto ? s.foto.h / s.foto.w : 1;
+  const fRasio = s.foto ? (both ? s.foto.h / s.foto.w : Math.max(s.foto.h / s.foto.w, BESAR.rasioMin)) : 1;
   const fw = s.foto && (fw0 - 28) * fRasio + 44 > fhMaks
     ? Math.min(fw0, Math.max(both ? 520 : 600, (fhMaks - 44) / (fRasio * BESAR.potong) + 28)) : fw0;
   const fMaxIn = fhMaks - 44;
@@ -663,11 +667,12 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
     : scrAt0 === TOP ? TOP : { x: scrAt0.x, y: naik(scrAt0.y + 40, 110) - 40 };
   // the map (300 px) and its place name under it; with a number card too the map moves up the left side, so the card
   // (lower right, now lifted) doesn't cover the place name
-  const labelY = card ? c.y - (s.objek ? 220 : 0) + 175 : labelRowY;
+  const labelY = card ? c.y - (s.objek ? 220 : 0) + 175 : labTape ? tapeY : labelRowY;
   const petaY = naik(BL.y, 200) - (angkaAt ? 260 : 0);
   // the scribble sits in the label's row: then the label moves to the left
   const labelLeft = !!s.coretan && scrNaik && scrSebaris;
   const lX = card ? c.x + 240 - lW / 2
+    : labTape ? HI - 10 - lW / 2
     : labelLeft ? LO + 10 + lW / 2
     : s.foto ? fx + fw / 2 - 30 - lW / 2 : s.objek ? ox + ow / 2 - 30 - lW / 2 : c.x + 240 - lW / 2;
   const circleOn = s.lingkari === "objek" && s.objek ? "objek" : s.lingkari ? (s.foto ? "foto" : s.objek ? "objek" : "") : "";
@@ -676,7 +681,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
       {s.foto && (
         <Paste x={fx} y={fy} w={fw} rot={rot} delay={from} hits={both ? [] : hits}>
           <div style={{ position: "relative" }}>
-            <Photo pic={s.foto} w={fw} maxH={fMaxIn} delay={from} tag={s.ilustrasi ? "ILUSTRASI" : undefined}
+            <Photo pic={s.foto} w={fw} maxH={fMaxIn} delay={from} tag={s.ilustrasi ? "ILUSTRASI" : undefined} rasio={fRasio}
               hias={pilihHias(k, SEED, circleOn === "foto" ? ["spidol"] : [])} />
             {circleOn === "foto" && <Circle w={fw} h={fh} delay={at(0.62)} />}
           </div>
@@ -701,7 +706,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
         </Paste>
       )}
       {s.judul && (
-        <Paste x={fitX(fx - 20, tW + 30, LO, HI)} y={tapeY} w={tW + 30} rot={-3} delay={from + 5} z={4}>
+        <Paste x={labTape ? LO + 10 + (tW + 30) / 2 : fitX(fx - 20, tW + 30, LO, HI)} y={tapeY} w={tW + 30} rot={-3} delay={from + 5} z={4}>
           <div style={{ textAlign: "center" }}><Tape text={s.judul} size={tapeSize} /></div>
         </Paste>
       )}
