@@ -569,5 +569,13 @@
     "status": "terposting",
     "pola_hook": "adu",
     "rencana": "2026-12-29-sore"
+  },
+  {
+    "id": "20261229-2233",
+    "judul": "HP Panas Saat Dicas",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "peringatan",
+    "rencana": "2026-12-30-pagi"
   }
 ]
