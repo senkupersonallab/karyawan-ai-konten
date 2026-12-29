@@ -553,5 +553,13 @@
     "status": "terposting",
     "pola_hook": "peringatan",
     "rencana": "2026-12-28-sore"
+  },
+  {
+    "id": "20261229-0804",
+    "judul": "Warna Kembang Api",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "tersembunyi",
+    "rencana": "2026-12-29-pagi"
   }
 ]
