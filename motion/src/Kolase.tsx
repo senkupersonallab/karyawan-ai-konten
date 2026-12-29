@@ -44,7 +44,8 @@ const FOTO_MAKS = 860;
 // it), and when tape and label fit side by side they share one row, so the picture keeps that height.
 // The picture's lower edge may run behind the subtitle box (screen y ~1470, the box is opaque and drawn on top),
 // as in most Shorts, so a tall picture gets the whole height between the header and the subtitles.
-const BESAR = { lebar: 980, lebarSisi: 800, atas: 430, bawah: 600, bawahSisi: 400, potong: 0.85, objek: 860, rasioMin: 0.7 };
+// The band starts right under the video title (screen y ~360; ~440 in scene 1, under the hook line).
+const BESAR = { lebar: 980, lebarSisi: 800, atas: 510, atasPertama: 430, bawah: 600, bawahSisi: 400, potong: 0.8, objek: 860, rasioMin: 0.7 };
 
 type Pic = { src: string; w: number; h: number; klip?: string };
 export type KolaseScene = {
@@ -600,7 +601,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   // above the main picture: tape, then label, and the picture starts under them. Its top may go no higher than the
   // board under the header (screen y ~485, clear of the vector sticker in the top band) and its bottom no lower
   // than before, so a picture that doesn't fit is made smaller (a tall photo also narrower) instead of being covered.
-  const TOPLIM = c.y - BESAR.atas;
+  const TOPLIM = c.y - (k === 0 ? BESAR.atasPertama : BESAR.atas);
   const GAP = 12;
   const tapeH = s.judul ? tapeSize * 0.85 * 1.1 + 34 : 0;
   const labH = s.label ? lSize * 1.5 + 24 : 0;
@@ -1122,7 +1123,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
     <AbsoluteFill style={{ background: polos ? "#E6E2DA" : tema ? "#000" : bg, overflow: "hidden" }}>
       <Fonts />
       {polos ? null : tema ? <Latar tema={tema} i={i} from={sFrom} lok={lokAt(i)} prevLok={lokAt(i - 1)} /> : <><Grid /><Blobs /></>}
-      <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 410px)", maskImage: "linear-gradient(to bottom, transparent 0px, transparent 300px, black 410px)" }}>
+      <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0px, transparent 280px, black 345px)", maskImage: "linear-gradient(to bottom, transparent 0px, transparent 280px, black 345px)" }}>
       <div style={{
         position: "absolute", left: 0, top: 0, width: 1080, height: n * SPOT_DY + 1400,
         transform: `translate(540px, ${CAM_Y}px) rotate(${tilt}deg) scale(${zoom * zoomBump}) translate(${-camX + sway}px, ${-camY}px)`, transformOrigin: "0 0",
@@ -1142,10 +1143,10 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       {f < ctaFrom - 6 && (s.stiker ?? []).slice(0, 2).map((nm, j) => {
         // vector stickers live in the free screen areas (never over photos, cut-outs, title, subtitles or Diki):
         // one in the top band just under the title (left/right alternating per scene), one bottom-right under the subtitles
-        // (29 Des: the top one a bit higher and smaller, the bigger photos now start at y ~440)
-        const pos = j === 0 ? { x: i % 2 ? 950 : 130, y: 372 } : { x: 800, y: 1765 };
+        // (29 Des: the top one now sits beside the TAU DIKIT pill, small, since the bigger pictures start at y ~360)
+        const pos = j === 0 ? { x: i % 2 ? 960 : 120, y: 140 } : { x: 800, y: 1765 };
         const dur = Math.round((s.end - s.start) * fps);
-        return <StikerVektor key={`${i}-${nm}`} nama={nm} x={pos.x} y={pos.y} size={j === 0 ? 140 : 150} delay={polos ? sFrom : sFrom + Math.round(dur * (j === 0 ? 0.2 : 0.45))} rot={j === 0 ? (i % 2 ? 8 : -8) : 6} />;
+        return <StikerVektor key={`${i}-${nm}`} nama={nm} x={pos.x} y={pos.y} size={j === 0 ? 100 : 150} delay={polos ? sFrom : sFrom + Math.round(dur * (j === 0 ? 0.2 : 0.45))} rot={j === 0 ? (i % 2 ? 8 : -8) : 6} />;
       })}
       <Cta handle={p.handle} from={ctaFrom} rig={!!p.dikiHidup} amp={amp} />
       <div style={{ position: "absolute", right: 34, bottom: 60, fontFamily: POP, fontWeight: 700, fontSize: 28, color: polos || temaTerang(tema ?? "") ? "rgba(31,42,92,.75)" : "rgba(255,255,255,.8)" }}>
