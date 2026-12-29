@@ -42,7 +42,9 @@ const FOTO_MAKS = 860;
 // its height (cropped) so it can be wider. Title tape and place label stay in rows above the picture.
 // A wide photo on its own gets a frame no flatter than 10:7 (its sides are cropped a little, the slow zoom pans over
 // it), and when tape and label fit side by side they share one row, so the picture keeps that height.
-const BESAR = { lebar: 980, lebarSisi: 800, atas: 430, bawah: 530, bawahSisi: 400, potong: 0.85, objek: 820, rasioMin: 0.7 };
+// The picture's lower edge may run behind the subtitle box (screen y ~1470, the box is opaque and drawn on top),
+// as in most Shorts, so a tall picture gets the whole height between the header and the subtitles.
+const BESAR = { lebar: 980, lebarSisi: 800, atas: 430, bawah: 600, bawahSisi: 400, potong: 0.85, objek: 860, rasioMin: 0.7 };
 
 type Pic = { src: string; w: number; h: number; klip?: string };
 export type KolaseScene = {
@@ -636,7 +638,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const fotoBawah = fy + fh / 2;
   const sisiH = both ? Math.min(SISI_H, SISI_W * rasio, Math.max(170, (sisiBawah - fotoBawah) / 0.78)) : 0;
   // a cut-out on its own: 700 px wide, shorter when it has to fit under the tape and label
-  const ohMaks = c.y + BESAR.bawah - 60 - mTopMin;
+  const ohMaks = c.y + BESAR.bawah - 40 - mTopMin;
   const ow = both ? sisiH / rasio : s.foto ? 0 : card ? 420 : Math.min(BESAR.objek, Math.min(900, ohMaks) / rasio);
   const oh = s.objek ? Math.min(ow * rasio, 900) : 0;
   const ox = both ? Math.min(fx + fw / 2 + ow * 0.18, c.x + 430 - ow / 2) : card ? c.x + 200 : c.x;
