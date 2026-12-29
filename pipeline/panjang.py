@@ -591,9 +591,9 @@ def siapkan():
         a = adegan[g["adegan"]]
         tg("sendMessage", chat_id=chat, **teks_prompt(
             f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG (adegan {g['adegan'] + 1}, {int(a['start']) // 60}:{int(a['start']) % 60:02d}, "
-            f"{a['end'] - a['start']:.0f} dtk){' 🎥' if g.get('klip') else ''}\n\n"
+            f"{a['end'] - a['start']:.0f} dtk)\n\n"
             f"Ketuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. Bisa juga kirim "
-            f"gambar dengan caption \"pj {n}\".", g["prompt"], kedua=pesan_flow(n, g)))
+            f"gambar dengan caption \"pj {n}\". Mau dijadikan video? Balas pesan ini dengan klipnya.", g["prompt"]))
     try:  # one more picture just for the YouTube thumbnail (fixed frame added by pipeline/thumb_panjang.py)
         from .thumb_panjang import prompt_thumbnail
 
@@ -607,22 +607,12 @@ def siapkan():
         (WORK / "thumb-teks.json").write_text(json.dumps(baris_thumbnail(naskah, ep), ensure_ascii=False))
     except Exception as e:  # noqa: BLE001
         print("pesan/teks thumbnail gagal:", e)
-    saran = [str(n) for n, g in enumerate(gambar, 1) if g.get("klip")]
     tg("sendMessage", chat_id=chat, text=(
         f"Setelah gambar Gemini terkirim ({len(gambar)} gambar), tekan 🎬 Render. Foto di atas masih tanpa gambar Gemini; "
         "gambar yang tidak dikirim diganti animasi biasa. Video dirender dengan suaramu, musik latar, dan efek suara."
-        + (f"\n\n🎥 Klip Google Flow (boleh, tidak wajib): paling cocok untuk gambar {', '.join(saran)}. Gambar lain juga bisa diberi "
-           "klip: BALAS pesan promptnya dengan video, atau caption \"pj N\"." if saran else "")),
+        "\n\n🎥 Gambar mana pun bisa diganti klip video (misal dari Google Flow): BALAS pesan promptnya dengan videonya, atau "
+        "kirim video dengan caption \"pj N\". Klip diputar tanpa suara."),
        reply_markup={"inline_keyboard": [[{"text": "🎬 Render", "callback_data": "pj:render"}, {"text": "❌ Batal", "callback_data": "pj:batal"}]]})
-
-
-def pesan_flow(n, g):
-    """ojan 29 Des: the Google Flow motion prompt under a picture prompt the planner marked as lively in motion."""
-    if not (g.get("klip") and g.get("gerak")):
-        return None
-    return (f"🎥 Cocok jadi klip bergerak. Di Google Flow pilih Frames to Video, pakai gambar Gemini ini sebagai frame awal, "
-            f"tempel prompt gerak di bawah, lalu BALAS pesan ini dengan videonya (atau caption \"pj {n}\"). Suara klip tidak dipakai.",
-            g["gerak"])
 
 
 def unduh_klip(isi, dest):
@@ -792,7 +782,7 @@ def tambah_gambar(jumlah=10):
         tg("sendMessage", chat_id=chat, **teks_prompt(
             f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG (adegan {g['adegan'] + 1}, {int(a['start']) // 60}:{int(a['start']) % 60:02d}, tambahan)\n\n"
             f"Ketuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. Bisa juga kirim "
-            f"gambar dengan caption \"pj {n}\".", g["prompt"], kedua=pesan_flow(n, g)))
+            f"gambar dengan caption \"pj {n}\".", g["prompt"]))
     tg("sendMessage", chat_id=chat, text=(
         f"Ada {len(out)} gambar tambahan untuk bagian akhir video ({mulai}-{mulai + len(out) - 1}). "
         "Setelah gambar tambahan terkirim, tekan 🎬 Render."),

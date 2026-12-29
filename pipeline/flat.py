@@ -613,14 +613,8 @@ Adegan:
 Jawab JSON: daftar objek {{"adegan": nomor adegan, "prompt": "deskripsi gambar BAHASA INGGRIS 2-4 kalimat: apa yang terlihat, tempat,
 zaman, pakaian dan bangunan yang akurat untuk zamannya, cahaya dan suasana; tanpa tulisan", "efek": salah satu "debu", "kabut", "hujan",
 "abu", "asap" (gerakan partikel yang cocok dengan gambarnya), "tokoh": true kalau gambar menampilkan wajah atau sosok tokoh nyata
-yang punya nama (raja, penjelajah, arsitek, pejabat), selain itu false, "gerak": prompt BAHASA INGGRIS 1-2 kalimat untuk mengubah gambar
-itu jadi klip video 8 detik di Google Flow: gerakan kamera pelan (dolly, pan, orbit) dan gerakan alami di dalam gambar (air mengalir,
-asap, kain berkibar, orang berjalan, kapal berlayar), tanpa tokoh baru, "klip": true hanya untuk adegan yang paling hidup kalau bergerak
-(ada air, api, asap, keramaian, kapal, pasukan, alam), paling banyak {klip} adegan}}. Hanya fakta yang ada di narasi."""
+yang punya nama (raja, penjelajah, arsitek, pejabat), selain itu false}}. Hanya fakta yang ada di narasi."""
 
-KLIP_SARAN = 10  # ojan 29 Des: Google Flow clips per long video the bot suggests (each costs Flow credits); any picture may get one
-GAYA_GERAK = ("Keep the exact art style, colours and composition of the starting image. Slow cinematic camera move, gentle natural "
-              "motion only, no new characters, no text, no talking, no cuts. 16:9.")
 KLIP_LAMBAT = 0.7  # a clip shorter than its scene plays down to 0.7x speed, then holds its last frame
 
 
@@ -681,8 +675,7 @@ def prompt_gambar_untuk(naskah, adegan, boleh, log=print):
         bag = boleh[a0:a0 + PARTISI]
         teks = "\n".join(f"{i + 1}. [{int(adegan[i]['start']) // 60}:{int(adegan[i]['start']) % 60:02d}] {adegan[i]['teks']}" for i in bag)
         try:
-            r = gemini_json(PROMPT_GAMBAR.format(judul=naskah["judul"], n=len(bag), adegan=teks,
-                                                 klip=max(1, round(KLIP_SARAN * len(bag) / max(len(boleh), 1)))), temperature=0.5, cadangan=True)
+            r = gemini_json(PROMPT_GAMBAR.format(judul=naskah["judul"], n=len(bag), adegan=teks), temperature=0.5, cadangan=True)
         except Exception as e:  # noqa: BLE001
             log(f"  prompt gambar bagian {a0 + 1} gagal: {e}")
             continue
@@ -699,14 +692,8 @@ def prompt_gambar_untuk(naskah, adegan, boleh, log=print):
         gaya = GAYA_GAMBAR_LUKIS if gaya_video(naskah["judul"]) == "lukis" else GAYA_GAMBAR
         out.append({"adegan": i, "prompt": str(x["prompt"]).strip() + " " + gaya,
                     "efek": x.get("efek") if x.get("efek") in ("debu", "kabut", "hujan", "abu", "asap") else "debu",
-                    "tokoh": x.get("tokoh") is True,
-                    "gerak": (str(x.get("gerak") or "").strip() + " " + GAYA_GERAK).strip() if x.get("gerak") else "",
-                    "klip": x.get("klip") is True and bool(x.get("gerak"))})
+                    "tokoh": x.get("tokoh") is True})
     out.sort(key=lambda g: g["adegan"])
-    saran = [g for g in out if g["klip"]]
-    if len(saran) > KLIP_SARAN:  # keep at most KLIP_SARAN suggestions, spread over the video
-        for k, g in enumerate(saran):
-            g["klip"] = k in {round(j * (len(saran) - 1) / (KLIP_SARAN - 1)) for j in range(KLIP_SARAN)}
     return out
 
 
