@@ -1,5 +1,5 @@
 {
- "status": "selesai",
+ "status": "terunggah",
  "naskah_file_id": "BQACAgUAAxkBAAIGcGswqOdhTjAvtJY2bd7CQdwxFqvDAAK_IQACkPKIVXFOivXZAZ_wPQQ",
  "judul": "Benarkah Prambanan Dibangun dalam 1 Malam?",
  "blok": 11,
@@ -38,7 +38,7 @@
   "30": "AgACAgUAAxkBAAIG1mswwb7S4nIBgbnFmS4uukuWnRPDAALUE2sbkPKIVYKa9SS6yXjXAQADAgADdwADPQQ"
  },
  "buang": [],
- "waktu": "2026-12-27T05:58:00.345Z",
+ "waktu": "2026-12-29T11:40:11Z",
  "suara_link": "https://drive.google.com/file/d/1LrGrXqi1p72hRpYOATqURrdpHIu1KuQH/view?usp=drive_link",
  "run_siapkan": "52066193816",
  "thumb_file": "AgACAgUAAxkBAAIG2GswwjE9xcIypmHospQx2s6t1qePAALWE2sbkPKIVQ-p2ZQn9VmHAQADAgADdwADPQQ",
@@ -51,5 +51,6 @@
    "BUKAN JIN"
   ]
  },
- "run_render": "52077011298"
+ "run_render": "52077011298",
+ "youtube_id": "8ifxFiAlhUI"
 }
