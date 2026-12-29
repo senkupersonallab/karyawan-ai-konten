@@ -137,6 +137,8 @@ Pilih 5 IDE VIDEO terbaik. Aturan:
   berbeda-beda untuk 5 ide):
 {rumus_hook}
   Kata kunci tema ada di hook. DILARANG hook umum ("mengubah dunia", "tahukah kamu", "fakta menarik").
+  Hook WAJIB fakta yang benar apa adanya: jangan mengarang niat, sebab, atau akibat yang dilebih-lebihkan (salah:
+  "Cat trotoar sengaja dibuat mudah terkelupas", "Listrik statis di kabin meremangkan seluruh bulu roma").
   Hook tidak harus pertanyaan, dan JANGAN diawali kata "Kenapa" kecuali rumusnya "Pertanyaan penonton".
 - POLA TETAP DARI STATISTIK AKUN (10-16 Des 2026, 18 video, 4 platform): rata-rata views per video paling tinggi
   untuk (1) hal sehari-hari yang dialami banyak orang, misal kenapa udara gerah, rumput stadion, jadwal pesawat
@@ -251,6 +253,8 @@ def kirim(data):
         if t:  # plan videos already made have no button
             rows.append(t)
             lines.append("📅 Video rencana hari ini ada di tombol paling bawah.")
+    if data.get("rencana_gagal"):
+        lines.append("⚠️ Rencana pagi/sore belum bisa dibuat karena Gemini sedang sibuk. Ketik /ide lagi beberapa menit lagi.")
     tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text="\n".join(lines)[:4000],
        reply_markup={"inline_keyboard": rows})
 
@@ -285,7 +289,8 @@ def kirim_rencana():
     lama = load_json(DATA / "ide.json", {})
     if lama.get("rencana_terkirim") == today.isoformat():
         return False
-    rencana.buat_otomatis(today)  # the bot writes the day's plan itself when a slot is still empty
+    if rencana.buat_otomatis(today) is None:  # the bot writes the day's plan itself when a slot is still empty
+        print("rencana hari ini belum bisa dibuat, /ide biasa dikirim")
     items = rencana.tawaran(today)
     if not rencana.untuk_tanggal(today):
         return False
@@ -309,8 +314,8 @@ def main():
     from . import rencana
 
     data = cari_ide()
-    if not tema_khusus():
-        rencana.buat_otomatis()  # e.g. /ide in the evening: tomorrow morning's plan video is ready too
+    if not tema_khusus() and rencana.buat_otomatis() is None:  # e.g. /ide in the evening: tomorrow morning's too
+        data["rencana_gagal"] = True
     lama = load_json(DATA / "ide.json", {})
     if lama.get("rencana_terkirim") == data["tanggal"]:
         data["rencana_terkirim"] = data["tanggal"]

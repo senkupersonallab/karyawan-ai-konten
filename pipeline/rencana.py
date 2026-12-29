@@ -202,6 +202,8 @@ ISI SETIAP VIDEO:
 - "hook": kalimat pembuka adegan 1, maksimal 9 kata, memakai rumus pembuka yang ditetapkan untuk slot itu, kata
   kunci judul ada di hook. Hook langsung menyebut masalah atau pengalaman penonton sendiri (penonton paling banyak
   pergi di detik 5-10), bukan pengantar. Jangan diawali "Kenapa" kecuali rumusnya "Pertanyaan penonton".
+  Hook WAJIB fakta yang benar apa adanya: jangan mengarang niat, sebab, atau akibat yang dilebih-lebihkan (salah:
+  "Cat trotoar sengaja dibuat mudah terkelupas", "Listrik statis di kabin meremangkan seluruh bulu roma").
 - "bukti": 2-3 kalimat fakta pasti (angka, tahun, tempat) yang langsung diberikan di adegan 2 sebagai bukti hook.
 - "kelompok": "sehari-hari" atau "wilayah".
 - "catatan": maks 80 huruf, kenapa topik ini cocok dengan pola penonton.
@@ -273,7 +275,7 @@ def _rapi(v, tanggal, slot, rumus, jam):
 
 def buat_otomatis(today=None, log=print, gemini=None):
     """Fill the empty slots (slot_kosong) with Gemini and save them to data/rencana.json. Returns the new items
-    ([] when nothing was missing or Gemini failed; /ide then still sends its 5 ideas)."""
+    ([] when nothing was missing, None when Gemini failed; /ide then still sends its 5 ideas with a warning)."""
     import json
 
     from . import rumus_hook
@@ -303,13 +305,22 @@ def buat_otomatis(today=None, log=print, gemini=None):
     prompt = PROMPT_RENCANA.format(tanggal=f"{today.day} {BULAN[today.month - 1]} {today.year}", jumlah=len(kosong),
                                    slot=slot_teks, recent=json.dumps(recent, ensure_ascii=False), pola=pola,
                                    lanjutan=lanjutan)
-    try:
-        d = (gemini or (lambda p: gemini_json(p, temperature=0.8, tries=2, timeout=90, cadangan=True)))(prompt)
-        lst = d.get("video") if isinstance(d, dict) else d
-        baru = [_rapi(v, t, s, r, jam_slot[s]) for v, (t, s), r in zip(lst or [], kosong, rumus)]
-    except Exception as e:  # noqa: BLE001
-        log(f"rencana otomatis gagal: {e}")
-        return []
+    import time
+
+    baru = None
+    for coba in range(2):  # Gemini is often "overloaded" for a minute: wait once and try the whole round again
+        try:
+            d = (gemini or (lambda p: gemini_json(p, temperature=0.8, tries=2, timeout=90, cadangan=True)))(prompt)
+            lst = d.get("video") if isinstance(d, dict) else d
+            baru = [_rapi(v, t, s, r, jam_slot[s]) for v, (t, s), r in zip(lst or [], kosong, rumus)]
+            if baru:
+                break
+        except Exception as e:  # noqa: BLE001
+            log(f"rencana otomatis gagal (percobaan {coba + 1}): {e}")
+        if coba == 0 and gemini is None:
+            time.sleep(30)
+    if not baru:
+        return None
     if len(baru) < len(kosong):
         log(f"rencana otomatis: Gemini hanya memberi {len(baru)} dari {len(kosong)} slot")
     batas = (today - dt.timedelta(days=SIMPAN_HARI)).isoformat()

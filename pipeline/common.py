@@ -105,7 +105,7 @@ def gemini_json(prompt, temperature=1.0, tries=6, timeout=120, cadangan=False):
             print(f"Gemini {m} sibuk, coba model lain...")
         if i == len(models) and cadangan and not coba_cadangan:
             coba_cadangan = True
-            ekstra = gemini_cadangan(models)[:1]
+            ekstra = gemini_cadangan(models)[:3]  # a listed model can still answer 404: try the next one
             if ekstra:
                 print(f"semua model sibuk, coba cadangan {ekstra[0]}")
             models += ekstra
