@@ -1,36 +1,11 @@
 {
-  "tanggal": "2026-12-29",
+  "tanggal": "2026-12-30",
   "ide": [
-    {
-      "tema": "Kenapa Kaca Spion Mobil Terdistorsi dan Tidak Rata",
-      "alasan": "Masuk pola wilayah/benda sehari-hari yang dialami banyak orang (views tinggi).",
-      "sumber": "Pola penonton",
-      "hook": "Benda di kaca spion selalu lebih dekat dari kelihatannya."
-    },
-    {
-      "tema": "Kenapa Batas Perairan Laut Indonesia Pakai Garis Lurus Djuanda",
-      "alasan": "Masuk pola wilayah, pulau, laut, dan batas teritorial Indonesia yang sangat diminati.",
-      "sumber": "Pola penonton",
-      "hook": "Deklarasi Djuanda menyatukan ribuan pulau terpisah menjadi satu wilayah kedaulatan."
-    },
-    {
-      "tema": "Alasan Garis Marka Jalan Tol Sengaja Dibuat Tebal dan Panjang",
-      "alasan": "Fakta sains keseharian benda di jalan raya yang sering dilihat pengendara.",
-      "sumber": "Pola penonton",
-      "hook": "Panjang marka putus-putus di jalan tol ternyata mencapai lima meter."
-    },
-    {
-      "tema": "Kenapa Jembatan Panjang Selalu Diberi Celah Sambungan Besi",
-      "alasan": "Sains keseharian infrastruktur yang sering dilewati masyarakat setiap hari.",
-      "sumber": "Pola penonton",
-      "hook": "Celah baja di sambungan jembatan tol sengaja dibiarkan renggang."
-    },
-    {
-      "tema": "Rahasia Lapangan Sepak Bola Memiliki Dua Warna Rumput Berbeda",
-      "alasan": "Hal sehari-hari yang dilihat jutaan penonton sepak bola tapi jarang disadari.",
-      "sumber": "Pola penonton",
-      "hook": "Pola belang rumput stadion sepak bola dibuat saat proses pemotongan."
-    },
+    null,
+    null,
+    null,
+    null,
+    null,
     {
       "tema": "HP panas saat dicas sambil main game mempercepat baterai soak",
       "hook": "Ngecas sambil main game bikin baterai HP cepat soak.",
@@ -44,9 +19,14 @@
       "alasan": "Wilayah dan bencana Indonesia yang dekat dan emosional, satu rumpun dengan Tsunami Aceh.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Smong dari Simeulue\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Cuma 7 Korban\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-30-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Tsunami 2004 hanya menewaskan tujuh warga Simeulue.\" (rumus pembuka \"Angka mengejutkan\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Pulau Simeulue di Aceh termasuk yang paling dekat dengan pusat gempa 26 Desember 2004, tapi korban jiwanya dilaporkan sekitar 7 orang dari kira-kira 78.000 penduduk. Warga mengenal smong, cerita dan syair turun-temurun sejak tsunami 1907: kalau gempa kuat lalu air laut surut, segera lari ke bukit.\n- Judul YouTube sudah ditetapkan bot: \"Kenapa Warga Simeulue Selamat dari Tsunami 2004?\". Isi naskah harus menepati janji judul itu.\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata, JANGAN lebih dari 140 kata.\n- Tayang Rabu 30 Des, 17.00 WIB.",
       "sumber": "Rencana",
       "rencana": "2026-12-30-sore"
+    },
+    {
+      "tema": "Kenapa nelayan Indonesia boleh melaut di Laut Natuna Utara tapi dilarang lewat garis batas",
+      "hook": "Kamu yang hobi mancing di laut, tahu batasnya?",
+      "alasan": "Sesuai pola wilayah dan perbatasan maritim Indonesia yang diminati.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Garis Batas Natuna\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Batas Laut\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-31-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Kamu yang hobi mancing di laut, tahu batasnya?\" (rumus pembuka \"Menyapa penonton tertentu\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Berdasarkan hukum laut internasional UNCLOS 1982, batas Zona Ekonomi Eksklusif Indonesia ditarik 200 mil laut dari garis pantai terluar. Di luar garis tersebut, kapal nelayan lokal dilarang mencari ikan tanpa izin negara tetangga karena masuk wilayah yurisdiksi asing.\n- Judul YouTube sudah ditetapkan bot: \"Kenapa nelayan kita dibatasi garis imajiner Natuna?\". Isi naskah harus menepati janji judul itu.\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata, JANGAN lebih dari 140 kata.\n- Tayang Kamis 31 Des, 06.30 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-31-pagi"
     }
   ],
-  "shorts_viral": 15,
-  "pola": "2026-12-27",
-  "rencana_terkirim": "2026-12-29"
+  "rencana_terkirim": "2026-12-30"
 }

@@ -233,6 +233,22 @@
       "pancing": "Cuma 7 Korban",
       "kelompok": "wilayah",
       "penulis": "Claude"
+    },
+    {
+      "kode": "2026-12-31-pagi",
+      "tanggal": "2026-12-31",
+      "slot": "pagi",
+      "jam": "06:30",
+      "judul": "Garis Batas Natuna",
+      "tema": "Kenapa nelayan Indonesia boleh melaut di Laut Natuna Utara tapi dilarang lewat garis batas",
+      "judul_youtube": "Kenapa nelayan kita dibatasi garis imajiner Natuna?",
+      "rumus": "sapa-penonton",
+      "hook": "Kamu yang hobi mancing di laut, tahu batasnya?",
+      "bukti": "Berdasarkan hukum laut internasional UNCLOS 1982, batas Zona Ekonomi Eksklusif Indonesia ditarik 200 mil laut dari garis pantai terluar. Di luar garis tersebut, kapal nelayan lokal dilarang mencari ikan tanpa izin negara tetangga karena masuk wilayah yurisdiksi asing.",
+      "catatan": "Sesuai pola wilayah dan perbatasan maritim Indonesia yang diminati.",
+      "pancing": "Batas Laut",
+      "kelompok": "wilayah",
+      "otomatis": true
     }
   ]
 }
