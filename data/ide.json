@@ -1,11 +1,36 @@
 {
   "tanggal": "2026-12-29",
   "ide": [
-    null,
-    null,
-    null,
-    null,
-    null,
+    {
+      "tema": "Kenapa TNI AL Harus Punya Kapal Selam Tanpa Jejak Sonar",
+      "alasan": "Ikuti pola wilayah dan laut Indonesia yang sangat diminati penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Satu lubang kecil ini bisa membuat kapal selam TNI langsung tenggelam."
+    },
+    {
+      "tema": "Rahasia Lapangan Sepak Bola Indonesia Pakai Rumput Khusus",
+      "alasan": "Mengangkat benda sehari-hari dan fasilitas publik yang sering dialami.",
+      "sumber": "Shorts viral",
+      "hook": "Rumput stadion yang kamu injak ini ternyata bukan dari Indonesia."
+    },
+    {
+      "tema": "Kenapa Jembatan Kereta Api Indonesia Punya Jalur Pejalan Kaki",
+      "alasan": "Sesuai pola hal sehari-hari dan infrastruktur yang sering dilihat.",
+      "sumber": "Pola penonton",
+      "hook": "Jangan pernah berjalan di jalur pinggir rel kereta api ini!"
+    },
+    {
+      "tema": "Kenapa Udara di Kota Besar Terasa Sangat Panas Tengah Malam",
+      "alasan": "Fakta sains keseharian yang dialami langsung oleh penonton Indonesia.",
+      "sumber": "Pola penonton",
+      "hook": "Kamu mungkin menyalakan AC salah setiap malam tanpa disadari."
+    },
+    {
+      "tema": "Rahasia Batas Laut Terluar Indonesia yang Dijaga Keras",
+      "alasan": "Fokus pada geopolitik perbatasan dan kemaritiman Indonesia.",
+      "sumber": "Google Trends",
+      "hook": "Garis tipis di tengah laut ini menentukan kedaulatan bangsa kita."
+    },
     {
       "tema": "Warna kembang api tahun baru berasal dari logam; biru paling sulit dibuat",
       "hook": "Warna kembang api sebenarnya datang dari logam yang dibakar.",
@@ -21,5 +46,7 @@
       "rencana": "2026-12-29-sore"
     }
   ],
+  "shorts_viral": 15,
+  "pola": "2026-12-27",
   "rencana_terkirim": "2026-12-29"
 }
