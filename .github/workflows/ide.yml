@@ -40,11 +40,14 @@ jobs:
           git config user.name "karyawan-ai"
           git config user.email "karyawan-ai@users.noreply.github.com"
           cp data/ide.json /tmp/ide.json
+          # the daily plan the bot wrote itself (pipeline/rencana.py buat_otomatis); only this workflow writes it
+          if [ -n "$(git status --porcelain data/rencana.json)" ]; then cp data/rencana.json /tmp/rencana.json; fi
           # only when this run offered a full-motion idea (the file changed); the worker also writes this file
           if [ -n "$(git status --porcelain data/full-motion.json)" ]; then cp data/full-motion.json /tmp/full-motion.json; fi
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
             cp /tmp/ide.json data/ide.json && git add data/ide.json
+            if [ -f /tmp/rencana.json ]; then cp /tmp/rencana.json data/rencana.json && git add data/rencana.json; fi
             if [ -f /tmp/full-motion.json ]; then python -m pipeline.fullmotion gabung --file /tmp/full-motion.json && git add data/full-motion.json; fi
             git commit -qm "Ide tema $(date +%F)" || exit 0
             git push -q && exit 0

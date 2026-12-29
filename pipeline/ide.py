@@ -250,7 +250,7 @@ def kirim(data):
                            dt.date.fromisoformat(data["tanggal"]))
         if t:  # plan videos already made have no button
             rows.append(t)
-            lines.append("📅 Video rencana minggu ini ada di tombol paling bawah.")
+            lines.append("📅 Video rencana hari ini ada di tombol paling bawah.")
     tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text="\n".join(lines)[:4000],
        reply_markup={"inline_keyboard": rows})
 
@@ -282,9 +282,12 @@ def kirim_rencana():
     if tema_khusus():
         return False
     today = rencana.hari_ini()
-    items = rencana.tawaran(today)
     lama = load_json(DATA / "ide.json", {})
-    if not rencana.untuk_tanggal(today) or lama.get("rencana_terkirim") == today.isoformat():
+    if lama.get("rencana_terkirim") == today.isoformat():
+        return False
+    rencana.buat_otomatis(today)  # the bot writes the day's plan itself when a slot is still empty
+    items = rencana.tawaran(today)
+    if not rencana.untuk_tanggal(today):
         return False
     data = _dengan_rencana({"tanggal": today.isoformat(), "ide": [], "rencana_terkirim": today.isoformat()}, items)
     save_json(DATA / "ide.json", data)
@@ -306,6 +309,8 @@ def main():
     from . import rencana
 
     data = cari_ide()
+    if not tema_khusus():
+        rencana.buat_otomatis()  # e.g. /ide in the evening: tomorrow morning's plan video is ready too
     lama = load_json(DATA / "ide.json", {})
     if lama.get("rencana_terkirim") == data["tanggal"]:
         data["rencana_terkirim"] = data["tanggal"]
