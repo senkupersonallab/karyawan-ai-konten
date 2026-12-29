@@ -1,0 +1,30 @@
+name: Pratinjau klip Flow (sementara)
+# TEMP: hapus sebelum digabung ke main
+on:
+  push:
+    branches: [klip-flow]
+    paths: [".github/workflows/pratinjau-klip.yml", "tools/pratinjau_klip.py", "motion/src/flat/Panjang.jsx", "pipeline/flat.py"]
+permissions:
+  contents: write
+jobs:
+  pratinjau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+          cd motion && npm ci --no-audit --no-fund
+      - run: python tools/pratinjau_klip.py /tmp/hasil
+      - run: |
+          cd /tmp/hasil && rm -rf still props.json
+          git init -q && git checkout -q -b pratinjau-klip-hasil
+          git add . && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau klip Flow"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-klip-hasil

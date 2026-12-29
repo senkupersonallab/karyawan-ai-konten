@@ -580,6 +580,8 @@ def pasang_gambar(adegan, scenes, daftar, src_dir, dest, log=print):
         sc = scenes[i]
         sc.update(jenis="gambar", kustom="", latar="", gambar=f"work/{nama}", asal=g["file"], efek=g.get("efek", "debu"), gerak=GERAK[k % len(GERAK)],
                   tokoh=bool(g.get("tokoh")))  # a real person drawn by Gemini gets a small "Ilustrasi" tag (ojan 26 Des)
+        if g.get("klip_file"):  # ojan 29 Des: a Google Flow clip for this picture (fitted in pasang_klip)
+            sc["klip_asal"] = g["klip_file"]
         if not sc.get("judul"):
             sc["judul"] = " ".join(adegan[i]["teks"].split()[:5]).rstrip(".,")
     atur_latar(adegan, scenes)
@@ -611,7 +613,15 @@ Adegan:
 Jawab JSON: daftar objek {{"adegan": nomor adegan, "prompt": "deskripsi gambar BAHASA INGGRIS 2-4 kalimat: apa yang terlihat, tempat,
 zaman, pakaian dan bangunan yang akurat untuk zamannya, cahaya dan suasana; tanpa tulisan", "efek": salah satu "debu", "kabut", "hujan",
 "abu", "asap" (gerakan partikel yang cocok dengan gambarnya), "tokoh": true kalau gambar menampilkan wajah atau sosok tokoh nyata
-yang punya nama (raja, penjelajah, arsitek, pejabat), selain itu false}}. Hanya fakta yang ada di narasi."""
+yang punya nama (raja, penjelajah, arsitek, pejabat), selain itu false, "gerak": prompt BAHASA INGGRIS 1-2 kalimat untuk mengubah gambar
+itu jadi klip video 8 detik di Google Flow: gerakan kamera pelan (dolly, pan, orbit) dan gerakan alami di dalam gambar (air mengalir,
+asap, kain berkibar, orang berjalan, kapal berlayar), tanpa tokoh baru, "klip": true hanya untuk adegan yang paling hidup kalau bergerak
+(ada air, api, asap, keramaian, kapal, pasukan, alam), paling banyak {klip} adegan}}. Hanya fakta yang ada di narasi."""
+
+KLIP_SARAN = 10  # ojan 29 Des: Google Flow clips per long video the bot suggests (each costs Flow credits); any picture may get one
+GAYA_GERAK = ("Keep the exact art style, colours and composition of the starting image. Slow cinematic camera move, gentle natural "
+              "motion only, no new characters, no text, no talking, no cuts. 16:9.")
+KLIP_LAMBAT = 0.7  # a clip shorter than its scene plays down to 0.7x speed, then holds its last frame
 
 
 def tandai_tokoh(gambar, adegan, log=print):
@@ -671,7 +681,8 @@ def prompt_gambar_untuk(naskah, adegan, boleh, log=print):
         bag = boleh[a0:a0 + PARTISI]
         teks = "\n".join(f"{i + 1}. [{int(adegan[i]['start']) // 60}:{int(adegan[i]['start']) % 60:02d}] {adegan[i]['teks']}" for i in bag)
         try:
-            r = gemini_json(PROMPT_GAMBAR.format(judul=naskah["judul"], n=len(bag), adegan=teks), temperature=0.5, cadangan=True)
+            r = gemini_json(PROMPT_GAMBAR.format(judul=naskah["judul"], n=len(bag), adegan=teks,
+                                                 klip=max(1, round(KLIP_SARAN * len(bag) / max(len(boleh), 1)))), temperature=0.5, cadangan=True)
         except Exception as e:  # noqa: BLE001
             log(f"  prompt gambar bagian {a0 + 1} gagal: {e}")
             continue
@@ -688,9 +699,71 @@ def prompt_gambar_untuk(naskah, adegan, boleh, log=print):
         gaya = GAYA_GAMBAR_LUKIS if gaya_video(naskah["judul"]) == "lukis" else GAYA_GAMBAR
         out.append({"adegan": i, "prompt": str(x["prompt"]).strip() + " " + gaya,
                     "efek": x.get("efek") if x.get("efek") in ("debu", "kabut", "hujan", "abu", "asap") else "debu",
-                    "tokoh": x.get("tokoh") is True})
+                    "tokoh": x.get("tokoh") is True,
+                    "gerak": (str(x.get("gerak") or "").strip() + " " + GAYA_GERAK).strip() if x.get("gerak") else "",
+                    "klip": x.get("klip") is True and bool(x.get("gerak"))})
     out.sort(key=lambda g: g["adegan"])
+    saran = [g for g in out if g["klip"]]
+    if len(saran) > KLIP_SARAN:  # keep at most KLIP_SARAN suggestions, spread over the video
+        for k, g in enumerate(saran):
+            g["klip"] = k in {round(j * (len(saran) - 1) / (KLIP_SARAN - 1)) for j in range(KLIP_SARAN)}
     return out
+
+
+def durasi_klip(path):
+    import subprocess
+
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    return float(out)
+
+
+def poster_klip(src, dest):
+    """First frame of a clip as the scene's still (used when ojan sent only the clip, no picture)."""
+    import subprocess
+
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-frames:v", "1", "-q:v", "2", str(dest)], check=True, timeout=120)
+    return dest
+
+
+def siapkan_klip(src, dest, detik, fps=30):
+    """ojan 29 Des (Google Flow clips): a clip -> silent 1920x1080 30 fps video exactly `detik` long. A clip longer than
+    the scene is cut; a shorter one plays slower (down to KLIP_LAMBAT) and then holds its last frame. Vertical or square
+    clips are cropped to fill the frame. Returns (speed, seconds of real motion)."""
+    import subprocess
+
+    asli = durasi_klip(src)
+    laju = 1.0 if asli >= detik else max(KLIP_LAMBAT, asli / detik)
+    gerak = min(detik, asli / laju)
+    vf = (f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,setpts=PTS/{laju:.4f},fps={fps},"
+          f"tpad=stop_mode=clone:stop_duration={max(0.0, detik - gerak) + 1:.2f}")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-an", "-vf", vf, "-t", f"{detik:.3f}", "-c:v", "libx264",
+                    "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(dest)],
+                   check=True, timeout=900)
+    return laju, gerak
+
+
+def pasang_klip(scenes, src_dir, dest, fps=30, log=print):
+    """Scenes whose picture came with a clip play the clip instead (only the picture's first scene; a second use stays
+    a still). Each clip is fitted to its scene (+ the crossfade into the next one)."""
+    dipakai = set()
+    for i, sc in enumerate(scenes):
+        k = sc.pop("klip_asal", None)
+        if not k or k in dipakai:
+            sc.pop("klip", None)
+            continue
+        dipakai.add(k)
+        detik = (sc["end"] - sc["start"]) + 10 / fps
+        nama = f"k{i + 1:02d}.mp4"
+        try:
+            laju, gerak = siapkan_klip(Path(src_dir) / k, Path(dest) / nama, detik, fps)
+        except Exception as e:  # noqa: BLE001
+            log(f"  klip {k} gagal disiapkan, adegan {i + 1} memakai gambar: {e}")
+            sc.pop("klip", None)
+            continue
+        sc["klip"] = f"work/{nama}"
+        log(f"  klip adegan {i + 1}: {k}, {detik:.1f} dtk, laju {laju:.2f}, bergerak {gerak:.1f} dtk")
+    return scenes
 
 
 IKON_KATA = [  # ojan 28 Des: every drawn title scene showed the same volcano; the object in focus now follows the narration

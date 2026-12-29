@@ -21,6 +21,9 @@
 //           yang diawali "NASKAH TAU DIKIT" (caption /panjang boleh), lalu file suara dari Google AI Studio (WAV/MP3/M4A,
 //           maks 20 MB per file, boleh beberapa file berurutan) atau link Google Drive untuk file yang lebih besar, lalu
 //           tombol ▶️ Siapkan. Gaya animasi flat (motion/src/flat), musik latar dan efek suara. Tombol pj:render / pj:batal.
+//           Klip bergerak per adegan (misal dari Google Flow): BALAS pesan prompt "🎨 GAMBAR GEMINI 5 VIDEO PANJANG" dengan
+//           VIDEO-nya, atau kirim video dengan caption "pj 5" (maks 20 MB; lebih besar: kirim "pj 5 <link Google Drive>").
+//           Disimpan di data/panjang.json "klip": {"5": {file_id} | {link}}. /hapusklip 5 = batal pakai klip itu.
 //           Setelah render: foto thumbnail seri + tombol pj:yt (unggah ke YouTube, langsung publik, pipeline/yt_panjang.py).
 // Jadwal (Settings -> Triggers -> Cron Triggers): "30 22 * * *" = kirim 5 ide tema jam 05:30 WIB,
 //                                                "15 0 * * *"  = buat video harian jam 07:15 WIB
@@ -212,6 +215,8 @@ Kirim gambar dengan caption "stiker jam pasir" — disimpan sebagai stiker milik
 Video panjang YouTube (mendatar 16:9, 8-10 menit): kirim file naskah .txt dari Claude (diawali NASKAH TAU DIKIT), lalu file suara dari Google AI Studio (maks 20 MB per file, boleh beberapa file berurutan; file lebih besar kirim link Google Drive), lalu tekan ▶️ Siapkan. Bot mengirim foto pratinjau tiap adegan dan prompt gambar Gemini: BALAS tiap prompt dengan gambarnya (atau caption "pj 3"), lalu tekan 🎬 Render. Setelah jadi, bot mengirim thumbnail seri dan tombol 📤 Unggah ke YouTube (langsung publik)
 /thumbteks A | B | C | D | E — ganti teks thumbnail video panjang (kata utama | baris kuning | pita merah | 2 baris kecil)
 /thumb <nomor> — ganti latar thumbnail video panjang dengan gambar Gemini nomor itu, misal /thumb 7
+Klip video untuk adegan video panjang (misal dari Google Flow): BALAS pesan prompt "🎨 GAMBAR GEMINI 5 VIDEO PANJANG" dengan videonya, atau kirim video dengan caption "pj 5". Klip diputar tanpa suara di adegan itu, menggantikan gambarnya. Maks 20 MB; lebih besar kirim "pj 5 <link Google Drive>"
+/hapusklip <nomor> — batal pakai klip video untuk gambar nomor itu, misal /hapusklip 5
 /bantuan — daftar perintah ini`;
 
 // ---------------------------------------------------------------- long horizontal video (panjang.yml)
@@ -224,7 +229,7 @@ async function terimaNaskahPanjang(dok, body, gh, say) {
   const judul = (body.match(/^\s*NASKAH TAU DIKIT:\s*(.+)$/m) || [])[1] || "tanpa judul";
   const blok = (body.match(/^BLOK \d+\./gm) || []).length;
   if (!blok) return say("⚠️ Naskah video panjang harus punya baris \"BLOK 1. NAMA\" untuk tiap bagian.");
-  const res = await ubahFoto(gh, () => ({ status: "menunggu_suara", naskah_file_id: dok.file_id, judul, blok, suara: [], durasi: 0, gemini: {}, buang: [], waktu: new Date().toISOString() }), PJ, "Naskah video panjang");
+  const res = await ubahFoto(gh, () => ({ status: "menunggu_suara", naskah_file_id: dok.file_id, judul, blok, suara: [], durasi: 0, gemini: {}, klip: {}, buang: [], waktu: new Date().toISOString() }), PJ, "Naskah video panjang");
   if (res.error) return say(`⚠️ Naskah gagal disimpan (${res.error}).`);
   return say(`📜 Naskah video panjang "${judul}" diterima (${blok} blok).\n\nSekarang kirim suaranya dari Google AI Studio: file WAV/MP3/M4A, maksimal 20 MB per file. Boleh beberapa file berurutan (misalnya per blok), urutannya sesuai kiriman. File yang lebih besar dari 20 MB: unggah ke Google Drive, atur akses "Siapa saja yang memiliki link", lalu kirim link-nya ke sini.`);
 }
@@ -261,7 +266,35 @@ async function simpanGeminiPanjang(n, gambar, gh, say) {
   const res = await ubahFoto(gh, (d) => { d.gemini = { ...(d.gemini || {}), [n]: gambar.file_id }; return d; }, PJ, "Gambar Gemini video panjang");
   if (res.error) return say(`⚠️ Gambar gagal disimpan (${res.error}).`);
   const ada = Object.keys(res.data.gemini).map(Number).sort((a, b) => a - b).join(", ");
-  return say(`🖼️ Gambar Gemini ${n} untuk video panjang disimpan. Sudah ada: ${ada}. Tekan 🎬 Render kalau sudah cukup.`);
+  return say(`🖼️ Gambar Gemini ${n} untuk video panjang disimpan. Sudah ada: ${ada}.${Object.keys(res.data.klip || {}).length ? ` Klip video: ${Object.keys(res.data.klip).map(Number).sort((a, b) => a - b).join(", ")}.` : ""} Tekan 🎬 Render kalau sudah cukup.`);
+}
+
+const isiPanjang = (d) => {  // "Gambar: 1-4, 6. Klip: 3, 6." for the bot's replies
+  const urut = (o) => Object.keys(o || {}).map(Number).sort((a, b) => a - b).join(", ") || "-";
+  return `Gambar: ${urut(d.gemini)}. Klip video: ${urut(d.klip)}.`;
+};
+
+// ojan 29 Des ("bot video panjang bisa menerima adegan video, saya ada saldo google flow"): a moving clip for picture n's scene
+async function simpanKlipPanjang(n, klip, gh, say) {
+  if (klip.file_id && (klip.file_size || 0) > MAKS_VIDEO)
+    return say(`⚠️ Klip terlalu besar (${(klip.file_size / 1048576).toFixed(1)} MB). Bot Telegram hanya bisa mengunduh sampai 20 MB.\n\nUnggah klipnya ke Google Drive (akses "Siapa saja yang memiliki link"), lalu kirim: pj ${n} <link>`);
+  const isi = klip.file_id ? { file_id: klip.file_id, durasi: klip.duration || 0 } : { link: klip.link };
+  let tolak = "";
+  const res = await ubahFoto(gh, (d) => {
+    if (!d.run_siapkan) { tolak = "Belum ada video panjang yang disiapkan. Klip dikirim setelah prompt gambar Gemini muncul."; return d; }
+    d.klip = { ...(d.klip || {}), [n]: isi };
+    return d;
+  }, PJ, "Klip video panjang");
+  if (tolak) return say(tolak);
+  if (res.error) return say(`⚠️ Klip gagal disimpan (${res.error}).`);
+  const pendek = isi.durasi && isi.durasi < 5 ? " Klipnya pendek, jadi diputar sedikit lebih pelan lalu berhenti di frame terakhir sampai adegan selesai." : "";
+  return say(`🎥 Klip untuk gambar ${n} video panjang disimpan, diputar tanpa suara di adegannya.${pendek}\n${isiPanjang(res.data)} Tekan 🎬 Render kalau sudah cukup.`);
+}
+
+async function hapusKlipPanjang(n, gh, say) {
+  const res = await ubahFoto(gh, (d) => { const k = { ...(d.klip || {}) }; delete k[n]; d.klip = k; return d; }, PJ, "Hapus klip video panjang");
+  if (res.error) return say(`⚠️ Gagal (${res.error}).`);
+  return say(`🗑 Klip gambar ${n} tidak dipakai lagi; adegannya kembali memakai gambar Gemini.\n${isiPanjang(res.data)}`);
 }
 
 async function simpanThumbPanjang(gambar, env, gh, say) {  // Gemini picture for the long video's YouTube thumbnail
@@ -303,7 +336,7 @@ async function panjangTombol(aksi, cq, env, tg, gh) {
     if (!d.run_siapkan) return say("⚠️ Video panjang belum disiapkan.");
     await ubahFoto(gh, (x) => ({ ...x, status: "render" }), PJ, "Video panjang dirender");
     const res = await dispatch(env, "panjang.yml", { tahap: "render", run: String(d.run_siapkan) });
-    return say(res.status === 204 ? `🎬 Render video panjang dimulai${Object.keys(d.gemini || {}).length ? ` dengan ${Object.keys(d.gemini).length} gambar Gemini` : ""}, lengkap dengan musik latar dan efek suara. Hasilnya dikirim ke sini ±15-20 menit lagi.` : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
+    return say(res.status === 204 ? `🎬 Render video panjang dimulai${Object.keys(d.gemini || {}).length ? ` dengan ${Object.keys(d.gemini).length} gambar Gemini` : ""}${Object.keys(d.klip || {}).length ? ` dan ${Object.keys(d.klip).length} klip video` : ""}, lengkap dengan musik latar dan efek suara. Hasilnya dikirim ke sini ±15-20 menit lagi.` : `⚠️ Gagal menghubungi GitHub (${res.status}).`);
   }
   if (aksi === "yt") {  // upload the finished 1080p video to YouTube, public right away (ojan, 26 Des)
     if (d.status === "terunggah" && d.youtube_id) return say(`ℹ️ Video panjang ini sudah diunggah: https://youtu.be/${d.youtube_id}`);
@@ -356,14 +389,16 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
   const suara = msg.audio || msg.voice || ((msg.document?.mime_type || "").startsWith("audio/") || /\.(wav|mp3|m4a|aac|ogg|flac)$/i.test(msg.document?.file_name || "") ? msg.document : null);
   if (suara) return terimaSuaraPanjang(suara, gh, say);
   const drive = text.match(/https:\/\/(?:drive|docs)\.google\.com\/\S+/);
-  if (drive && !text.startsWith("/")) return terimaLinkPanjang(drive[0], gh, say);
   const balasPj = msg.reply_to_message?.text || "";
   const gPj = (balasPj.startsWith("🎨") && balasPj.match(/GAMBAR GEMINI (\d{1,2}) VIDEO PANJANG/)) || text.match(/^pj\s*(\d{1,2})\b/i);
+  if (drive && gPj && !msg.photo && !msg.video) return simpanKlipPanjang(Number(gPj[1]), { link: drive[0] }, gh, say);  // big clip on Drive
+  if (drive && !text.startsWith("/")) return terimaLinkPanjang(drive[0], gh, say);
   const gbrPj = msg.photo ? msg.photo[msg.photo.length - 1] : (msg.document?.mime_type || "").startsWith("image/") ? msg.document : null;
   if (gPj && gbrPj) return simpanGeminiPanjang(Number(gPj[1]), gbrPj, gh, say);
   if (gbrPj && (balasPj.startsWith("🖼️ PROMPT THUMBNAIL VIDEO PANJANG") || /^pj\s*thumb/i.test(text))) return simpanThumbPanjang(gbrPj, env, gh, say);
   if (balasPj.startsWith("Setelah gambar Gemini terkirim") && /^buang/i.test(text)) return buangPanjang(text, gh, say);
   const video = msg.video || msg.animation || ((msg.document?.mime_type || "").startsWith("video/") ? msg.document : null);
+  if (video && gPj) return simpanKlipPanjang(Number(gPj[1]), video, gh, say);  // long video: clip for picture N's scene
   if (video) return terimaVideo(msg, video, text, gh, say, tg);
 
   // an image for a scene: photo (or image sent as file) with caption "adegan 3"
@@ -508,6 +543,11 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
     if (!d.run_siapkan || !(d.gemini || {})[String(n)]) return say(`⚠️ Gambar Gemini ${n} tidak ada di video panjang yang sekarang.`);
     const r2 = await dispatch(env, "panjang.yml", { tahap: "kartu", run: String(d.run_siapkan) });
     return say(r2.status === 204 ? `🖼️ Membuat ulang thumbnail dengan gambar Gemini ${n} (±2 menit).` : `⚠️ Gagal menghubungi GitHub (${r2.status}).`);
+  }
+  if (cmd === "hapusklip") {  // "/hapusklip 5" = picture 5's scene goes back to the still picture
+    const n = parseInt(arg, 10);
+    if (!n) return say("Tulis nomor klipnya, misal /hapusklip 5");
+    return hapusKlipPanjang(n, gh, say);
   }
   if (cmd === "thumbteks") {  // "/thumbteks MERDEKA! | 1945 | ATAU MATI! | PERTEMPURAN | AMBARAWA" = long-video thumbnail text
     const p = arg.split("|").map((x) => x.trim().toUpperCase());

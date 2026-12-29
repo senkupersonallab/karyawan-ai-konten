@@ -590,9 +590,10 @@ def siapkan():
     for n, g in enumerate(gambar, 1):  # one message per picture: ojan replies to it with the Gemini image
         a = adegan[g["adegan"]]
         tg("sendMessage", chat_id=chat, **teks_prompt(
-            f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG (adegan {g['adegan'] + 1}, {int(a['start']) // 60}:{int(a['start']) % 60:02d})\n\n"
+            f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG (adegan {g['adegan'] + 1}, {int(a['start']) // 60}:{int(a['start']) % 60:02d}, "
+            f"{a['end'] - a['start']:.0f} dtk){' 🎥' if g.get('klip') else ''}\n\n"
             f"Ketuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. Bisa juga kirim "
-            f"gambar dengan caption \"pj {n}\".", g["prompt"]))
+            f"gambar dengan caption \"pj {n}\".", g["prompt"], kedua=pesan_flow(n, g)))
     try:  # one more picture just for the YouTube thumbnail (fixed frame added by pipeline/thumb_panjang.py)
         from .thumb_panjang import prompt_thumbnail
 
@@ -606,10 +607,31 @@ def siapkan():
         (WORK / "thumb-teks.json").write_text(json.dumps(baris_thumbnail(naskah, ep), ensure_ascii=False))
     except Exception as e:  # noqa: BLE001
         print("pesan/teks thumbnail gagal:", e)
+    saran = [str(n) for n, g in enumerate(gambar, 1) if g.get("klip")]
     tg("sendMessage", chat_id=chat, text=(
         f"Setelah gambar Gemini terkirim ({len(gambar)} gambar), tekan 🎬 Render. Foto di atas masih tanpa gambar Gemini; "
-        "gambar yang tidak dikirim diganti animasi biasa. Video dirender dengan suaramu, musik latar, dan efek suara."),
+        "gambar yang tidak dikirim diganti animasi biasa. Video dirender dengan suaramu, musik latar, dan efek suara."
+        + (f"\n\n🎥 Klip Google Flow (boleh, tidak wajib): paling cocok untuk gambar {', '.join(saran)}. Gambar lain juga bisa diberi "
+           "klip: BALAS pesan promptnya dengan video, atau caption \"pj N\"." if saran else "")),
        reply_markup={"inline_keyboard": [[{"text": "🎬 Render", "callback_data": "pj:render"}, {"text": "❌ Batal", "callback_data": "pj:batal"}]]})
+
+
+def pesan_flow(n, g):
+    """ojan 29 Des: the Google Flow motion prompt under a picture prompt the planner marked as lively in motion."""
+    if not (g.get("klip") and g.get("gerak")):
+        return None
+    return (f"🎥 Cocok jadi klip bergerak. Di Google Flow pilih Frames to Video, pakai gambar Gemini ini sebagai frame awal, "
+            f"tempel prompt gerak di bawah, lalu BALAS pesan ini dengan videonya (atau caption \"pj {n}\"). Suara klip tidak dipakai.",
+            g["gerak"])
+
+
+def unduh_klip(isi, dest):
+    """A clip ojan sent for a picture: {"file_id"} from Telegram or {"link"} on Google Drive."""
+    if isinstance(isi, str):
+        isi = {"file_id": isi}
+    if isi.get("link"):
+        return unduh_drive(isi["link"], dest)
+    return unduh_tg(isi["file_id"], dest)
 
 
 def render_video():
@@ -634,26 +656,43 @@ def render_video():
     nomor = list(enumerate(gambar, 1))
     if tb and str(tb.get("run")) == str(st.get("run_siapkan")):  # pictures added later, others dropped (ojan 28 Des)
         nomor = [(n, g) for n, g in nomor if n not in tb.get("lepas", [])] + [(x["n"], x) for x in tb.get("gambar", [])]
+    klip = st.get("klip") or {}
     for n, g in nomor:  # ojan's Gemini pictures, by the number of the prompt message he replied to
         fid = (st.get("gemini") or {}).get(str(n))
+        k = klip.get(str(n))
+        g = {**g}
+        if k:  # ojan 29 Des: a moving clip (Google Flow) for this picture's scene
+            try:
+                unduh_klip(k, gdir / f"klip{n}.mp4")
+                flat.durasi_klip(gdir / f"klip{n}.mp4")  # readable as a video?
+                g["klip_file"] = f"klip{n}.mp4"
+            except Exception as e:  # noqa: BLE001
+                print(f"klip {n} gagal diunduh: {e}")
+                gagal.append(f"klip {n}")
+                continue
         if fid:
             try:
                 unduh_tg(fid, gdir / f"{n}.jpg")
                 ada.append({**g, "file": f"{n}.jpg"})
             except Exception as e:  # noqa: BLE001
                 print(f"gambar {n} gagal diunduh: {e}")
-                gagal.append(n)
+                gagal.append(f"gambar {n}")
+        elif k:  # only the clip: its first frame stands in for the picture
+            flat.poster_klip(gdir / f"klip{n}.mp4", gdir / f"{n}.jpg")
+            ada.append({**g, "file": f"{n}.jpg"})
     if gagal:  # ojan (26 Des): say so, he sends it again; no hour-long render without his picture
         Path("/tmp/render-batal").write_text(",".join(map(str, gagal)))
         nomor = ", ".join(map(str, gagal))
         tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), text=(
-            f"⚠️ Gambar Gemini {nomor} gagal diunduh dari Telegram, jadi render belum dimulai.\n\nKirim ulang gambarnya: balas pesan "
-            f"prompt aslinya, atau kirim gambar dengan caption \"pj {gagal[0]}\". Setelah itu tekan 🎬 Render."),
+            f"⚠️ {nomor[0].upper() + nomor[1:]} gagal diunduh, jadi render belum dimulai.\n\nKirim ulang: balas pesan prompt aslinya, atau kirim "
+            f"dengan caption \"pj {gagal[0].split()[-1]}\". Klip dari Google Drive harus berakses \"Siapa saja yang "
+            "memiliki link\". Bisa juga /hapusklip N kalau klipnya tidak jadi dipakai. Setelah itu tekan 🎬 Render."),
            reply_markup={"inline_keyboard": [[{"text": "🎬 Render", "callback_data": "pj:render"}]]})
         return
     if ada:
         adegan = [{"teks": " ".join(w["text"] for w in pr["words"] if sc["start"] <= w["start"] < sc["end"])} for sc in pr["scenes"]]
         flat.pasang_gambar(adegan, pr["scenes"], ada, gdir, PUBLIC)
+        flat.pasang_klip(pr["scenes"], gdir, PUBLIC)
         (WORK / "props.json").write_text(json.dumps(pr, ensure_ascii=False))
     pr.setdefault("episode", flat.nomor_episode(naskah["judul"]))
     pr["suasana"] = flat.gaya_video(naskah["judul"]) if pr.get("suasana") != "gelap" else "gelap"  # ojan 27 Des: ep 1-2 bright drawn, later ones "lukis"; follows the title, also for videos prepared before
@@ -753,7 +792,7 @@ def tambah_gambar(jumlah=10):
         tg("sendMessage", chat_id=chat, **teks_prompt(
             f"🎨 GAMBAR GEMINI {n} VIDEO PANJANG (adegan {g['adegan'] + 1}, {int(a['start']) // 60}:{int(a['start']) % 60:02d}, tambahan)\n\n"
             f"Ketuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. Bisa juga kirim "
-            f"gambar dengan caption \"pj {n}\".", g["prompt"]))
+            f"gambar dengan caption \"pj {n}\".", g["prompt"], kedua=pesan_flow(n, g)))
     tg("sendMessage", chat_id=chat, text=(
         f"Ada {len(out)} gambar tambahan untuk bagian akhir video ({mulai}-{mulai + len(out) - 1}). "
         "Setelah gambar tambahan terkirim, tekan 🎬 Render."),

@@ -2,7 +2,7 @@
 // Repeating scene kinds are templates filled from the plan (big text, number, list, timeline, map, comic, a few real
 // photos); key scenes of a video are hand-drawn and picked by name ("kustom"). Subtitles follow the words.
 import React, { useMemo } from "react";
-import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { geoMercator, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import dunia from "world-atlas/land-50m.json";
@@ -339,9 +339,13 @@ const Gambar = ({ s, dur }) => {
   const sapu = ((f % 240) / 240) * 3000 - 900;
   return (
     <AbsoluteFill style={{ background: "#1E1418", overflow: "hidden" }}>
-      <Img src={staticFile(s.gambar)} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", transform: `scale(${sc}) translate(${x}%, ${y}%)` }} />
-      {s.efek !== "hujan" && <div style={{ position: "absolute", inset: 0, background: `linear-gradient(105deg, transparent ${(sapu / 30).toFixed(1)}%, rgba(255,230,170,.16) ${(sapu / 30 + 8).toFixed(1)}%, transparent ${(sapu / 30 + 18).toFixed(1)}%)`, mixBlendMode: "screen" }} />}
-      <Partikel jenis={s.efek} f={f} dur={dur} />
+      {s.klip
+        /* ojan 29 Des: a Google Flow clip plays muted (the narration stays on top) with only a slow push-in, since the clip
+           brings its own camera move; it is already fitted to the scene (slowed a little or holding its last frame) */
+        ? <OffthreadVideo src={staticFile(s.klip)} muted style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", transform: `scale(${lerp(1, 1.04, t)})` }} />
+        : <Img src={staticFile(s.gambar)} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", transform: `scale(${sc}) translate(${x}%, ${y}%)` }} />}
+      {!s.klip && s.efek !== "hujan" && <div style={{ position: "absolute", inset: 0, background: `linear-gradient(105deg, transparent ${(sapu / 30).toFixed(1)}%, rgba(255,230,170,.16) ${(sapu / 30 + 8).toFixed(1)}%, transparent ${(sapu / 30 + 18).toFixed(1)}%)`, mixBlendMode: "screen" }} />}
+      {!s.klip && <Partikel jenis={s.efek} f={f} dur={dur} />}
       <InfoGambar s={s} dur={dur} />
       {s.tokoh && <div style={{ position: "absolute", right: 44, bottom: 132, fontFamily: PJ, fontWeight: 700, fontSize: 28, color: "rgba(255,255,255,.95)", background: "rgba(0,0,0,.5)", padding: "6px 16px 8px", borderRadius: 6, letterSpacing: 1 }}>Ilustrasi</div>}
       {s.judul && (

@@ -172,13 +172,17 @@ def tg(method, files=None, **params):
     return body["result"]
 
 
-def teks_prompt(kepala, prompt):
+def teks_prompt(kepala, prompt, kedua=None):
     """ojan 27 Des ("teks prompt... 1 klik langsung tercopas, kaya pas buat bot dpt api key"): the prompt goes in a code
-    block, which Telegram copies with one tap; the explanation above it stays plain. Pass as **teks_prompt(...) to tg."""
+    block, which Telegram copies with one tap; the explanation above it stays plain. Pass as **teks_prompt(...) to tg.
+    kedua = (explanation, prompt): a second copyable prompt under the first (the Google Flow motion prompt)."""
     import html
 
-    prompt = prompt.strip()[:3600]
-    return {"text": f"{html.escape(kepala.strip())}\n\n<code>{html.escape(prompt)}</code>", "parse_mode": "HTML"}
+    prompt = prompt.strip()[:(2600 if kedua else 3600)]
+    teks = f"{html.escape(kepala.strip())}\n\n<code>{html.escape(prompt)}</code>"
+    if kedua:
+        teks += f"\n\n{html.escape(kedua[0].strip())}\n\n<code>{html.escape(kedua[1].strip()[:700])}</code>"
+    return {"text": teks, "parse_mode": "HTML"}
 
 
 def tg_say(text):
