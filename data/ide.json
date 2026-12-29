@@ -2,46 +2,46 @@
   "tanggal": "2026-12-29",
   "ide": [
     {
-      "tema": "Kenapa TNI AL Harus Punya Kapal Selam Tanpa Jejak Sonar",
-      "alasan": "Ikuti pola wilayah dan laut Indonesia yang sangat diminati penonton.",
+      "tema": "Kenapa Kaca Spion Mobil Tidak Pernah Rata Sebelah Kanan dan Kiri",
+      "alasan": "Masuk kelompok hal sehari-hari yang dialami pengendara, potensi views tinggi sesuai pola akun.",
       "sumber": "Pola penonton",
-      "hook": "Satu lubang kecil ini bisa membuat kapal selam TNI langsung tenggelam."
+      "hook": "Kamu pasti salah paham fungsi asli kaca spion kiri."
     },
     {
-      "tema": "Rahasia Lapangan Sepak Bola Indonesia Pakai Rumput Khusus",
-      "alasan": "Mengangkat benda sehari-hari dan fasilitas publik yang sering dialami.",
-      "sumber": "Shorts viral",
-      "hook": "Rumput stadion yang kamu injak ini ternyata bukan dari Indonesia."
-    },
-    {
-      "tema": "Kenapa Jembatan Kereta Api Indonesia Punya Jalur Pejalan Kaki",
-      "alasan": "Sesuai pola hal sehari-hari dan infrastruktur yang sering dilihat.",
-      "sumber": "Pola penonton",
-      "hook": "Jangan pernah berjalan di jalur pinggir rel kereta api ini!"
-    },
-    {
-      "tema": "Kenapa Udara di Kota Besar Terasa Sangat Panas Tengah Malam",
-      "alasan": "Fakta sains keseharian yang dialami langsung oleh penonton Indonesia.",
-      "sumber": "Pola penonton",
-      "hook": "Kamu mungkin menyalakan AC salah setiap malam tanpa disadari."
-    },
-    {
-      "tema": "Rahasia Batas Laut Terluar Indonesia yang Dijaga Keras",
-      "alasan": "Fokus pada geopolitik perbatasan dan kemaritiman Indonesia.",
+      "tema": "Rahasia Garis Batas Laut Territorial Indonesia dan Kapal Asing",
+      "alasan": "Masuk kelompok wilayah dan laut Indonesia yang selalu diminati penonton sesuai pola akun.",
       "sumber": "Google Trends",
-      "hook": "Garis tipis di tengah laut ini menentukan kedaulatan bangsa kita."
+      "hook": "Tiga mil laut jadi batas mutlak kedaulatan kapal asing."
+    },
+    {
+      "tema": "Kenapa Cat Trotoar Jalan Raya Cepat Sekali Pudar",
+      "alasan": "Topik keseharian yang sering dilihat jutaan orang di jalan raya setiap hari.",
+      "sumber": "Shorts viral",
+      "hook": "Cat trotoar sengaja dibuat mudah terkelupas dalam setahun."
+    },
+    {
+      "tema": "Misteri Perbatasan Darat Indonesia dan Papua Nugini di Tengah Hutan",
+      "alasan": "Masuk kelompok perbatasan dan wilayah terluar Indonesia sesuai pola akun.",
+      "sumber": "Pola penonton",
+      "hook": "Garis batas negara ini membelah rumah warga secara langsung."
+    },
+    {
+      "tema": "Kenapa Rambut Penumpang Pesawat Bisa Berdiri Saat Turbulensi",
+      "alasan": "Mengangkat pengalaman sehari-hari naik transportasi umum dengan sudut sains unik.",
+      "sumber": "Shorts viral",
+      "hook": "Listrik statis di kabin pesawat meremangkan seluruh bulu roma."
     },
     {
       "tema": "Warna kembang api tahun baru berasal dari logam; biru paling sulit dibuat",
       "hook": "Warna kembang api sebenarnya datang dari logam yang dibakar.",
-      "alasan": "Menjelang malam tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Warna Kembang Api\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Biru = Tembaga\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-29-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Warna kembang api sebenarnya datang dari logam yang dibakar.\" (rumus pembuka \"Hal yang jarang disadari\").\n- Adegan 2 LANGSUNG memberi bukti ini: Merah dari stronsium, hijau dari barium, kuning dari natrium, biru dari tembaga. Biru paling sulit karena kalau apinya terlalu panas, warnanya pudar jadi putih.\n- Judul YouTube sudah ditetapkan bot: \"Kembang Api Tahun Baru 2027: Kenapa Biru Jarang Ada?\". Isi naskah harus menepati janji judul itu.\n- Tayang Selasa 29 Des, 06.30 WIB.",
+      "alasan": "Menjelang malam tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Warna Kembang Api\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Biru = Tembaga\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-29-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Warna kembang api sebenarnya datang dari logam yang dibakar.\" (rumus pembuka \"Hal yang jarang disadari\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Merah dari stronsium, hijau dari barium, kuning dari natrium, biru dari tembaga. Biru paling sulit karena kalau apinya terlalu panas, warnanya pudar jadi putih.\n- Judul YouTube sudah ditetapkan bot: \"Kembang Api Tahun Baru 2027: Kenapa Biru Jarang Ada?\". Isi naskah harus menepati janji judul itu.\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata, JANGAN lebih dari 140 kata.\n- Tayang Selasa 29 Des, 06.30 WIB.",
       "sumber": "Rencana",
       "rencana": "2026-12-29-pagi"
     },
     {
       "tema": "Siapa duluan masuk tahun 2027: Kiribati atau Papua",
       "hook": "Kiribati atau Papua, siapa duluan masuk tahun 2027?",
-      "alasan": "Menjelang malam tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Siapa Duluan Tahun Baru\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Paling Awal\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-29-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Kiribati atau Papua, siapa duluan masuk tahun 2027?\" (rumus pembuka \"Adu dua pilihan\").\n- Adegan 2 LANGSUNG memberi bukti ini: Kiritimati di Kiribati memakai UTC+14, jadi masuk 2027 saat Jakarta masih jam 17.00 WIB tanggal 31 Des. Papua (WIT) masuk 2027 saat Jakarta jam 22.00. Kiribati menang; sejak 1995 Kiribati menggeser garis tanggal supaya seluruh wilayahnya satu tanggal.\n- Judul YouTube sudah ditetapkan bot: \"Papua atau Kiribati, Siapa Duluan Masuk Tahun 2027?\". Isi naskah harus menepati janji judul itu.\n- Tayang Selasa 29 Des, 17.00 WIB.",
+      "alasan": "Menjelang malam tahun baru.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Siapa Duluan Tahun Baru\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Paling Awal\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-29-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Kiribati atau Papua, siapa duluan masuk tahun 2027?\" (rumus pembuka \"Adu dua pilihan\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Kiritimati di Kiribati memakai UTC+14, jadi masuk 2027 saat Jakarta masih jam 17.00 WIB tanggal 31 Des. Papua (WIT) masuk 2027 saat Jakarta jam 22.00. Kiribati menang; sejak 1995 Kiribati menggeser garis tanggal supaya seluruh wilayahnya satu tanggal.\n- Judul YouTube sudah ditetapkan bot: \"Papua atau Kiribati, Siapa Duluan Masuk Tahun 2027?\". Isi naskah harus menepati janji judul itu.\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata, JANGAN lebih dari 140 kata.\n- Tayang Selasa 29 Des, 17.00 WIB.",
       "sumber": "Rencana",
       "rencana": "2026-12-29-sore"
     }
