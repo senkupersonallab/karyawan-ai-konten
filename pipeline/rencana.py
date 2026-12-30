@@ -150,7 +150,8 @@ def ide_entri(v):
               f"benda atau masalah itu dari dekat, bukan pemandangan umum, peta, atau logo.\n"
               + penutup +
               f"- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata (tanpa kalimat follow), JANGAN lebih dari "
-              f"140 kata. Kalimat penutup di atas ikut dihitung, jadi ringkas penjelasan lain.\n"
+              f"140 kata. Kalimat penutup di atas ikut dihitung, jadi ringkas penjelasan lain. JANGAN menulis ajakan follow, "
+              f"juga jangan sebagai adegan sendiri, karena maskot Diki mengucapkannya di klip penutup.\n"
               f"- Tayang {label_waktu(v)}.")
     return {"tema": v["tema"], "hook": v["hook"], "alasan": alasan, "sumber": "Rencana", "rencana": v["kode"]}
 

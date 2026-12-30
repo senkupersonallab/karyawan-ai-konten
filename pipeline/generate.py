@@ -616,11 +616,13 @@ def main():
             sys.exit(78)
         kata = sum(len(sc["narasi"].split()) for sc in manual["adegan"])
         # measured 15 Dec (Reyy, ElevenLabs Turbo): 91 spoken words = 45.0 s of scenes incl. 3.25 s of pauses,
-        # i.e. ~2.2 words/s; the 10 s closing bumper (-0.3 s cross-fade) comes on top. The count here still holds the
-        # script's own follow call (~9 words), which the bumper drops. 135-150 words = ~72-78 s finished video.
-        detik = round((kata - 9) / 2.2 + 3.3 + 9.7)
+        # i.e. ~2.2 words/s; the 10 s closing bumper (-0.3 s cross-fade) comes on top. With the bumper the script's own
+        # follow call is already dropped here (manual.buang_ajakan), so the count is spoken words only.
+        # 125-140 words = ~70-77 s finished video.
+        ikut = 0 if cfg.get("_bumper") else 9
+        detik = round((kata - ikut) / 2.2 + 3.3 + 9.7)
         pendek = (f"\n⚠️ Naskahnya {kata} kata (video ±{detik} detik), di luar target sekitar 75 detik. "
-                  "Lain kali minta Claude menulis 135-150 kata.") if kata < 125 or kata > 165 else ""
+                  "Lain kali minta Claude menulis 125-140 kata.") if kata < 115 + ikut or kata > 150 + ikut else ""
         tg_say(f"✍️ Naskah manual diterima: \"{manual['judul']}\" ({len(manual['adegan'])} adegan, {kata} kata). "
                + ("Gambar per adegan sedang dicari, preview-nya dikirim ±3-5 menit lagi." if cfg.get("pratinjau_gambar")
                   and str(manual.get("gaya") or cfg.get("gaya_video") or "").startswith(("kolase", "scrapbook"))

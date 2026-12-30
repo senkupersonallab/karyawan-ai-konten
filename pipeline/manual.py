@@ -69,7 +69,28 @@ def parse_naskah(text, cfg):
     d["hashtag"] = ["#" + t.lstrip("#") for t in tags if str(t).strip()]
     d.setdefault("catatan_fakta", "Naskah manual (ditulis lewat Claude).")
     d["tema"] = str(d.get("tema") or "naskah manual")
+    if cfg.get("_bumper"):
+        buang_ajakan(d)
     from .generate import add_follow
 
     add_follow(d, cfg)
+    return d
+
+
+def buang_ajakan(d):
+    """The closing bumper (Diki) says the follow call, so the narration must not (ojan 30 Dec: it was said twice at the
+    end of the Natuna video, whose script had the follow call as its own last scene). Drops follow calls from every
+    scene and drops a scene left with no narration, as long as at least 3 scenes remain. Done when the script is
+    read, so the picture preview and the render see the same scenes."""
+    from .bumper import AJAKAN
+
+    bersih = [AJAKAN.sub("", sc["narasi"]).strip() for sc in d["adegan"]]
+    kosong = sum(not b for b in bersih)
+    if kosong and len(bersih) - kosong < 3:  # too few scenes would be left: keep those scenes as they were
+        bersih = [b or sc["narasi"] for b, sc in zip(bersih, d["adegan"])]
+    for sc, b in zip(d["adegan"], bersih):
+        sc["narasi"] = b
+    if any(not b for b in bersih):
+        print(f"{sum(not b for b in bersih)} adegan berisi ajakan follow saja dibuang (Diki sudah mengucapkannya)")
+        d["adegan"] = [sc for sc in d["adegan"] if sc["narasi"]]
     return d

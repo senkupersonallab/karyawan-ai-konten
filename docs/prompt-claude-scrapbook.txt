@@ -6,7 +6,7 @@ Buat SATU video dari topik di atas, berisi fakta menarik yang BENAR dan sudah di
 Jangan memakai fakta yang diragukan, mitos, atau angka yang tidak pasti.
 
 Aturan naskah:
-- Total narasi 60 sampai 65 detik jika dibacakan (135-150 kata termasuk kalimat follow di akhir, JANGAN lebih dari 155 kata;
+- Total narasi 57 sampai 64 detik jika dibacakan (125-140 kata, TANPA ajakan follow, JANGAN lebih dari 145 kata;
   suara narator membaca sekitar 2,2 kata per detik). Video jadinya sekitar 75 detik karena ada klip penutup 10 detik.
 - Adegan pertama HANYA berisi HOOK yang bikin penasaran: SATU kalimat, maksimal 9 kata (sekitar 3-4 detik), supaya
   gambar pertama cepat berganti. Penjelasan dimulai di adegan 2.
@@ -53,7 +53,7 @@ Aturan hook & retensi:
 - 1-2 detik pertama menentukan penonton menggeser atau tidak. Kata pertama narasi adegan 1 langsung menyebut benda,
   tempat, atau masalahnya (bukan "Tahukah", "Ternyata", "Pernah", "Ini dia"). Gambar adegan 1 menampilkan benda atau
   masalah itu dari dekat dan jelas, BUKAN pemandangan umum, peta, atau logo. Judul layar adegan 1 sama dengan inti hook.
-- Adegan terakhir, sebelum kalimat follow, berurutan: (a) satu kalimat jawaban atau kesimpulan; (b) janji lanjutan
+- Adegan terakhir berurutan: (a) satu kalimat jawaban atau kesimpulan; (b) janji lanjutan
   HANYA bila topik video berikutnya disebutkan di prompt ini ("Di video berikutnya, ..."), jangan mengarang janji kalau
   tidak ada; (c) SATU pertanyaan pilihan untuk penonton dengan dua pilihan yang jelas (A atau B), maks 14 kata,
   diakhiri "Tulis di komentar!". Pertanyaan pilihan yang sama dipakai di akhir "caption".
@@ -62,8 +62,9 @@ Aturan hook & retensi:
   video ke orang yang tepat, misal "Kirim ke teman yang masih menaruh HP basah di beras." Kalau topik tidak cocok,
   jangan dipaksakan.
 - Kalimat tambahan ini ikut dihitung dalam batas kata. Ringkas penjelasan lain supaya total tetap di batas.
-- Adegan terakhir WAJIB diakhiri kalimat persis ini: "Follow Tau Dikit Aja biar makin tahu banyak hal!"
-  (didahului kesimpulan, janji lanjutan bila ada, dan pertanyaan pilihan sesuai aturan di atas).
+- JANGAN menulis ajakan follow, like, atau subscribe di narasi mana pun, juga JANGAN sebagai adegan sendiri:
+  maskot Diki sudah mengucapkan "Follow Tau Dikit Aja" di klip penutup. Adegan terakhir diakhiri pertanyaan
+  pilihan dan "Tulis di komentar!".
 - Tepat 10 adegan. Adegan 1 maksimal 9 kata (hook saja). Adegan 2-10 masing-masing 1-2 kalimat (sekitar 14-16 kata per
   adegan, satu adegan kira-kira 7 detik).
 - Tulis angka dengan huruf jika pendek (misal "tiga"), supaya enak dibacakan.
@@ -138,7 +139,7 @@ Tambahan untuk video KOLASE:
 ATURAN TAMBAHAN (WAJIB):
 - Tambahkan di JSON utama: "gaya": "kolase".
 - Cek ulang semua fakta dan angka. Kalau ragu, pilih fakta lain yang pasti benar.
-- Sebelum menjawab, cek: total narasi 135-150 kata (maks 155), adegan terakhir memuat pertanyaan pilihan A atau B, dan adegan 1 hanya SATU kalimat dengan satu rumus pembuka
+- Sebelum menjawab, cek: total narasi 125-140 kata (maks 145), tidak ada ajakan follow, adegan terakhir memuat pertanyaan pilihan A atau B, dan adegan 1 hanya SATU kalimat dengan satu rumus pembuka
   (tidak diawali "Kenapa" kecuali rumus Pertanyaan penonton), maksimal 9 kata, yang memuat kata kunci topik di 6 kata pertama.
 - Kirim JSON-nya sebagai FILE .txt yang bisa diunduh (misal naskah.txt), BUKAN ditulis di dalam chat.
   Isi file hanya JSON (tanpa ``` dan tanpa penjelasan).

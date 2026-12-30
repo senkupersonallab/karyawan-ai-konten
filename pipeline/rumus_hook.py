@@ -33,7 +33,7 @@ ATURAN_FLSR = """Aturan follow, komentar, dan share (dari statistik akun sendiri
 - 1-2 detik pertama menentukan penonton menggeser atau tidak. Kata pertama narasi adegan 1 langsung menyebut benda,
   tempat, atau masalahnya (bukan "Tahukah", "Ternyata", "Pernah", "Ini dia"). Gambar adegan 1 menampilkan benda atau
   masalah itu dari dekat dan jelas, BUKAN pemandangan umum, peta, atau logo. Judul layar adegan 1 sama dengan inti hook.
-- Adegan terakhir, sebelum kalimat follow, berurutan: (a) satu kalimat jawaban atau kesimpulan; (b) janji lanjutan
+- Adegan terakhir (sebelum ajakan follow, kalau aturan di atas memintanya) berurutan: (a) satu kalimat jawaban atau kesimpulan; (b) janji lanjutan
   HANYA bila topik video berikutnya disebutkan di prompt ini ("Di video berikutnya, ..."), jangan mengarang janji kalau
   tidak ada; (c) SATU pertanyaan pilihan untuk penonton dengan dua pilihan yang jelas (A atau B), maks 14 kata,
   diakhiri "Tulis di komentar!". Pertanyaan pilihan yang sama dipakai di akhir "caption".
