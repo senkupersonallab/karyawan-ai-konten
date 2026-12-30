@@ -127,8 +127,12 @@ def pilih_suara_slot(cfg, naskah=None, sekarang=None):
     per = cfg.get("suara_per_slot") or {}
     if not per:
         return None
-    slot = None
-    if naskah is not None:
+    import os
+
+    slot = os.environ.get("SUARA_SLOT", "").strip().lower() or None  # one-off override from the workflow input
+    if slot not in per:
+        slot = None
+    if not slot and naskah is not None:
         from . import rencana
 
         try:
