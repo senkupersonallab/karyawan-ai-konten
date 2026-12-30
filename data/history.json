@@ -600,8 +600,9 @@
     "id": "20261230-1130",
     "judul": "Garis Batas Natuna",
     "tema": "naskah manual",
-    "status": "menunggu",
+    "status": "terjadwal",
     "pola_hook": "sapa-penonton",
-    "rencana": "2026-12-31-pagi"
+    "rencana": "2026-12-31-pagi",
+    "jadwal": "2026-12-31T06:30:00+07:00"
   }
 ]
