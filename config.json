@@ -52,7 +52,7 @@
   "suara_elevenlabs": "Reyy",
   "suara_per_slot": {
     "pagi": {"nama": "Reyy", "id": "lib:05d6ea70005484ee4b7eafbb982ebf091409a1d10e00dcd4cef93e22ed7e0fda:wMKUNhmaI6q0edIyjs4l"},
-    "sore": {"nama": "Pratama"}
+    "sore": {"nama": "Reyy", "id": "lib:05d6ea70005484ee4b7eafbb982ebf091409a1d10e00dcd4cef93e22ed7e0fda:wMKUNhmaI6q0edIyjs4l"}
   },
   "jam_ganti_suara": 12,
   "suara_elevenlabs_cadangan": ["Pandu", "Mahaputra", "Pramoedya Chandra"],
