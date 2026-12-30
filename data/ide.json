@@ -1,36 +1,11 @@
 {
-  "tanggal": "2026-12-30",
+  "tanggal": "2026-12-31",
   "ide": [
-    {
-      "tema": "Alasan Kekuatan Paspor Indonesia Kalah dari Negara Tetangga",
-      "alasan": "Merujuk tren Google Trends paspor dan pola geopolitik diplomasi Indonesia.",
-      "sumber": "Google Trends",
-      "hook": "Ulah oknum WNI di luar negeri memperlemah paspor Indonesia."
-    },
-    {
-      "tema": "Penyebab Laut Jawa Sangat Ganas Setiap Akhir Tahun",
-      "alasan": "Memperingati tragedi MV Senopati Nusantara 2006 dan pola sains maritim.",
-      "sumber": "Sejarah hari ini",
-      "hook": "Angin muson barat membuat Laut Jawa paling berbahaya Desember."
-    },
-    {
-      "tema": "Bahaya Lapisan Minyak Jalanan Saat Hujan Gerimis Pertama",
-      "alasan": "Memenuhi pola sains keseharian pengendara yang ramai penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Jalan basah saat awal gerimis justru paling licin."
-    },
-    {
-      "tema": "Penyebab Kaca Helm Berembun dan Cara Sains Mencegahnya",
-      "alasan": "Mengikuti pola sains keseharian fenomena fisik saat hujan.",
-      "sumber": "Pola penonton",
-      "hook": "Kenapa kaca helm mendadak berembun saat hujan deras?"
-    },
-    {
-      "tema": "Alasan Hukum Kapal Perang Asing Boleh Melintasi Laut Indonesia",
-      "alasan": "Sesuai pola teramai topik kedaulatan wilayah maritim Indonesia.",
-      "sumber": "Pola penonton",
-      "hook": "Kapal perang asing bebas melintasi laut pedalaman Indonesia."
-    },
+    null,
+    null,
+    null,
+    null,
+    null,
     {
       "tema": "Kenapa nelayan Indonesia boleh melaut di Laut Natuna Utara tapi dilarang lewat garis batas",
       "hook": "Kamu yang hobi mancing di laut, tahu batasnya?",
@@ -53,7 +28,5 @@
       "rencana": "2027-01-01-pagi"
     }
   ],
-  "shorts_viral": 15,
-  "pola": "2026-12-27",
-  "rencana_terkirim": "2026-12-30"
+  "rencana_terkirim": "2026-12-31"
 }
