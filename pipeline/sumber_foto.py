@@ -126,6 +126,25 @@ def pexels(q, log):
 SUMBER = {"openverse": openverse, "nasa": nasa, "met": met, "loc": loc, "smithsonian": smithsonian, "pexels": pexels}
 
 
+def _simpan_gambar(data, dest):
+    """Save the download as a real JPEG (TIFF, WEBP, PNG... converted). False when Pillow cannot read it (SVG,
+    HTML error page, broken file), so the caller tries the next candidate instead of crashing later."""
+    import io
+
+    from PIL import Image
+
+    try:
+        with Image.open(io.BytesIO(data)) as im:
+            im.load()
+            if im.width < 50 or im.height < 50:
+                return False
+            im.convert("RGB").save(dest, "JPEG", quality=92)
+        return True
+    except Exception:  # noqa: BLE001
+        dest.unlink(missing_ok=True)
+        return False
+
+
 def cari(q, dest, used, urutan=("openverse", "met", "smithsonian", "nasa", "pexels", "loc"), log=print):
     """Download the first matching image into dest. Returns (dest, credit, source name) or None."""
     for name in urutan:
@@ -142,9 +161,14 @@ def cari(q, dest, used, urutan=("openverse", "met", "smithsonian", "nasa", "pexe
                     except Exception as e:  # noqa: BLE001
                         ok = False
                         log(f"  unduh {url[:60]} gagal: {e}")
+                    if ok and not _simpan_gambar(img.content, dest):
+                        # 30 Des: an Openverse "World map" file (likely SVG) passed as image/* and crashed the
+                        # Garis Batas Natuna video in _size(); unreadable files are now skipped like a failed download
+                        ok = False
+                        used.add(c["url"])
+                        log(f"  foto {url[:60]} tidak bisa dibaca, dilewati")
                     if ok:
                         used.add(c["url"])
-                        dest.write_bytes(img.content)
                         log(f"  foto '{q}' dari {name}")
                         return dest, c.get("credit") or "", name
         except Exception as e:  # noqa: BLE001
