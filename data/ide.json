@@ -1,11 +1,36 @@
 {
   "tanggal": "2026-12-30",
   "ide": [
-    null,
-    null,
-    null,
-    null,
-    null,
+    {
+      "tema": "Kenapa Kapal Asing Berani Masuk Zona Ekonomi Eksklusif Indonesia?",
+      "alasan": "Masuk kelompok wilayah dan batas maritim Indonesia yang terbukti paling diminati penonton.",
+      "sumber": "Pola penonton",
+      "hook": "Batas laut negara kita bukan di garis pantai."
+    },
+    {
+      "tema": "Kenapa Udara di Dalam Ruangan Ber-AC Sering Terasa Sangat Kering?",
+      "alasan": "Mengangkat hal sehari-hari yang dialami banyak orang dengan performa views tertinggi di akun.",
+      "sumber": "Pola penonton",
+      "hook": "Kulitmu kering karena air di ruangan dihisap mesin."
+    },
+    {
+      "tema": "Kenapa Awak Kokpit Pesawat Komersial Dilarang Memesan Menu Makanan Sama?",
+      "alasan": "Fakta sains operasional penerbangan sehari-hari yang unik dan memicu rasa penasaran tinggi.",
+      "sumber": "Pola penonton",
+      "hook": "Dua pilot dilarang makan menu yang sama persis."
+    },
+    {
+      "tema": "Kenapa Bahan Bakar Minyak Bisa Tercemar Air di Dalam Tangki SPBU?",
+      "alasan": "Sains keseharian terkait kendaraan bermotor yang bersumber dari masalah nyata pengendara.",
+      "sumber": "Pola penonton",
+      "hook": "Ada air mengendap di dasar tangki bensin kendaraanmu."
+    },
+    {
+      "tema": "Kenapa Jalur Evakuasi Tsunami di Pesisir Indonesia Minim Penunjuk Arah?",
+      "alasan": "Menyoroti wilayah dan mitigasi bencana pesisir Indonesia sesuai pola topik bernilai tinggi.",
+      "sumber": "Pola penonton",
+      "hook": "Tanda jalur evakuasi tsunami sering terpasang terlalu rendah."
+    },
     {
       "tema": "HP panas saat dicas sambil main game mempercepat baterai soak",
       "hook": "Ngecas sambil main game bikin baterai HP cepat soak.",
@@ -28,5 +53,7 @@
       "rencana": "2026-12-31-pagi"
     }
   ],
+  "shorts_viral": 15,
+  "pola": "2026-12-27",
   "rencana_terkirim": "2026-12-30"
 }
