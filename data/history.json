@@ -595,5 +595,13 @@
     "pola_hook": "angka",
     "rencana": "2026-12-30-sore",
     "jadwal": "2026-12-30T17:00:00+07:00"
+  },
+  {
+    "id": "20261230-1130",
+    "judul": "Garis Batas Natuna",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "sapa-penonton",
+    "rencana": "2026-12-31-pagi"
   }
 ]
