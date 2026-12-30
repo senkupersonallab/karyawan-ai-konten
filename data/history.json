@@ -578,5 +578,13 @@
     "pola_hook": "peringatan",
     "rencana": "2026-12-30-pagi",
     "jadwal": "2026-12-30T06:30:00+07:00"
+  },
+  {
+    "id": "20261230-0732",
+    "judul": "Smong dari Simeulue",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "angka",
+    "rencana": "2026-12-30-sore"
   }
 ]
