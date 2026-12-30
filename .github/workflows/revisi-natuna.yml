@@ -1,0 +1,54 @@
+name: Revisi adegan Natuna
+
+# Sekali pakai (30 Des): ganti gambar adegan 2 "Garis Batas Natuna" tanpa menyentuh audio. TAHAP=lihat hanya kirim cuplikan ke branch revisi-natuna-hasil.
+on:
+  push:
+    branches: [revisi-natuna]
+    paths: [".github/workflows/revisi-natuna.yml", "tools/revisi_natuna.py", "tools/revisi_natuna.env"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  revisi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q -r requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - uses: actions/download-artifact@v4
+        with:
+          name: video-20261230-1130
+          path: out/asli
+          run-id: 52679291483
+          github-token: ${{ github.token }}
+      - name: Revisi
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: set -a; . tools/revisi_natuna.env; set +a; python -m tools.revisi_natuna
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('out/baru/video.mp4') != ''
+        with:
+          name: video-20261230-1130
+          path: |
+            out/baru/video.mp4
+            out/baru/meta.json
+            out/baru/thumb.jpg
+          retention-days: 7
+      - name: Simpan cuplikan
+        if: always()
+        run: |
+          [ -d out/hasil ] || exit 0
+          cd out/hasil && git init -q && git checkout -q -b revisi-natuna-hasil && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Revisi Natuna" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" revisi-natuna-hasil
