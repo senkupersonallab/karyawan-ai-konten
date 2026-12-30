@@ -109,7 +109,7 @@ def kartu(src, out):
     """ojan's picture as a taped scrapbook photo (white border, shadow, tilted like the original frame) + 200 mil box."""
     from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-    W, H, B = 990, 900, 18
+    W, H, B = 1015, 900, 18
     foto = ImageOps.fit(Image.open(src).convert("RGB"), (W - 2 * B, H - 2 * B), Image.LANCZOS, centering=(0.5, 0.45))
     c = Image.new("RGBA", (W, H), (255, 255, 255, 255))
     c.paste(foto, (B, B))
@@ -159,7 +159,7 @@ def buat():
           f"[0:a]asplit[x][y];[x]atrim=0:{CUT_A},asetpts=PTS-STARTPTS[xa];[y]atrim={CUT_B}:{dur},asetpts=PTS-STARTPTS[ya];"
           f"[xa][ya]acrossfade=d={XF}[a]")
     r = run("ffmpeg", "-y", "-loglevel", "error", "-i", str(v), "-loop", "1", "-t", f"{dur:.2f}", "-i", str(k),
-            "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+            "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "3500k", "-bufsize", "7000k",
             "-r", "30", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(baru / "video.mp4"))
     if r.returncode:
         raise SystemExit(r.stderr[-2000:])
