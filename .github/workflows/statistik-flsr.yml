@@ -30,6 +30,10 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: python tools/statistik_flsr.py
+      - name: Hasil terenkripsi (base64)
+        run: |
+          echo "KUNCI-MULAI"; base64 -w 0 kunci.enc; echo; echo "KUNCI-SELESAI"
+          echo "HASIL-MULAI"; base64 -w 0 hasil.enc; echo; echo "HASIL-SELESAI"
       - uses: actions/upload-artifact@v4
         with:
           name: flsr
