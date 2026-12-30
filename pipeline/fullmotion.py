@@ -185,7 +185,7 @@ ATURAN NASKAH
   Jawabannya baru lengkap di akhir. Dilarang hook umum ("tahukah kamu", "fakta menarik", "mengubah dunia").
 {aturan_hook}
 - Tulis angka dengan HURUF di narasi kecuali tahun (contoh: "lima belas menit", "tahun 1883").
-- Adegan {n} menutup dengan kesimpulan singkat lalu persis: "{ajakan}"
+- Adegan {n} menutup dengan kesimpulan singkat, janji lanjutan bila ada, pertanyaan pilihan, lalu persis: "{ajakan}"
 
 VIDEO DIRAKIT DARI TEMPLATE. Untuk tiap adegan pilih "tipe" yang paling cocok dengan isinya:
 - "pembuka": judul besar. Isi "teks_besar" (1-3 kata, kata kunci topik), "teks_kecil" (inti hook, maks 6 kata),
@@ -373,7 +373,7 @@ def tulis_naskah(tema, hook, cfg):
     rumus = rumus_hook.pilih(riwayat)  # opening formula rotates (pipeline/rumus_hook.py)
     hook = rumus_hook.instruksi(rumus, rumus_hook.terakhir(riwayat))[2:] + (f"\nContoh hook dari ide (ubah kalau tidak cocok dengan rumus): {hook}" if hook else "")
     prompt = NASKAH_PROMPT.format(tema=tema, tema_raw=tema.replace('"', "'"), ajakan=ajakan,
-                                  hook=hook, aturan_hook=rumus_hook.ATURAN_UMUM, pose=", ".join(POSE),
+                                  hook=hook, aturan_hook=rumus_hook.ATURAN_UMUM + "\n" + rumus_hook.ATURAN_FLSR, pose=", ".join(POSE),
                                   jenis_objek=" | ".join(JENIS_OBJEK), **aturan_adegan(cfg),
                                   recent=json.dumps(recent, ensure_ascii=False))
     last = None

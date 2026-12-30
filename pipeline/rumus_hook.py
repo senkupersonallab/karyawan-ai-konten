@@ -25,6 +25,24 @@ ATURAN_UMUM = """- Hook menepati janji judul: kata kunci judul ada di hook. Hook
 - Adegan 2 LANGSUNG memberi bukti pertama bahwa jawabannya ada (fakta, angka, atau gambar yang menjawab sebagian),
   BUKAN pengantar atau latar sejarah panjang. Penonton paling banyak pergi di detik 5-10."""
 
+
+# Follow, Like, Share rules from the FLSR analysis of 16-29 Dec 2026 (Doc "Analisis FLSR Tau Dikit 16-29 Des 2026"):
+# retention after the hook was fine, but almost nobody followed, commented or shared. ojan 30 Dec: "Terapkan sarannya".
+# Used by generate.py, fullmotion.py, rencana.ide_entri and (copied by hand) docs/prompt-claude-*.txt.
+ATURAN_FLSR = """Aturan follow, komentar, dan share (dari statistik akun sendiri, WAJIB):
+- 1-2 detik pertama menentukan penonton menggeser atau tidak. Kata pertama narasi adegan 1 langsung menyebut benda,
+  tempat, atau masalahnya (bukan "Tahukah", "Ternyata", "Pernah", "Ini dia"). Gambar adegan 1 menampilkan benda atau
+  masalah itu dari dekat dan jelas, BUKAN pemandangan umum, peta, atau logo. Judul layar adegan 1 sama dengan inti hook.
+- Adegan terakhir, sebelum kalimat follow, berurutan: (a) satu kalimat jawaban atau kesimpulan; (b) janji lanjutan
+  HANYA bila topik video berikutnya disebutkan di prompt ini ("Di video berikutnya, ..."), jangan mengarang janji kalau
+  tidak ada; (c) SATU pertanyaan pilihan untuk penonton dengan dua pilihan yang jelas (A atau B), maks 14 kata,
+  diakhiri "Tulis di komentar!". Pertanyaan pilihan yang sama dipakai di akhir "caption".
+- Beri alasan untuk membagikan: kalau topik membantah kebiasaan keliru yang masih dipercaya banyak orang, atau berisi
+  info keselamatan atau tips praktis, tambahkan SATU kalimat pendek di adegan sebelum terakhir yang mengajak mengirim
+  video ke orang yang tepat, misal "Kirim ke teman yang masih menaruh HP basah di beras." Kalau topik tidak cocok,
+  jangan dipaksakan.
+- Kalimat tambahan ini ikut dihitung dalam batas kata. Ringkas penjelasan lain supaya total tetap di batas."""
+
 RUMUS_HOOK = [
     {"id": "angka", "nama": "Angka mengejutkan",
      "bentuk": "satu angka pasti yang belum diketahui penonton, disebut datar, langsung terasa akibatnya",

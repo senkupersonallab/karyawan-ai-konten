@@ -28,7 +28,7 @@ FONT_NAME = "DejaVu Sans"
 
 # ------------------------------------------------------------------ 1. idea + script
 # with the talking closing bumper (pipeline/bumper.py) Diki asks for the follow, so the script must not
-PENUTUP_BUMPER = """- Adegan terakhir ditutup satu kalimat penutup singkat yang menuntaskan cerita. JANGAN menulis ajakan follow,
+PENUTUP_BUMPER = """- Adegan terakhir ditutup sesuai aturan penutup di atas (kesimpulan, janji lanjutan bila ada, pertanyaan pilihan). JANGAN menulis ajakan follow,
   like, atau subscribe di naskah (ajakan follow sudah diucapkan maskot di klip penutup)."""
 def build_prompt(cfg, recent, tema, motion=False, info=False, peta=False, cerita=False, gelap=False, kolase=False):
     prompt = f"""Kamu adalah penulis konten video pendek (TikTok/Reels) tentang pengetahuan umum.
@@ -44,6 +44,7 @@ Aturan naskah:
 - Adegan pertama HANYA berisi HOOK yang bikin penasaran: SATU kalimat, maksimal 9 kata (sekitar 3-4 detik), supaya gambar pertama cepat berganti. Penjelasan dimulai di adegan 2.{(chr(10) + rumus_hook.instruksi(rumus_hook.BY_ID[cfg["_pola_hook"]], cfg.get("_hook_hindari", ()))) if cfg.get("_pola_hook") in rumus_hook.BY_ID else ""}
 Aturan hook & retensi:
 {rumus_hook.ATURAN_UMUM}
+{rumus_hook.ATURAN_FLSR}
 - Apa pun rumusnya, hook (adegan 1) harus bikin penasaran: jawabannya baru lengkap di akhir.
   DILARANG hook umum seperti "mengubah dunia", "tahukah kamu", "fakta menarik".
 - Jika topik punya kaitan dengan Indonesia, angkat kaitan itu ke hook.

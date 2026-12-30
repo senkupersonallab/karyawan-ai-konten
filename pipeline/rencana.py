@@ -110,12 +110,33 @@ def label_waktu(v):
     return f"{HARI[d.weekday()]} {d.day} {BULAN[d.month - 1]}, {v['jam'].replace(':', '.')} WIB"
 
 
+def video_berikutnya(v):
+    """The plan item that posts right after `v` (same or next day), or None. Used for the follow-up promise at the
+    end of the script, so the promise names a video that is really planned."""
+    try:
+        t = waktu_tayang(v)
+    except (KeyError, ValueError):
+        return None
+    nanti = [x for x in semua() if x.get("kode") != v.get("kode") and x.get("tanggal") and x.get("judul")]
+    nanti = [x for x in nanti if dt.timedelta(0) < waktu_tayang(x) - t <= dt.timedelta(days=1)]
+    return min(nanti, key=waktu_tayang) if nanti else None
+
+
 def ide_entri(v):
     """data/ide.json entry. The worker fills the /prompt template with tema + hook + alasan, so every rule for
     Claude goes into these three fields."""
     from . import rumus_hook
 
     r = rumus_hook.BY_ID.get(v.get("rumus"), {})
+    berikut = video_berikutnya(v)
+    penutup = (f"- Janji lanjutan di adegan terakhir: video berikutnya membahas \"{berikut['tema']}\". Sebut singkat dalam "
+               f"satu kalimat yang dimulai \"Di video berikutnya,\". Jangan sebut jam atau hari.\n"
+               if berikut else "- Topik video berikutnya belum ada, jadi JANGAN menulis janji lanjutan.\n")
+    penutup += (f"- Pertanyaan pilihan di adegan terakhir (juga di akhir caption): \"{v['pilihan']}\" lalu \"Tulis di komentar!\"\n"
+                if v.get("pilihan") else "- Adegan terakhir memuat SATU pertanyaan pilihan A atau B untuk penonton (maks 14 kata), "
+                "lalu \"Tulis di komentar!\"\n")
+    if v.get("bagikan"):
+        penutup += f"- Adegan sebelum terakhir memuat kalimat ajakan berbagi ini (boleh disesuaikan sedikit): \"{v['bagikan']}\"\n"
     alasan = (f"{v.get('catatan', '')}\n"
               f"RENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n"
               f"- Isi field \"judul\" utama JSON PERSIS: \"{v['judul']}\" (judul layar di semua adegan).\n"
@@ -125,7 +146,11 @@ def ide_entri(v):
               f"- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n"
               f"- Adegan 2 LANGSUNG memberi bukti ini: {v['bukti']}\n"
               f"- Judul YouTube sudah ditetapkan bot: \"{v['judul_youtube']}\". Isi naskah harus menepati janji judul itu.\n"
-              f"- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata, JANGAN lebih dari 140 kata.\n"
+              f"- Kata pertama narasi adegan 1 langsung menyebut benda, tempat, atau masalahnya. Gambar adegan 1 menampilkan "
+              f"benda atau masalah itu dari dekat, bukan pemandangan umum, peta, atau logo.\n"
+              + penutup +
+              f"- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata (tanpa kalimat follow), JANGAN lebih dari "
+              f"140 kata. Kalimat penutup di atas ikut dihitung, jadi ringkas penjelasan lain.\n"
               f"- Tayang {label_waktu(v)}.")
     return {"tema": v["tema"], "hook": v["hook"], "alasan": alasan, "sumber": "Rencana", "rencana": v["kode"]}
 
@@ -210,6 +235,8 @@ ATURAN TOPIK (dari statistik akun sendiri, paling penting):
   perusahaan asing, istilah sains teknis. JANGAN pakai topik seperti itu, juga kalau tanggalnya pas.
 - Slot sore sama pentingnya dengan pagi: beri sore topik yang SAMA KUAT. Jangan taruh topik cadangan di sore.
 - Dua video di hari yang sama harus beda kelompok atau beda bidang (misal satu sehari-hari, satu wilayah).
+- Utamakan topik yang membuat penonton ingin mengirimkannya ke orang lain: membantah kebiasaan keliru sehari-hari,
+  info keselamatan, atau tips yang langsung bisa dipakai (follow dan share akun ini hampir nol, 16-29 Des 2026).
 - Fakta harus pasti benar dan diterima luas. Bukan gosip, politik praktis, kriminal, SARA, mitos, atau hoaks.
 {lanjutan}
 ISI SETIAP VIDEO:
@@ -227,9 +254,14 @@ ISI SETIAP VIDEO:
 - "kelompok": "sehari-hari" atau "wilayah".
 - "catatan": maks 80 huruf, kenapa topik ini cocok dengan pola penonton.
 - "lanjutan_dari": judul video pemenang yang dilanjutkan, hanya untuk slot bertanda LANJUTAN, selain itu "".
+- "pilihan": SATU pertanyaan pilihan untuk penutup video, dua pilihan yang jelas (A atau B), maks 14 kata, diakhiri
+  "?", misal "Kamu tim cabut charger atau biarkan menancap?". Harus bisa dijawab penonton dari pengalamannya sendiri.
+- "bagikan": SATU kalimat ajakan mengirim video ke orang yang tepat, maks 14 kata, HANYA kalau topik membantah
+  kebiasaan keliru yang masih dipercaya banyak orang atau berisi info keselamatan/tips praktis (misal "Kirim ke teman
+  yang masih menaruh HP basah di beras."). Selain itu "".
 
 Balas HANYA JSON: {{"video": [{{"tema": "", "judul_youtube": "", "judul": "", "pancing": "", "hook": "", "bukti": "",
-"kelompok": "", "catatan": "", "lanjutan_dari": ""}}]}}"""
+"kelompok": "", "catatan": "", "lanjutan_dari": "", "pilihan": "", "bagikan": ""}}]}}"""
 
 MIN_VIEWS_PEMENANG = 1000
 ATURAN_LANJUTAN = """- VIDEO PEMENANG akun ini (YouTube, views terbanyak):
@@ -284,6 +316,9 @@ def _rapi(v, tanggal, slot, rumus, jam):
            "otomatis": True}
     if teks("lanjutan_dari", 120):
         out["lanjutan_dari"] = teks("lanjutan_dari", 120)
+    for k in ("pilihan", "bagikan"):
+        if teks(k, 140):
+            out[k] = teks(k, 140)
     if not all(out[k] for k in ("judul", "tema", "judul_youtube", "hook", "bukti")):
         raise ValueError(f"rencana {out['kode']} tidak lengkap: {v}")
     if not out["judul_youtube"].endswith("?"):
