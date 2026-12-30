@@ -1,0 +1,39 @@
+name: Statistik FLSR (sementara, baca saja)
+
+# Runs once when branch statistik-flsr is pushed. Reads YouTube/Instagram/Facebook statistics only,
+# changes nothing, sends nothing to Telegram. Output is encrypted (public repo) and kept as a 1-day artifact.
+on:
+  push:
+    branches: [statistik-flsr]
+    paths: ["tools/statistik_flsr.py", ".github/workflows/statistik-flsr.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  baca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: Baca statistik (hanya baca)
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python tools/statistik_flsr.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flsr
+          path: |
+            hasil.enc
+            kunci.enc
+          retention-days: 1
