@@ -2,55 +2,55 @@
   "tanggal": "2026-12-30",
   "ide": [
     {
-      "tema": "Kenapa Kapal Asing Berani Masuk Zona Ekonomi Eksklusif Indonesia?",
-      "alasan": "Masuk kelompok wilayah dan batas maritim Indonesia yang terbukti paling diminati penonton.",
+      "tema": "Alasan Kekuatan Paspor Indonesia Kalah dari Negara Tetangga",
+      "alasan": "Merujuk tren Google Trends paspor dan pola geopolitik diplomasi Indonesia.",
+      "sumber": "Google Trends",
+      "hook": "Ulah oknum WNI di luar negeri memperlemah paspor Indonesia."
+    },
+    {
+      "tema": "Penyebab Laut Jawa Sangat Ganas Setiap Akhir Tahun",
+      "alasan": "Memperingati tragedi MV Senopati Nusantara 2006 dan pola sains maritim.",
+      "sumber": "Sejarah hari ini",
+      "hook": "Angin muson barat membuat Laut Jawa paling berbahaya Desember."
+    },
+    {
+      "tema": "Bahaya Lapisan Minyak Jalanan Saat Hujan Gerimis Pertama",
+      "alasan": "Memenuhi pola sains keseharian pengendara yang ramai penonton.",
       "sumber": "Pola penonton",
-      "hook": "Batas laut negara kita bukan di garis pantai."
+      "hook": "Jalan basah saat awal gerimis justru paling licin."
     },
     {
-      "tema": "Kenapa Udara di Dalam Ruangan Ber-AC Sering Terasa Sangat Kering?",
-      "alasan": "Mengangkat hal sehari-hari yang dialami banyak orang dengan performa views tertinggi di akun.",
+      "tema": "Penyebab Kaca Helm Berembun dan Cara Sains Mencegahnya",
+      "alasan": "Mengikuti pola sains keseharian fenomena fisik saat hujan.",
       "sumber": "Pola penonton",
-      "hook": "Kulitmu kering karena air di ruangan dihisap mesin."
+      "hook": "Kenapa kaca helm mendadak berembun saat hujan deras?"
     },
     {
-      "tema": "Kenapa Awak Kokpit Pesawat Komersial Dilarang Memesan Menu Makanan Sama?",
-      "alasan": "Fakta sains operasional penerbangan sehari-hari yang unik dan memicu rasa penasaran tinggi.",
+      "tema": "Alasan Hukum Kapal Perang Asing Boleh Melintasi Laut Indonesia",
+      "alasan": "Sesuai pola teramai topik kedaulatan wilayah maritim Indonesia.",
       "sumber": "Pola penonton",
-      "hook": "Dua pilot dilarang makan menu yang sama persis."
-    },
-    {
-      "tema": "Kenapa Bahan Bakar Minyak Bisa Tercemar Air di Dalam Tangki SPBU?",
-      "alasan": "Sains keseharian terkait kendaraan bermotor yang bersumber dari masalah nyata pengendara.",
-      "sumber": "Pola penonton",
-      "hook": "Ada air mengendap di dasar tangki bensin kendaraanmu."
-    },
-    {
-      "tema": "Kenapa Jalur Evakuasi Tsunami di Pesisir Indonesia Minim Penunjuk Arah?",
-      "alasan": "Menyoroti wilayah dan mitigasi bencana pesisir Indonesia sesuai pola topik bernilai tinggi.",
-      "sumber": "Pola penonton",
-      "hook": "Tanda jalur evakuasi tsunami sering terpasang terlalu rendah."
-    },
-    {
-      "tema": "HP panas saat dicas sambil main game mempercepat baterai soak",
-      "hook": "Ngecas sambil main game bikin baterai HP cepat soak.",
-      "alasan": "Lanjutan HP basah: masalah HP yang dialami hampir semua penonton.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"HP Panas Saat Dicas\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Baterai Soak\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-30-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Ngecas sambil main game bikin baterai HP cepat soak.\" (rumus pembuka \"Peringatan\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Apple menulis iPhone bekerja paling baik di suhu sekitar 0 sampai 35 derajat Celsius, dan memakai atau menyimpan HP di atas 35 derajat bisa merusak kapasitas baterai secara permanen. Saat dicas baterai sudah ikut panas; main game berat menambah panas dari prosesor, jadi baterai lithium lebih cepat aus.\n- Judul YouTube sudah ditetapkan bot: \"HP Panas Saat Dicas, Benarkah Bikin Baterai Cepat Soak?\". Isi naskah harus menepati janji judul itu.\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata, JANGAN lebih dari 140 kata.\n- Tayang Rabu 30 Des, 06.30 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-30-pagi"
-    },
-    {
-      "tema": "Syair smong yang menyelamatkan warga Simeulue dari tsunami 2004",
-      "hook": "Tsunami 2004 hanya menewaskan tujuh warga Simeulue.",
-      "alasan": "Wilayah dan bencana Indonesia yang dekat dan emosional, satu rumpun dengan Tsunami Aceh.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Smong dari Simeulue\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Cuma 7 Korban\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-30-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Tsunami 2004 hanya menewaskan tujuh warga Simeulue.\" (rumus pembuka \"Angka mengejutkan\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Pulau Simeulue di Aceh termasuk yang paling dekat dengan pusat gempa 26 Desember 2004, tapi korban jiwanya dilaporkan sekitar 7 orang dari kira-kira 78.000 penduduk. Warga mengenal smong, cerita dan syair turun-temurun sejak tsunami 1907: kalau gempa kuat lalu air laut surut, segera lari ke bukit.\n- Judul YouTube sudah ditetapkan bot: \"Kenapa Warga Simeulue Selamat dari Tsunami 2004?\". Isi naskah harus menepati janji judul itu.\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata, JANGAN lebih dari 140 kata.\n- Tayang Rabu 30 Des, 17.00 WIB.",
-      "sumber": "Rencana",
-      "rencana": "2026-12-30-sore"
+      "hook": "Kapal perang asing bebas melintasi laut pedalaman Indonesia."
     },
     {
       "tema": "Kenapa nelayan Indonesia boleh melaut di Laut Natuna Utara tapi dilarang lewat garis batas",
       "hook": "Kamu yang hobi mancing di laut, tahu batasnya?",
-      "alasan": "Sesuai pola wilayah dan perbatasan maritim Indonesia yang diminati.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Garis Batas Natuna\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Batas Laut\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-31-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Kamu yang hobi mancing di laut, tahu batasnya?\" (rumus pembuka \"Menyapa penonton tertentu\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Berdasarkan hukum laut internasional UNCLOS 1982, batas Zona Ekonomi Eksklusif Indonesia ditarik 200 mil laut dari garis pantai terluar. Di luar garis tersebut, kapal nelayan lokal dilarang mencari ikan tanpa izin negara tetangga karena masuk wilayah yurisdiksi asing.\n- Judul YouTube sudah ditetapkan bot: \"Kenapa nelayan kita dibatasi garis imajiner Natuna?\". Isi naskah harus menepati janji judul itu.\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata, JANGAN lebih dari 140 kata.\n- Tayang Kamis 31 Des, 06.30 WIB.",
+      "alasan": "Sesuai pola wilayah dan perbatasan maritim Indonesia yang diminati.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Garis Batas Natuna\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Batas Laut\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-31-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Kamu yang hobi mancing di laut, tahu batasnya?\" (rumus pembuka \"Menyapa penonton tertentu\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Berdasarkan hukum laut internasional UNCLOS 1982, batas Zona Ekonomi Eksklusif Indonesia ditarik 200 mil laut dari garis pantai terluar. Di luar garis tersebut, kapal nelayan lokal dilarang mencari ikan tanpa izin negara tetangga karena masuk wilayah yurisdiksi asing.\n- Judul YouTube sudah ditetapkan bot: \"Kenapa nelayan kita dibatasi garis imajiner Natuna?\". Isi naskah harus menepati janji judul itu.\n- Kata pertama narasi adegan 1 langsung menyebut benda, tempat, atau masalahnya. Gambar adegan 1 menampilkan benda atau masalah itu dari dekat, bukan pemandangan umum, peta, atau logo.\n- Janji lanjutan di adegan terakhir: video berikutnya membahas \"Kenapa KRL Berhenti Lama di Jalur Manggarai\". Sebut singkat dalam satu kalimat yang dimulai \"Di video berikutnya,\". Jangan sebut jam atau hari.\n- Adegan terakhir memuat SATU pertanyaan pilihan A atau B untuk penonton (maks 14 kata), lalu \"Tulis di komentar!\"\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata (tanpa kalimat follow), JANGAN lebih dari 140 kata. Kalimat penutup di atas ikut dihitung, jadi ringkas penjelasan lain. JANGAN menulis ajakan follow, juga jangan sebagai adegan sendiri, karena maskot Diki mengucapkannya di klip penutup.\n- Tayang Kamis 31 Des, 06.30 WIB.",
       "sumber": "Rencana",
       "rencana": "2026-12-31-pagi"
+    },
+    {
+      "tema": "Kenapa KRL Berhenti Lama di Jalur Manggarai",
+      "hook": "Kereta yang kamu naiki sering tertahan lama sebelum Stasiun Manggarai.",
+      "alasan": "Relate dengan pengalaman harian jutaan anak kereta komuter.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Antrean KRL Manggarai\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Sering Tertahan\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2026-12-31-sore\" di JSON.\n- Narasi adegan 1 PERSIS: \"Kereta yang kamu naiki sering tertahan lama sebelum Stasiun Manggarai.\" (rumus pembuka \"Kaitan tak terduga dengan Indonesia\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Manggarai adalah stasiun sentral tersibuk di Indonesia yang mengatur persilangan ratusan perjalanan KRL, kereta jarak jauh, dan lokomotif depo secara bersamaan.\n- Judul YouTube sudah ditetapkan bot: \"Kenapa KRL Sering Tertahan Lama Sebelum Masuk Manggarai?\". Isi naskah harus menepati janji judul itu.\n- Kata pertama narasi adegan 1 langsung menyebut benda, tempat, atau masalahnya. Gambar adegan 1 menampilkan benda atau masalah itu dari dekat, bukan pemandangan umum, peta, atau logo.\n- Janji lanjutan di adegan terakhir: video berikutnya membahas \"Mitos Menelan Biji Buah Tumbuh di Perut\". Sebut singkat dalam satu kalimat yang dimulai \"Di video berikutnya,\". Jangan sebut jam atau hari.\n- Pertanyaan pilihan di adegan terakhir (juga di akhir caption): \"Kamu tim sabar menunggu di dalam kereta atau kesal berdiri?\" lalu \"Tulis di komentar!\"\n- Adegan sebelum terakhir memuat kalimat ajakan berbagi ini (boleh disesuaikan sedikit): \"Kirim ke temanmu yang sering telat gara-gara tertahan di Manggarai.\"\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata (tanpa kalimat follow), JANGAN lebih dari 140 kata. Kalimat penutup di atas ikut dihitung, jadi ringkas penjelasan lain. JANGAN menulis ajakan follow, juga jangan sebagai adegan sendiri, karena maskot Diki mengucapkannya di klip penutup.\n- Tayang Kamis 31 Des, 17.00 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2026-12-31-sore"
+    },
+    {
+      "tema": "Mitos Menelan Biji Buah Tumbuh di Perut",
+      "hook": "Katanya menelan biji buah bisa bikin pohon tumbuh di dalam perutmu.",
+      "alasan": "Membantah anggapan masa kecil yang dipercaya banyak orang Indonesia.\nRENCANA MINGGUAN (wajib diikuti, menang dari aturan pemilihan hook di bawah):\n- Isi field \"judul\" utama JSON PERSIS: \"Biji Buah di Perut\" (judul layar di semua adegan).\n- Tambahkan field utama \"pancing\": \"Mitos atau Fakta\" (teks pemancing, hanya muncul di adegan 1 dan sampul)\n  dan field utama \"rencana\": \"2027-01-01-pagi\" di JSON.\n- Narasi adegan 1 PERSIS: \"Katanya menelan biji buah bisa bikin pohon tumbuh di dalam perutmu.\" (rumus pembuka \"Membantah anggapan umum\").\n- Adegan 1 langsung menyebut masalah atau pengalaman penonton sendiri (tetap maks 9 kata), bukan pengantar.\n- Adegan 2 LANGSUNG memberi bukti ini: Asam lambung manusia sangat kuat dan mampu mencerna biji kecil, sementara biji keras akan keluar secara alami tanpa bisa berkecambah karena butuh tanah dan oksigen.\n- Judul YouTube sudah ditetapkan bot: \"Apakah Menelan Biji Buah Bisa Tumbuh di Dalam Perut?\". Isi naskah harus menepati janji judul itu.\n- Kata pertama narasi adegan 1 langsung menyebut benda, tempat, atau masalahnya. Gambar adegan 1 menampilkan benda atau masalah itu dari dekat, bukan pemandangan umum, peta, atau logo.\n- Topik video berikutnya belum ada, jadi JANGAN menulis janji lanjutan.\n- Pertanyaan pilihan di adegan terakhir (juga di akhir caption): \"Kamu waktu kecil dulu percaya mitos ini atau tidak?\" lalu \"Tulis di komentar!\"\n- Adegan sebelum terakhir memuat kalimat ajakan berbagi ini (boleh disesuaikan sedikit): \"Kirim ke teman yang masih takut kalau tidak sengaja menelan biji buah.\"\n- Panjang narasi: video jadi 70-80 detik. Total narasi 125-140 kata (tanpa kalimat follow), JANGAN lebih dari 140 kata. Kalimat penutup di atas ikut dihitung, jadi ringkas penjelasan lain. JANGAN menulis ajakan follow, juga jangan sebagai adegan sendiri, karena maskot Diki mengucapkannya di klip penutup.\n- Tayang Jumat 1 Jan, 06.30 WIB.",
+      "sumber": "Rencana",
+      "rencana": "2027-01-01-pagi"
     }
   ],
   "shorts_viral": 15,

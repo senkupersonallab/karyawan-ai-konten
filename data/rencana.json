@@ -249,6 +249,44 @@
       "pancing": "Batas Laut",
       "kelompok": "wilayah",
       "otomatis": true
+    },
+    {
+      "kode": "2026-12-31-sore",
+      "tanggal": "2026-12-31",
+      "slot": "sore",
+      "jam": "17:00",
+      "judul": "Antrean KRL Manggarai",
+      "tema": "Kenapa KRL Berhenti Lama di Jalur Manggarai",
+      "judul_youtube": "Kenapa KRL Sering Tertahan Lama Sebelum Masuk Manggarai?",
+      "rumus": "kaitan-indonesia",
+      "hook": "Kereta yang kamu naiki sering tertahan lama sebelum Stasiun Manggarai.",
+      "bukti": "Manggarai adalah stasiun sentral tersibuk di Indonesia yang mengatur persilangan ratusan perjalanan KRL, kereta jarak jauh, dan lokomotif depo secara bersamaan.",
+      "catatan": "Relate dengan pengalaman harian jutaan anak kereta komuter.",
+      "pancing": "Sering Tertahan",
+      "kelompok": "sehari-hari",
+      "otomatis": true,
+      "lanjutan_dari": "Kenapa KRI Makassar Sengaja Ditenggelamkan di Laut?",
+      "pilihan": "Kamu tim sabar menunggu di dalam kereta atau kesal berdiri?",
+      "bagikan": "Kirim ke temanmu yang sering telat gara-gara tertahan di Manggarai."
+    },
+    {
+      "kode": "2027-01-01-pagi",
+      "tanggal": "2027-01-01",
+      "slot": "pagi",
+      "jam": "06:30",
+      "judul": "Biji Buah di Perut",
+      "tema": "Mitos Menelan Biji Buah Tumbuh di Perut",
+      "judul_youtube": "Apakah Menelan Biji Buah Bisa Tumbuh di Dalam Perut?",
+      "rumus": "bantah",
+      "hook": "Katanya menelan biji buah bisa bikin pohon tumbuh di dalam perutmu.",
+      "bukti": "Asam lambung manusia sangat kuat dan mampu mencerna biji kecil, sementara biji keras akan keluar secara alami tanpa bisa berkecambah karena butuh tanah dan oksigen.",
+      "catatan": "Membantah anggapan masa kecil yang dipercaya banyak orang Indonesia.",
+      "pancing": "Mitos atau Fakta",
+      "kelompok": "sehari-hari",
+      "otomatis": true,
+      "lanjutan_dari": "Kenapa Gerah Sebelum Hujan? Ternyata Ini Sebabnya!",
+      "pilihan": "Kamu waktu kecil dulu percaya mitos ini atau tidak?",
+      "bagikan": "Kirim ke teman yang masih takut kalau tidak sengaja menelan biji buah."
     }
   ]
 }
