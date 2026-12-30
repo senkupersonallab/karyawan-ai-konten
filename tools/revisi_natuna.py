@@ -21,9 +21,12 @@ def lihat():
     run("ffmpeg", "-y", "-loglevel", "error", "-t", "32", "-i", str(v), "-vf",
         "fps=2,scale=270:-1,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%{pts\\:hms}':x=6:y=6:fontsize=22:fontcolor=yellow:box=1:boxcolor=black,tile=8x8",
         "-frames:v", "1", str(HASIL / "lembar.jpg"))
+    run("ffmpeg", "-y", "-loglevel", "error", "-ss", "70", "-i", str(v), "-vf",
+        "fps=4,scale=200:-1,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%{pts\\:hms}':x=4:y=4:fontsize=16:fontcolor=yellow:box=1:boxcolor=black,tile=10x9",
+        "-frames:v", "1", str(HASIL / "akhir.jpg"))
     for t in (2, 6, 10, 14, 18, 22):
         run("ffmpeg", "-y", "-loglevel", "error", "-ss", str(t), "-i", str(v), "-frames:v", "1", str(HASIL / f"f{t:02d}.jpg"))
-    sd = run("ffmpeg", "-i", str(v), "-t", "40", "-af", "silencedetect=n=-30dB:d=0.15", "-f", "null", "-").stderr
+    sd = run("ffmpeg", "-i", str(v), "-af", "silencedetect=n=-30dB:d=0.15", "-f", "null", "-").stderr
     (HASIL / "sunyi.txt").write_text("\n".join(l for l in sd.splitlines() if "silence_" in l))
 
 
