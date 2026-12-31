@@ -287,6 +287,41 @@
       "lanjutan_dari": "Kenapa Gerah Sebelum Hujan? Ternyata Ini Sebabnya!",
       "pilihan": "Kamu waktu kecil dulu percaya mitos ini atau tidak?",
       "bagikan": "Kirim ke teman yang masih takut kalau tidak sengaja menelan biji buah."
+    },
+    {
+      "kode": "2027-01-01-sore",
+      "tanggal": "2027-01-01",
+      "slot": "sore",
+      "jam": "17:00",
+      "judul": "Nasi Cepat Kuning",
+      "tema": "Penyebab nasi di rice cooker cepat kuning dan bau basi",
+      "judul_youtube": "Nasi Rice Cooker Cepat Kuning karena Apa?",
+      "rumus": "pertanyaan-penonton",
+      "hook": "Kenapa nasi di rice cooker cepat kuning dan basi?",
+      "bukti": "Bakteri Bacillus cereus mampu bertahan dari panas tanak bila uap air menetes kembali dari tutup pemanas. Penelitian LIPI menunjukkan karet penutup rice cooker yang jarang dicuci menjadi sarang bakteri perusak nasi dalam 12 jam.",
+      "catatan": "Keluhan dapur harian yang dialami hampir semua orang di rumah.",
+      "pancing": "Bukan Rusak",
+      "kelompok": "sehari-hari",
+      "otomatis": true,
+      "pilihan": "Kamu mencuci karet penutup rice cooker rutin atau jarang?",
+      "bagikan": "Kirim ke orang rumah yang sering mengeluh nasinya cepat bau."
+    },
+    {
+      "kode": "2027-01-02-pagi",
+      "tanggal": "2027-01-02",
+      "slot": "pagi",
+      "jam": "06:30",
+      "judul": "Batas Pulau Miangas",
+      "tema": "Status perbatasan Pulau Miangas yang lebih dekat ke Filipina",
+      "judul_youtube": "Pulau Miangas Kenapa Lebih Dekat ke Filipina?",
+      "rumus": "paling",
+      "hook": "Pulau paling utara Miangas lebih dekat ke Filipina.",
+      "bukti": "Pulau Miangas hanya berjarak 93 kilometer dari pesisir Mindanao Filipina, tetapi 500 kilometer dari Manado. Mahkamah Arbitrase Internasional pada tahun 1928 resmi memenangkan hak kedaulatan wilayah pulau ini kepada Hindia Belanda.",
+      "catatan": "Geopolitik pulau terluar maritim Indonesia yang membangkitkan nasionalisme.",
+      "pancing": "Pulau Terluar",
+      "kelompok": "wilayah",
+      "otomatis": true,
+      "pilihan": "Kamu sudah tahu posisi Miangas atau baru dengar sekarang?"
     }
   ]
 }
