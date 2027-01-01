@@ -8,6 +8,7 @@ import { Diki } from "./Diki";
 import { Latar, isTema, temaTerang } from "./Latar";
 import { StikerVektor } from "./Stiker";
 import { AKSI, Aksi, DikiEvent, DikiHidup } from "./DikiHidup";
+import { Emoji, EmojiAsset } from "./Emoji";
 
 // "Kolase / scrapbook" style: textured paper board, archival B&W photos with white borders, cut-out objects
 // with sticker outline, black tape headlines, typewriter labels, red handwritten notes and circles, small paper
@@ -49,6 +50,15 @@ const FOTO_MAKS = 860;
 const BESAR = { lebar: 980, lebarSisi: 800, atas: 510, atasPertama: 430, bawah: 600, bawahSisi: 400, potong: 0.8, objek: 860, rasioMin: 0.7 };
 
 type Pic = { src: string; w: number; h: number; klip?: string };
+// ojan 1 Jan: objects for what the narration names ("nelayan", "ikan", "tanpa izin"), each popping up the moment its
+// word is spoken. They stand in their own row (the "rak") between the main photo and the subtitles, so they never
+// cover the photo: in these scenes the photo ends above the row and the mid-scene push-in is off.
+// gambar = a cut-out (white sticker edge already in the PNG), emoji = Noto emoji (animated Lottie or PNG) as fallback.
+export type ObjekKata = { kata: string; gambar?: Pic | null; emoji?: EmojiAsset | null };
+// screen y of the row: under the photo, above the subtitle box (top ~1400). RAK_FOTO: how far under the group centre
+// the photo may reach so that, with the slow zoom (max 1.045), it still ends above the row.
+const RAK = { atas: 1150, bawah: 1388 };
+const RAK_FOTO = Math.floor((RAK.atas - 18 - 870) / 1.05);
 export type KolaseScene = {
   start: number;
   end: number;
@@ -70,6 +80,7 @@ export type KolaseScene = {
   pose?: string;
   // vector stickers (motion/public/stiker/<nama>.svg), picked per scene by pipeline/latar.py
   stiker?: string[];
+  objekKata?: ObjekKata[];
 };
 export type KolaseProps = {
   tanpaCta?: boolean;
@@ -579,8 +590,11 @@ const NumberCard: React.FC<{ text: string; size?: number }> = ({ text, size = 84
   }}>{text}</div>
 );
 
-const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hits: number[]; numAt: number | null; semua?: boolean }> = ({ s, k, from, dur, hits, numAt, semua }) => {
+const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hits: number[]; numAt: number | null; semua?: boolean }> = ({ s: s0, k, from, dur, hits, numAt, semua }) => {
   const c = spot(k);
+  // a scene with narration objects: the old cut-out beside the photo is dropped (its object goes in the row instead)
+  const rak = !!s0.objekKata?.length;
+  const s = rak && s0.foto ? { ...s0, objek: null } : s0;
   // elements arrive one after another while the narration runs, not all at once (layout preview: all at once)
   const at = (q: number) => (semua ? from : from + Math.round(dur * q));
   const rot = (rnd(k + 5) - 0.5) * 8;
@@ -618,7 +632,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const scrAtas = scrNaik && !scrSebaris ? SCR_H + GAP : 0;
   const atas = card ? 0 : (tapeH ? tapeH + GAP : 0) + (rowH ? rowH + GAP : 0) + scrAtas;
   const fyNat = both ? c.y - 90 : c.y;
-  const fBawahMaks = c.y + (both ? BESAR.bawahSisi : BESAR.bawah);
+  const fBawahMaks = c.y + (rak ? RAK_FOTO : both ? BESAR.bawahSisi : BESAR.bawah);
   const mTopMin = TOPLIM + atas + (atas ? 4 : 0);
   const fhMaks = fBawahMaks - mTopMin;
   const fw0 = both ? BESAR.lebarSisi : BESAR.lebar;
@@ -641,7 +655,7 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const fotoBawah = fy + fh / 2;
   const sisiH = both ? Math.min(SISI_H, SISI_W * rasio, Math.max(170, (sisiBawah - fotoBawah) / 0.78)) : 0;
   // a cut-out on its own: 700 px wide, shorter when it has to fit under the tape and label
-  const ohMaks = c.y + BESAR.bawah - 40 - mTopMin;
+  const ohMaks = c.y + (rak ? RAK_FOTO : BESAR.bawah - 40) - mTopMin;
   const ow = both ? sisiH / rasio : s.foto ? 0 : card ? 420 : Math.min(BESAR.objek, Math.min(900, ohMaks) / rasio);
   const oh = s.objek ? Math.min(ow * rasio, 900) : 0;
   const ox = both ? Math.min(fx + fw / 2 + ow * 0.18, c.x + 430 - ow / 2) : card ? c.x + 200 : c.x;
@@ -661,7 +675,8 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   // ojan 22 Des (papyrus video): the subtitles covered the number card and the map. On screen a point at c.y + D lands at
   // CAM_Y + zoom * (D -/+ 90) during the mid-scene push-in (zoom up to ~1.21), and the subtitle box starts about 110 px
   // above SUB_BAWAH, so the lower extras are lifted until their bottom edge stays above the subtitles.
-  const naik = (y: number, half: number) => Math.min(y, c.y + (SUB_BAWAH - 110 - 14 - CAM_Y) / 1.21 - half + (both ? 90 : -90));
+  const naik = (y: number, half: number) => rak ? Math.min(y, c.y + RAK_FOTO - half)
+    : Math.min(y, c.y + (SUB_BAWAH - 110 - 14 - CAM_Y) / 1.21 - half + (both ? 90 : -90));
   const angkaAt0 = s.angka ? (free.shift() ?? { x: c.x + 250, y: c.y - 30 }) : null;
   const angkaAt = angkaAt0 ? { x: angkaAt0.x, y: naik(angkaAt0.y, (nSizeOf(s) * 1.2 + 40) / 2) } : null;
   const scrAt0 = free.shift() ?? TOP;
@@ -1062,6 +1077,60 @@ export const KolaseThumb: React.FC<KolaseProps> = (p) => {
   return <Cover p={p} />;
 };
 
+/* ---------------- narration objects: one row between photo and subtitles, each pops in at its word */
+const RakTepi: React.FC = () => (
+  <svg width={0} height={0} style={{ position: "absolute" }}>
+    <filter id="rak-tepi" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation={5} result="kabur" />
+      <feComponentTransfer in="kabur" result="tebal"><feFuncA type="linear" slope={25} intercept={-0.5} /></feComponentTransfer>
+      <feFlood floodColor="#ffffff" />
+      <feComposite in2="tebal" operator="in" result="tepi" />
+      <feMerge><feMergeNode in="tepi" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </svg>
+);
+
+const Rak: React.FC<{ items: ObjekKata[]; ats: number[] }> = ({ items, ats }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const list = items.slice(0, 3);
+  const n = list.length;
+  // centres inside x 70..950 (the apps' like/comment buttons cover the right 120 px)
+  const xs = n === 1 ? [510] : n === 2 ? [310, 710] : [200, 500, 800];
+  const H = RAK.bawah - RAK.atas;
+  const W = n === 3 ? 270 : 330;
+  return (
+    <>
+      <RakTepi />
+      {list.map((o, j) => {
+        const at = ats[j] ?? 0;
+        if (f < at) return null;
+        const sp = spring({ frame: f - at, fps, config: { damping: 10, stiffness: 160 } });
+        const bob = Math.sin((f + j * 23) / 20) * 6;
+        const rot = (j % 2 ? 5 : -5) + Math.sin((f + j * 11) / 26) * 3 + (1 - sp) * (j % 2 ? 30 : -30);
+        const g = o.gambar;
+        const r = g ? g.w / g.h : 1;
+        const bw = g ? Math.min(W, H * r) : H - 20;
+        const bh = g ? bw / r : H - 20;
+        return (
+          <div key={j} style={{
+            position: "absolute", left: xs[j] - W / 2, top: RAK.atas + bob, width: W, height: H, zIndex: 8,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            transform: `translateY(${(1 - sp) * 60}px) rotate(${rot}deg) scale(${sp})`,
+            filter: "drop-shadow(0 12px 14px rgba(0,0,0,.4))",
+          }}>
+            {g ? (
+              <Img src={staticFile(g.src)} style={{ width: bw, height: bh, display: "block" }} />
+            ) : o.emoji ? (
+              <div style={{ filter: "url(#rak-tepi)", padding: 8 }}><Emoji asset={o.emoji} size={bh - 16} /></div>
+            ) : null}
+          </div>
+        );
+      })}
+    </>
+  );
+};
+
 // Layout preview for the Telegram "Cek gambar" step (ojan 24 Des): pipeline/tata_letak.py renders one still of this
 // composition per scene with tataLetak set, a moment after the camera arrived (tataLetakFrame): plain background,
 // every sticker, label, map and number already in place, no push-in. It is the real layout code, so the preview shows
@@ -1083,7 +1152,7 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const b = spot(i);
   // mid-scene the camera pushes in on a detail, so the framing keeps changing
   const sEndF = Math.round(s.end * fps);
-  const punch = p.tataLetak ? 0 : ease(interpolate(f, [sFrom + (sEndF - sFrom) * 0.45, sFrom + (sEndF - sFrom) * 0.45 + 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const punch = p.tataLetak || s.objekKata?.length ? 0 : ease(interpolate(f, [sFrom + (sEndF - sFrom) * 0.45, sFrom + (sEndF - sFrom) * 0.45 + 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
   const both = !!(s.foto && s.objek);
   const px = (both ? 120 : 40 * (i % 2 ? 1 : -1)) * punch;
   const py = (both ? 90 : -90) * punch;
@@ -1096,6 +1165,21 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const numFor = (sc: KolaseScene) => {
     const w = p.words.find((x) => x.start >= sc.start && x.start < sc.end && /\d|ribu|juta|ratus|puluh/i.test(x.text));
     return w ? Math.round(w.start * fps) : null;
+  };
+  // frame each narration object appears: when its word is spoken (first unused word of the scene that contains it;
+  // "ikan" also finds "ikannya", "perikanan"), otherwise spread over the scene. Layout preview: all at once.
+  const rakAt = (sc: KolaseScene) => {
+    const a0 = Math.round(sc.start * fps), d = Math.round((sc.end - sc.start) * fps);
+    if (p.tataLetak) return (sc.objekKata ?? []).map(() => a0);
+    const ws = p.words.filter((w) => w.start >= sc.start - 0.05 && w.start < sc.end);
+    const pakai = new Set<number>();
+    return (sc.objekKata ?? []).map((o, j) => {
+      const keys = o.kata.split(/\s+/).map(norm).filter((x) => x.length >= 3);
+      const wi = ws.findIndex((w, x) => !pakai.has(x) && keys.some((key) => norm(w.text).includes(key)));
+      if (wi >= 0) pakai.add(wi);
+      const at = wi >= 0 ? Math.round(ws[wi].start * fps) : a0 + Math.round(d * (0.2 + 0.25 * j));
+      return Math.max(at, a0 + 10);
+    });
   };
   const sEnd = Math.round(s.end * fps);
   const zoom = 1 + 0.045 * interpolate(f, [sFrom, sEnd], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) + 0.16 * punch;
@@ -1141,8 +1225,9 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
       {!polos && (!tema || tema === "malam" || tema === "bola") && <Sparkles />}
       <Header title={p.title} i={i} n={n} terang={polos || temaTerang(tema ?? "")} pancing={i === 0 ? p.pancing : undefined} pancingFrom={15} />
       {p.dikiHidup && <Host events={events} amp={amp} hideFrom={ctaFrom - 4} />}
-      <Subs words={p.words} aksen={s.aksen ?? []} />
-      {f < ctaFrom - 6 && (s.stiker ?? []).slice(0, 2).map((nm, j) => {
+      <Subs words={p.words} aksen={[...(s.aksen ?? []), ...(s.objekKata ?? []).map((o) => o.kata)]} />
+      {s.objekKata?.length ? <Rak items={s.objekKata} ats={rakAt(s)} key={`rak-${i}`} /> : null}
+      {f < ctaFrom - 6 && !s.objekKata?.length && (s.stiker ?? []).slice(0, 2).map((nm, j) => {
         // vector stickers live in the free screen areas (never over photos, cut-outs, title, subtitles or Diki):
         // one in the top band just under the title (left/right alternating per scene), one bottom-right under the subtitles
         // (29 Des: the top one now sits beside the TAU DIKIT pill, small, since the bigger pictures start at y ~360)
