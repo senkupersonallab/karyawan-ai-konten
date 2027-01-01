@@ -47,10 +47,11 @@ const FOTO_MAKS = 860;
 // The picture's lower edge may run behind the subtitle box (screen y ~1470, the box is opaque and drawn on top),
 // as in most Shorts, so a tall picture gets the whole height between the header and the subtitles.
 // The band starts right under the video title (screen y ~360; ~440 in scene 1, under the hook line).
-// ojan 1 Jan: "Jgn terlalu kecil objek utamanya, perbesar sampe mepet kanan kirinya": a photo on its own is 1030 px wide
-// (a small margin left and right, the yellow back card still on screen) and keeps that width, cropped top/bottom as
-// needed (at most half its height, potongMaks), also in scenes with the object row; it tilts only a little.
-const BESAR = { lebar: 1030, lebarSisi: 800, atas: 510, atasPertama: 430, bawah: 600, bawahSisi: 400, potong: 0.8, potongMaks: 0.5, objek: 860, rasioMin: 0.7 };
+// ojan 1 Jan: "Jgn terlalu kecil objek utamanya, perbesar sampe mepet kanan kirinya, ksh jarak sedikit": a photo on its
+// own is always 990 px wide (about 22 px free left and right after the slow zoom, yellow back card still on screen),
+// also in scenes with the object row, where it used to shrink to ~600 px: it is cropped top/bottom instead (cover).
+// It tilts only a little and gets no mid-scene push-in, so it never runs off the screen sides.
+const BESAR = { lebar: 990, lebarSisi: 800, atas: 510, atasPertama: 430, bawah: 600, bawahSisi: 400, potong: 0.8, objek: 860, rasioMin: 0.7 };
 
 type Pic = { src: string; w: number; h: number; klip?: string };
 // ojan 1 Jan: objects for what the narration names ("nelayan", "ikan", "tanpa izin"), each popping up the moment its
@@ -641,10 +642,8 @@ const Group: React.FC<{ s: KolaseScene; k: number; from: number; dur: number; hi
   const fhMaks = fBawahMaks - mTopMin;
   const fw0 = both ? BESAR.lebarSisi : BESAR.lebar;
   const fRasio = s.foto ? (both ? s.foto.h / s.foto.w : Math.max(s.foto.h / s.foto.w, BESAR.rasioMin)) : 1;
-  // full width when the photo fits after cropping up to half its height; only an extremely tall one gets narrower
-  const fw = s.foto && (fw0 - 28) * fRasio + 44 > fhMaks
-    ? both ? Math.min(fw0, Math.max(520, (fhMaks - 44) / (fRasio * BESAR.potong) + 28))
-      : Math.min(fw0, Math.max(600, (fhMaks - 44) / (fRasio * BESAR.potongMaks) + 28)) : fw0;
+  const fw = s.foto && both && (fw0 - 28) * fRasio + 44 > fhMaks
+    ? Math.min(fw0, Math.max(520, (fhMaks - 44) / (fRasio * BESAR.potong) + 28)) : fw0;
   const fMaxIn = fhMaks - 44;
   const fh = s.foto ? Math.min((fw - 28) * fRasio, fMaxIn) + 44 : 0;
   const fx = both ? c.x - 70 : c.x;
@@ -1158,7 +1157,8 @@ export const Kolase: React.FC<KolaseProps> = (p) => {
   const b = spot(i);
   // mid-scene the camera pushes in on a detail, so the framing keeps changing
   const sEndF = Math.round(s.end * fps);
-  const punch = p.tataLetak || s.objekKata?.length ? 0 : ease(interpolate(f, [sFrom + (sEndF - sFrom) * 0.45, sFrom + (sEndF - sFrom) * 0.45 + 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const fotoSaja = !!s.foto && !s.objek; // full-width photo: no push-in (it would run off the screen sides)
+  const punch = p.tataLetak || s.objekKata?.length || fotoSaja ? 0 : ease(interpolate(f, [sFrom + (sEndF - sFrom) * 0.45, sFrom + (sEndF - sFrom) * 0.45 + 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
   const both = !!(s.foto && s.objek);
   const px = (both ? 120 : 40 * (i % 2 ? 1 : -1)) * punch;
   const py = (both ? 90 : -90) * punch;
