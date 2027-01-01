@@ -72,6 +72,25 @@ def kirim_prompt_gemini(script, nomor, log=print):
         log(f"prompt Gemini terkirim untuk adegan {', '.join(map(str, nomor))}")
 
 
+def objek_menunggu(items):
+    """[(scene number, k, word, prompt)] of narration objects waiting for ojan's Gemini picture."""
+    return [(i + 1, o["gemini"]["k"], o["kata"], o["gemini"]["prompt"]) for i, it in enumerate(items)
+            for o in it.get("objekKata") or [] if isinstance(o, dict) and o.get("gemini")]
+
+
+def kirim_prompt_objek(items, log=print):
+    """One message per narration object that needs a picture from ojan's Gemini (ojan 1 Jan: people like "nelayan").
+    He replies with the picture; the worker saves it as "objek n.k" in data/foto-adegan.json."""
+    daftar = objek_menunggu(items)
+    for n, k, kata, prompt in daftar:
+        kepala = (f"🔎 OBJEK {k} ADEGAN {n} ({kata}): muncul di baris bawah foto saat kata \"{kata}\" diucapkan.\n\n"
+                  f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya (latar putih). "
+                  f"Bisa juga caption \"objek {n}.{k}\". Tidak dikirim = objek ini dilewati.")
+        tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), **teks_prompt(kepala, prompt))
+    if daftar:
+        log(f"prompt objek Gemini terkirim: {len(daftar)}")
+
+
 def tahap_satu(script, items, kredit, dest, log=print, gemini=()):
     """Save the pictures for stage 2 and send the preview with buttons (and the Gemini prompts, if any)."""
     BAHAN.mkdir(parents=True, exist_ok=True)
@@ -110,12 +129,15 @@ def tahap_satu(script, items, kredit, dest, log=print, gemini=()):
                if script.get("_stiker_milik") else "")
             + (f"• Adegan {', '.join(map(str, gemini))} menunggu gambar Gemini: prompt-nya dikirim sesudah pesan ini.\n"
                if gemini else "")
+            + (f"• Objek {', '.join(f'{kata} (adegan {n})' for n, _, kata, _ in objek_menunggu(items))} menunggu gambar Gemini "
+               "(kotak abu-abu di tata letak): prompt-nya dikirim sesudah pesan ini.\n" if objek_menunggu(items) else "")
             + "Setelah itu tekan ✅ Lanjut render.")
     with open(sheet, "rb") as f:
         tg("sendPhoto", chat_id=env("TELEGRAM_CHAT_ID"), caption=teks, reply_markup={"inline_keyboard": kb},
            files={"photo": ("pratinjau.jpg", f, "image/jpeg")})
     log("pratinjau gambar terkirim ke Telegram")
     kirim_prompt_gemini(script, list(gemini), log)
+    kirim_prompt_objek(items, log)
 
 
 def pakai_stiker_milik(script, items, dest, buang=(), log=print):
@@ -201,4 +223,12 @@ def tahap_dua(dest, buang, log=print, buang_stiker=()):
         log(f"  adegan {i + 1}: gambar kiriman dipakai")
     if milik:
         script["_milik"] = milik
+    try:
+        from .objek_kata import pasang_gemini
+
+        pasang_gemini(items, dest, log)
+    except Exception as e:  # noqa: BLE001
+        log(f"  gambar objek Gemini dilewati: {e}")
+        for it in items:
+            it["objekKata"] = [o for o in it.get("objekKata") or [] if not o.get("gemini")]
     return script, items, kredit

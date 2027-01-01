@@ -26,9 +26,14 @@ with wave.open(str(PUBLIC_WORK / "sunyi.wav"), "wb") as w:
 script = json.loads((bahan / "naskah.json").read_text())
 items = json.loads((bahan / "aset.json").read_text())["items"]
 print("judul:", script.get("judul"))
+objek_kata.isi(script)
+for it, lst in zip(items, objek_kata.ambil(script, PUBLIC_WORK)):
+    it["objekKata"] = lst
+from pipeline.pratinjau import objek_menunggu  # noqa: E402
+
+(out / "prompt-objek.txt").write_text("\n\n".join(f"🔎 OBJEK {k} ADEGAN {n} ({kata})\n{pr}" for n, k, kata, pr in objek_menunggu(items)))
 props = props_tata_letak(script, items, load_config())
 props.update(tataLetak=False, audio="work/sunyi.wav", varian=1)
-objek_kata.terapkan(props, script, PUBLIC_WORK)
 (out / "props.json").write_text(json.dumps(props, ensure_ascii=False, indent=1))
 (out / "objek.json").write_text(json.dumps([{"narasi": sc.get("narasi"), "objek_kata": sc.get("objek_kata")} for sc in script["adegan"]],
                                            ensure_ascii=False, indent=1))

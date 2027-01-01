@@ -635,7 +635,7 @@ def _size(p):
         return im.size
 
 
-def scene_fields(sc, asset, idx, n):
+def scene_fields(sc, asset, idx, n, tunggu=False):
     lok = sc.get("lokasi")
     loc = None
     if isinstance(lok, dict):
@@ -667,5 +667,7 @@ def scene_fields(sc, asset, idx, n):
         "objek": asset["objek"],
         "kartu": asset.get("kartu"),
         "ilustrasi": bool(asset.get("ilustrasi")),
-        "objekKata": [o for o in asset.get("objekKata") or [] if isinstance(o, dict) and (o.get("gambar") or o.get("emoji"))][:3],
+        # grey "waiting for Gemini" tiles only in the layout preview (tunggu), never in a rendered video
+        "objekKata": [o for o in asset.get("objekKata") or [] if isinstance(o, dict) and (o.get("gambar") or o.get("emoji"))
+                      and (tunggu or not o.get("gemini"))][:3],
     }

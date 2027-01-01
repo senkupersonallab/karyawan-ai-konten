@@ -211,6 +211,7 @@ Kirim gambar dengan caption "stiker jam pasir" — disimpan sebagai stiker milik
 /hapusstiker <nama> — hapus stiker milikmu dengan nama itu, misal /hapusstiker jam pasir
 /foto — lihat gambar dan video adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar dan video adegan yang tersimpan
+Gambar objek (misal nelayan) untuk video biasa: BALAS pesan prompt "🔎 OBJEK 2 ADEGAN 4" dengan gambarnya (latar putih), atau kirim gambar dengan caption "objek 4.2". Objek muncul di baris bawah foto saat katanya diucapkan
 /komentar — baca komentar baru YouTube dan Instagram sekarang (otomatis juga 4x sehari). Tiap draf balasan Gemini datang dengan tombol ✅ Kirim / ❌ Lewati; balas (reply) pesan draf dengan teks lain untuk mengganti isinya
 Video panjang YouTube (mendatar 16:9, 8-10 menit): kirim file naskah .txt dari Claude (diawali NASKAH TAU DIKIT), lalu file suara dari Google AI Studio (maks 20 MB per file, boleh beberapa file berurutan; file lebih besar kirim link Google Drive), lalu tekan ▶️ Siapkan. Bot mengirim foto pratinjau tiap adegan dan prompt gambar Gemini: BALAS tiap prompt dengan gambarnya (atau caption "pj 3"), lalu tekan 🎬 Render. Setelah jadi, bot mengirim thumbnail seri dan tombol 📤 Unggah ke YouTube (langsung publik)
 /thumbteks A | B | C | D | E — ganti teks thumbnail video panjang (kata utama | baris kuning | pita merah | 2 baris kecil)
@@ -418,6 +419,11 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
       const nama = await grupStiker(gh, msg.media_group_id);
       if (nama) return simpanStiker(nama, gambar, null, gh, say);
     }
+    // ojan 1 Jan: a narration object (e.g. "nelayan") for a regular video: a reply to the bot's "🔎 OBJEK 2 ADEGAN 4"
+    // prompt, or caption "objek 4.2" (scene 4, object 2)
+    const obB = balas.startsWith("🔎") && balas.match(/OBJEK (\d) ADEGAN (\d{1,2})/);
+    const obC = text.match(/^objek\s*(\d{1,2})\s*[.,-]\s*(\d)/i);
+    if (obB || obC) return simpanObjek(obB ? Number(obB[2]) : Number(obC[1]), obB ? Number(obB[1]) : Number(obC[2]), gambar, gh, say);
     // a regular video: a reply to the bot's "📸 Gambar k/5 VIDEO BIASA ADEGAN 3" Gemini prompt
     const vb = balas.startsWith("📸") && balas.match(/ADEGAN (\d{1,2})/);
     if (vb) return simpanFotoBiasa(Number(vb[1]), gambar, gh, say);
@@ -483,6 +489,19 @@ async function fmMenunggu(gh, n) {
     const d = JSON.parse(unb64((await r.json()).content));
     return d.status === "menunggu_gambar" && (d.butuh || []).includes(n) && !(d.gambar || {})[n];
   } catch { return false; }
+}
+
+async function simpanObjek(n, k, gambar, gh, say) {
+  if (n < 1 || n > 14 || k < 1 || k > 3) return say("Nomor objek tidak dikenal. Balas pesan prompt 🔎 OBJEK dari bot, atau caption misal: objek 4.2");
+  const res = await ubahFoto(gh, (d) => {
+    d.objek = d.objek || {};
+    d.objek[`${n}.${k}`] = { file_id: gambar.file_id, waktu: new Date().toISOString() };
+    return d;
+  }, FOTO, "Gambar objek dari Telegram");
+  if (res.error === 403 || res.error === 404) return say("⚠️ Gambar tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.");
+  if (res.error) return say(`⚠️ Gambar objek gagal disimpan (${res.error}). Coba kirim lagi.`);
+  const ada = Object.keys(res.data.objek || {}).sort().join(", ");
+  return say(`🔎 Gambar objek ${k} adegan ${n} disimpan (tersimpan: ${ada}). Setelah semua masuk, tekan ✅ Lanjut render di kartu Cek gambar.`);
 }
 
 async function simpanFotoBiasa(n, gambar, gh, say, video = false) {

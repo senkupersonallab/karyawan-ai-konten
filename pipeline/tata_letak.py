@@ -45,7 +45,7 @@ def props_tata_letak(script, items, cfg, gemini=(), log=print):
         words += [{"start": round(t + k * step, 3), "end": round(t + (k + 1) * step, 3), "text": w} for k, w in enumerate(tok)]
         item = {"start": round(t, 3), "end": round(t + d + 0.35, 3), "keyword": "", "emoji": [],
                 "pose": str(sc.get("pose") or "").strip().lower()}
-        item.update(kolase.scene_fields(sc, it, i, n))
+        item.update(kolase.scene_fields(sc, it, i, n, tunggu=True))
         scenes.append(item)
         t += d + 0.35
     rv = rencana.cocokkan(script)

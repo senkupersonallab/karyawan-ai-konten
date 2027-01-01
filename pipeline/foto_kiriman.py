@@ -33,6 +33,47 @@ def muat(max_jam=48):
     return out
 
 
+def muat_objek(max_jam=48):
+    """{"<scene>.<k>": file_id} for narration-object pictures ojan sent ("🔎 OBJEK k ADEGAN n" replies, caption "objek n.k")."""
+    try:
+        d = json.loads(FILE.read_text())
+    except (OSError, ValueError):
+        return {}
+    now = dt.datetime.now(dt.timezone.utc)
+    out = {}
+    for key, v in (d.get("objek") or {}).items():
+        try:
+            t = dt.datetime.fromisoformat(v["waktu"].replace("Z", "+00:00"))
+            if (now - t).total_seconds() <= max_jam * 3600:
+                out[str(key)] = v["file_id"]
+        except (KeyError, ValueError, TypeError):
+            continue
+    return out
+
+
+def unduh_objek(ids, dest, log=print):
+    """Download the object pictures: {"n.k": path}. Their file_ids join the used list, so the run clears them after."""
+    token = env("TELEGRAM_BOT_TOKEN")
+    got = {}
+    for key, fid in sorted(ids.items()):
+        p = dest / f"kiriman_objek{key.replace('.', '_')}.png"
+        try:
+            f = tg("getFile", file_id=fid)
+            r = requests.get(f"https://api.telegram.org/file/bot{token}/{f['file_path']}", timeout=120)
+            r.raise_for_status()
+            Image.open(__import__("io").BytesIO(r.content)).convert("RGBA").save(p)
+            got[key] = p
+        except Exception as e:  # noqa: BLE001
+            log(f"  gambar objek {key} gagal diunduh: {e}")
+    if ids:
+        try:
+            lama = json.loads(TERPAKAI.read_text())
+        except (OSError, ValueError):
+            lama = []
+        TERPAKAI.write_text(json.dumps(list(dict.fromkeys(lama + list(ids.values())))))
+    return got
+
+
 def _video_ids():
     """file_ids that ojan sent as a video clip."""
     try:
@@ -135,6 +176,8 @@ def bersihkan(path=FILE):
     except (OSError, ValueError):
         return False
     d["adegan"] = {k: v for k, v in (d.get("adegan") or {}).items() if v.get("file_id") not in used}
+    if "objek" in d:
+        d["objek"] = {k: v for k, v in (d.get("objek") or {}).items() if v.get("file_id") not in used}
     path.write_text(json.dumps(d, indent=1) + "\n")
     return True
 
