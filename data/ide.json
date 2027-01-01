@@ -1,36 +1,11 @@
 {
-  "tanggal": "2027-01-01",
+  "tanggal": "2027-01-02",
   "ide": [
-    {
-      "tema": "Kenapa KRI Sengaja Ditenggelamkan Jadi Rumah Ikan",
-      "alasan": "Masuk kelompok wilayah/laut Indonesia yang terbukti paling diminati penonton.",
-      "sumber": "Pola penonton",
-      "hook": "Bangkai kapal perang Indonesia sengaja ditenggelamkan di dasar laut."
-    },
-    {
-      "tema": "Misteri Pasir Pantai yang Bisa Berbunyi Saat Diinjak",
-      "alasan": "Masuk kelompok hal sehari-hari yang dialami banyak orang dengan sains menarik.",
-      "sumber": "Pola penonton",
-      "hook": "Ada pasir pantai di Indonesia yang berbunyi seperti siulan saat diinjak."
-    },
-    {
-      "tema": "Kenapa Lampu Sinyal Kereta Api Pakai Tiga Warna Ini",
-      "alasan": "Masuk kelompok hal sehari-hari transportasi darat yang relevan bagi jutaan orang.",
-      "sumber": "Pola penonton",
-      "hook": "Tiga warna lampu rel kereta api ini punya alasan sejarah kelam."
-    },
-    {
-      "tema": "Titik Terdalam Laut Banda yang Belum Terjamah",
-      "alasan": "Masuk kelompok wilayah laut dan batas terluar Indonesia dengan rasa penasaran tinggi.",
-      "sumber": "Pola penonton",
-      "hook": "Dasar laut terdalam di Indonesia menyimpan tekanan setara ribuan kilogram."
-    },
-    {
-      "tema": "Kenapa Bahan Bakar Pesawat Terbang Tidak Membeku di Udara",
-      "alasan": "Masuk kelompok sains keseharian operasional transportasi yang sangat disukai.",
-      "sumber": "Pola penonton",
-      "hook": "Suhu di luar pesawat minus 50 derajat tapi bahan bakarnya tidak membeku."
-    },
+    null,
+    null,
+    null,
+    null,
+    null,
     {
       "tema": "Status perbatasan Pulau Miangas yang lebih dekat ke Filipina",
       "hook": "Pulau paling utara Miangas lebih dekat ke Filipina.",
@@ -53,7 +28,5 @@
       "rencana": "2027-01-03-pagi"
     }
   ],
-  "shorts_viral": 15,
-  "pola": "2026-12-27",
-  "rencana_terkirim": "2027-01-01"
+  "rencana_terkirim": "2027-01-02"
 }
