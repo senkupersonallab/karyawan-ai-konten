@@ -1,0 +1,22 @@
+judul: Garis Batas Natuna
+Gemini gemini-flash-latest sibuk, coba model lain...
+objek kata: mancing | kapal,ikan,izin | pelayaran | nelayan,ikan | patroli | kapal,denda | radar,peta | pelindung,nelayan | sumber | -
+Gemini gemini-flash-latest sibuk, coba model lain...
+  adegan 1 'mancing': menunggu gambar Gemini
+  adegan 2 'kapal': menunggu gambar Gemini
+  adegan 2 'ikan': menunggu gambar Gemini
+  adegan 2 'izin': menunggu gambar Gemini
+  adegan 3 'pelayaran': menunggu gambar Gemini
+  adegan 4 'nelayan': menunggu gambar Gemini
+  adegan 4 'ikan': menunggu gambar Gemini (sama dengan adegan 2)
+  adegan 5 'patroli': emoji (batas gambar Gemini tercapai)
+  adegan 6 'kapal': menunggu gambar Gemini (sama dengan adegan 2)
+  adegan 6 'denda': emoji (batas gambar Gemini tercapai)
+  adegan 7 'radar': emoji (batas gambar Gemini tercapai)
+  adegan 7 'peta': emoji (batas gambar Gemini tercapai)
+  adegan 8 'pelindung': emoji (batas gambar Gemini tercapai)
+  adegan 8 'nelayan': menunggu gambar Gemini (sama dengan adegan 4)
+  adegan 9 'sumber': emoji (batas gambar Gemini tercapai)
+latar video: laut
+stiker vektor: kompas/ombak, peta/larangan, jangkar/pulau, ikan/kapal, peringatan, timbangan/gulungan, satelit, bendera, kerang/ikan_tropis, bumi/centang
+selesai /tmp/hasil/v1
