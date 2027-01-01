@@ -84,6 +84,36 @@ MEJA_TEMA = {"laut": "laut", "sepia": "sejarah", "tubuh": "tubuh", "teknologi": 
 LATAR_DIR = ROOT / "motion" / "public" / "latar"
 
 
+# ojan 1 Jan: desk theme from the script's own words first (island, border and sea topics like Sipadan, Miangas or
+# Natuna got the plain desk because the topic picker filed them under "meja"/"bola"). Two hits or more pick the theme,
+# the most hits win, ties go to the earlier theme; otherwise the topic theme above decides.
+MEJA_KATA = {
+    "laut": "laut lautan samudra samudera pulau kepulauan pantai selat teluk perairan maritim bahari nelayan kapal perahu "
+            "pelabuhan mercusuar karang terumbu ikan hiu paus penyu lumba-lumba perbatasan batas sengketa zee kedaulatan "
+            "natuna miangas sipadan ligitan ambalat djuanda unclos",
+    "antariksa": "planet bintang galaksi astronomi antariksa angkasa nasa roket astronot bulan matahari komet meteor asteroid "
+                 "alien ufo orbit satelit gerhana teleskop",
+    "alam": "gunung gunung-api vulkanik letusan meletus erupsi gempa tsunami banjir longsor badai petir topan siklon "
+            "kemarau hujan cuaca iklim gletser salju danau sungai air-terjun kawah lava magma",
+    "tubuh": "tubuh otak jantung darah sel organ tulang otot kulit gigi paru-paru ginjal saraf hormon tidur mengantuk "
+             "menguap bersin cegukan keringat kesehatan penyakit virus bakteri dokter medis obat imun microsleep mata",
+    "teknologi": "teknologi internet komputer ponsel hp smartphone aplikasi robot digital chip elektronik sinyal jaringan "
+                 "wifi baterai perangkat listrik mesin pesawat jet radar kamera charger dicas",
+    "sejarah": "sejarah kerajaan raja ratu sultan perang kolonial belanda voc jepang kemerdekaan pahlawan kuno purba abad "
+               "masehi prasasti candi zaman dinasti kekaisaran keris naskah arkeologi mumi firaun",
+}
+
+
+def tema_meja(script):
+    teks = _teks(script)
+    best, skor = None, 1
+    for nama, kata in MEJA_KATA.items():
+        n = sum(teks.count(f" {k.replace('-', ' ')} ") for k in kata.split())
+        if n > skor:
+            best, skor = nama, n
+    return best
+
+
 def slot_video(script, cfg):
     """"pagi" / "sore" for one video: its plan slot (data/rencana.json), else the voice slot already picked
     (suara.pilih_suara_slot), else the WIB hour it is made (before jam_ganti_suara = pagi)."""
@@ -110,7 +140,7 @@ def pilih_latar(script, cfg, log=print):
         slot = slot_video(script, cfg)
         dari = str(script.get("latar") or "").lower().strip()
         topik = dari if dari in TEMA else tebak_latar(script)
-        nama = MEJA_TEMA.get(topik)
+        nama = tema_meja(script) or MEJA_TEMA.get(topik)
         tema = f"meja-{nama}-{slot}" if nama else ""
         if not tema or not (LATAR_DIR / f"{tema}.jpg").exists():
             if tema:
