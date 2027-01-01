@@ -604,5 +604,13 @@
     "pola_hook": "sapa-penonton",
     "rencana": "2026-12-31-pagi",
     "jadwal": "2026-12-31T06:30:00+07:00"
+  },
+  {
+    "id": "20270101-1832",
+    "judul": "Nasi Cepat Kuning",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "pertanyaan-penonton",
+    "rencana": "2027-01-01-sore"
   }
 ]
