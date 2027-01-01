@@ -29,16 +29,18 @@ jobs:
           ffmpeg -loglevel error -y -f lavfi -i anullsrc=r=44100:cl=mono -t 12 motion/public/work/voice.wav
           cd motion
           npx tsc --noEmit -p . 2>&1 | head -20
-          for fr in 80 170 260 350; do
-            npx remotion still src/index.ts Kolase /tmp/pv/baru-$(printf %03d $fr).png --props=../contoh-meja/props.json --frame=$fr --log=error
-          done
-          git checkout origin/main -- src/Kolase.tsx
-          for fr in 80 170 260 350; do
-            npx remotion still src/index.ts Kolase /tmp/pv/lama-$(printf %03d $fr).png --props=../contoh-meja/props.json --frame=$fr --log=error
+          i=0
+          for t in antariksa alam teknologi tubuh sejarah laut; do
+            for sl in pagi sore; do
+              fr=$([ $sl = pagi ] && echo 80 || echo 170); [ $((i % 2)) = 1 ] && fr=$([ $sl = pagi ] && echo 260 || echo 350)
+              python3 -c "import json;p=json.load(open('../contoh-meja/props.json'));p['latar']='meja-$t-$sl';json.dump(p,open('/tmp/p.json','w'))"
+              npx remotion still src/index.ts Kolase /tmp/pv/$sl-$i-$t.png --props=/tmp/p.json --frame=$fr --log=error
+            done
+            i=$((i+1))
           done
           cd /tmp/pv
-          ffmpeg -loglevel error -y -pattern_type glob -i 'lama-*.png' -vf "scale=400:-1,tile=4x1" -frames:v 1 lama.jpg
-          ffmpeg -loglevel error -y -pattern_type glob -i 'baru-*.png' -vf "scale=400:-1,tile=4x1" -frames:v 1 baru.jpg
+          ffmpeg -loglevel error -y -pattern_type glob -i 'pagi-*.png' -vf "scale=360:-1,tile=6x1" -frames:v 1 pagi.jpg
+          ffmpeg -loglevel error -y -pattern_type glob -i 'sore-*.png' -vf "scale=360:-1,tile=6x1" -frames:v 1 sore.jpg
       - name: Simpan ke cabang pratinjau-lebar-foto
         run: |
           cd /tmp/pv

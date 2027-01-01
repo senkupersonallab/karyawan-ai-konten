@@ -78,6 +78,10 @@ def tebak_latar(script):
 
 
 MEJA = {"pagi": "meja-krem", "sore": "meja-biru"}
+# ojan 1 Jan ("Siapkan"): the same desk in six themes, only the corner decorations change. Topic theme -> desk theme;
+# the picture is motion/public/latar/meja-<tema>-<pagi|sore>.jpg (ojan's Gemini images, sent in the chat). A theme without its picture uses the plain desk.
+MEJA_TEMA = {"laut": "laut", "sepia": "sejarah", "tubuh": "tubuh", "teknologi": "teknologi", "senja": "alam", "malam": "antariksa"}
+LATAR_DIR = ROOT / "motion" / "public" / "latar"
 
 
 def slot_video(script, cfg):
@@ -103,8 +107,16 @@ def pilih_latar(script, cfg, log=print):
     mode = str(cfg.get("latar", "otomatis") or "otomatis").lower()
     # ojan 1 Jan: every video on the detective desk, cream for pagi and navy for sore, camera moving per scene
     if mode == "meja-slot":
-        tema = MEJA[slot_video(script, cfg)]
-        log(f"latar video: {tema} (meja detektif, slot)")
+        slot = slot_video(script, cfg)
+        dari = str(script.get("latar") or "").lower().strip()
+        topik = dari if dari in TEMA else tebak_latar(script)
+        nama = MEJA_TEMA.get(topik)
+        tema = f"meja-{nama}-{slot}" if nama else ""
+        if not tema or not (LATAR_DIR / f"{tema}.jpg").exists():
+            if tema:
+                log(f"latar meja {tema} belum ada gambarnya, pakai meja biasa")
+            tema = MEJA[slot]
+        log(f"latar video: {tema} (meja detektif, slot {slot}, topik {topik})")
         return tema
     if mode in MEJA.values():
         return mode
