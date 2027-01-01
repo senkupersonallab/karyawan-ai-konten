@@ -612,5 +612,13 @@
     "status": "ditolak",
     "pola_hook": "pertanyaan-penonton",
     "rencana": "2027-01-01-sore"
+  },
+  {
+    "id": "20270101-1912",
+    "judul": "Nasi Cepat Kuning",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "pertanyaan-penonton",
+    "rencana": "2027-01-01-sore"
   }
 ]
