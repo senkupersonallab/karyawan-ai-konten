@@ -180,7 +180,9 @@ def tahap_dua(dest, buang, log=print, buang_stiker=()):
 
     dest.mkdir(parents=True, exist_ok=True)
     for f in BAHAN.iterdir():
-        if f.is_file() and not f.name.startswith("_") and f.suffix != ".json":
+        # the Noto animated emoji of "objek kata" are .json (Lottie) files too: only the two data files stay behind
+        # (1 Jan: stage 2 lost 1f922.json and Remotion crashed on the 404)
+        if f.is_file() and not f.name.startswith("_") and f.name not in ("naskah.json", "aset.json"):
             shutil.copy(f, dest / f.name)
     script = json.loads((BAHAN / "naskah.json").read_text())
     a = json.loads((BAHAN / "aset.json").read_text())
