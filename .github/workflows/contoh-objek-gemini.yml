@@ -1,8 +1,7 @@
 # TEMP (hapus sebelum digabung): pratinjau objek Gemini (1 Jan malam), hasil ke cabang pratinjau-objek-gemini
 name: Contoh objek gemini
 on:
-  push:
-    branches: [objek-gemini]
+  workflow_dispatch:
 concurrency:
   group: contoh-objek-gemini
   cancel-in-progress: true
