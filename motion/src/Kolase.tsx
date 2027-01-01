@@ -1098,7 +1098,7 @@ const Rak: React.FC<{ items: ObjekKata[]; ats: number[] }> = ({ items, ats }) =>
   // centres inside x 70..950 (the apps' like/comment buttons cover the right 120 px)
   const xs = n === 1 ? [510] : n === 2 ? [310, 710] : [200, 500, 800];
   const H = RAK.bawah - RAK.atas;
-  const W = n === 3 ? 270 : 330;
+  const W = n === 3 ? 270 : n === 2 ? 380 : 480;
   return (
     <>
       <RakTepi />

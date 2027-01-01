@@ -1,8 +1,7 @@
 # TEMP (hapus sebelum digabung): pratinjau objek kata (1 Jan), hasil ke cabang pratinjau-objek-kata
 name: Contoh objek kata
 on:
-  push:
-    branches: [objek-kata]
+  workflow_dispatch:
 concurrency:
   group: contoh-objek-kata
   cancel-in-progress: true

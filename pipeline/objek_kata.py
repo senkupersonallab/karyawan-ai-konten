@@ -14,9 +14,12 @@ PROMPT_ATURAN = """- "objek_kata": daftar 2-3 objek pendukung untuk hal yang DIS
   [{"kata": "1 kata yang PERSIS ada di narasi (misal "nelayan", "ikan", "izin")", "cari": "1-2 kata benda BAHASA INGGRIS untuk
   potongan foto SATU benda nyata (misal "fisherman", "tuna fish", "fishing boat"), atau "" jika lebih jelas sebagai simbol",
   "emoji": "1 emoji Unicode yang paling mewakili (misal "🚫" untuk larangan/tanpa izin, "📄" untuk surat izin)"}].
-  Pilih benda yang membantu penonton membayangkan (orang, hewan, benda, kendaraan, tanda larangan, uang, dokumen),
-  BUKAN kata sambung, kata kerja umum, angka, atau nama tempat (tempat sudah ditunjukkan foto/peta). Jangan ulang
-  benda yang sama dengan adegan sebelumnya. Boleh [] jika adegan tidak menyebut benda apa pun.
+  HANYA benda nyata yang bisa digambar jelas: orang (nelayan, petugas), hewan, benda, kendaraan, uang, dokumen, atau
+  larangan (tanda 🚫). BUKAN kata abstrak (batas, aturan, generasi, keselamatan, pelayaran, penahanan), BUKAN kata sambung,
+  kata kerja umum, angka, dan BUKAN tempat atau alam luas (laut, pulau, wilayah: itu sudah ditunjukkan foto/peta).
+  "emoji" harus menunjukkan BENDA YANG SAMA (🐟 untuk ikan, 🚢 untuk kapal); kalau tidak ada emoji yang benar-benar sama
+  (misal nelayan, petugas patroli), isi "". Untuk orang isi "cari" dengan "" (foto orang sulit dipotong rapi).
+  Jangan ulang benda yang sama dengan adegan sebelumnya. Boleh [] jika adegan tidak menyebut benda nyata.
 """
 
 PROMPT_ISI = """Kamu membantu video pendek edukasi "Tau Dikit". Untuk tiap adegan di bawah, pilih objek pendukung yang
@@ -100,8 +103,10 @@ def ambil(script, dest, log=print, cek=True):
                 except Exception as e:  # noqa: BLE001
                     log(f"  objek kata '{o['cari']}': gagal dipotong ({e})")
                     wh = None
-                if wh and cek and kolase.cocok_gambar(dest / f"ok{i}_{j}.png", sc, o["cari"], "stiker", log) is False:
-                    wh = None
+                if wh and cek:
+                    # an unchecked cut-out is not used (Gemini busy or out of quota): the emoji is safer (22 Des lesson)
+                    if kolase.cocok_gambar(dest / f"ok{i}_{j}.png", sc, o["cari"], "stiker", log) is not True:
+                        wh = None
                 if wh:
                     gambar = {"src": f"work/ok{i}_{j}.png", "w": wh[0], "h": wh[1]}
                     break
@@ -109,6 +114,8 @@ def ambil(script, dest, log=print, cek=True):
             emoji = emoji_asset(o["emoji"], dest)
         if gambar or emoji:
             out[i].append({"kata": o["kata"], "gambar": gambar, "emoji": emoji})
+        else:  # no fitting picture: an object ojan could make in Gemini (white background)
+            script.setdefault("_objek_tanpa_gambar", []).append({"adegan": i + 1, "kata": o["kata"]})
         log(f"  adegan {i + 1} '{o['kata']}': {'foto potong' if gambar and n not in pas else 'stiker milikmu' if gambar else 'emoji' if emoji else '-'}")
     return out
 
