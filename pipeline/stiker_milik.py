@@ -61,7 +61,7 @@ A different object, a different animal or a broader category is not a match. Whe
 Answer JSON: {{"<scene number>": "<sticker id or null>", ...}}"""
 
 
-def pasangkan(objek, stiker, log=print, tanya_gemini=None):
+def pasangkan(objek, stiker, log=print, tanya_gemini=None, prompt=None, apa="stiker milikmu"):
     """objek: {scene index: English object words}. Returns {scene index: sticker id}."""
     if not objek or not stiker:
         return {}
@@ -74,14 +74,14 @@ def pasangkan(objek, stiker, log=print, tanya_gemini=None):
             sisa[i] = o
     if sisa:
         tanya = tanya_gemini or (lambda p: gemini_json(p, temperature=0.1, tries=2, timeout=60))
-        prompt = PASANGKAN.format(
+        prompt = (prompt or PASANGKAN).format(
             objek="; ".join(f"{i + 1}: {o}" for i, o in sisa.items()),
             stiker="; ".join(f"{k}: {v.get('nama') or k}" for k, v in stiker.items()))
         try:
             d = tanya(prompt)
         except (Exception, SystemExit) as e:  # noqa: BLE001 (env() exits when the key is missing)
             d = None
-            log(f"  stiker milikmu: Gemini tidak bisa mencocokkan ({str(e)[:120]}), hanya nama yang sama persis")
+            log(f"  {apa}: Gemini tidak bisa mencocokkan ({str(e)[:120]}), hanya nama yang sama persis")
         if isinstance(d, dict):
             for n, k in d.items():
                 try:
@@ -91,7 +91,7 @@ def pasangkan(objek, stiker, log=print, tanya_gemini=None):
                 if i in sisa and isinstance(k, str) and k in stiker:
                     hasil[i] = k
     for i, k in sorted(hasil.items()):
-        log(f"  adegan {i + 1}: objek '{objek[i]}' pakai stiker milikmu '{stiker[k].get('nama') or k}'")
+        log(f"  adegan {i + 1}: '{objek[i]}' pakai {apa} '{stiker[k].get('nama') or k}'")
     return hasil
 
 

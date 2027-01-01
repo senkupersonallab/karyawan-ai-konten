@@ -29,8 +29,8 @@ def pixabay(q, log):
     for h in (r.json().get("hits", []) if r.ok else []):
         v = h.get("videos", {})
         url = (v.get("small") or v.get("medium") or v.get("tiny") or {}).get("url")
-        if url and h.get("duration", 0) >= 5:
-            yield {"url": url, "text": h.get("tags", ""), "credit": "Pixabay"}
+        if url and h.get("duration", 0) >= 5:  # kunci: Pixabay's download links change, the clip id does not
+            yield {"url": url, "text": h.get("tags", ""), "credit": "Pixabay", "kunci": f"pixabay-video:{h.get('id')}"}
 
 
 def nasa(q, log):
@@ -100,12 +100,18 @@ def potong(src, dest, poster, secs=12):
         return None
 
 
-def cari(q, dest_dir, name, used, urutan=("pixabay", "nasa", "commons", "pexels"), log=print):
-    """Find + prepare a clip. Returns {"klip", "poster", "w", "h", "credit", "sumber"} or None."""
+def cari(q, dest_dir, name, used, urutan=("pixabay", "nasa", "commons", "pexels"), log=print, blok=()):
+    """Find + prepare a clip. Returns {"klip", "poster", "w", "h", "credit", "sumber", "kunci"} or None.
+    blok: clip keys used in recent videos (stiker_riwayat "dipakai"), skipped so the most popular clip for a word
+    doesn't show in every video (ojan 1 Jan: the same beach and waves clip in almost every video)."""
+    lewat = []
     for src in urutan:
         try:
             for c in SUMBER[src](q, log) or ():
                 if c["url"] in used or not cocok(q, c.get("text")):
+                    continue
+                if c.get("kunci", c["url"]) in blok:
+                    lewat.append(c.get("kunci"))
                     continue
                 raw = dest_dir / f"{name}_raw"
                 try:
@@ -125,9 +131,9 @@ def cari(q, dest_dir, name, used, urutan=("pixabay", "nasa", "commons", "pexels"
                 raw.unlink(missing_ok=True)
                 if wh:
                     used.add(c["url"])
-                    log(f"  klip '{q}' dari {src}")
+                    log(f"  klip '{q}' dari {src}" + (f" ({len(lewat)} klip yang baru dipakai dilewati)" if lewat else ""))
                     return {"klip": f"{name}.mp4", "poster": f"{name}.jpg", "w": wh[0], "h": wh[1],
-                            "credit": c.get("credit") or "", "sumber": src}
+                            "credit": c.get("credit") or "", "sumber": src, "kunci": c.get("kunci", c["url"])}
         except Exception as e:  # noqa: BLE001
             log(f"  sumber video {src} '{q}' error: {e}")
     return None

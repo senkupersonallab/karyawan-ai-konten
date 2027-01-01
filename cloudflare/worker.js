@@ -17,6 +17,9 @@
 //           Stiker milik ojan: gambar (sebaiknya satu benda di latar putih) dengan caption "stiker jam pasir" disimpan di
 //           data/stiker-milik.json (maks 5 gambar per nama, tidak habis dipakai). Video biasa berikutnya memakainya kalau
 //           objek adegannya benda yang sama (pipeline/stiker_milik.py). /stiker = daftar, /hapusstiker jam pasir = hapus.
+//           Video stok milik ojan (1 Jan 2027): video dengan caption "stok ombak pantai" disimpan di data/stok-video.json
+//           (maks 10 video per nama, tidak habis dipakai, dipakai bergantian). Video biasa memakainya untuk adegan yang
+//           butuh klip bergerak bertema sama (pipeline/stok_video.py). /stok = daftar, /hapusstok ombak pantai = hapus.
 //           Video panjang mendatar (16:9, 8-10 menit, workflow panjang.yml, status di data/panjang.json): kirim file naskah .txt
 //           yang diawali "NASKAH TAU DIKIT" (caption /panjang boleh), lalu file suara dari Google AI Studio (WAV/MP3/M4A,
 //           maks 20 MB per file, boleh beberapa file berurutan) atau link Google Drive untuk file yang lebih besar, lalu
@@ -209,6 +212,9 @@ Video full motion: BALAS pesan prompt gambar latar "🖼️ ... LATAR ADEGAN 3" 
 Kirim gambar dengan caption "stiker jam pasir" — disimpan sebagai stiker milikmu (sebaiknya satu benda di latar putih). Video biasa berikutnya memakainya setiap kali ada adegan dengan benda itu, menggantikan stiker dari Pixabay. Satu nama bisa sampai 5 gambar (dipilih acak tiap video); kirim beberapa sekaligus cukup dengan caption di salah satunya
 /stiker — lihat stiker milikmu yang tersimpan
 /hapusstiker <nama> — hapus stiker milikmu dengan nama itu, misal /hapusstiker jam pasir
+Kirim VIDEO dengan caption "stok ombak pantai" — disimpan sebagai video stok milikmu (maks 20 MB, cukup beberapa detik). Video biasa berikutnya memakainya untuk adegan yang butuh klip bergerak bertema sama, bergantian kalau satu nama punya beberapa video, menggantikan klip Pixabay. Satu nama bisa sampai 10 video; kirim beberapa sekaligus cukup dengan caption di salah satunya
+/stok — lihat video stok milikmu
+/hapusstok <nama> — hapus video stok dengan nama itu, misal /hapusstok ombak pantai
 /foto — lihat gambar dan video adegan yang sudah tersimpan
 /hapusfoto — hapus semua gambar dan video adegan yang tersimpan
 Gambar objek (misal nelayan) untuk video biasa: BALAS pesan prompt "🔎 OBJEK 2 ADEGAN 4" dengan gambarnya (latar putih), atau kirim gambar dengan caption "objek 4.2". Objek muncul di baris bawah foto saat katanya diucapkan
@@ -415,6 +421,7 @@ async function handleMessage(msg, env, tg, gh, generate, token) {
     // or a picture without caption in the same album as one captioned "stiker ..."
     const stk = text.match(/^stiker\s+(.+)/i) || (balas.startsWith("🧩") && balas.match(/^🧩 Stiker "([^"]+)"/));
     if (stk) return simpanStiker(stk[1], gambar, msg.media_group_id, gh, say);
+    if (/^stok\s/i.test(text)) return say("⚠️ Video stok harus berupa video, bukan gambar. Untuk gambar benda, pakai caption \"stiker ...\".");
     if (!text && msg.media_group_id) {
       const nama = await grupStiker(gh, msg.media_group_id);
       if (nama) return simpanStiker(nama, gambar, null, gh, say);
@@ -459,6 +466,15 @@ async function terimaVideo(msg, video, text, gh, say, tg) {
     return say("⚠️ Objek selingan harus berupa gambar (lembar 6 pose), bukan video.");
   if (/^stiker/i.test(text) || balas.startsWith("🧩"))
     return say("⚠️ Stiker harus berupa gambar (sebaiknya satu benda di latar putih), bukan video.");
+  // ojan's own stock clip kept for later videos (ojan 1 Jan: the same beach/waves clip kept coming back):
+  // caption "stok ombak pantai", a reply to the bot's "🎬 Stok ..." message, or a video without caption in the same album
+  let stok = text.match(/^stok\s+(.+)/i)?.[1] || (balas.startsWith("🎬 Stok") && balas.match(/^🎬 Stok "([^"]+)"/)?.[1]);
+  if (!stok && !text && msg.media_group_id) stok = await grupStok(gh, msg.media_group_id);
+  if (stok) {
+    if ((video.file_size || 0) > MAKS_VIDEO)
+      return say(`⚠️ Video terlalu besar (${(video.file_size / 1048576).toFixed(1)} MB). Bot Telegram hanya bisa mengunduh sampai 20 MB. Potong jadi beberapa detik saja, lalu kirim lagi.`);
+    return simpanStok(stok, video, msg.media_group_id, gh, say);
+  }
   // full motion: a reply to the bot's "🖼️ ... LATAR ADEGAN 3" prompt, or caption "fm 3"
   const fm = (balas.startsWith("🖼️") && balas.match(/ADEGAN (\d{1,2})(?: OBJEK (\d))?/)) || text.match(/^fm\s*(\d{1,2})(?:\s*(?:\.|objek)\s*(\d))?/i);
   if (fm && fm[2]) return say("⚠️ Objek bergerak harus berupa gambar (lembar pose). Video hanya untuk latar adegan: balas pesan prompt LATAR ADEGAN, atau caption \"fm 3\".");
@@ -601,6 +617,8 @@ async function handleTeks(msg, text, chat, env, tg, gh, generate, token, say) {
   if (cmd === "selingan") return kirimPromptSelingan(arg, gh, say);
   if (cmd === "stiker") return daftarStiker(gh, say);
   if (cmd === "hapusstiker") return hapusStiker(arg, gh, say);
+  if (cmd === "stok") return daftarStok(gh, say);
+  if (cmd === "hapusstok") return hapusStok(arg, gh, say);
   if (cmd === "foto") {
     const r = await gh(`contents/${FOTO}?ref=main`, { headers: { Accept: "application/vnd.github.raw" } });
     const d = r.status === 200 ? JSON.parse((await r.text()) || "{}") : {};
@@ -790,6 +808,69 @@ async function hapusStiker(arg, gh, say) {
   }, STIKER, `Hapus stiker milik ojan: ${id}`);
   if (res.error) return say(`⚠️ Gagal menghapus (${res.error}).`);
   return say(ada ? `🗑️ Stiker "${arg.trim()}" dihapus.` : `Stiker "${arg.trim()}" tidak ada. Ketik /stiker untuk melihat daftarnya.`);
+}
+
+// ------------------------------------------------------------------ ojan's own stock clips (data/stok-video.json)
+// {"stok": {"ombak-pantai": {"nama": "ombak pantai", "video": [{"file_id", "waktu"}]}}, "grup": {media_group_id: id}}
+const STOK = "data/stok-video.json";
+const MAKS_STOK = 10;
+
+async function simpanStok(nama, video, grup, gh, say) {
+  nama = nama.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 40);
+  const id = idStiker(nama);
+  if (!id) return say('Nama video stoknya belum ada. Kirim ulang dengan caption, misal: stok ombak pantai');
+  const res = await ubahFoto(gh, (d) => {
+    d.stok = d.stok || {};
+    const s = d.stok[id] || { nama, video: [] };
+    s.video = (s.video || []).filter((v) => v.file_id !== video.file_id);
+    s.video.push({ file_id: video.file_id, waktu: new Date().toISOString() });
+    s.video = s.video.slice(-MAKS_STOK); // the oldest goes when an 11th arrives
+    d.stok[id] = s;
+    if (grup) {  // the other videos of this album come without caption: they find the name here
+      d.grup = d.grup || {};
+      d.grup[grup] = id;
+      const k = Object.keys(d.grup);
+      for (const x of k.slice(0, Math.max(0, k.length - 10))) delete d.grup[x];
+    }
+    return d;
+  }, STOK, `Video stok milik ojan: ${id}`);
+  if (res.error === 403 || res.error === 404)
+    return say("⚠️ Video stok tidak bisa disimpan: GITHUB_TOKEN di Cloudflare perlu izin Contents: Read and write.");
+  if (res.error) return say(`⚠️ Video stok gagal disimpan (${res.error}). Coba kirim lagi.`);
+  const s = res.data.stok[id];
+  return say(`🎬 Stok "${s.nama}" disimpan (${s.video.length} video). Video biasa berikutnya memakainya bergantian untuk adegan yang butuh klip bertema ini. Balas pesan ini dengan video lain untuk menambah pilihan.`);
+}
+
+// a video without caption in an album: wait a moment for the captioned one ("stok ...") to be saved
+async function grupStok(gh, grup) {
+  for (let i = 0; i < 4; i++) {
+    await new Promise((ok) => setTimeout(ok, 1500));
+    const d = await bacaJson(gh, STOK);
+    const id = d?.grup?.[grup];
+    if (id && d.stok?.[id]) return d.stok[id].nama || id;
+  }
+  return null;
+}
+
+async function daftarStok(gh, say) {
+  const s = ((await bacaJson(gh, STOK)) || {}).stok || {};
+  const k = Object.keys(s);
+  if (!k.length) return say('Belum ada video stok milikmu. Kirim video pendek dengan caption, misal "stok ombak pantai".');
+  return say("🎬 Video stok milikmu:\n" + k.map((x) => `• ${s[x].nama || x} (${(s[x].video || []).length} video)`).join("\n")
+    + "\nHapus dengan /hapusstok <nama>.");
+}
+
+async function hapusStok(arg, gh, say) {
+  const id = idStiker(arg || "");
+  if (!id) return say("Tulis nama video stoknya, misal: /hapusstok ombak pantai");
+  let ada = false;
+  const res = await ubahFoto(gh, (d) => {
+    ada = !!d.stok?.[id];
+    if (ada) delete d.stok[id];
+    return d;
+  }, STOK, `Hapus video stok milik ojan: ${id}`);
+  if (res.error) return say(`⚠️ Gagal menghapus (${res.error}).`);
+  return say(ada ? `🗑️ Video stok "${arg.trim()}" dihapus.` : `Video stok "${arg.trim()}" tidak ada. Ketik /stok untuk melihat daftarnya.`);
 }
 
 // ------------------------------------------------------------------ comment replies (state in data/komentar.json)
