@@ -34,6 +34,15 @@
      "waktu": "2027-01-01T15:24:46.937Z"
     }
    ]
+  },
+  "mobil": {
+   "nama": "mobil",
+   "gambar": [
+    {
+     "file_id": "AgACAgUAAxkBAAIIyms3xWqVD-VZBzCbypR53oWJP8uNAAKvFmsbtN3AVZXcO6U017ITAQADAgADeQADPQQ",
+     "waktu": "2027-01-01T15:25:33.281Z"
+    }
+   ]
   }
  },
  "grup": {
