@@ -41,8 +41,9 @@ Jawab JSON: {"adegan": [{"no": 1, "objek_kata": [...]}, ...]} untuk SEMUA adegan
 
 MAKS = 3
 MAKS_GEMINI = 6  # objects per video that wait for a picture ojan makes in Gemini (config "objek_kata_gemini")
-GAYA_GEMINI = ("Full body, centered, the whole figure visible with space around it, isolated on a plain pure white "
-               "background, realistic colourful illustration, soft light. No text, no letters, no logo, no watermark.")
+GAYA_GEMINI = ("One subject only, centered, the whole subject visible (the whole body for a person) with space around it, "
+               "isolated on a plain pure white background, realistic colourful illustration, soft light. "
+               "No text, no letters, no logo, no watermark.")
 
 
 def _bersih(daftar, narasi):
@@ -134,7 +135,7 @@ def ambil(script, dest, log=print, cek=True, maks_gemini=None):
             gi, gj, go = semua[m]
             out[i].append({"kata": o["kata"], "gambar": _tunggu(dest, i, j, o["kata"]), "cadangan": emoji,
                            "gemini": {"n": gi + 1, "k": gj + 1, "nama": go["kata"].lower(),
-                                      "prompt": f"{go['gemini'] or go['cari'] or go['kata']}. {GAYA_GEMINI}",
+                                      "prompt": f"{_deskripsi(go, adegan[gi])}. {GAYA_GEMINI}",
                                       "kirim": n == m}})
             asal = "menunggu gambar Gemini" + ("" if n == m else f" (sama dengan adegan {gi + 1})")
         elif emoji:
@@ -144,6 +145,14 @@ def ambil(script, dest, log=print, cek=True, maks_gemini=None):
             asal = "-"
         log(f"  adegan {i + 1} '{o['kata']}': {asal}")
     return out
+
+
+def _deskripsi(o, sc):
+    """What ojan asks Gemini to draw: the script's English description, else the search word, else the Indonesian word
+    with the scene's narration as context (Gemini understands Indonesian)."""
+    if o.get("gemini") or o.get("cari"):
+        return o.get("gemini") or o["cari"]
+    return f'{o["kata"]}, as in this Indonesian narration: "{str(sc.get("narasi") or "")[:140]}"'
 
 
 def _tunggu(dest, i, j, kata):
