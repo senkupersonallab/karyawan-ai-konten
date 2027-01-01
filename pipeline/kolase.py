@@ -452,6 +452,15 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                                       if (sc.get("objek") or "").strip()}, simpanan, log)
     except Exception as e:  # noqa: BLE001
         log(f"  stiker milikmu tidak terbaca: {e}")
+    from . import stok_video
+
+    stok, pas_stok, stok_dipakai = {}, {}, set()  # ojan's stock clips ("stok ombak pantai"): ahead of Pixabay clips
+    try:
+        stok = stok_video.muat()
+        pas_stok = stok_video.pasangkan({i: (sc.get("video") or "").strip() for i, sc in enumerate(script["adegan"])
+                                         if (sc.get("video") or "").strip()}, stok, log)
+    except Exception as e:  # noqa: BLE001
+        log(f"  video stok milikmu tidak terbaca: {e}")
     for i, sc in enumerate(script["adegan"]):
         item = {"foto": None, "objek": None, "kartu": None, "ilustrasi": False}
         tokoh = sc.get("tokoh") if isinstance(sc.get("tokoh"), dict) and (sc["tokoh"].get("nama") or "").strip() else None
@@ -501,9 +510,19 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                 item["kartu"] = {"nama": str(tokoh["nama"])[:40], "ket": str(tokoh.get("keterangan") or "")[:48]}
         v = str(sc.get("video") or "").strip()
         if v and not tokoh and not own and n_klip < max_klip:  # short moving clip inside the photo frame
-            k = sumber_video.cari(v, dest, f"klip{i}", used, log=log)
+            k = None
+            if i in pas_stok:
+                try:
+                    k = stok_video.ambil(pas_stok[i], stok[pas_stok[i]], dest, f"klip{i}",
+                                         stiker_riwayat._data()["dipakai"], log, sudah=stok_dipakai)
+                except Exception as e:  # noqa: BLE001
+                    log(f"  video stok milikmu gagal: {e}")
+            if not k:  # clips used in the last three weeks are skipped: the top clip for a word no longer repeats
+                k = sumber_video.cari(v, dest, f"klip{i}", used, log=log, blok=blok)
             if k:
                 n_klip += 1
+                stok_dipakai.add(k.get("kunci"))
+                stiker_riwayat.catat([k.get("kunci")], "dipakai")
                 item["foto"] = {"src": f"work/{k['poster']}", "w": k["w"], "h": k["h"], "klip": f"work/{k['klip']}"}
                 if k["credit"]:
                     credits.append(k["credit"])
