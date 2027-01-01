@@ -629,5 +629,13 @@
     "pola_hook": "paling",
     "rencana": "2027-01-02-pagi",
     "jadwal": "2027-01-02T06:30:00+07:00"
+  },
+  {
+    "id": "20270101-2228",
+    "judul": "Microsleep di Tol",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "mustahil",
+    "rencana": "2027-01-02-sore"
   }
 ]
