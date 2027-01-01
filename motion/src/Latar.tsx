@@ -7,10 +7,14 @@ import land110 from "world-atlas/land-110m.json";
 // Background themes ("latar") for the Kolase video, picked per topic by pipeline/latar.py.
 // Base pictures come from tools/buat_latar.py (motion/public/latar/<tema>.jpg); the moving parts are drawn here.
 export const TEMA_LATAR = ["meja-krem", "meja-biru", "meja", "detektif", "senja", "malam", "sepia", "hijau", "jurnal", "bola", "dapur", "satwa", "tubuh", "laut", "stadion", "teknologi"] as const;
-export type Tema = (typeof TEMA_LATAR)[number];
-export const isTema = (t?: string): t is Tema => !!t && (TEMA_LATAR as readonly string[]).includes(t);
+// themed desks (ojan 1 Jan): meja-<tema>-<pagi|sore> (light / navy), plain desk meja-krem / meja-biru; picture latar/<name>.jpg,
+// picked by pipeline/latar.py
+const MEJA_RE = /^meja(-[a-z]+)?-(krem|biru|pagi|sore)$/;
+const mejaTerang = (t: string) => t.endsWith("-krem") || t.endsWith("-pagi");
+export type Tema = (typeof TEMA_LATAR)[number] | `meja-${string}`;
+export const isTema = (t?: string): t is Tema => !!t && ((TEMA_LATAR as readonly string[]).includes(t) || MEJA_RE.test(t));
 // themes whose top area is light paper: header text is drawn dark
-export const temaTerang = (t?: string) => t === "jurnal" || t === "meja-krem";
+export const temaTerang = (t?: string) => t === "jurnal" || (!!t && MEJA_RE.test(t) && mejaTerang(t));
 
 type Lok = { lat: number; lon: number } | null | undefined;
 
@@ -313,7 +317,7 @@ const MEJA_M = 80; // kept free for the small tilt
 const MEJA_MX = MEJA_W - 1080 - MEJA_M, MEJA_MY = MEJA_W - 1920 - MEJA_M;
 const MEJA_CAM: [number, number, number][] = [[MEJA_MX, MEJA_M, 2], [MEJA_MX, MEJA_MY, -1.5], [MEJA_M, MEJA_MY, 1.5], [MEJA_M, MEJA_M, -2]];
 const camMeja = (i: number) => MEJA_CAM[((i % 4) + 4) % 4];
-const Meja: React.FC<{ warna: "krem" | "biru"; i: number; from: number }> = ({ warna, i, from }) => {
+const Meja: React.FC<{ warna: "krem" | "biru"; src: string; i: number; from: number }> = ({ warna, src, i, from }) => {
   const f = useCurrentFrame();
   const a = camMeja(i - 1), b = camMeja(i);
   const t = i > 0 ? interpolate(f - from, [0, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
@@ -327,7 +331,7 @@ const Meja: React.FC<{ warna: "krem" | "biru"; i: number; from: number }> = ({ w
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: krem ? "#EFE8DA" : "#1B2748" }}>
       <AbsoluteFill style={{ transform: `rotate(${rot}deg) scale(${zoom})`, transformOrigin: "540px 960px" }}>
-        <Img src={staticFile(`latar/meja-${warna}.jpg`)} style={{ position: "absolute", left: -x, top: -y, width: MEJA_W, height: MEJA_W,
+        <Img src={staticFile(`latar/${src}.jpg`)} style={{ position: "absolute", left: -x, top: -y, width: MEJA_W, height: MEJA_W,
           filter: `blur(${1.6 + speed * 5}px) saturate(${krem ? 0.95 : 0.85}) brightness(${krem ? 1 : 0.95})` }} />
       </AbsoluteFill>
       {/* soft dim around the photo area so the eye goes to the photo */}
@@ -356,11 +360,12 @@ const TitleScrim: React.FC<{ light?: boolean; soft?: boolean }> = ({ light, soft
 };
 
 export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; prevLok?: Lok }> = ({ tema, i, from, lok, prevLok }) => {
-  if (tema === "meja-krem" || tema === "meja-biru") {
+  if (MEJA_RE.test(tema)) {
+    const krem = mejaTerang(tema);
     return (
       <AbsoluteFill>
-        <Meja warna={tema === "meja-krem" ? "krem" : "biru"} i={i} from={from} />
-        <TitleScrim light={tema === "meja-krem"} soft />
+        <Meja warna={krem ? "krem" : "biru"} src={tema} i={i} from={from} />
+        <TitleScrim light={krem} soft />
       </AbsoluteFill>
     );
   }
