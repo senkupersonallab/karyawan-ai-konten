@@ -1,0 +1,50 @@
+[0;93m2027-01-01 02:37:39.761301403 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+judul: Garis Batas Natuna
+Gemini gemini-flash-latest sibuk, coba model lain...
+objek kata: - | kapal,ikan | - | nelayan,ikan | patroli | kapal | radar,peta | - | laut | -
+  potongan objek ditolak: bentuk tidak rapi (padat 37%)
+  potongan objek terlalu kecil/kosong
+  adegan 2 'kapal': emoji
+  potongan objek ditolak: terpotong tepi foto (66%)
+  adegan 2 'ikan': foto potong
+  adegan 4 'nelayan': menunggu gambar Gemini
+  potongan objek terlalu kecil/kosong
+  potongan objek ditolak: terpotong tepi foto (34%)
+  adegan 4 'ikan': emoji
+  adegan 5 'patroli': menunggu gambar Gemini
+  stiker 'cargo ship' ditolak Gemini: Terdapat sisa latar belakang berupa pepohonan dan bangunan di sekitar derek dan geladak kapal.
+  potongan objek terlalu kecil/kosong
+  adegan 6 'kapal': emoji
+  stiker 'ship radar screen' ditolak Gemini: Objek adalah bagian anjungan/kemudi kapal yang terpotong secara kasar, bukan layar radar kapal (ship radar screen).
+gemini_lihat gemini-flash-latest: RuntimeError Gagal memanggil https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent: 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, pleas
+gemini_lihat gemini-2.5-flash: 404 {
+  "error": {
+    "code": 404,
+    "message": "This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest featu
+  adegan 7 'radar': emoji
+gemini_lihat gemini-flash-latest: RuntimeError Gagal memanggil https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent: 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, pleas
+gemini_lihat gemini-2.5-flash: 404 {
+  "error": {
+    "code": 404,
+    "message": "This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest featu
+  potongan objek ditolak: terpotong tepi foto (27%)
+  adegan 7 'peta': emoji
+gemini_lihat gemini-flash-latest: RuntimeError Gagal memanggil https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent: 429: {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, pleas
+gemini_lihat gemini-2.5-flash: 404 {
+  "error": {
+    "code": 404,
+    "message": "This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest featu
+  potongan objek terlalu kecil/kosong
+  adegan 9 'laut': emoji
+latar video: laut
+stiker vektor: kompas/ombak, peta/larangan, jangkar/pulau, ikan/kapal, peringatan, timbangan/gulungan, satelit, bendera, kerang/ikan_tropis, bumi/centang
+selesai /tmp/hasil/v1

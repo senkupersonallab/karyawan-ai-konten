@@ -1,0 +1,1298 @@
+{
+ "title": "Garis Batas Natuna",
+ "pancing": "Batas Laut",
+ "handle": "@taudikit.aja",
+ "audio": "work/sunyi.wav",
+ "music": null,
+ "musicVolume": 0,
+ "amp": [],
+ "scenes": [
+  {
+   "start": 0.0,
+   "end": 3.986,
+   "keyword": "",
+   "emoji": [],
+   "pose": "",
+   "babak": 1,
+   "judul": "Garis Batas Natuna",
+   "label": "2026 · NATUNA",
+   "coretan": "BATAS!",
+   "lingkari": "objek",
+   "gerak": "putar",
+   "angka": "",
+   "lokasi": {
+    "nama": "Laut Natuna Utara",
+    "lat": 5.0,
+    "lon": 108.0
+   },
+   "aksen": [
+    "batasnya"
+   ],
+   "foto": {
+    "src": "work/kiriman0.jpg",
+    "w": 1023,
+    "h": 1280
+   },
+   "objek": null,
+   "kartu": null,
+   "ilustrasi": false,
+   "objekKata": [],
+   "stiker": [
+    "kompas",
+    "ombak"
+   ]
+  },
+  {
+   "start": 3.986,
+   "end": 24.336,
+   "keyword": "",
+   "emoji": [],
+   "pose": "",
+   "babak": 1,
+   "judul": "",
+   "label": "UNCLOS 1982",
+   "coretan": "",
+   "lingkari": "foto",
+   "gerak": "geser",
+   "angka": "200 mil",
+   "lokasi": null,
+   "aksen": [
+    "dua ratus",
+    "dilarang"
+   ],
+   "foto": {
+    "src": "work/ai1.jpg",
+    "w": 1024,
+    "h": 1024
+   },
+   "objek": null,
+   "kartu": null,
+   "ilustrasi": false,
+   "objekKata": [
+    {
+     "kata": "kapal",
+     "gambar": null,
+     "emoji": {
+      "file": "work/1f6a2.png",
+      "type": "png"
+     }
+    },
+    {
+     "kata": "ikan",
+     "gambar": {
+      "src": "work/ok1_1.png",
+      "w": 928,
+      "h": 473
+     },
+     "emoji": null
+    }
+   ],
+   "stiker": [
+    "peta",
+    "larangan"
+   ]
+  },
+  {
+   "start": 24.336,
+   "end": 33.323,
+   "keyword": "",
+   "emoji": [],
+   "pose": "",
+   "babak": 1,
+   "judul": "Zona Ekonomi Eksklusif",
+   "label": "WILAYAH UTARA",
+   "coretan": "",
+   "lingkari": "",
+   "gerak": "melayang",
+   "angka": "",
+   "lokasi": null,
+   "aksen": [
+    "garis imajiner"
+   ],
+   "foto": {
+    "src": "work/klip2.jpg",
+    "w": 720,
+    "h": 406
+   },
+   "objek": null,
+   "kartu": null,
+   "ilustrasi": false,
+   "objekKata": [],
+   "stiker": [
+    "jangkar",
+    "pulau"
+   ]
+  },
+  {
+   "start": 33.323,
+   "end": 42.309,
+   "keyword": "",
+   "emoji": [],
+   "pose": "",
+   "babak": 2,
+   "judul": "",
+   "label": "",
+   "coretan": "HAK LAUT",
+   "lingkari": "",
+   "gerak": "geser",
+   "angka": "",
+   "lokasi": null,
+   "aksen": [
+    "hak penuh"
+   ],
+   "foto": {
+    "src": "work/kiriman3.jpg",
+    "w": 1023,
+    "h": 1280
+   },
+   "objek": null,
+   "kartu": null,
+   "ilustrasi": false,
+   "objekKata": [
+    {
+     "kata": "nelayan",
+     "gambar": {
+      "src": "work/ok_tunggu3_0.png",
+      "w": 420,
+      "h": 420
+     },
+     "gemini": {
+      "k": 1,
+      "prompt": "Indonesian fisherman holding a fishing net. Full body, centered, the whole figure visible with space around it, isolated on a plain pure white background, realistic colourful illustration, soft light. No text, no letters, no logo, no watermark."
+     }
+    },
+    {
+     "kata": "ikan",
+     "gambar": null,
+     "emoji": {
+      "file": "work/1f420.png",
+      "type": "png"
+     }
+    }
+   ],
+   "stiker": [
+    "ikan",
+    "kapal"
+   ]
+  },
+  {
+   "start": 42.309,
+   "end": 49.932,
+   "keyword": "",
+   "emoji": [],
+   "pose": "",
+   "babak": 2,
+   "judul": "",
+   "label": "PATROLI LAUT",
+   "coretan": "WASPADA!",
+   "lingkari": "objek",
+   "gerak": "goyang",
+   "angka": "",
+   "lokasi": null,
+   "aksen": [
+    "patroli ketat"
+   ],
+   "foto": {
+    "src": "work/klip4.jpg",
+    "w": 720,
+    "h": 406
+   },
+   "objek": null,
+   "kartu": null,
+   "ilustrasi": false,
+   "objekKata": [
+    {
+     "kata": "patroli",
+     "gambar": {
+      "src": "work/ok_tunggu4_0.png",
+      "w": 420,
+      "h": 420
+     },
+     "gemini": {
+      "k": 1,
+      "prompt": "navy patrol boat on the ocean. Full body, centered, the whole figure visible with space around it, isolated on a plain pure white background, realistic colourful illustration, soft light. No text, no letters, no logo, no watermark."
+     }
+    }
+   ],
+   "stiker": [
+    "peringatan"
+   ]
+  },
+  {
+   "start": 49.932,
+   "end": 57.1,
+   "keyword": "",
+   "emoji": [],
+   "pose": "",
+   "babak": 2,
+   "judul": "Aturan Perbatasan",
+   "label": "HUKUM LAUT",
+   "coretan": "",
+   "lingkari": "",
+   "gerak": "denyut",
+   "angka": "",
+   "lokasi": null,
+   "aksen": [
+    "sengketa diplomatik"
+   ],
+   "foto": {
+    "src": "work/kiriman5.jpg",
+    "w": 1023,
+    "h": 1280
+   },
+   "objek": null,
+   "kartu": null,
+   "ilustrasi": false,
+   "objekKata": [
+    {
+     "kata": "kapal",
+     "gambar": null,
+     "emoji": {
+      "file": "work/1f6e5_fe0f.png",
+      "type": "png"
+     }
+    }
+   ],
+   "stiker": [
+    "timbangan",
+    "gulungan"
+   ]
+  },
+  {
+   "start": 57.1,
+   "end": 64.268,
+   "keyword": "",
+   "emoji": [],
+   "pose": "",
+   "babak": 2,
+   "judul": "",
+   "label": "GPS & RADAR",
+   "coretan": "",
+   "lingkari": "",
+   "gerak": "putar",
+   "angka": "",
+   "lokasi": null,
+   "aksen": [
+    "koordinat resmi"
+   ],
+   "foto": {
+    "src": "work/foto6.jpg",
+    "w": 1280,
+    "h": 851
+   },
+   "objek": null,
+   "kartu": null,
+   "ilustrasi": false,
+   "objekKata": [
+    {
+     "kata": "radar",
+     "gambar": null,
+     "emoji": {
+      "file": "work/1f4e1.png",
+      "type": "png"
+     }
+    },
+    {
+     "kata": "peta",
+     "gambar": null,
+     "emoji": {
+      "file": "work/1f5fa_fe0f.png",
+      "type": "png"
+     }
+    }
+   ],
+   "stiker": [
+    "satelit"
+   ]
+  },
+  {
+   "start": 64.268,
+   "end": 71.891,
+   "keyword": "",
+   "emoji": [],
+   "pose": "",
+   "babak": 3,
+   "judul": "",
+   "label": "KEDAULATAN",
+   "coretan": "",
+   "lingkari": "",
+   "gerak": "melayang",
+   "angka": "",
+   "lokasi": null,
+   "aksen": [
+    "kedaulatan"
+   ],
+   "foto": {
+    "src": "work/kiriman7.jpg",
+    "w": 1023,
+    "h": 1280
+   },
+   "objek": null,
+   "kartu": null,
+   "ilustrasi": false,
+   "objekKata": [],
+   "stiker": [
+    "bendera"
+   ]
+  },
+  {
+   "start": 71.891,
+   "end": 79.059,
+   "keyword": "",
+   "emoji": [],
+   "pose": "",
+   "babak": 3,
+   "judul": "",
+   "label": "",
+   "coretan": "",
+   "lingkari": "",
+   "gerak": "lompat",
+   "angka": "",
+   "lokasi": null,
+   "aksen": [
+    "tetap lestari"
+   ],
+   "foto": {
+    "src": "work/kiriman8.jpg",
+    "w": 1023,
+    "h": 1280
+   },
+   "objek": null,
+   "kartu": null,
+   "ilustrasi": false,
+   "objekKata": [
+    {
+     "kata": "laut",
+     "gambar": null,
+     "emoji": {
+      "file": "work/1fab8.png",
+      "type": "png"
+     }
+    }
+   ],
+   "stiker": [
+    "kerang",
+    "ikan_tropis"
+   ]
+  },
+  {
+   "start": 79.059,
+   "end": 83.5,
+   "keyword": "",
+   "emoji": [],
+   "pose": "",
+   "babak": 3,
+   "judul": "",
+   "label": "TAU DIKIT AJA",
+   "coretan": "",
+   "lingkari": "",
+   "gerak": "putar",
+   "angka": "",
+   "lokasi": null,
+   "aksen": [
+    "Tau Dikit Aja"
+   ],
+   "foto": {
+    "src": "work/objek9_bingkai.jpg",
+    "w": 1249,
+    "h": 1280
+   },
+   "objek": null,
+   "kartu": null,
+   "ilustrasi": false,
+   "objekKata": [],
+   "stiker": [
+    "bumi",
+    "centang"
+   ]
+  }
+ ],
+ "words": [
+  {
+   "start": 0.0,
+   "end": 0.455,
+   "text": "Kamu"
+  },
+  {
+   "start": 0.455,
+   "end": 0.909,
+   "text": "yang"
+  },
+  {
+   "start": 0.909,
+   "end": 1.364,
+   "text": "hobi"
+  },
+  {
+   "start": 1.364,
+   "end": 1.818,
+   "text": "mancing"
+  },
+  {
+   "start": 1.818,
+   "end": 2.273,
+   "text": "di"
+  },
+  {
+   "start": 2.273,
+   "end": 2.727,
+   "text": "laut,"
+  },
+  {
+   "start": 2.727,
+   "end": 3.182,
+   "text": "tahu"
+  },
+  {
+   "start": 3.182,
+   "end": 3.636,
+   "text": "batasnya?"
+  },
+  {
+   "start": 3.986,
+   "end": 4.441,
+   "text": "Berdasarkan"
+  },
+  {
+   "start": 4.441,
+   "end": 4.895,
+   "text": "hukum"
+  },
+  {
+   "start": 4.895,
+   "end": 5.35,
+   "text": "laut"
+  },
+  {
+   "start": 5.35,
+   "end": 5.805,
+   "text": "internasional"
+  },
+  {
+   "start": 5.805,
+   "end": 6.259,
+   "text": "UNCLOS"
+  },
+  {
+   "start": 6.259,
+   "end": 6.714,
+   "text": "seribu"
+  },
+  {
+   "start": 6.714,
+   "end": 7.168,
+   "text": "sembilan"
+  },
+  {
+   "start": 7.168,
+   "end": 7.623,
+   "text": "ratus"
+  },
+  {
+   "start": 7.623,
+   "end": 8.077,
+   "text": "delapan"
+  },
+  {
+   "start": 8.077,
+   "end": 8.532,
+   "text": "puluh"
+  },
+  {
+   "start": 8.532,
+   "end": 8.986,
+   "text": "dua,"
+  },
+  {
+   "start": 8.986,
+   "end": 9.441,
+   "text": "batas"
+  },
+  {
+   "start": 9.441,
+   "end": 9.895,
+   "text": "Zona"
+  },
+  {
+   "start": 9.895,
+   "end": 10.35,
+   "text": "Ekonomi"
+  },
+  {
+   "start": 10.35,
+   "end": 10.805,
+   "text": "Eksklusif"
+  },
+  {
+   "start": 10.805,
+   "end": 11.259,
+   "text": "Indonesia"
+  },
+  {
+   "start": 11.259,
+   "end": 11.714,
+   "text": "ditarik"
+  },
+  {
+   "start": 11.714,
+   "end": 12.168,
+   "text": "dua"
+  },
+  {
+   "start": 12.168,
+   "end": 12.623,
+   "text": "ratus"
+  },
+  {
+   "start": 12.623,
+   "end": 13.077,
+   "text": "mil"
+  },
+  {
+   "start": 13.077,
+   "end": 13.532,
+   "text": "laut"
+  },
+  {
+   "start": 13.532,
+   "end": 13.986,
+   "text": "dari"
+  },
+  {
+   "start": 13.986,
+   "end": 14.441,
+   "text": "garis"
+  },
+  {
+   "start": 14.441,
+   "end": 14.895,
+   "text": "pantai"
+  },
+  {
+   "start": 14.895,
+   "end": 15.35,
+   "text": "terluar."
+  },
+  {
+   "start": 15.35,
+   "end": 15.805,
+   "text": "Di"
+  },
+  {
+   "start": 15.805,
+   "end": 16.259,
+   "text": "luar"
+  },
+  {
+   "start": 16.259,
+   "end": 16.714,
+   "text": "garis"
+  },
+  {
+   "start": 16.714,
+   "end": 17.168,
+   "text": "tersebut,"
+  },
+  {
+   "start": 17.168,
+   "end": 17.623,
+   "text": "kapal"
+  },
+  {
+   "start": 17.623,
+   "end": 18.077,
+   "text": "nelayan"
+  },
+  {
+   "start": 18.077,
+   "end": 18.532,
+   "text": "lokal"
+  },
+  {
+   "start": 18.532,
+   "end": 18.986,
+   "text": "dilarang"
+  },
+  {
+   "start": 18.986,
+   "end": 19.441,
+   "text": "mencari"
+  },
+  {
+   "start": 19.441,
+   "end": 19.895,
+   "text": "ikan"
+  },
+  {
+   "start": 19.895,
+   "end": 20.35,
+   "text": "tanpa"
+  },
+  {
+   "start": 20.35,
+   "end": 20.805,
+   "text": "izin"
+  },
+  {
+   "start": 20.805,
+   "end": 21.259,
+   "text": "negara"
+  },
+  {
+   "start": 21.259,
+   "end": 21.714,
+   "text": "tetangga"
+  },
+  {
+   "start": 21.714,
+   "end": 22.168,
+   "text": "karena"
+  },
+  {
+   "start": 22.168,
+   "end": 22.623,
+   "text": "masuk"
+  },
+  {
+   "start": 22.623,
+   "end": 23.077,
+   "text": "wilayah"
+  },
+  {
+   "start": 23.077,
+   "end": 23.532,
+   "text": "yurisdiksi"
+  },
+  {
+   "start": 23.532,
+   "end": 23.986,
+   "text": "asing."
+  },
+  {
+   "start": 24.336,
+   "end": 24.791,
+   "text": "Laut"
+  },
+  {
+   "start": 24.791,
+   "end": 25.245,
+   "text": "Natuna"
+  },
+  {
+   "start": 25.245,
+   "end": 25.7,
+   "text": "Utara"
+  },
+  {
+   "start": 25.7,
+   "end": 26.155,
+   "text": "berada"
+  },
+  {
+   "start": 26.155,
+   "end": 26.609,
+   "text": "di"
+  },
+  {
+   "start": 26.609,
+   "end": 27.064,
+   "text": "ujung"
+  },
+  {
+   "start": 27.064,
+   "end": 27.518,
+   "text": "utara"
+  },
+  {
+   "start": 27.518,
+   "end": 27.973,
+   "text": "wilayah"
+  },
+  {
+   "start": 27.973,
+   "end": 28.427,
+   "text": "kita,"
+  },
+  {
+   "start": 28.427,
+   "end": 28.882,
+   "text": "sehingga"
+  },
+  {
+   "start": 28.882,
+   "end": 29.336,
+   "text": "garis"
+  },
+  {
+   "start": 29.336,
+   "end": 29.791,
+   "text": "imajiner"
+  },
+  {
+   "start": 29.791,
+   "end": 30.245,
+   "text": "ini"
+  },
+  {
+   "start": 30.245,
+   "end": 30.7,
+   "text": "sangat"
+  },
+  {
+   "start": 30.7,
+   "end": 31.155,
+   "text": "dekat"
+  },
+  {
+   "start": 31.155,
+   "end": 31.609,
+   "text": "dengan"
+  },
+  {
+   "start": 31.609,
+   "end": 32.064,
+   "text": "jalur"
+  },
+  {
+   "start": 32.064,
+   "end": 32.518,
+   "text": "pelayaran"
+  },
+  {
+   "start": 32.518,
+   "end": 32.973,
+   "text": "ramai."
+  },
+  {
+   "start": 33.323,
+   "end": 33.777,
+   "text": "Di"
+  },
+  {
+   "start": 33.777,
+   "end": 34.232,
+   "text": "dalam"
+  },
+  {
+   "start": 34.232,
+   "end": 34.686,
+   "text": "zona"
+  },
+  {
+   "start": 34.686,
+   "end": 35.141,
+   "text": "sendiri,"
+  },
+  {
+   "start": 35.141,
+   "end": 35.595,
+   "text": "nelayan"
+  },
+  {
+   "start": 35.595,
+   "end": 36.05,
+   "text": "punya"
+  },
+  {
+   "start": 36.05,
+   "end": 36.505,
+   "text": "hak"
+  },
+  {
+   "start": 36.505,
+   "end": 36.959,
+   "text": "penuh"
+  },
+  {
+   "start": 36.959,
+   "end": 37.414,
+   "text": "mengelola"
+  },
+  {
+   "start": 37.414,
+   "end": 37.868,
+   "text": "ikan,"
+  },
+  {
+   "start": 37.868,
+   "end": 38.323,
+   "text": "sementara"
+  },
+  {
+   "start": 38.323,
+   "end": 38.777,
+   "text": "negara"
+  },
+  {
+   "start": 38.777,
+   "end": 39.232,
+   "text": "tetangga"
+  },
+  {
+   "start": 39.232,
+   "end": 39.686,
+   "text": "juga"
+  },
+  {
+   "start": 39.686,
+   "end": 40.141,
+   "text": "punya"
+  },
+  {
+   "start": 40.141,
+   "end": 40.595,
+   "text": "aturan"
+  },
+  {
+   "start": 40.595,
+   "end": 41.05,
+   "text": "yang"
+  },
+  {
+   "start": 41.05,
+   "end": 41.505,
+   "text": "harus"
+  },
+  {
+   "start": 41.505,
+   "end": 41.959,
+   "text": "dihormati."
+  },
+  {
+   "start": 42.309,
+   "end": 42.764,
+   "text": "Tapi"
+  },
+  {
+   "start": 42.764,
+   "end": 43.218,
+   "text": "yang"
+  },
+  {
+   "start": 43.218,
+   "end": 43.673,
+   "text": "terjadi"
+  },
+  {
+   "start": 43.673,
+   "end": 44.127,
+   "text": "berikutnya"
+  },
+  {
+   "start": 44.127,
+   "end": 44.582,
+   "text": "lebih"
+  },
+  {
+   "start": 44.582,
+   "end": 45.036,
+   "text": "besar"
+  },
+  {
+   "start": 45.036,
+   "end": 45.491,
+   "text": "ketika"
+  },
+  {
+   "start": 45.491,
+   "end": 45.945,
+   "text": "batas"
+  },
+  {
+   "start": 45.945,
+   "end": 46.4,
+   "text": "tumpang"
+  },
+  {
+   "start": 46.4,
+   "end": 46.855,
+   "text": "tindih"
+  },
+  {
+   "start": 46.855,
+   "end": 47.309,
+   "text": "memicu"
+  },
+  {
+   "start": 47.309,
+   "end": 47.764,
+   "text": "patroli"
+  },
+  {
+   "start": 47.764,
+   "end": 48.218,
+   "text": "ketat"
+  },
+  {
+   "start": 48.218,
+   "end": 48.673,
+   "text": "di"
+  },
+  {
+   "start": 48.673,
+   "end": 49.127,
+   "text": "perairan"
+  },
+  {
+   "start": 49.127,
+   "end": 49.582,
+   "text": "terbuka."
+  },
+  {
+   "start": 49.932,
+   "end": 50.386,
+   "text": "Pelanggaran"
+  },
+  {
+   "start": 50.386,
+   "end": 50.841,
+   "text": "batas"
+  },
+  {
+   "start": 50.841,
+   "end": 51.295,
+   "text": "bisa"
+  },
+  {
+   "start": 51.295,
+   "end": 51.75,
+   "text": "berujung"
+  },
+  {
+   "start": 51.75,
+   "end": 52.205,
+   "text": "penahanan"
+  },
+  {
+   "start": 52.205,
+   "end": 52.659,
+   "text": "kapal,"
+  },
+  {
+   "start": 52.659,
+   "end": 53.114,
+   "text": "denda"
+  },
+  {
+   "start": 53.114,
+   "end": 53.568,
+   "text": "berat,"
+  },
+  {
+   "start": 53.568,
+   "end": 54.023,
+   "text": "bahkan"
+  },
+  {
+   "start": 54.023,
+   "end": 54.477,
+   "text": "sengketa"
+  },
+  {
+   "start": 54.477,
+   "end": 54.932,
+   "text": "diplomatik"
+  },
+  {
+   "start": 54.932,
+   "end": 55.386,
+   "text": "yang"
+  },
+  {
+   "start": 55.386,
+   "end": 55.841,
+   "text": "merugikan"
+  },
+  {
+   "start": 55.841,
+   "end": 56.295,
+   "text": "banyak"
+  },
+  {
+   "start": 56.295,
+   "end": 56.75,
+   "text": "pihak."
+  },
+  {
+   "start": 57.1,
+   "end": 57.555,
+   "text": "Karena"
+  },
+  {
+   "start": 57.555,
+   "end": 58.009,
+   "text": "itu,"
+  },
+  {
+   "start": 58.009,
+   "end": 58.464,
+   "text": "kapal"
+  },
+  {
+   "start": 58.464,
+   "end": 58.918,
+   "text": "modern"
+  },
+  {
+   "start": 58.918,
+   "end": 59.373,
+   "text": "memakai"
+  },
+  {
+   "start": 59.373,
+   "end": 59.827,
+   "text": "radar"
+  },
+  {
+   "start": 59.827,
+   "end": 60.282,
+   "text": "dan"
+  },
+  {
+   "start": 60.282,
+   "end": 60.736,
+   "text": "peta"
+  },
+  {
+   "start": 60.736,
+   "end": 61.191,
+   "text": "digital"
+  },
+  {
+   "start": 61.191,
+   "end": 61.645,
+   "text": "agar"
+  },
+  {
+   "start": 61.645,
+   "end": 62.1,
+   "text": "tidak"
+  },
+  {
+   "start": 62.1,
+   "end": 62.555,
+   "text": "kebablasan"
+  },
+  {
+   "start": 62.555,
+   "end": 63.009,
+   "text": "melewati"
+  },
+  {
+   "start": 63.009,
+   "end": 63.464,
+   "text": "koordinat"
+  },
+  {
+   "start": 63.464,
+   "end": 63.918,
+   "text": "resmi."
+  },
+  {
+   "start": 64.268,
+   "end": 64.723,
+   "text": "Jadi"
+  },
+  {
+   "start": 64.723,
+   "end": 65.177,
+   "text": "garis"
+  },
+  {
+   "start": 65.177,
+   "end": 65.632,
+   "text": "batas"
+  },
+  {
+   "start": 65.632,
+   "end": 66.086,
+   "text": "itu"
+  },
+  {
+   "start": 66.086,
+   "end": 66.541,
+   "text": "bukan"
+  },
+  {
+   "start": 66.541,
+   "end": 66.995,
+   "text": "sekadar"
+  },
+  {
+   "start": 66.995,
+   "end": 67.45,
+   "text": "penghalang,"
+  },
+  {
+   "start": 67.45,
+   "end": 67.905,
+   "text": "melainkan"
+  },
+  {
+   "start": 67.905,
+   "end": 68.359,
+   "text": "pelindung"
+  },
+  {
+   "start": 68.359,
+   "end": 68.814,
+   "text": "kedaulatan"
+  },
+  {
+   "start": 68.814,
+   "end": 69.268,
+   "text": "sekaligus"
+  },
+  {
+   "start": 69.268,
+   "end": 69.723,
+   "text": "keselamatan"
+  },
+  {
+   "start": 69.723,
+   "end": 70.177,
+   "text": "nelayan"
+  },
+  {
+   "start": 70.177,
+   "end": 70.632,
+   "text": "di"
+  },
+  {
+   "start": 70.632,
+   "end": 71.086,
+   "text": "tengah"
+  },
+  {
+   "start": 71.086,
+   "end": 71.541,
+   "text": "laut."
+  },
+  {
+   "start": 71.891,
+   "end": 72.345,
+   "text": "Dengan"
+  },
+  {
+   "start": 72.345,
+   "end": 72.8,
+   "text": "memahami"
+  },
+  {
+   "start": 72.8,
+   "end": 73.255,
+   "text": "aturan"
+  },
+  {
+   "start": 73.255,
+   "end": 73.709,
+   "text": "mainnya,"
+  },
+  {
+   "start": 73.709,
+   "end": 74.164,
+   "text": "kita"
+  },
+  {
+   "start": 74.164,
+   "end": 74.618,
+   "text": "bisa"
+  },
+  {
+   "start": 74.618,
+   "end": 75.073,
+   "text": "menjaga"
+  },
+  {
+   "start": 75.073,
+   "end": 75.527,
+   "text": "sumber"
+  },
+  {
+   "start": 75.527,
+   "end": 75.982,
+   "text": "daya"
+  },
+  {
+   "start": 75.982,
+   "end": 76.436,
+   "text": "laut"
+  },
+  {
+   "start": 76.436,
+   "end": 76.891,
+   "text": "tetap"
+  },
+  {
+   "start": 76.891,
+   "end": 77.345,
+   "text": "lestari"
+  },
+  {
+   "start": 77.345,
+   "end": 77.8,
+   "text": "untuk"
+  },
+  {
+   "start": 77.8,
+   "end": 78.255,
+   "text": "generasi"
+  },
+  {
+   "start": 78.255,
+   "end": 78.709,
+   "text": "berikutnya."
+  },
+  {
+   "start": 79.059,
+   "end": 79.514,
+   "text": "Follow"
+  },
+  {
+   "start": 79.514,
+   "end": 79.968,
+   "text": "Tau"
+  },
+  {
+   "start": 79.968,
+   "end": 80.423,
+   "text": "Dikit"
+  },
+  {
+   "start": 80.423,
+   "end": 80.877,
+   "text": "Aja"
+  },
+  {
+   "start": 80.877,
+   "end": 81.332,
+   "text": "biar"
+  },
+  {
+   "start": 81.332,
+   "end": 81.786,
+   "text": "makin"
+  },
+  {
+   "start": 81.786,
+   "end": 82.241,
+   "text": "tahu"
+  },
+  {
+   "start": 82.241,
+   "end": 82.695,
+   "text": "banyak"
+  },
+  {
+   "start": 82.695,
+   "end": 83.15,
+   "text": "hal!"
+  }
+ ],
+ "duration": 83.5,
+ "varian": 1,
+ "tanpaCta": true,
+ "tataLetak": false,
+ "dikiHidup": true,
+ "latar": "laut"
+}
