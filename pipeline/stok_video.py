@@ -4,6 +4,7 @@ video buat stock biar tdk pake itu terus, jd bsa ganti2").
 ojan sends a short video to the Telegram bot with caption "stok ombak pantai". The Cloudflare worker keeps its Telegram
 file_id in data/stok-video.json:
     {"stok": {"ombak-pantai": {"nama": "ombak pantai", "video": [{"file_id": "...", "waktu": "..."}, ...]}}}
+Clips ojan sends in the Claude chat instead are committed to assets/stok/<id>/ and listed as {"path": "assets/stok/..."}.
 One name holds up to 10 clips. They are never used up: each video takes the clip of that name that rested longest
 (stiker_riwayat "dipakai", key "stok:<file_id>"), so the clips take turns.
 
@@ -36,7 +37,10 @@ def muat(path=FILE):
     for k, v in (d.get("stok") or {}).items():
         if not isinstance(v, dict):
             continue
-        ids = [x.get("file_id") for x in v.get("video") or [] if isinstance(x, dict) and x.get("file_id")]
+        # a clip sent to the Telegram bot has a file_id; a clip ojan sent in the Claude chat is kept in the repo
+        # (assets/stok/...) and listed with "path" (ojan 1 Jan: "sya kirim lewat sini saja biar tdk ribet")
+        ids = [x.get("file_id") or f"path:{x['path']}" for x in v.get("video") or []
+               if isinstance(x, dict) and (x.get("file_id") or x.get("path"))]
         if ids:
             out[k] = {"nama": v.get("nama") or k.replace("-", " "), "video": ids}
     return out
@@ -66,7 +70,7 @@ def ambil(k, v, dest, name, dipakai, log=print, unduh=None, potong=None, sudah=(
     for fid in [f for f in urutan(v["video"], dipakai) if f"stok:{f}" not in sudah][:3]:
         raw = dest / f"{name}_raw.mp4"
         try:
-            raw.write_bytes(unduh(fid))
+            raw.write_bytes((ROOT / fid[5:]).read_bytes() if fid.startswith("path:") else unduh(fid))
         except Exception as e:  # noqa: BLE001
             log(f"  video stok '{v['nama']}' tidak bisa diunduh: {str(e)[:120]}")
             continue

@@ -1,0 +1,39 @@
+{
+ "stok": {
+  "ombak-pantai": {
+   "nama": "ombak pantai",
+   "video": [
+    {
+     "path": "assets/stok/ombak-pantai/1.mp4",
+     "waktu": "2027-01-01T14:05:00Z"
+    },
+    {
+     "path": "assets/stok/ombak-pantai/2.mp4",
+     "waktu": "2027-01-01T14:05:00Z"
+    },
+    {
+     "path": "assets/stok/ombak-pantai/3.mp4",
+     "waktu": "2027-01-01T14:05:00Z"
+    }
+   ]
+  },
+  "pulau-kecil": {
+   "nama": "pulau kecil",
+   "video": [
+    {
+     "path": "assets/stok/pulau-kecil/1.mp4",
+     "waktu": "2027-01-01T14:05:00Z"
+    }
+   ]
+  },
+  "kapal-patroli": {
+   "nama": "kapal patroli",
+   "video": [
+    {
+     "path": "assets/stok/kapal-patroli/1.mp4",
+     "waktu": "2027-01-01T14:05:00Z"
+    }
+   ]
+  }
+ }
+}
