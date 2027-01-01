@@ -57,7 +57,12 @@ GEMINI_RULE = """- "prompt_gambar": isi HANYA di {n} adegan yang paling cocok ja
 def prompt_kolase(cfg):
     """The collage rules, with Gemini picture prompts for cfg "gambar_gemini_biasa" scenes (0 = none)."""
     n = int(cfg.get("gambar_gemini_biasa") or 0)
-    return PROMPT_KOLASE.replace("{ATURAN_GEMINI}", GEMINI_RULE.replace("{n}", str(n)) if n > 0 else ATURAN_GEMINI)
+    teks = PROMPT_KOLASE.replace("{ATURAN_GEMINI}", GEMINI_RULE.replace("{n}", str(n)) if n > 0 else ATURAN_GEMINI)
+    if cfg.get("objek_kata", True):
+        from .objek_kata import PROMPT_ATURAN
+
+        teks += PROMPT_ATURAN
+    return teks
 
 
 def pilih_gemini(script, cfg):
@@ -425,10 +430,15 @@ def _bisa_dibuka(path):
         return False
 
 
-def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_klip=3, stiker=True, log=print):
+def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_klip=3, stiker=True, log=print,
+                 objek_kata=None):
     """Fetch photos + objects for every scene. Returns (per-scene dicts, credits list)."""
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     used, credits, out, n_ai, n_klip = set(), [], [], 0, 0
+    if objek_kata is None:
+        from .common import load_config
+
+        objek_kata = bool(load_config().get("objek_kata", True))
     from . import stiker_riwayat
 
     blok = stiker_riwayat.blokir()  # stickers that came out broken before, or were used in recent videos
@@ -606,6 +616,15 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
         log(f"  adegan {i + 1}: foto={'ilustrasi' if item['ilustrasi'] else 'ya' if item['foto'] else 'kartu nama' if item['kartu'] else '-'} objek={'ya' if item['objek'] else '-'}")
         out.append(item)
         time.sleep(0.3)
+    if objek_kata:  # ojan 1 Jan: objects for the words the narration names, in a row under the photo (Kolase.tsx Rak)
+        from . import objek_kata as ok
+
+        try:
+            ok.isi(script, log)
+            for item, lst in zip(out, ok.ambil(script, dest, log)):
+                item["objekKata"] = lst
+        except Exception as e:  # noqa: BLE001
+            log(f"objek kata dilewati: {e}")
     return out, list(dict.fromkeys(credits))
 
 
@@ -648,4 +667,5 @@ def scene_fields(sc, asset, idx, n):
         "objek": asset["objek"],
         "kartu": asset.get("kartu"),
         "ilustrasi": bool(asset.get("ilustrasi")),
+        "objekKata": [o for o in asset.get("objekKata") or [] if isinstance(o, dict) and (o.get("gambar") or o.get("emoji"))][:3],
     }

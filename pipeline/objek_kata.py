@@ -26,7 +26,7 @@ Aturan:
 Adegan (nomor: narasi):
 {adegan}
 
-Jawab JSON: {{"adegan": [{{"no": 1, "objek_kata": [...]}}, ...]}} untuk SEMUA adegan."""
+Jawab JSON: {"adegan": [{"no": 1, "objek_kata": [...]}, ...]} untuk SEMUA adegan."""
 
 MAKS = 3
 
@@ -55,7 +55,7 @@ def isi(script, log=print, tanya=None):
         tanya = tanya or (lambda p: gemini_json(p, temperature=0.4, tries=3, timeout=90, cadangan=True))
         teks = "\n".join(f"{i + 1}: {adegan[i].get('narasi', '')}" for i in kosong)
         try:
-            d = tanya(PROMPT_ISI.format(adegan=teks))
+            d = tanya(PROMPT_ISI.replace("{adegan}", teks))
             for x in d.get("adegan", []) if isinstance(d, dict) else []:
                 i = int(x.get("no", 0)) - 1
                 if i in kosong:
