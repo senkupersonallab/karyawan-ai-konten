@@ -115,6 +115,15 @@
      "waktu": "2027-01-01T16:18:38.714Z"
     }
    ]
+  },
+  "pulau": {
+   "nama": "pulau",
+   "gambar": [
+    {
+     "file_id": "AgACAgUAAxkBAAII-2s30fQ_fAMUIXgb72K8f5C0VmtzAALLFmsbtN3AVeysZmMldiNKAQADAgADeQADPQQ",
+     "waktu": "2027-01-01T16:19:01.889Z"
+    }
+   ]
   }
  },
  "grup": {
