@@ -6,11 +6,11 @@ import land110 from "world-atlas/land-110m.json";
 
 // Background themes ("latar") for the Kolase video, picked per topic by pipeline/latar.py.
 // Base pictures come from tools/buat_latar.py (motion/public/latar/<tema>.jpg); the moving parts are drawn here.
-export const TEMA_LATAR = ["meja", "detektif", "senja", "malam", "sepia", "hijau", "jurnal", "bola", "dapur", "satwa", "tubuh", "laut", "stadion", "teknologi"] as const;
+export const TEMA_LATAR = ["meja-krem", "meja-biru", "meja", "detektif", "senja", "malam", "sepia", "hijau", "jurnal", "bola", "dapur", "satwa", "tubuh", "laut", "stadion", "teknologi"] as const;
 export type Tema = (typeof TEMA_LATAR)[number];
 export const isTema = (t?: string): t is Tema => !!t && (TEMA_LATAR as readonly string[]).includes(t);
 // themes whose top area is light paper: header text is drawn dark
-export const temaTerang = (t?: string) => t === "jurnal";
+export const temaTerang = (t?: string) => t === "jurnal" || t === "meja-krem";
 
 type Lok = { lat: number; lon: number } | null | undefined;
 
@@ -303,6 +303,42 @@ const Globe: React.FC<{ lok: Lok; prev: Lok; from: number }> = ({ lok, prev, fro
   );
 };
 
+// ojan 1 Jan: one big detective desk (his two Gemini squares: cream for pagi, navy for sore) with small 3D decorations
+// at the edges. The camera sits on a different part of the desk in every scene and glides there at the scene change
+// ("kaya detektif"): 1 top-right (planet) -> 2 down the right side (temple, pyramid, magnifier) -> 3 bottom-left ->
+// 4 top-left (map, DNA), then round again. Blurred a hair, dimmed around the photo, so the photo stays the focus.
+const MEJA_S = 1.35;
+const MEJA_W = Math.round(2048 * MEJA_S); // desk size in screen px
+const MEJA_M = 80; // kept free for the small tilt
+const MEJA_MX = MEJA_W - 1080 - MEJA_M, MEJA_MY = MEJA_W - 1920 - MEJA_M;
+const MEJA_CAM: [number, number, number][] = [[MEJA_MX, MEJA_M, 2], [MEJA_MX, MEJA_MY, -1.5], [MEJA_M, MEJA_MY, 1.5], [MEJA_M, MEJA_M, -2]];
+const camMeja = (i: number) => MEJA_CAM[((i % 4) + 4) % 4];
+const Meja: React.FC<{ warna: "krem" | "biru"; i: number; from: number }> = ({ warna, i, from }) => {
+  const f = useCurrentFrame();
+  const a = camMeja(i - 1), b = camMeja(i);
+  const t = i > 0 ? interpolate(f - from, [0, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
+  const m = ease(t);
+  const speed = i > 0 && t > 0 && t < 1 ? Math.sin(Math.PI * t) : 0;
+  const x = a[0] + (b[0] - a[0]) * m + Math.sin(f / 90) * 14;
+  const y = a[1] + (b[1] - a[1]) * m + Math.cos(f / 110) * 12;
+  const rot = a[2] + (b[2] - a[2]) * m;
+  const zoom = 1 + 0.012 * Math.sin(f / 150) + 0.03 * speed;
+  const krem = warna === "krem";
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", background: krem ? "#EFE8DA" : "#1B2748" }}>
+      <AbsoluteFill style={{ transform: `rotate(${rot}deg) scale(${zoom})`, transformOrigin: "540px 960px" }}>
+        <Img src={staticFile(`latar/meja-${warna}.jpg`)} style={{ position: "absolute", left: -x, top: -y, width: MEJA_W, height: MEJA_W,
+          filter: `blur(${1.6 + speed * 5}px) saturate(${krem ? 0.95 : 0.85}) brightness(${krem ? 1 : 0.95})` }} />
+      </AbsoluteFill>
+      {/* soft dim around the photo area so the eye goes to the photo */}
+      <AbsoluteFill style={{ pointerEvents: "none", background: krem
+        ? "radial-gradient(ellipse 58% 36% at 50% 48%, rgba(60,45,30,.12), rgba(60,45,30,.06) 70%, rgba(60,45,30,0) 100%)"
+        : "radial-gradient(ellipse 58% 36% at 50% 48%, rgba(0,0,0,.3), rgba(0,0,0,.14) 70%, rgba(0,0,0,0) 100%)" }} />
+      <Motes color="#FFE2A0" n={14} up={false} />
+    </AbsoluteFill>
+  );
+};
+
 // colour of the wandering light per theme
 const LIGHT: Record<string, string> = {
   meja: "255,230,180", detektif: "255,220,150", senja: "255,210,170", malam: "200,190,255", sepia: "255,240,210", hijau: "240,255,200",
@@ -310,13 +346,24 @@ const LIGHT: Record<string, string> = {
 };
 
 // keeps the title readable whatever the theme draws behind it
-const TitleScrim: React.FC<{ light?: boolean }> = ({ light }) => (
-  <AbsoluteFill style={{ pointerEvents: "none", background: light
-    ? "linear-gradient(to bottom, rgba(250,244,228,.85) 0px, rgba(250,244,228,.6) 260px, rgba(250,244,228,0) 400px)"
-    : "linear-gradient(to bottom, rgba(10,8,30,.45) 0px, rgba(10,8,30,.3) 260px, rgba(10,8,30,0) 400px)" }} />
-);
+const TitleScrim: React.FC<{ light?: boolean; soft?: boolean }> = ({ light, soft }) => {
+  const k = soft ? 0.6 : 1; // the desk keeps its top decorations visible behind the title
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", background: light
+      ? `linear-gradient(to bottom, rgba(250,244,228,${0.85 * k}) 0px, rgba(250,244,228,${0.6 * k}) 260px, rgba(250,244,228,0) 400px)`
+      : `linear-gradient(to bottom, rgba(10,8,30,${0.45 * k}) 0px, rgba(10,8,30,${0.3 * k}) 260px, rgba(10,8,30,0) 400px)` }} />
+  );
+};
 
 export const Latar: React.FC<{ tema: Tema; i: number; from: number; lok?: Lok; prevLok?: Lok }> = ({ tema, i, from, lok, prevLok }) => {
+  if (tema === "meja-krem" || tema === "meja-biru") {
+    return (
+      <AbsoluteFill>
+        <Meja warna={tema === "meja-krem" ? "krem" : "biru"} i={i} from={from} />
+        <TitleScrim light={tema === "meja-krem"} soft />
+      </AbsoluteFill>
+    );
+  }
   if (tema === "bola") {
     return (
       <AbsoluteFill>

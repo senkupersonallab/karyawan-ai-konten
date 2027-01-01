@@ -1,7 +1,8 @@
 """Background theme ("latar") and vector stickers for the Kolase video.
 
 - Theme: the script may name one ("latar"); otherwise it is guessed from the topic words. config "latar":
-  "otomatis" (default) picks per topic, "warna" keeps the old colourful board, or a theme name forces that theme.
+  "meja-slot" (ojan 1 Jan) = detective desk, cream (meja-krem) for pagi and navy (meja-biru) for sore;
+  "otomatis" picks per topic, "warna" keeps the old colourful board, or a theme name forces that theme.
 - Stickers: extra vector stickers (Noto Emoji SVGs in motion/public/stiker/) on top of the photos and cut-outs,
   never instead of them. The script may list them per scene ("stiker"); otherwise they are matched from the
   scene's words. config "stiker_vektor" (default true) turns them off.
@@ -76,8 +77,37 @@ def tebak_latar(script):
     return best
 
 
+MEJA = {"pagi": "meja-krem", "sore": "meja-biru"}
+
+
+def slot_video(script, cfg):
+    """"pagi" / "sore" for one video: its plan slot (data/rencana.json), else the voice slot already picked
+    (suara.pilih_suara_slot), else the WIB hour it is made (before jam_ganti_suara = pagi)."""
+    import datetime as dt
+
+    try:
+        from . import rencana
+
+        rv = rencana.cocokkan(script)
+    except Exception:  # noqa: BLE001
+        rv = None
+    if rv and rv.get("slot") in MEJA:
+        return rv["slot"]
+    if cfg.get("_slot_suara") in MEJA:
+        return cfg["_slot_suara"]
+    jam = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).hour
+    return "pagi" if jam < int(cfg.get("jam_ganti_suara", 12)) else "sore"
+
+
 def pilih_latar(script, cfg, log=print):
     mode = str(cfg.get("latar", "otomatis") or "otomatis").lower()
+    # ojan 1 Jan: every video on the detective desk, cream for pagi and navy for sore, camera moving per scene
+    if mode == "meja-slot":
+        tema = MEJA[slot_video(script, cfg)]
+        log(f"latar video: {tema} (meja detektif, slot)")
+        return tema
+    if mode in MEJA.values():
+        return mode
     if mode in TEMA or mode == "warna":
         return "" if mode == "warna" else mode
     dari = str(script.get("latar") or "").lower().strip()
