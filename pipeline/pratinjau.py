@@ -74,8 +74,8 @@ def kirim_prompt_gemini(script, nomor, log=print):
 
 def objek_menunggu(items):
     """[(scene number, k, word, prompt)] of narration objects waiting for ojan's Gemini picture."""
-    return [(i + 1, o["gemini"]["k"], o["kata"], o["gemini"]["prompt"]) for i, it in enumerate(items)
-            for o in it.get("objekKata") or [] if isinstance(o, dict) and o.get("gemini")]
+    return [(o["gemini"].get("n", i + 1), o["gemini"]["k"], o["kata"], o["gemini"]["prompt"]) for i, it in enumerate(items)
+            for o in it.get("objekKata") or [] if isinstance(o, dict) and o.get("gemini") and o["gemini"].get("kirim", True)]
 
 
 def kirim_prompt_objek(items, log=print):
@@ -85,7 +85,8 @@ def kirim_prompt_objek(items, log=print):
     for n, k, kata, prompt in daftar:
         kepala = (f"🔎 OBJEK {k} ADEGAN {n} ({kata}): muncul di baris bawah foto saat kata \"{kata}\" diucapkan.\n\n"
                   f"Salin prompt di bawah ke Gemini, lalu BALAS (reply) pesan ini dengan gambarnya (latar putih). "
-                  f"Bisa juga caption \"objek {n}.{k}\". Tidak dikirim = objek ini dilewati.")
+                  f"Gambarnya juga disimpan sebagai stiker \"{kata}\", jadi video berikutnya memakainya lagi tanpa prompt. "
+                  f"Tidak dikirim = pakai emoji.")
         tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), **teks_prompt(kepala, prompt))
     if daftar:
         log(f"prompt objek Gemini terkirim: {len(daftar)}")
@@ -129,8 +130,9 @@ def tahap_satu(script, items, kredit, dest, log=print, gemini=()):
                if script.get("_stiker_milik") else "")
             + (f"• Adegan {', '.join(map(str, gemini))} menunggu gambar Gemini: prompt-nya dikirim sesudah pesan ini.\n"
                if gemini else "")
-            + (f"• Objek {', '.join(f'{kata} (adegan {n})' for n, _, kata, _ in objek_menunggu(items))} menunggu gambar Gemini "
-               "(kotak abu-abu di tata letak): prompt-nya dikirim sesudah pesan ini.\n" if objek_menunggu(items) else "")
+            + (f"• {len(objek_menunggu(items))} objek menunggu gambar Gemini (kotak abu-abu di tata letak): "
+               f"{', '.join(kata for _, _, kata, _ in objek_menunggu(items))}. Prompt-nya dikirim sesudah pesan ini.\n"
+               if objek_menunggu(items) else "")
             + "Setelah itu tekan ✅ Lanjut render.")
     with open(sheet, "rb") as f:
         tg("sendPhoto", chat_id=env("TELEGRAM_CHAT_ID"), caption=teks, reply_markup={"inline_keyboard": kb},

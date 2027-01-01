@@ -4,8 +4,11 @@ moment its word is spoken (motion/src/Kolase.tsx, Rak). They never cover the mai
 
 Script field per scene: "objek_kata": [{"kata": "<word as spoken>", "cari": "<English object for a cut-out>",
 "emoji": "<one emoji>"}]. Manual scripts without it get it from one Gemini call (isi).
-Picture per object, first that works: ojan's saved stickers ("stiker <nama>") -> Pixabay photo cut out (rembg) and
-checked by Gemini -> the Noto emoji (animated when Google has the animation).
+Picture per object (ojan 1 Jan evening: "emot2 itu dri objek buatan gemini biar nyambung dgn konteksnya"):
+ojan's saved stickers ("stiker <nama>", and every object picture he sent before, saved under its word) -> a picture he
+makes in Gemini (stage 1 sends a prompt "🔎 OBJEK k ADEGAN n (kata)", at most config "objek_kata_gemini" per video,
+default 6; a grey tile holds the place in the layout preview) -> the Noto emoji when he sends none or the cap is reached
+(people, who have no fitting emoji, are then left out). No stock-photo cut-outs: they rarely matched the context.
 """
 import json
 import os
@@ -21,8 +24,9 @@ PROMPT_ATURAN = """- "objek_kata": daftar 2-3 objek pendukung untuk hal yang DIS
   ditunjukkan foto/peta).
   "emoji" harus menunjukkan BENDA YANG SAMA (🐟 untuk ikan, 🚢 untuk kapal); kalau tidak ada emoji yang benar-benar sama
   (misal nelayan, petugas patroli), isi "". Untuk orang isi "cari" dengan "" (foto orang sulit dipotong rapi).
-  "gemini": deskripsi BAHASA INGGRIS singkat satu orang/benda untuk digambar di Gemini, WAJIB diisi jika "cari" dan "emoji"
-  kosong (misal "Indonesian fisherman holding a fishing net", "navy patrol officer in uniform"), selain itu "".
+  "gemini": WAJIB, deskripsi BAHASA INGGRIS singkat satu orang/benda untuk digambar di Gemini, SESUAI KONTEKS naskah
+  (zaman, tempat, jenis): misal "small wooden Indonesian fishing boat" (bukan kapal pesiar), "Indonesian fisherman
+  holding a fishing net", "red prohibition sign over a fishing net", "stack of Indonesian rupiah banknotes".
   Jangan ulang benda yang sama dengan adegan sebelumnya. Boleh [] jika adegan tidak menyebut benda nyata.
 """
 
@@ -36,7 +40,7 @@ Adegan (nomor: narasi):
 Jawab JSON: {"adegan": [{"no": 1, "objek_kata": [...]}, ...]} untuk SEMUA adegan."""
 
 MAKS = 3
-MAKS_GEMINI = 4  # objects per video that wait for a picture ojan makes in Gemini (people such as "nelayan")
+MAKS_GEMINI = 6  # objects per video that wait for a picture ojan makes in Gemini (config "objek_kata_gemini")
 GAYA_GEMINI = ("Full body, centered, the whole figure visible with space around it, isolated on a plain pure white "
                "background, realistic colourful illustration, soft light. No text, no letters, no logo, no watermark.")
 
@@ -80,57 +84,65 @@ def isi(script, log=print, tanya=None):
     return script
 
 
-def ambil(script, dest, log=print, cek=True):
-    """One list per scene of {"kata", "gambar": Pic | None, "emoji": EmojiAsset | None} for the Kolase props."""
+def ambil(script, dest, log=print, cek=True, maks_gemini=None):
+    """One list per scene of {"kata", "gambar": Pic | None, "emoji": EmojiAsset | None} for the Kolase props.
+    Objects waiting for ojan's Gemini picture also carry "gemini" {"k", "prompt", "nama"} and "cadangan" (the emoji
+    used when no picture comes)."""
     from . import kolase, stiker_milik
     from .motion import emoji_asset
 
-    key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
+    if maks_gemini is None:
+        from .common import load_config
+
+        maks_gemini = int(load_config().get("objek_kata_gemini", MAKS_GEMINI))
     adegan = script.get("adegan") or []
     semua = [(i, j, o) for i, sc in enumerate(adegan) for j, o in enumerate(sc.get("objek_kata") or [])]
     simpanan, pas = {}, {}
     try:
         simpanan = stiker_milik.muat()
-        pas = stiker_milik.pasangkan({n: o["cari"] or o["kata"] for n, (_, _, o) in enumerate(semua)}, simpanan, log)
+        pas = stiker_milik.pasangkan({n: o["kata"] for n, (_, _, o) in enumerate(semua)}, simpanan, log)
     except Exception as e:  # noqa: BLE001
         log(f"  objek kata: stiker milikmu tidak terbaca: {e}")
-    used, out, n_gemini = set(), [[] for _ in adegan], 0
-    for n, (i, j, o) in enumerate(semua):
-        sc, gambar, emoji = adegan[i], None, None
+    gambar = {}
+    for n, (i, j, o) in enumerate(semua):  # 1. a picture ojan already has for this object
         if n in pas:
             got = stiker_milik.ambil(pas[n], simpanan[pas[n]], dest, kolase.cutout_sticker, log)
             if got:
-                gambar = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
-        if not gambar and o["cari"] and key:
-            for t in range(2):
-                raw = kolase.pixabay_photo(o["cari"], dest / f"ok{i}_{j}_raw.jpg", key, used, log)
-                if not raw:
-                    break
-                try:
-                    wh = kolase.cutout_sticker(raw, dest / f"ok{i}_{j}.png", log)
-                except Exception as e:  # noqa: BLE001
-                    log(f"  objek kata '{o['cari']}': gagal dipotong ({e})")
-                    wh = None
-                if wh and cek:
-                    # an unchecked cut-out is not used (Gemini busy or out of quota): the emoji is safer (22 Des lesson)
-                    if kolase.cocok_gambar(dest / f"ok{i}_{j}.png", sc, o["cari"], "stiker", log) is not True:
-                        wh = None
-                if wh:
-                    gambar = {"src": f"work/ok{i}_{j}.png", "w": wh[0], "h": wh[1]}
-                    break
-        if not gambar and o["emoji"]:
-            emoji = emoji_asset(o["emoji"], dest)
-        if gambar or emoji:
-            out[i].append({"kata": o["kata"], "gambar": gambar, "emoji": emoji})
-        elif o.get("gemini") and n_gemini < MAKS_GEMINI:
-            # no emoji or clean cut-out (people such as "nelayan"): ojan makes it in Gemini (ojan 1 Jan "Pakai gambar
-            # Gemini"). Stage 1 sends a prompt "🔎 OBJEK k ADEGAN n"; until his picture arrives a grey tile holds the place,
-            # and stage 2 drops the object when no picture came.
-            n_gemini += 1
-            out[i].append({"kata": o["kata"], "gambar": _tunggu(dest, i, j, o["kata"]),
-                           "gemini": {"k": j + 1, "prompt": f"{o['gemini']}. {GAYA_GEMINI}"}})
-        tunggu = bool(out[i] and out[i][-1].get("gemini") and out[i][-1]["kata"] == o["kata"])
-        log(f"  adegan {i + 1} '{o['kata']}': {'foto potong' if gambar and n not in pas else 'stiker milikmu' if gambar else 'emoji' if emoji else 'menunggu gambar Gemini' if tunggu else '-'}")
+                gambar[n] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
+    # 2. Gemini prompts for the rest, up to the cap: people (no emoji fits) first, then in order of the story;
+    # one prompt per word, so "ikan" in two scenes needs one picture
+    sisa = [n for n, (_, _, o) in enumerate(semua) if n not in gambar]
+    urut = sorted(sisa, key=lambda n: (bool(semua[n][2]["emoji"]), n))
+    minta, kata_minta = set(), {}
+    for n in urut:
+        k = semua[n][2]["kata"].lower()
+        if k in kata_minta:
+            continue
+        if len(kata_minta) >= maks_gemini:
+            break
+        kata_minta[k] = n
+        minta.add(n)
+    out = [[] for _ in adegan]
+    for n, (i, j, o) in enumerate(semua):
+        emoji = emoji_asset(o["emoji"], dest) if o["emoji"] and n not in gambar else None
+        k = o["kata"].lower()
+        if n in gambar:
+            out[i].append({"kata": o["kata"], "gambar": gambar[n], "emoji": None})
+            asal = "gambar milikmu"
+        elif k in kata_minta:
+            m = kata_minta[k]
+            gi, gj, go = semua[m]
+            out[i].append({"kata": o["kata"], "gambar": _tunggu(dest, i, j, o["kata"]), "cadangan": emoji,
+                           "gemini": {"n": gi + 1, "k": gj + 1, "nama": go["kata"].lower(),
+                                      "prompt": f"{go['gemini'] or go['cari'] or go['kata']}. {GAYA_GEMINI}",
+                                      "kirim": n == m}})
+            asal = "menunggu gambar Gemini" + ("" if n == m else f" (sama dengan adegan {gi + 1})")
+        elif emoji:
+            out[i].append({"kata": o["kata"], "gambar": None, "emoji": emoji})
+            asal = "emoji (batas gambar Gemini tercapai)"
+        else:
+            asal = "-"
+        log(f"  adegan {i + 1} '{o['kata']}': {asal}")
     return out
 
 
@@ -152,7 +164,8 @@ def _tunggu(dest, i, j, kata):
 
 def pasang_gemini(items, dest, log=print):
     """Stage 2: put ojan's Gemini pictures ("🔎 OBJEK k ADEGAN n" replies) in place of the grey tiles; tiles without a
-    picture are dropped. An object on white becomes a cut-out, anything else is used as it is."""
+    picture get their emoji back (people, with no emoji, are dropped). An object on white becomes a cut-out, anything
+    else is used as it is. The worker also saved each picture as ojan's sticker under its word, for later videos."""
     from . import foto_kiriman, kolase
 
     tunggu = any(o.get("gemini") for it in items for o in it.get("objekKata") or [])
@@ -166,12 +179,21 @@ def pasang_gemini(items, dest, log=print):
             if not g:
                 baru.append(o)
                 continue
-            f = kiriman.get(f"{i + 1}.{g['k']}")
+            kunci = f"{g.get('n', i + 1)}.{g['k']}"
+            f = kiriman.get(kunci)
             if not f:
-                log(f"  adegan {i + 1} objek '{o['kata']}': gambar Gemini tidak dikirim, objek dilewati")
+                if o.get("cadangan"):
+                    baru.append({"kata": o["kata"], "gambar": None, "emoji": o["cadangan"]})
+                    log(f"  adegan {i + 1} objek '{o['kata']}': gambar Gemini tidak dikirim, pakai emoji")
+                else:
+                    log(f"  adegan {i + 1} objek '{o['kata']}': gambar Gemini tidak dikirim, objek dilewati")
                 continue
-            wh = kolase.cutout_sticker(f, dest / f"okg{i}_{g['k']}.png", log) if foto_kiriman.latar_putih(f) else None
-            gb = {"src": f"work/okg{i}_{g['k']}.png", "w": wh[0], "h": wh[1]} if wh else \
+            png = dest / f"okg{kunci.replace('.', '_')}.png"
+            if png.exists():
+                wh = kolase._size(png)
+            else:
+                wh = kolase.cutout_sticker(f, png, log) if foto_kiriman.latar_putih(f) else None
+            gb = {"src": f"work/{png.name}", "w": wh[0], "h": wh[1]} if wh else \
                 {"src": f"work/{f.name}", "w": kolase._size(f)[0], "h": kolase._size(f)[1]}
             baru.append({"kata": o["kata"], "gambar": gb, "emoji": None})
             log(f"  adegan {i + 1} objek '{o['kata']}': gambar Gemini kirimanmu dipakai")

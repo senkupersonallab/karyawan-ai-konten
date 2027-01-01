@@ -1,0 +1,50 @@
+# TEMP (hapus sebelum digabung): pratinjau objek Gemini (1 Jan malam), hasil ke cabang pratinjau-objek-gemini
+name: Contoh objek gemini
+on:
+  workflow_dispatch:
+concurrency:
+  group: contoh-objek-gemini
+  cancel-in-progress: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  contoh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt && (pip install -q "rembg[cpu]" || pip install -q rembg onnxruntime)
+      - uses: actions/cache@v4
+        with:
+          path: ~/.rembg
+          key: rembg-u2net-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd motion && npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: bahan
+          path: /tmp/bahan1
+          run-id: "52672178036"
+          github-token: ${{ github.token }}
+      - name: Render
+        env:
+          REMOTION_GL: swangle
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python tools/contoh_objek_kata.py /tmp/bahan1 /tmp/hasil/v1 2>&1 | tee /tmp/log.txt
+      - name: Simpan ke cabang pratinjau-objek-gemini
+        if: always()
+        run: |
+          mkdir -p /tmp/hasil && cp /tmp/log.txt /tmp/hasil/ || true
+          cd /tmp/hasil
+          git init -q -b pratinjau-objek-gemini
+          git config user.name "karyawan-ai"; git config user.email "karyawan-ai@users.noreply.github.com"
+          git add -A && git commit -qm "Pratinjau objek kata"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-objek-gemini
