@@ -874,7 +874,7 @@ const Header: React.FC<{ title: string; i: number; n: number; terang?: boolean; 
       </div>
       <div style={{
         maxWidth: 940, textAlign: "center", fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: title.length > 26 ? 52 : 62,
-        lineHeight: 1.1, color: terang ? NAVY : "#fff", textShadow: terang ? "3px 3px 0 rgba(255,201,60,.8)" : "4px 4px 0 rgba(31,42,92,.55)",
+        lineHeight: 1.1, color: terang ? NAVY : "#fff", textShadow: garisTepi(terang ? "#fff" : NAVY, 5) + (terang ? ", 6px 7px 0 rgba(255,201,60,.9)" : ", 6px 7px 0 rgba(0,0,0,.45)"),
       }}>{title}</div>
       {pancing && (
         <div style={{
@@ -886,6 +886,11 @@ const Header: React.FC<{ title: string; i: number; n: number; terang?: boolean; 
     </div>
   );
 };
+
+// ojan 1 Jan: "Judul diatas objek foto dikasih outline biar terlihat": the video title gets a solid outline (white on light
+// desks, navy on dark ones) drawn as a ring of text shadows, so it stays readable over the desk decorations.
+const garisTepi = (c: string, r: number) =>
+  Array.from({ length: 16 }, (_, k) => `${(Math.cos((k / 16) * 2 * Math.PI) * r).toFixed(1)}px ${(Math.sin((k / 16) * 2 * Math.PI) * r).toFixed(1)}px 0 ${c}`).join(", ");
 
 /* ---------------- subtitles */
 const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");

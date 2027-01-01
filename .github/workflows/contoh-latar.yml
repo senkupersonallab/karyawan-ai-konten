@@ -29,18 +29,14 @@ jobs:
           ffmpeg -loglevel error -y -f lavfi -i anullsrc=r=44100:cl=mono -t 12 motion/public/work/voice.wav
           cd motion
           npx tsc --noEmit -p . 2>&1 | head -20
-          i=0
-          for t in antariksa alam teknologi tubuh sejarah laut; do
-            for sl in pagi sore; do
-              fr=$([ $sl = pagi ] && echo 80 || echo 170); [ $((i % 2)) = 1 ] && fr=$([ $sl = pagi ] && echo 260 || echo 350)
-              python3 -c "import json;p=json.load(open('../contoh-meja/props.json'));p['latar']='meja-$t-$sl';json.dump(p,open('/tmp/p.json','w'))"
-              npx remotion still src/index.ts Kolase /tmp/pv/$sl-$i-$t.png --props=/tmp/p.json --frame=$fr --log=error
-            done
-            i=$((i+1))
+          for c in "antariksa pagi 80" "teknologi pagi 80" "alam sore 170" "sejarah sore 170" "krem x 80" "biru x 350"; do
+            set -- $c
+            L="meja-$1-$2"; [ "$2" = x ] && L="meja-$1"
+            python3 -c "import json;p=json.load(open('../contoh-meja/props.json'));p['latar']='$L';json.dump(p,open('/tmp/p.json','w'))"
+            npx remotion still src/index.ts Kolase /tmp/pv/judul-$1.png --props=/tmp/p.json --frame=$3 --log=error
           done
           cd /tmp/pv
-          ffmpeg -loglevel error -y -pattern_type glob -i 'pagi-*.png' -vf "scale=360:-1,tile=6x1" -frames:v 1 pagi.jpg
-          ffmpeg -loglevel error -y -pattern_type glob -i 'sore-*.png' -vf "scale=360:-1,tile=6x1" -frames:v 1 sore.jpg
+          ffmpeg -loglevel error -y -i judul-antariksa.png -i judul-teknologi.png -i judul-krem.png -i judul-alam.png -i judul-sejarah.png -i judul-biru.png -filter_complex "[0][1][2][3][4][5]hstack=inputs=6,scale=2160:-1,crop=2160:300:0:0" judul.jpg
       - name: Simpan ke cabang pratinjau-lebar-foto
         run: |
           cd /tmp/pv
