@@ -634,8 +634,9 @@
     "id": "20270101-2228",
     "judul": "Microsleep di Tol",
     "tema": "naskah manual",
-    "status": "menunggu",
+    "status": "terjadwal",
     "pola_hook": "mustahil",
-    "rencana": "2027-01-02-sore"
+    "rencana": "2027-01-02-sore",
+    "jadwal": "2027-01-02T17:00:00+07:00"
   }
 ]
