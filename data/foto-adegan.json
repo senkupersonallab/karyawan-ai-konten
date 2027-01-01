@@ -1,38 +1,3 @@
 {
- "adegan": {
-  "1": {
-   "file_id": "AgACAgUAAxkBAAIImWs3rgNnQdGYLD_QiGzXwdnCjwR7AAIhFmsbtN3AVTjzBFrKSxgdAQADAgADdwADPQQ",
-   "waktu": "2027-01-01T13:45:40.647Z"
-  },
-  "3": {
-   "file_id": "AgACAgUAAxkBAAIIm2s3rijezs04UK8Ve5l1GOzxETw9AAIiFmsbtN3AVcPF4m73F8TlAQADAgADdwADPQQ",
-   "waktu": "2027-01-01T13:46:17.341Z"
-  },
-  "4": {
-   "file_id": "AgACAgUAAxkBAAIIo2s3sBhB1u_yflar8nA1mwRDfxW9AAIoFmsbtN3AVevKn5YjayDAAQADAgADdwADPQQ",
-   "waktu": "2027-01-01T13:54:33.747Z"
-  },
-  "5": {
-   "file_id": "AgACAgUAAxkBAAIInWs3rkJEmdYimr-GVzW5o4rOj1iDAAIkFmsbtN3AVWoxzr9DTIauAQADAgADdwADPQQ",
-   "waktu": "2027-01-01T13:46:43.221Z"
-  },
-  "6": {
-   "file_id": "AgACAgUAAxkBAAIIn2s3rlZkGcq7dpXbC5lHCWhviAgnAAIlFmsbtN3AVUIuScyuBnYLAQADAgADdwADPQQ",
-   "waktu": "2027-01-01T13:47:03.651Z"
-  },
-  "8": {
-   "file_id": "AgACAgUAAxkBAAIIoWs3rplg_KFZix4f0AzAMCAI1XRWAAImFmsbtN3AVZ4d5bAp8tyUAQADAgADdwADPQQ",
-   "waktu": "2027-01-01T13:48:10.220Z"
-  },
-  "9": {
-   "file_id": "BAACAgUAAxkBAAIIpWs3s6W6l-EmK7O7N6xWPnKsjhl1AAJHLAACtN3AVcBcQVbME-TPPQQ",
-   "waktu": "2027-01-01T14:09:42.866Z",
-   "jenis": "video"
-  },
-  "10": {
-   "file_id": "BAACAgUAAxkBAAIIp2s3s7mtQ_CAUAWMrM1syFwRkNRAAAJILAACtN3AVb31OFVS6OFAPQQ",
-   "waktu": "2027-01-01T14:10:02.332Z",
-   "jenis": "video"
-  }
- }
+ "adegan": {}
 }

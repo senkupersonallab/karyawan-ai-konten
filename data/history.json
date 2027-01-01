@@ -620,5 +620,13 @@
     "status": "terposting",
     "pola_hook": "pertanyaan-penonton",
     "rencana": "2027-01-01-sore"
+  },
+  {
+    "id": "20270101-2110",
+    "judul": "Batas Pulau Miangas",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "paling",
+    "rencana": "2027-01-02-pagi"
   }
 ]
