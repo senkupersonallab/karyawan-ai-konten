@@ -43,6 +43,15 @@
      "waktu": "2027-01-01T15:25:33.281Z"
     }
    ]
+  },
+  "kecepatan": {
+   "nama": "kecepatan",
+   "gambar": [
+    {
+     "file_id": "AgACAgUAAxkBAAIIzGs3xYBkOXVltiLxJd7eRbIZ41MvAAKwFmsbtN3AVZIvgzW2ntsJAQADAgADeQADPQQ",
+     "waktu": "2027-01-01T15:25:54.476Z"
+    }
+   ]
   }
  },
  "grup": {
