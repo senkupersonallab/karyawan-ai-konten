@@ -14,9 +14,11 @@ PROMPT_ATURAN = """- "objek_kata": daftar 2-3 objek pendukung untuk hal yang DIS
   [{"kata": "1 kata yang PERSIS ada di narasi (misal "nelayan", "ikan", "izin")", "cari": "1-2 kata benda BAHASA INGGRIS untuk
   potongan foto SATU benda nyata (misal "fisherman", "tuna fish", "fishing boat"), atau "" jika lebih jelas sebagai simbol",
   "emoji": "1 emoji Unicode yang paling mewakili (misal "🚫" untuk larangan/tanpa izin, "📄" untuk surat izin)"}].
-  HANYA benda nyata yang bisa digambar jelas: orang (nelayan, petugas), hewan, benda, kendaraan, uang, dokumen, atau
-  larangan (tanda 🚫). BUKAN kata abstrak (batas, aturan, generasi, keselamatan, pelayaran, penahanan), BUKAN kata sambung,
-  kata kerja umum, angka, dan BUKAN tempat atau alam luas (laut, pulau, wilayah: itu sudah ditunjukkan foto/peta).
+  Usahakan 2-3 per adegan. Pilih hal yang bisa digambar jelas: orang (nelayan, petugas), hewan, benda, kendaraan, uang,
+  dokumen, atau kata yang punya benda/simbol jelas (mancing -> 🎣 alat pancing, dilarang/tanpa izin -> 🚫, denda -> 💸,
+  ditahan -> borgol, izin -> 📄 surat). BUKAN kata yang tidak bisa digambar (batas, aturan, generasi, keselamatan,
+  kedaulatan), BUKAN kata sambung atau angka, dan BUKAN tempat atau alam luas (laut, pulau, wilayah, perairan: itu sudah
+  ditunjukkan foto/peta).
   "emoji" harus menunjukkan BENDA YANG SAMA (🐟 untuk ikan, 🚢 untuk kapal); kalau tidak ada emoji yang benar-benar sama
   (misal nelayan, petugas patroli), isi "". Untuk orang isi "cari" dengan "" (foto orang sulit dipotong rapi).
   "gemini": deskripsi BAHASA INGGRIS singkat satu orang/benda untuk digambar di Gemini, WAJIB diisi jika "cari" dan "emoji"
