@@ -19,15 +19,21 @@ jobs:
           path: /tmp/lama
           run-id: "53228220187"
           github-token: ${{ github.token }}
+      - uses: actions/checkout@v4
+        with:
+          ref: pratinjau-ganti-latar
+          path: pv
+      - uses: actions/checkout@v4
+        with:
+          ref: ganti-latar-bawang
+          path: kode
       - name: Siapkan
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          mkdir -p /tmp/baru && cd /tmp/baru
-          git init -q && git fetch -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-ganti-latar
-          git show FETCH_HEAD:video-baru.mp4 > video.mp4
-          cp /tmp/lama/meta.json /tmp/lama/fakta.jpg .
-          ffmpeg -loglevel error -y -ss 0.2 -i video.mp4 -frames:v 1 -q:v 3 thumb.jpg
-          ls -la
+          mkdir -p /tmp/baru
+          cp pv/video-baru.mp4 /tmp/baru/video.mp4
+          cp /tmp/lama/meta.json /tmp/lama/fakta.jpg /tmp/baru/
+          cp kode/contoh-bawang/thumb.jpg /tmp/baru/thumb.jpg
+          ls -la /tmp/baru
       - uses: actions/upload-artifact@v4
         with:
           name: video-20270102-0816
