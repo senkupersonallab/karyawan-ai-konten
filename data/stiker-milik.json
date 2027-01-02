@@ -277,6 +277,15 @@
      "waktu": "2027-01-02T09:46:00.990Z"
     }
    ]
+  },
+  "pengunjung": {
+   "nama": "pengunjung",
+   "gambar": [
+    {
+     "file_id": "AgACAgUAAxkBAAIJj2s4x2sEfiOKrCot7jgJY-ZNNpAmAAJJGGsbGULIVX5CooOBuqsTAQADAgADeQADPQQ",
+     "waktu": "2027-01-02T09:46:20.981Z"
+    }
+   ]
   }
  },
  "grup": {
