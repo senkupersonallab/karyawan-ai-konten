@@ -100,11 +100,13 @@ def potong(src, dest, poster, secs=12):
         return None
 
 
-def cari(q, dest_dir, name, used, urutan=("pixabay", "nasa", "commons", "pexels"), log=print, blok=()):
+def cari(q, dest_dir, name, used, urutan=("pixabay", "nasa", "commons", "pexels"), log=print, blok=(), cek=None):
     """Find + prepare a clip. Returns {"klip", "poster", "w", "h", "credit", "sumber", "kunci"} or None.
     blok: clip keys used in recent videos (stiker_riwayat "dipakai"), skipped so the most popular clip for a word
-    doesn't show in every video (ojan 1 Jan: the same beach and waves clip in almost every video)."""
-    lewat = []
+    doesn't show in every video (ojan 1 Jan: the same beach and waves clip in almost every video).
+    cek: optional check(klip_path, poster_path) -> False when the clip does not fit the scene (ojan 2 Jan: a Canadian
+    lake clip showed while the narration named Danau Toba); a rejected clip is skipped and the next one tried."""
+    lewat, ditolak = [], 0
     for src in urutan:
         try:
             for c in SUMBER[src](q, log) or ():
@@ -129,6 +131,14 @@ def cari(q, dest_dir, name, used, urutan=("pixabay", "nasa", "commons", "pexels"
                     continue
                 wh = potong(raw, dest_dir / f"{name}.mp4", dest_dir / f"{name}.jpg")
                 raw.unlink(missing_ok=True)
+                if wh and cek and cek(dest_dir / f"{name}.mp4", dest_dir / f"{name}.jpg") is False:
+                    ditolak += 1
+                    used.add(c["url"])
+                    (dest_dir / f"{name}.mp4").unlink(missing_ok=True)
+                    (dest_dir / f"{name}.jpg").unlink(missing_ok=True)
+                    if ditolak >= 3:  # three clips did not fit: the scene takes a photo instead
+                        return None
+                    continue
                 if wh:
                     used.add(c["url"])
                     log(f"  klip '{q}' dari {src}" + (f" ({len(lewat)} klip yang baru dipakai dilewati)" if lewat else ""))

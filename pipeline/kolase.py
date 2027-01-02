@@ -4,6 +4,7 @@ import os
 import re
 import time
 import shutil
+import subprocess
 from pathlib import Path
 
 import requests
@@ -300,6 +301,31 @@ cocok=false when the picture shows something else than the keyword/scene, a misl
 Otherwise cocok=true (a generic but fitting picture is fine)."""
 
 
+# ojan 2 Jan 2027 ("hrs bener2 di cek antara kalimat dan gambar diadegan"): photos AND clips are checked against the
+# sentence; a named place must be that place, a kind of thing must be the kind the sentence means.
+CEK_KETAT = """You check the picture shown while one sentence of a short educational video (Indonesian audience) is spoken.
+Sentence (Indonesian): "{narasi}"
+On-screen label: "{label}". Search keyword used to find the picture: "{q}". {apa}
+Answer JSON {{"disebut": "the specific place, landmark, person, vehicle or object the sentence names, or empty",
+ "terlihat": "what the picture shows, in Indonesian; name the place/country if it looks recognizable",
+ "cocok": true/false, "alasan": "short reason in Indonesian"}}.
+Rules:
+- The picture only has to show the MAIN subject of the sentence (e.g. for "the ash was carried all the way to India",
+  volcanic ash or an eruption is fine; it does not have to show India). It never has to show everything mentioned.
+- When the picture shows a place, it must not contradict the place the sentence is about: a different well-known
+  place (e.g. Moraine Lake in Canada for Danau Toba), snowy peaks or pine forests for a tropical Indonesian place,
+  foreign signs/architecture/flags, or the wrong era: cocok=false. When the sentence is about a specific place,
+  landmark or person, the picture must plausibly be THAT one.
+- The sentence talks about a kind of thing (a car, a speedometer, a rest area): the picture must show that kind of
+  thing as the sentence means it (a car's speedometer, not a motorbike's, when the sentence is about cars).
+- A general sentence (a feeling, a warning, a question): a fitting generic picture is fine.
+- A recognizable real person who is not the person the sentence is about: cocok=false.
+- When it looks like a different famous place than the one named, answer false even if unsure."""
+
+ALASAN = {"teks": ""}  # reason of the last rejection, for the ⚠️ list on the Telegram cards
+_CEK = {"mulai": time.time(), "batas": 360, "sibuk": set(), "habis": False}  # time budget of the strict checks per run
+
+
 CEK_STIKER = """This is a cut-out sticker (background removed, shown on grey) meant to show: "{q}".
 Look closely and answer JSON:
 {{"utuh": is the WHOLE object visible, with no part chopped off, missing or transparent where it should be solid,
@@ -346,6 +372,29 @@ def cocok_gambar(path, sc, q, jenis, log=print):
             log(f"  stiker '{q}' ditolak Gemini: {str(d.get('alasan', ''))[:120]}")
             return False
         return None if d is None else True
+    if jenis in ("foto", "klip"):
+        apa = ("The picture is a frame of a short video clip shown in the photo frame." if jenis == "klip"
+               else "The picture is shown as a framed photo.")
+        prompt = CEK_KETAT.format(narasi=sc.get("narasi", "")[:400], label=sc.get("label") or sc.get("judul") or "",
+                                  q=q, apa=apa)
+        d = None
+        if time.time() - _CEK["mulai"] > _CEK["batas"]:  # Gemini very slow today: stop checking, keep the video on time
+            if not _CEK["habis"]:
+                _CEK["habis"] = True
+                log("  cek gambar Gemini dihentikan: sudah lebih dari 6 menit (Gemini sibuk), sisa gambar tidak dicek")
+            return None
+        for model in ("gemini-flash-latest", *_model_cadangan(), "gemini-flash-lite-latest"):
+            if model in _CEK["sibuk"]:
+                continue
+            d = gemini_lihat(prompt, path, model=model, ukuran=768)
+            if isinstance(d, dict):
+                break
+            _CEK["sibuk"].add(model)  # busy or failing: the rest of this run goes straight to the next model
+        if isinstance(d, dict) and d.get("cocok") is False:
+            ALASAN["teks"] = str(d.get("terlihat") or d.get("alasan") or "")[:140].rsplit(" ", 1)[0]
+            log(f"  {jenis} '{q}' ditolak Gemini: {str(d.get('alasan', ''))[:120]}")
+            return False
+        return True if isinstance(d, dict) else None
     if jenis == "stiker_lama":
         tambahan = ("or when the cut-out is NOT clean: parts of the object missing or chopped off, broken or odd shape, "
                     "leftover background pieces, hands or body parts, or the object is hard to recognize.")
@@ -435,6 +484,8 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
     """Fetch photos + objects for every scene. Returns (per-scene dicts, credits list)."""
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     used, credits, out, n_ai, n_klip = set(), [], [], 0, 0
+    cek_foto = script["_cek_foto"] = []  # pictures Gemini turned down: listed with ⚠️ on the Telegram cards
+    _CEK.update(mulai=time.time(), sibuk=set(), habis=False)
     if objek_kata is None:
         from .common import load_config
 
@@ -511,14 +562,33 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
         v = str(sc.get("video") or "").strip()
         if v and not tokoh and not own and n_klip < max_klip:  # short moving clip inside the photo frame
             k = None
+            tolak_klip = []
+
+            def cek_klip(klip, poster, sc=sc, v=v, tolak_klip=tolak_klip):
+                """Gemini looks at the clip's poster and a frame from its middle (ojan 2 Jan, Toba/Moraine Lake)."""
+                tengah = poster.with_name(poster.stem + "_tengah.jpg")
+                try:
+                    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "5", "-i", str(klip), "-frames:v", "1",
+                                    str(tengah)], check=True, timeout=60)
+                except Exception:  # noqa: BLE001
+                    tengah = None
+                for f in [poster] + ([tengah] if tengah and tengah.exists() else []):
+                    if cocok_gambar(f, sc, v, "klip", log) is False:
+                        tolak_klip.append(ALASAN["teks"])
+                        return False
+                return True
+
             if i in pas_stok:
                 try:
                     k = stok_video.ambil(pas_stok[i], stok[pas_stok[i]], dest, f"klip{i}",
-                                         stiker_riwayat._data()["dipakai"], log, sudah=stok_dipakai)
+                                         stiker_riwayat._data()["dipakai"], log, sudah=stok_dipakai, cek=cek_klip)
                 except Exception as e:  # noqa: BLE001
                     log(f"  video stok milikmu gagal: {e}")
             if not k:  # clips used in the last three weeks are skipped: the top clip for a word no longer repeats
-                k = sumber_video.cari(v, dest, f"klip{i}", used, log=log, blok=blok)
+                k = sumber_video.cari(v, dest, f"klip{i}", used, log=log, blok=blok, cek=cek_klip)
+            if tolak_klip:
+                cek_foto.append(f"adegan {i + 1}: {len(tolak_klip)} klip '{v}' ditolak ({tolak_klip[0]})"
+                                + ("" if k else ", diganti foto"))
             if k:
                 n_klip += 1
                 stok_dipakai.add(k.get("kunci"))
@@ -527,7 +597,7 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                 if k["credit"]:
                     credits.append(k["credit"])
         if q and not item["foto"]:
-            got = None
+            got, tolak_foto = None, []
             for _ in range(3):  # a found photo must really fit the scene (checked by Gemini), else take the next one
                 got = commons_photo(q, dest / f"foto{i}.jpg", used, log)
                 if not got:
@@ -538,7 +608,11 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                     got = (p, *_size(p), "Pixabay") if p else None
                 if not got or cocok_gambar(got[0], sc, q, "foto", log) is not False:
                     break
+                tolak_foto.append(ALASAN["teks"])
                 got = None
+            if tolak_foto:
+                cek_foto.append(f"adegan {i + 1}: {len(tolak_foto)} foto '{q}' ditolak ({tolak_foto[0]})"
+                                + ("" if got else ", tidak ada foto yang cocok"))
             if got:
                 item["foto"] = {"src": f"work/{got[0].name}", "w": got[1], "h": got[2]}
                 if got[3]:
@@ -644,6 +718,8 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                 item["objekKata"] = lst
         except Exception as e:  # noqa: BLE001
             log(f"objek kata dilewati: {e}")
+    if _CEK["habis"]:
+        cek_foto.append("Gemini sedang sibuk, sebagian gambar tidak sempat dicek: periksa sendiri sebelum ✅")
     return out, list(dict.fromkeys(credits))
 
 

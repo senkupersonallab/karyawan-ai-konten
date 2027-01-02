@@ -60,7 +60,7 @@ def urutan(ids, dipakai):
     return sorted(ids, key=lambda f: dipakai.get(f"stok:{f}", ""))
 
 
-def ambil(k, v, dest, name, dipakai, log=print, unduh=None, potong=None, sudah=()):
+def ambil(k, v, dest, name, dipakai, log=print, unduh=None, potong=None, sudah=(), cek=None):
     """Download and prepare the next clip of stock `k` (not one already used in this video, `sudah`).
     Returns {"klip", "poster", "w", "h", "credit", "sumber", "kunci"} or None."""
     from . import stiker_milik, sumber_video
@@ -76,6 +76,8 @@ def ambil(k, v, dest, name, dipakai, log=print, unduh=None, potong=None, sudah=(
             continue
         wh = potong(raw, dest / f"{name}.mp4", dest / f"{name}.jpg")
         raw.unlink(missing_ok=True)
+        if wh and cek and cek(dest / f"{name}.mp4", dest / f"{name}.jpg") is False:
+            continue  # checked by Gemini: this clip does not fit the sentence (the next one of this stock is tried)
         if wh:
             log(f"  klip dari video stok milikmu '{v['nama']}'")
             return {"klip": f"{name}.mp4", "poster": f"{name}.jpg", "w": wh[0], "h": wh[1], "credit": "",
