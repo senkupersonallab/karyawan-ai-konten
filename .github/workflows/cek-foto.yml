@@ -20,7 +20,7 @@ jobs:
           set -eu
           sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
           mkdir -p cek
-          for vid in 20270101-2228 20270101-2320 20270102-1311; do
+          for vid in 20270102-1647; do
             id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=video-$vid&per_page=5" --jq '[.artifacts[]|select(.expired|not)][0].id')
             mkdir -p /tmp/$vid && gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id/zip" > /tmp/$vid.zip && unzip -o -q /tmp/$vid.zip -d /tmp/$vid
             cp /tmp/$vid/meta.json cek/$vid-meta.json
