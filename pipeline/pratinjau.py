@@ -64,7 +64,10 @@ def kirim_prompt_gemini(script, nomor, log=print):
     He replies to the message with the picture; the worker saves it as "adegan N" for this regular video."""
     for k, n in enumerate(nomor, 1):
         sc = script["adegan"][n - 1]
-        kepala = (f"📸 Gambar {k}/{len(nomor)} VIDEO BIASA ADEGAN {n}: {sc.get('narasi', '')[:160]}\n\n"
+        alasan = {"kosong": "⚠️ Foto asli tidak ditemukan untuk adegan ini.\n",
+                  "ditolak": "⚠️ Foto asli pertama ditolak cek Gemini; ada foto pengganti, kirim gambar ini kalau penggantinya kurang pas.\n"
+                  }.get(sc.get("_pengganti"), "")
+        kepala = (f"📸 Gambar {k}/{len(nomor)} VIDEO BIASA ADEGAN {n}: {sc.get('narasi', '')[:160]}\n{alasan}\n"
                   f"Ketuk prompt di bawah untuk menyalin, tempel di Gemini, lalu BALAS (reply) pesan ini dengan gambarnya. "
                   f"Bisa juga kirim gambar dengan caption \"biasa {n}\". Setelah semua masuk, tekan ✅ Lanjut render.")
         tg("sendMessage", chat_id=env("TELEGRAM_CHAT_ID"), **teks_prompt(kepala, f"{sc['prompt_gambar'].strip()}\n{GAYA_GEMINI}"))
