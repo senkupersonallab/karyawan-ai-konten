@@ -1,0 +1,62 @@
+name: Pasang video judul layar baru (sementara)
+# SEMENTARA 2 Jan 2027, step 2: the checked re-renders (artifact calon-<vid> of run 53271372199) become video-<vid> (newest
+# artifact = what the bot posts) and go to Telegram with the TikTok caption (no buttons, ✅ was already pressed).
+on:
+  push:
+    branches: [render-ulang-judul]
+    paths: [.github/workflows/render-ulang-judul-kirim.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pasang:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - vid: "20270101-2320"
+            jam: "Minggu 3 Januari jam 06.30"
+          - vid: "20270101-2228"
+            jam: "Minggu 3 Januari jam 17.00"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: calon-${{ matrix.vid }}
+          path: out/baru
+          run-id: "53271372199"
+          github-token: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ matrix.vid }}
+          path: out/baru/
+          retention-days: 7
+      - name: Kirim ke Telegram dengan caption TikTok
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          JAM: ${{ matrix.jam }}
+        run: |
+          python3 - <<'PY'
+          import json, os, requests
+          from pipeline.publish import cap
+          m = json.load(open("out/baru/meta.json"))
+          teks = (f"🎬 Versi baru \"{m['judul']}\" (judul di layar sudah dibetulkan, suara sama).\n"
+                  f"Bot memposting versi ini {os.environ['JAM']} WIB. Untuk TikTok, simpan video ini dan pakai caption:\n\n"
+                  + cap(m, "tiktok"))
+          tok, chat = os.environ["TELEGRAM_BOT_TOKEN"].strip(), os.environ["TELEGRAM_CHAT_ID"].strip()
+          with open("out/baru/video.mp4", "rb") as f:
+              r = requests.post(f"https://api.telegram.org/bot{tok}/sendVideo",
+                                data={"chat_id": chat, "caption": teks[:1024], "supports_streaming": "true",
+                                      "width": 1080, "height": 1920, "duration": int(m.get("durasi", 72))},
+                                files={"video": ("video.mp4", f, "video/mp4")}, timeout=600)
+          print(r.status_code, r.text[:300]); r.raise_for_status()
+          if len(teks) > 1024:
+              requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", data={"chat_id": chat, "text": cap(m, "tiktok")}, timeout=60).raise_for_status()
+          PY
