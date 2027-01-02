@@ -1,0 +1,51 @@
+name: Perbaiki judul dan caption (sementara)
+# SEMENTARA 2 Jan 2027: see tools/perbaiki_meta.py. Runs once on push to branch perbaiki-meta.
+on:
+  push:
+    branches: [perbaiki-meta]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          path: alat
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Unduh video yang sudah disetujui
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for vid in 20270101-2228 20270101-2320; do
+            id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=video-$vid&per_page=5" --jq '[.artifacts[]|select(.expired|not)][0].id')
+            echo "$vid artifact $id"
+            mkdir -p out/fix/$vid
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id/zip" > /tmp/$vid.zip
+            unzip -o -q /tmp/$vid.zip -d out/fix/$vid
+            ls -la out/fix/$vid
+          done
+      - name: Tulis ulang judul dan caption
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: mkdir -p tools && cp alat/tools/perbaiki_meta.py tools/perbaiki_meta_sementara.py && python -m tools.perbaiki_meta_sementara 20270101-2228 20270101-2320
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-20270101-2228
+          path: out/fix/20270101-2228/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-20270101-2320
+          path: out/fix/20270101-2320/
+          retention-days: 7
