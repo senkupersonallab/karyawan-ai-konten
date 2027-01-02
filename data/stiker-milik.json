@@ -250,6 +250,15 @@
      "waktu": "2027-01-02T09:44:54.420Z"
     }
    ]
+  },
+  "listrik": {
+   "nama": "listrik",
+   "gambar": [
+    {
+     "file_id": "AgACAgUAAxkBAAIJiWs4xymPyz5ss_cCD5Mbxvjs6ApoAAJGGGsbGULIVbdiNgJEROzBAQADAgADeQADPQQ",
+     "waktu": "2027-01-02T09:45:15.056Z"
+    }
+   ]
   }
  },
  "grup": {
