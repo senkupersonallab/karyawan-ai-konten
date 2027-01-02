@@ -654,5 +654,13 @@
     "tema": "naskah manual",
     "status": "terposting",
     "rencana": "2027-01-03-sore"
+  },
+  {
+    "id": "20270102-1311",
+    "judul": "Danau Toba Bekas Letusan",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "dulu-sekarang",
+    "rencana": "2027-01-04-pagi"
   }
 ]
