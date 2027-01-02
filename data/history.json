@@ -647,5 +647,11 @@
     "pola_hook": "asal-usul",
     "rencana": "2027-01-03-pagi",
     "jadwal": "2027-01-03T06:30:00+07:00"
+  },
+  {
+    "id": "20270102-0816",
+    "judul": "Bawang Bikin Menangis",
+    "tema": "naskah manual",
+    "status": "menunggu"
   }
 ]
