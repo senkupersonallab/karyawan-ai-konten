@@ -1,0 +1,50 @@
+{
+ "adegan": {
+  "1": {
+   "file_id": "AgACAgUAAxkBAAIIvms3xN9pk-KNEPqMkM7nIFxfNmyAAAKpFmsbtN3AVVaeFs3yNCwSAQADAgADeQADPQQ",
+   "waktu": "2027-01-01T15:23:12.454Z"
+  },
+  "3": {
+   "file_id": "AgACAgUAAxkBAAIIwGs3xPgM4EV25YV6A3wbBk748QABPgACqhZrG7TdwFWIle4vr43QLgEAAwIAA3kAAz0E",
+   "waktu": "2027-01-01T15:23:36.679Z"
+  },
+  "4": {
+   "file_id": "AgACAgUAAxkBAAIIwms3xQ9uuI6giaCGEAuZcKqrNDLzAAKrFmsbtN3AVaXJaaMHjG7zAQADAgADeQADPQQ",
+   "waktu": "2027-01-01T15:24:00.430Z"
+  },
+  "7": {
+   "file_id": "AgACAgUAAxkBAAIIxGs3xSYFRmoOi9j68VeoCdIskCN8AAKsFmsbtN3AVVYnrh4G6EgBAQADAgADeQADPQQ",
+   "waktu": "2027-01-01T15:24:23.398Z"
+  },
+  "8": {
+   "file_id": "AgACAgUAAxkBAAIIyGs3xVN87EEaZAfoadla8npIuY7vAAKuFmsbtN3AVQQWQAx0VpPcAQADAgADeQADPQQ",
+   "waktu": "2027-01-01T15:25:08.032Z"
+  }
+ },
+ "objek": {
+  "1.1": {
+   "file_id": "AgACAgUAAxkBAAIIxms3xT2X2HQB_Xh7yN-r-kOyNgMDAAKtFmsbtN3AVXev9JwPKnykAQADAgADeQADPQQ",
+   "waktu": "2027-01-01T15:24:45.619Z"
+  },
+  "1.2": {
+   "file_id": "AgACAgUAAxkBAAIIyms3xWqVD-VZBzCbypR53oWJP8uNAAKvFmsbtN3AVZXcO6U017ITAQADAgADeQADPQQ",
+   "waktu": "2027-01-01T15:25:31.274Z"
+  },
+  "2.1": {
+   "file_id": "AgACAgUAAxkBAAIIzGs3xYBkOXVltiLxJd7eRbIZ41MvAAKwFmsbtN3AVZIvgzW2ntsJAQADAgADeQADPQQ",
+   "waktu": "2027-01-01T15:25:53.222Z"
+  },
+  "2.2": {
+   "file_id": "AgACAgUAAxkBAAIIzms3xZVjD6EprPlKPz_8HKxjxFrcAAKxFmsbtN3AVRgs7KkbkE78AQADAgADeQADPQQ",
+   "waktu": "2027-01-01T15:26:13.624Z"
+  },
+  "3.1": {
+   "file_id": "AgACAgUAAxkBAAII0Gs3xa55qXX3Y8NqA8QpUCttH4cqAAKyFmsbtN3AVSMO1MswzZp5AQADAgADeQADPQQ",
+   "waktu": "2027-01-01T15:26:39.098Z"
+  },
+  "5.1": {
+   "file_id": "AgACAgUAAxkBAAII0ms3xcA5B5VBoi9GSbHPZQTv2lqfAAKzFmsbtN3AVYNpP15cMzbQAQADAgADeQADPQQ",
+   "waktu": "2027-01-01T15:26:56.718Z"
+  }
+ }
+}

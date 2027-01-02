@@ -1,0 +1,93 @@
+name: Render ulang judul layar (sementara)
+# SEMENTARA 2 Jan 2027: Microsleep (20270101-2228) and Sipadan (20270101-2320) again with the right on-screen title
+# (plan was overwritten when they were rendered). Old voice, music and bumper kept (tools/ganti_latar.py).
+# Step 1 (this file, tahap=calon): render, upload artifact calon-<vid>, push preview frames to branch pratinjau-judul-layar.
+on:
+  push:
+    branches: [render-ulang-judul]
+    paths: [.github/workflows/render-ulang-judul.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - vid: "20270101-2228"
+            lanjut: "53156033645"
+            narasi: "62.9"
+          - vid: "20270101-2320"
+            lanjut: "53163062225"
+            narasi: "68.8"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q -r requirements.txt
+          pip install -q "rembg[cpu]" || pip install -q rembg onnxruntime
+      - uses: actions/cache@v4
+        with:
+          path: ~/.rembg
+          key: rembg-u2net-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pasang alat animasi
+        run: cd motion && npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: bahan
+          path: out/bahan
+          run-id: ${{ matrix.lanjut }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: video-${{ matrix.vid }}
+          path: /tmp/lama
+          run-id: "53266468514"
+          github-token: ${{ github.token }}
+      - name: Render ulang
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          CONTOH: "1"
+          LANJUT: ${{ matrix.lanjut }}
+          BUANG: ""
+          VIDEO_LAMA: /tmp/lama
+          NARASI: ${{ matrix.narasi }}
+          REMOTION_CONCURRENCY: "2"
+        run: |
+          grep -o '"rencana": *"[^"]*"' out/bahan/naskah.json || echo "naskah tanpa kode rencana"
+          cp sementara/foto-${{ matrix.vid }}.json data/foto-adegan.json
+          python -m tools.ganti_latar
+          python3 -c "import json;m=json.load(open('out/ganti/meta.json'));print(m['id'],m.get('judul_youtube'))"
+          ls -la out/ganti
+      - name: Bingkai pratinjau
+        run: |
+          mkdir -p /tmp/pv/${{ matrix.vid }}
+          ffmpeg -loglevel error -i out/ganti/video.mp4 -vf "fps=1/2,scale=300:-2,drawtext=text='%{pts\:hms}':x=8:y=8:fontsize=22:fontcolor=yellow:box=1:boxcolor=black,tile=6x2" -q:v 4 /tmp/pv/${{ matrix.vid }}/f-%02d.jpg
+          cp out/ganti/thumb.jpg out/ganti/fakta.jpg /tmp/pv/${{ matrix.vid }}/ 2>/dev/null || true
+          cd /tmp/pv && git init -q && git checkout -q -b pratinjau-judul-layar-${{ matrix.vid }} && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Pratinjau judul layar ${{ matrix.vid }}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-judul-layar-${{ matrix.vid }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calon-${{ matrix.vid }}
+          path: |
+            out/ganti/video.mp4
+            out/ganti/meta.json
+            out/ganti/thumb.jpg
+            out/ganti/fakta.jpg
+          retention-days: 7
