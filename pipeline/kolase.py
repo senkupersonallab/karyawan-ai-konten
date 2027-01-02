@@ -391,7 +391,8 @@ def cocok_gambar(path, sc, q, jenis, log=print):
                 break
             _CEK["sibuk"].add(model)  # busy or failing: the rest of this run goes straight to the next model
         if isinstance(d, dict) and d.get("cocok") is False:
-            ALASAN["teks"] = str(d.get("terlihat") or d.get("alasan") or "")[:140].rsplit(" ", 1)[0]
+            t = str(d.get("terlihat") or d.get("alasan") or "")
+            ALASAN["teks"] = t if len(t) <= 140 else t[:140].rsplit(" ", 1)[0] + "…"
             log(f"  {jenis} '{q}' ditolak Gemini: {str(d.get('alasan', ''))[:120]}")
             return False
         return True if isinstance(d, dict) else None
