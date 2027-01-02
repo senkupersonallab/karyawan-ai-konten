@@ -659,8 +659,9 @@
     "id": "20270102-1311",
     "judul": "Danau Toba Bekas Letusan",
     "tema": "naskah manual",
-    "status": "menunggu",
+    "status": "terjadwal",
     "pola_hook": "dulu-sekarang",
-    "rencana": "2027-01-04-pagi"
+    "rencana": "2027-01-04-pagi",
+    "jadwal": "2027-01-04T06:30:00+07:00"
   }
 ]
