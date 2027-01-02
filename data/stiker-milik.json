@@ -349,6 +349,15 @@
      "waktu": "2027-01-02T11:10:53.250Z"
     }
    ]
+  },
+  "kipas": {
+   "nama": "kipas",
+   "gambar": [
+    {
+     "file_id": "AgACAgUAAxkBAAIJ4Gs5CQywWfIKXuW4YdD60VTXqi6NAAJaGWsbGULIVZxIINAo0x1tAQADAgADeQADPQQ",
+     "waktu": "2027-01-02T14:26:22.160Z"
+    }
+   ]
   }
  },
  "grup": {
