@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from .common import env, teks_prompt, tg
+from .common import env, teks_prompt, tg, tg_say
 
 BAHAN = Path("out/bahan")  # uploaded as artifact "bahan" by generate.yml
 
@@ -134,13 +134,21 @@ def tahap_satu(script, items, kredit, dest, log=print, gemini=()):
             + (f"• {len(objek_menunggu(items))} objek menunggu gambar Gemini (kotak abu-abu di tata letak): "
                f"{', '.join(kata for _, _, kata, _ in objek_menunggu(items))}. Prompt-nya dikirim sesudah pesan ini.\n"
                if objek_menunggu(items) else "")
-            + (("⚠️ Cek gambar otomatis (Gemini):\n" + "\n".join(f"  - {x}" for x in script["_cek_foto"][:6])
+            + (("⚠️ Cek gambar otomatis (Gemini):\n" + "\n".join(f"  - {x[:110]}" for x in script["_cek_foto"][:6])
                 + "\n  Kalau fotonya kurang pas, kirim gambar Gemini dengan caption \"adegan N\".\n")
                if script.get("_cek_foto") else "")
             + "Setelah itu tekan ✅ Lanjut render.")
+    lebih = ""
+    if len(teks) > 1024:  # Telegram photo captions stop at 1024 characters (2 Jan: the ⚠️ list made it too long)
+        lebih, teks = teks, teks[:980].rsplit("\n", 1)[0] + "\n(lanjutan di pesan berikut)"
     with open(sheet, "rb") as f:
         tg("sendPhoto", chat_id=env("TELEGRAM_CHAT_ID"), caption=teks, reply_markup={"inline_keyboard": kb},
            files={"photo": ("pratinjau.jpg", f, "image/jpeg")})
+    if lebih:
+        try:
+            tg_say(lebih)
+        except Exception as e:  # noqa: BLE001
+            log(f"pesan cek gambar lengkap tidak terkirim: {e}")
     log("pratinjau gambar terkirim ke Telegram")
     kirim_prompt_gemini(script, list(gemini), log)
     kirim_prompt_objek(items, log)

@@ -310,8 +310,10 @@ Answer JSON {{"disebut": "the specific place, landmark, person, vehicle or objec
  "terlihat": "what the picture shows, in Indonesian; name the place/country if it looks recognizable",
  "cocok": true/false, "alasan": "short reason in Indonesian"}}.
 Rules:
-- The picture only has to show the MAIN subject of the sentence (e.g. for "the ash was carried all the way to India",
-  volcanic ash or an eruption is fine; it does not have to show India). It never has to show everything mentioned.
+- The picture only has to show ONE thing the sentence is about: its main subject, or an object or action it mentions
+  or clearly implies (e.g. for "the ash was carried all the way to India", volcanic ash or an eruption is fine; for
+  "the fan only wastes electricity", an electricity meter is fine; for "turn the fan off when you leave", a switch is
+  fine). It never has to show everything mentioned, and the search keyword itself is a fitting subject.
 - When the picture shows a place, it must not contradict the place the sentence is about: a different well-known
   place (e.g. Moraine Lake in Canada for Danau Toba), snowy peaks or pine forests for a tropical Indonesian place,
   foreign signs/architecture/flags, or the wrong era: cocok=false. When the sentence is about a specific place,
