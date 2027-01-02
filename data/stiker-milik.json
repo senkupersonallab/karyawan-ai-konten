@@ -313,6 +313,15 @@
      "waktu": "2027-01-02T11:09:30.203Z"
     }
    ]
+  },
+  "pintu": {
+   "nama": "pintu",
+   "gambar": [
+    {
+     "file_id": "AgACAgUAAxkBAAIJtms42wRXsp1PRBitgYRGF6YHSF_kAAKVGGsbGULIVeL_plT14_kXAQADAgADeQADPQQ",
+     "waktu": "2027-01-02T11:09:58.487Z"
+    }
+   ]
   }
  },
  "grup": {
