@@ -205,6 +205,15 @@
      "waktu": "2027-01-02T06:08:18.573Z"
     }
    ]
+  },
+  "batu": {
+   "nama": "batu",
+   "gambar": [
+    {
+     "file_id": "AgACAgUAAxkBAAIJVms4lGTwBMyN3OaLcsZKV69IoXz-AAJyF2sbGULIVQABu7MvhAXmLwEAAwIAA3kAAz0E",
+     "waktu": "2027-01-02T06:08:38.473Z"
+    }
+   ]
   }
  },
  "grup": {
