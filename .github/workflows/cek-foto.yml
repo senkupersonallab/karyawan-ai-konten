@@ -1,17 +1,31 @@
-name: Cek sumber foto gratis (tanpa posting)
-on: workflow_dispatch
+name: Cek foto adegan (sementara)
+# SEMENTARA 2 Jan 2027: frames of scheduled videos for a photo-vs-sentence check. Commits sheets to branch cek-foto.
+on:
+  push:
+    branches: [cek-foto]
+    paths: [.github/workflows/cek-foto.yml]
+permissions:
+  contents: write
+  actions: read
 jobs:
-  cek:
+  frames:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: |
-          pip install -q requests
-          python tools/cek_foto.py
+      - name: Ambil bingkai
         env:
-          SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
+          mkdir -p cek
+          for vid in 20270101-2228 20270101-2320 20270102-1311; do
+            id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=video-$vid&per_page=5" --jq '[.artifacts[]|select(.expired|not)][0].id')
+            mkdir -p /tmp/$vid && gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id/zip" > /tmp/$vid.zip && unzip -o -q /tmp/$vid.zip -d /tmp/$vid
+            cp /tmp/$vid/meta.json cek/$vid-meta.json
+            ffmpeg -loglevel error -i /tmp/$vid/video.mp4 -vf "fps=1/2,scale=300:-2,drawtext=text='%{pts\:hms}':x=8:y=8:fontsize=22:fontcolor=yellow:box=1:boxcolor=black,tile=6x2" -q:v 4 cek/$vid-%02d.jpg
+          done
+          ls -la cek
+          git config user.name "github-actions[bot]" && git config user.email "41898289+github-actions[bot]@users.noreply.github.com"
+          git add cek && git commit -qm "Bingkai cek foto" && git push -q
