@@ -1,0 +1,48 @@
+name: Contoh cek foto ketat (sementara)
+# SEMENTARA 2 Jan 2027: usulan cek foto; no posting, no Telegram, nothing changes on main.
+on:
+  push:
+    branches: [usul-cek-foto]
+    paths: [.github/workflows/contoh-cek-foto.yml, tools/contoh_cek_foto.py, tools/kasus_cek_foto.json]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt && sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - name: Potong foto dari video
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json, subprocess, os
+          ks = json.load(open("tools/kasus_cek_foto.json"))
+          os.makedirs("/tmp/k", exist_ok=True)
+          for v in sorted({k["vid"] for k in ks}):
+              aid = subprocess.check_output(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts?name=video-{v}&per_page=5",
+                                             "--jq", "[.artifacts[]|select(.expired|not)][0].id"], text=True).strip()
+              subprocess.run(f"gh api repos/$GITHUB_REPOSITORY/actions/artifacts/{aid}/zip > /tmp/{v}.zip && mkdir -p /tmp/{v} && unzip -o -q /tmp/{v}.zip -d /tmp/{v}", shell=True, check=True)
+          for i, k in enumerate(ks):
+              out = f"/tmp/k/{i}.jpg"
+              subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(k["t"]), "-i", f"/tmp/{k['vid']}/video.mp4", "-frames:v", "1",
+                              "-vf", "crop=1000:620:40:330", out], check=True)
+              k["gambar"] = out
+          json.dump(ks, open("/tmp/k/kasus.json", "w"))
+          PY
+      - name: Bandingkan cek lama dan baru
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m tools.contoh_cek_foto /tmp/k/kasus.json
+      - name: Simpan potongan
+        run: |
+          cd /tmp/k && git init -q && git checkout -q -b pratinjau-cek-foto && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Potongan cek foto" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-cek-foto
