@@ -101,7 +101,8 @@ def tahap_satu(script, items, kredit, dest, log=print, gemini=()):
                 shutil.copy(f, BAHAN / f.name)
     bersih = {k: v for k, v in script.items() if not k.startswith("_")}
     (BAHAN / "naskah.json").write_text(json.dumps(bersih, ensure_ascii=False))
-    (BAHAN / "aset.json").write_text(json.dumps({"items": items, "kredit": kredit}, ensure_ascii=False))
+    (BAHAN / "aset.json").write_text(json.dumps({"items": items, "kredit": kredit, "cek": script.get("_cek_foto") or []},
+                                                ensure_ascii=False))
     sheet = lembar(script, items, dest, BAHAN / "_lembar.jpg")
     # ojan 24 Des: also the layout of every scene (where photo, cut-out, tape, label, map and subtitles land), so a
     # label covering the picture shows up before the render. Sent first; if it fails the check goes on without it.
@@ -133,6 +134,9 @@ def tahap_satu(script, items, kredit, dest, log=print, gemini=()):
             + (f"• {len(objek_menunggu(items))} objek menunggu gambar Gemini (kotak abu-abu di tata letak): "
                f"{', '.join(kata for _, _, kata, _ in objek_menunggu(items))}. Prompt-nya dikirim sesudah pesan ini.\n"
                if objek_menunggu(items) else "")
+            + (("⚠️ Cek gambar otomatis (Gemini):\n" + "\n".join(f"  - {x}" for x in script["_cek_foto"][:6])
+                + "\n  Kalau fotonya kurang pas, kirim gambar Gemini dengan caption \"adegan N\".\n")
+               if script.get("_cek_foto") else "")
             + "Setelah itu tekan ✅ Lanjut render.")
     with open(sheet, "rb") as f:
         tg("sendPhoto", chat_id=env("TELEGRAM_CHAT_ID"), caption=teks, reply_markup={"inline_keyboard": kb},
@@ -189,6 +193,7 @@ def tahap_dua(dest, buang, log=print, buang_stiker=()):
     script = json.loads((BAHAN / "naskah.json").read_text())
     a = json.loads((BAHAN / "aset.json").read_text())
     items, kredit = a["items"], a["kredit"]
+    cek_foto = a.get("cek") or []
     for n in buang:
         if 1 <= n <= len(items):
             it = items[n - 1]
@@ -227,6 +232,8 @@ def tahap_dua(dest, buang, log=print, buang_stiker=()):
         log(f"  adegan {i + 1}: gambar kiriman dipakai")
     if milik:
         script["_milik"] = milik
+    if cek_foto:
+        script["_cek_foto"] = cek_foto
     try:
         from .objek_kata import pasang_gemini
 

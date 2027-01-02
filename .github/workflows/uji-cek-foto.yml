@@ -1,0 +1,51 @@
+name: Uji cek foto ketat (sementara)
+# SEMENTARA 2 Jan 2027: runs the picture search of the Danau Toba script with the new checks. No Telegram, no posting.
+on:
+  push:
+    branches: [cek-foto-ketat]
+    paths: [.github/workflows/uji-cek-foto.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+          pip install -q "rembg[cpu]" || pip install -q rembg onnxruntime
+      - uses: actions/cache@v4
+        with:
+          path: ~/.rembg
+          key: rembg-u2net-v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: bahan
+          path: /tmp/bahan
+          run-id: "53252774509"
+          github-token: ${{ github.token }}
+      - name: Cari gambar naskah Toba dengan cek baru
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
+          CONTOH: "1"
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from pipeline import kolase
+          script = json.loads(Path("/tmp/bahan/naskah.json").read_text())
+          dest = Path("/tmp/uji"); dest.mkdir()
+          items, kredit = kolase.build_assets(script, dest, None, max_ai=0, stiker=True)
+          print("==== CEK FOTO:", json.dumps(script.get("_cek_foto"), ensure_ascii=False, indent=1))
+          for i, it in enumerate(items):
+              f = it.get("foto") or {}
+              print(f"adegan {i+1}: foto={f.get('src')} klip={f.get('klip')}")
+          PY

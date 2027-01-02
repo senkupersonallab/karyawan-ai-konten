@@ -759,6 +759,7 @@ def main():
            if script.get("_stiker_milik") else "")
         + (f"⚠️ Gambar adegan {', '.join(map(str, script['_milik_ditolak']))} tidak dipakai: adegan tokoh nyata hanya memakai foto asli.\n"
            if script.get("_milik_ditolak") else "")
+        + (("⚠️ Cek gambar otomatis: " + "; ".join(script["_cek_foto"][:4]) + "\n") if script.get("_cek_foto") else "")
         + (f"🎙️ Suara {cfg.get('_suara_pengganti') or cfg.get('suara_elevenlabs')} ({cfg['_slot_suara']}).\n"
            if cfg.get("_slot_suara") and not cfg.get("_suara_gagal") else "")
         + (f"ℹ️ Suara {cfg.get('suara_elevenlabs')} sedang tidak ada di Classai, video ini memakai suara pria ElevenLabs lain: "
