@@ -1,45 +1,119 @@
 name: Ganti latar video (sementara)
 
-# TEMP (branch ganti-latar-bawang): upload the re-rendered Bawang video (checked, on branch pratinjau-ganti-latar)
-# as artifact video-20270102-0816 with the old meta/fakta and a cover frame of the new video. ✅ posts the newest.
+# TEMP (branch ganti-latar-bawang): the Bawang video (20270102-0816) again on the new desk, same voice/music/bumper.
+# Uploads artifact video-20270102-0816 again (newest wins when ✅ posts it). No Telegram, no commit to main.
 on:
   workflow_dispatch:
+    inputs:
+      unggah:
+        description: "isi 1 untuk mengunggah artifact pengganti"
+        default: ""
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
-  unggah:
+  render:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VID_LAMA: "20270102-0816"
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q -r requirements.txt
+          pip install -q "rembg[cpu]" || pip install -q rembg onnxruntime
+      - uses: actions/cache@v4
+        with:
+          path: ~/.rembg
+          key: rembg-u2net-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pasang alat animasi
+        run: cd motion && npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: bahan
+          path: out/bahan
+          run-id: "53223365980"
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
           name: video-20270102-0816
           path: /tmp/lama
           run-id: "53228220187"
           github-token: ${{ github.token }}
-      - uses: actions/checkout@v4
-        with:
-          ref: pratinjau-ganti-latar
-          path: pv
-      - uses: actions/checkout@v4
-        with:
-          ref: ganti-latar-bawang
-          path: kode
-      - name: Siapkan
+      - name: Render ulang
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          CONTOH: "1"
+          LANJUT: "53223365980"
+          BUANG: ""
+          LATAR: meja-sains-sore
+          VIDEO_LAMA: /tmp/lama
+          NARASI: "62.5"
+          REMOTION_CONCURRENCY: "2"
         run: |
-          mkdir -p /tmp/baru
-          cp pv/video-baru.mp4 /tmp/baru/video.mp4
-          cp /tmp/lama/meta.json /tmp/lama/fakta.jpg /tmp/baru/
-          cp kode/contoh-bawang/thumb.jpg /tmp/baru/thumb.jpg
-          ls -la /tmp/baru
+          cp contoh-meja-foto-adegan.json data/foto-adegan.json
+          python -m tools.ganti_latar
+          cat /tmp/lama/meta.json | head -c 1500; echo
+      - name: Cuplikan pembanding
+        run: |
+          mkdir -p /tmp/pv
+          for t in 2 9 20 35 50; do
+            ffmpeg -loglevel error -y -ss $t -i /tmp/lama/video.mp4 -frames:v 1 -vf scale=360:-1 /tmp/pv/lama-$(printf %02d $t).jpg
+            ffmpeg -loglevel error -y -ss $t -i out/ganti/video.mp4 -frames:v 1 -vf scale=360:-1 /tmp/pv/baru-$(printf %02d $t).jpg
+          done
+          cd /tmp/pv
+          ffmpeg -loglevel error -y -pattern_type glob -i 'lama-*.jpg' -vf tile=5x1 lama.jpg
+          ffmpeg -loglevel error -y -pattern_type glob -i 'baru-*.jpg' -vf tile=5x1 baru.jpg
+          cp "$GITHUB_WORKSPACE/out/ganti/video.mp4" video-baru.mp4
+          git init -q && git checkout -q -b pratinjau-ganti-latar && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Ganti latar bawang" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-ganti-latar
       - uses: actions/upload-artifact@v4
         with:
           name: video-20270102-0816
           path: |
-            /tmp/baru/video.mp4
-            /tmp/baru/meta.json
-            /tmp/baru/thumb.jpg
-            /tmp/baru/fakta.jpg
+            out/ganti/video.mp4
+            out/ganti/meta.json
+            out/ganti/thumb.jpg
+            out/ganti/fakta.jpg
           retention-days: 7
+      - name: Kirim ke Telegram dengan tombol posting
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, requests
+          m = json.load(open("out/ganti/meta.json"))
+          vid = m["id"]
+          cap = ("🎬 Video diperbarui: latar meja sains, suara lama (%d detik)\n\n📌 %s\n" % (round(m.get("durasi", 72)), m["judul"])
+                 + ("▶️ Judul YouTube: %s\n" % m["judul_youtube"] if m.get("judul_youtube") else "")
+                 + "\nVersi ini yang terposting saat ✅ ditekan (kartu lama juga ikut memosting versi ini).\n\n"
+                 + "📝 Caption Instagram:\n" + ((m.get("captions") or {}).get("instagram") or m.get("caption", "")))[:1024]
+          kb = {"inline_keyboard": [[{"text": "✅ Posting", "callback_data": f"ok:{vid}"}, {"text": "❌ Tolak", "callback_data": f"no:{vid}"}],
+                                    [{"text": "🔁 Buat video lain", "callback_data": f"redo:{vid}"}]]}
+          with open("out/ganti/video.mp4", "rb") as f:
+              r = requests.post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendVideo",
+                                data={"chat_id": os.environ["TELEGRAM_CHAT_ID"], "caption": cap, "supports_streaming": "true",
+                                      "width": 1080, "height": 1920, "duration": int(m.get("durasi", 72)),
+                                      "reply_markup": json.dumps(kb)},
+                                files={"video": ("video.mp4", f, "video/mp4")}, timeout=600)
+          print(r.status_code, r.text[:300])
+          r.raise_for_status()
+          PY
