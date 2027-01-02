@@ -169,6 +169,15 @@
      "waktu": "2027-01-02T01:12:34.973Z"
     }
    ]
+  },
+  "peneliti": {
+   "nama": "peneliti",
+   "gambar": [
+    {
+     "file_id": "AgACAgUAAxkBAAIJKGs4TxbrcPvPSpP7MqwS_kxnxdtAAALBFmsbGULIVS6pxgjcxFQzAQADAgADeQADPQQ",
+     "waktu": "2027-01-02T01:12:56.677Z"
+    }
+   ]
   }
  },
  "grup": {
