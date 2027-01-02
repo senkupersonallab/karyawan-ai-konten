@@ -79,6 +79,46 @@ def pilih_gemini(script, cfg):
     return out[:n]
 
 
+PROMPT_PENGGANTI = """Write ONE English image prompt for Gemini (image generation) for this scene of a short Indonesian
+educational video. Narration (Indonesian): "{narasi}". Photo search keyword that found nothing fitting: "{q}".
+The picture must show exactly what the narration is about (the named place, object or action), set in Indonesia
+when the topic is Indonesian, realistic photo, one clear subject, no text. Answer JSON {{"prompt": "..."}}."""
+
+
+def tambah_gemini(script, items, gemini, log=print):
+    """ojan 2 Jan: a scene whose photo was turned down by the Gemini check or found nothing gets a Gemini prompt too,
+    on top of the usual ones (no limit of 5 when real photos are missing). Returns the new full list of scene numbers."""
+    from .common import gemini_json
+
+    milik = script.get("_milik") or {}
+    ditolak = {int(m.group(1)) for x in script.get("_cek_foto") or [] for m in [re.match(r"adegan (\d+):", x)] if m}
+    out = list(gemini)
+    for i, sc in enumerate(script.get("adegan") or []):
+        n = i + 1
+        it = items[i] if i < len(items) else {}
+        tokoh = sc.get("tokoh")
+        if n in out or i in milik or (isinstance(tokoh, dict) and (tokoh.get("nama") or "").strip()) or it.get("kartu"):
+            continue
+        if it.get("foto") and n not in ditolak:
+            continue
+        if not str(sc.get("prompt_gambar") or "").strip():
+            d = None
+            try:
+                d = gemini_json(PROMPT_PENGGANTI.format(narasi=sc.get("narasi", "")[:300],
+                                                        q=sc.get("foto") or sc.get("video") or ""), temperature=0.4, tries=2)
+            except (Exception, SystemExit) as e:  # noqa: BLE001  (env() exits when the key is missing)
+                log(f"  prompt pengganti adegan {n} gagal: {e}")
+            p = str((d or {}).get("prompt") or "").strip() if isinstance(d, dict) else ""
+            sc["prompt_gambar"] = p or (f"A realistic photo that shows: {sc.get('foto') or sc.get('video') or 'the scene'}, "
+                                        "in Indonesia, one clear subject, natural light")
+        sc["_pengganti"] = "kosong" if not it.get("foto") else "ditolak"
+        out.append(n)
+    tambah = [n for n in out if n not in gemini]
+    if tambah:
+        log(f"prompt Gemini tambahan (foto ditolak/tidak ada): adegan {', '.join(map(str, tambah))}")
+    return sorted(out)
+
+
 PEOPLE = {"woman", "women", "girl", "girls", "man", "men", "boy", "model", "models", "sexy", "lingerie", "bikini", "fashion",
           "people", "person", "lady", "female", "male", "beauty", "erotic", "body", "pose", "portrait", "adult", "heels",
           "underwear", "swimsuit", "glamour", "hot", "kiss", "couple"}

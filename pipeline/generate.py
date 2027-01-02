@@ -666,7 +666,12 @@ def main():
             ilustrasi=bool(cfg.get("ilustrasi_tokoh_ai", False)), stiker=bool(cfg.get("stiker_otomatis", True)))
         if script.get("_milik_ditolak"):
             tg_say(f"⚠️ Gambar adegan {', '.join(map(str, script['_milik_ditolak']))} tidak dipakai: adegan tokoh nyata hanya memakai foto asli.")
-        pratinjau.tahap_satu(script, items, kredit, pratinjau.BAHAN, gemini=kolase.pilih_gemini(script, cfg))
+        gemini = kolase.pilih_gemini(script, cfg)
+        try:  # ojan 2 Jan: scenes whose photo was turned down or not found also get a Gemini prompt
+            gemini = kolase.tambah_gemini(script, items, gemini)
+        except Exception as e:  # noqa: BLE001
+            print("prompt Gemini tambahan dilewati:", e)
+        pratinjau.tahap_satu(script, items, kredit, pratinjau.BAHAN, gemini=gemini)
         sys.exit(79)
     if manual and kolase_style and not aset_siap:
         from . import foto_kiriman
