@@ -672,5 +672,13 @@
     "pola_hook": "angka",
     "rencana": "2027-01-05-pagi",
     "jadwal": "2027-01-05T06:30:00+07:00"
+  },
+  {
+    "id": "20270102-1811",
+    "judul": "Sinyal Hilang di Lift",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "pertanyaan-penonton",
+    "rencana": "2027-01-04-sore"
   }
 ]
