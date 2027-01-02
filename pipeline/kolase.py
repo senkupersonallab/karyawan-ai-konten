@@ -310,9 +310,12 @@ Answer JSON {{"disebut": "the specific place, landmark, person, vehicle or objec
  "terlihat": "what the picture shows, in Indonesian; name the place/country if it looks recognizable",
  "cocok": true/false, "alasan": "short reason in Indonesian"}}.
 Rules:
-- The sentence names a specific place, landmark, region, person or event: cocok=true only when the picture plausibly
-  shows THAT one. A different well-known place (e.g. Moraine Lake in Canada for Danau Toba), snowy peaks or pine
-  forests for a tropical Indonesian place, foreign signs/architecture/flags, or the wrong era: cocok=false.
+- The picture only has to show the MAIN subject of the sentence (e.g. for "the ash was carried all the way to India",
+  volcanic ash or an eruption is fine; it does not have to show India). It never has to show everything mentioned.
+- When the picture shows a place, it must not contradict the place the sentence is about: a different well-known
+  place (e.g. Moraine Lake in Canada for Danau Toba), snowy peaks or pine forests for a tropical Indonesian place,
+  foreign signs/architecture/flags, or the wrong era: cocok=false. When the sentence is about a specific place,
+  landmark or person, the picture must plausibly be THAT one.
 - The sentence talks about a kind of thing (a car, a speedometer, a rest area): the picture must show that kind of
   thing as the sentence means it (a car's speedometer, not a motorbike's, when the sentence is about cars).
 - A general sentence (a feeling, a warning, a question): a fitting generic picture is fine.
@@ -320,6 +323,7 @@ Rules:
 - When it looks like a different famous place than the one named, answer false even if unsure."""
 
 ALASAN = {"teks": ""}  # reason of the last rejection, for the ⚠️ list on the Telegram cards
+_CEK = {"mulai": time.time(), "batas": 360, "sibuk": set(), "habis": False}  # time budget of the strict checks per run
 
 
 CEK_STIKER = """This is a cut-out sticker (background removed, shown on grey) meant to show: "{q}".
@@ -374,10 +378,18 @@ def cocok_gambar(path, sc, q, jenis, log=print):
         prompt = CEK_KETAT.format(narasi=sc.get("narasi", "")[:400], label=sc.get("label") or sc.get("judul") or "",
                                   q=q, apa=apa)
         d = None
+        if time.time() - _CEK["mulai"] > _CEK["batas"]:  # Gemini very slow today: stop checking, keep the video on time
+            if not _CEK["habis"]:
+                _CEK["habis"] = True
+                log("  cek gambar Gemini dihentikan: sudah lebih dari 6 menit (Gemini sibuk), sisa gambar tidak dicek")
+            return None
         for model in ("gemini-flash-latest", *_model_cadangan(), "gemini-flash-lite-latest"):
+            if model in _CEK["sibuk"]:
+                continue
             d = gemini_lihat(prompt, path, model=model, ukuran=768)
             if isinstance(d, dict):
                 break
+            _CEK["sibuk"].add(model)  # busy or failing: the rest of this run goes straight to the next model
         if isinstance(d, dict) and d.get("cocok") is False:
             ALASAN["teks"] = str(d.get("terlihat") or d.get("alasan") or "")[:90]
             log(f"  {jenis} '{q}' ditolak Gemini: {str(d.get('alasan', ''))[:120]}")
@@ -473,6 +485,7 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
     key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     used, credits, out, n_ai, n_klip = set(), [], [], 0, 0
     cek_foto = script["_cek_foto"] = []  # pictures Gemini turned down: listed with ⚠️ on the Telegram cards
+    _CEK.update(mulai=time.time(), sibuk=set(), habis=False)
     if objek_kata is None:
         from .common import load_config
 
@@ -705,6 +718,8 @@ def build_assets(script, dest, make_image=None, max_ai=2, ilustrasi=False, max_k
                 item["objekKata"] = lst
         except Exception as e:  # noqa: BLE001
             log(f"objek kata dilewati: {e}")
+    if _CEK["habis"]:
+        cek_foto.append("Gemini sedang sibuk, sebagian gambar tidak sempat dicek: periksa sendiri sebelum ✅")
     return out, list(dict.fromkeys(credits))
 
 

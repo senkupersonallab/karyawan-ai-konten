@@ -1,5 +1,5 @@
 name: Uji cek foto ketat (sementara)
-# SEMENTARA 2 Jan 2027: runs the picture search of the Danau Toba script with the new checks. No Telegram, no posting.
+# SEMENTARA 2 Jan 2027 (uji 2): runs the picture search of the Danau Toba script with the new checks. No Telegram, no posting.
 on:
   push:
     branches: [cek-foto-ketat]
@@ -36,6 +36,7 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
           CONTOH: "1"
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           python3 - <<'PY'
           import json
