@@ -663,5 +663,13 @@
     "pola_hook": "dulu-sekarang",
     "rencana": "2027-01-04-pagi",
     "jadwal": "2027-01-04T06:30:00+07:00"
+  },
+  {
+    "id": "20270102-1647",
+    "judul": "Kapal PLTD Apung",
+    "tema": "naskah manual",
+    "status": "menunggu",
+    "pola_hook": "angka",
+    "rencana": "2027-01-05-pagi"
   }
 ]
