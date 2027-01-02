@@ -241,6 +241,15 @@
      "waktu": "2027-01-02T06:09:42.119Z"
     }
    ]
+  },
+  "kapal": {
+   "nama": "kapal",
+   "gambar": [
+    {
+     "file_id": "AgACAgUAAxkBAAIJh2s4xxTCpAMlG-pa3jxsUJCyOV7MAAJFGGsbGULIVbgFcQXfQMFuAQADAgADeQADPQQ",
+     "waktu": "2027-01-02T09:44:54.420Z"
+    }
+   ]
   }
  },
  "grup": {
