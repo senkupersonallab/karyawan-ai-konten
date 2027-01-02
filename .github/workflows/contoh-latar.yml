@@ -1,25 +1,24 @@
-name: Contoh latar video
+name: Ganti latar video (sementara)
 
-# Trial render (free: edge-tts voice, no Classai) of the kolase style with the background themes + vector stickers. Runs on pushes to the trial
-# branch only, never touches main, Telegram or the topic history (CONTOH=1). Result goes to branch "pratinjau-latar":
-# video.mp4 (theme from contoh-latar/tema.txt, "otomatis" = picked from the topic) and tema-semua.jpg (one frame per theme).
+# TEMP (branch ganti-latar-bawang): the Bawang video (20270102-0816) again on the new desk, same voice/music/bumper.
+# Uploads artifact video-20270102-0816 again (newest wins when ✅ posts it). No Telegram, no commit to main.
 on:
-  push:
-    branches: ["claude/project-thread-x9dh83"]
-    paths: ["contoh-latar/**", ".github/workflows/contoh-latar.yml"]
   workflow_dispatch:
-
-concurrency:
-  group: contoh-latar
-  cancel-in-progress: true
+    inputs:
+      unggah:
+        description: "isi 1 untuk mengunggah artifact pengganti"
+        default: ""
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      VID_LAMA: "20270102-0816"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,43 +39,58 @@ jobs:
           node-version: "22"
       - name: Pasang alat animasi
         run: cd motion && npm ci --no-audit --no-fund
-      - name: Buat video contoh
+      - uses: actions/download-artifact@v4
+        with:
+          name: bahan
+          path: out/bahan
+          run-id: "53223365980"
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: video-20270102-0816
+          path: /tmp/lama
+          run-id: "53228220187"
+          github-token: ${{ github.token }}
+      - name: Render ulang
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-          GAYA_VIDEO: kolase
           CONTOH: "1"
+          LANJUT: "53223365980"
+          BUANG: ""
+          LATAR: meja-tubuh-sore
+          VIDEO_LAMA: /tmp/lama
+          NARASI: "62.5"
           REMOTION_CONCURRENCY: "2"
         run: |
-          rm -f data/foto-adegan.json
-          # trial renders must cost nothing: free edge-tts voice instead of Reza, no paid AI images (Classai)
-          python -c "import json;c=json.load(open('config.json'));c.update(elevenlabs_untuk=[],maks_gambar_ai_kolase=0,ilustrasi_tokoh_ai=False);json.dump(c,open('config.json','w'),ensure_ascii=False,indent=2)"
-          export LATAR="$(cat contoh-latar/tema.txt 2>/dev/null | tr -d '[:space:]')"
-          [ "$LATAR" = "otomatis" ] && export LATAR=""
-          export NASKAH="$(cat contoh-latar/naskah.json)"
-          python -m pipeline.generate
-          echo "VID=$(cat out/latest_id)" >> "$GITHUB_ENV"
-      - name: Satu cuplikan untuk tiap tema
+          cp contoh-meja-foto-adegan.json data/foto-adegan.json
+          python -m tools.ganti_latar
+          cat /tmp/lama/meta.json | head -c 1500; echo
+      - name: Cuplikan pembanding
         run: |
-          cd motion
-          mkdir -p /tmp/tema
-          for t in meja detektif senja malam sepia hijau jurnal bola dapur satwa tubuh laut stadion teknologi; do
-            python -c "import json,sys;p=json.load(open('../out/$VID/props.json'));p['latar']='$t';json.dump(p,open('/tmp/tema/p.json','w'))"
-            npx remotion still src/index.ts Kolase /tmp/tema/$t.png --props=/tmp/tema/p.json --frame=200 --log=error || true
+          mkdir -p /tmp/pv
+          for t in 2 9 20 35 50; do
+            ffmpeg -loglevel error -y -ss $t -i /tmp/lama/video.mp4 -frames:v 1 -vf scale=360:-1 /tmp/pv/lama-$(printf %02d $t).jpg
+            ffmpeg -loglevel error -y -ss $t -i out/ganti/video.mp4 -frames:v 1 -vf scale=360:-1 /tmp/pv/baru-$(printf %02d $t).jpg
           done
-          cd /tmp/tema && ffmpeg -loglevel error -y -pattern_type glob -i '*.png' -vf "scale=360:-1,tile=7x2" -frames:v 1 /tmp/tema-semua.jpg || true
-      - name: Simpan hasil ke cabang pratinjau-latar
-        run: |
-          mkdir -p /tmp/pv && cd /tmp/pv
-          cp "$GITHUB_WORKSPACE/out/$VID/video.mp4" video.mp4
-          cp "$GITHUB_WORKSPACE/out/$VID/meta.json" . || true
-          cp /tmp/tema-semua.jpg . || true
-          mkdir -p tema && cp /tmp/tema/*.png tema/ || true
-          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 video.mp4)
-          ffmpeg -loglevel error -y -i video.mp4 -vf "fps=8/$D,scale=360:-1,tile=8x1" -frames:v 1 sheet.jpg
-          git init -q && git checkout -q -b pratinjau-latar && git add . \
-            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Contoh latar $VID" \
-            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-latar
+          cd /tmp/pv
+          ffmpeg -loglevel error -y -pattern_type glob -i 'lama-*.jpg' -vf tile=5x1 lama.jpg
+          ffmpeg -loglevel error -y -pattern_type glob -i 'baru-*.jpg' -vf tile=5x1 baru.jpg
+          cp "$GITHUB_WORKSPACE/out/ganti/video.mp4" video-baru.mp4
+          git init -q && git checkout -q -b pratinjau-ganti-latar && git add . \
+            && git -c user.name=karyawan-ai -c user.email=karyawan-ai@users.noreply.github.com commit -qm "Ganti latar bawang" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pratinjau-ganti-latar
+      - uses: actions/upload-artifact@v4
+        if: github.event.inputs.unggah == '1'
+        with:
+          name: video-20270102-0816
+          path: |
+            out/ganti/video.mp4
+            out/ganti/meta.json
+            out/ganti/thumb.jpg
+            out/ganti/fakta.jpg
+          retention-days: 7
