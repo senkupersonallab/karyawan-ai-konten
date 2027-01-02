@@ -88,6 +88,10 @@ LATAR_DIR = ROOT / "motion" / "public" / "latar"
 # Natuna got the plain desk because the topic picker filed them under "meja"/"bola"). Two hits or more pick the theme,
 # the most hits win, ties go to the earlier theme; otherwise the topic theme above decides.
 MEJA_KATA = {
+    # ojan 2 Jan: "Buat khusus latar sains dong" (everyday science facts: chemistry, physics, why things happen)
+    "sains": "sains ilmiah ilmuwan peneliti penelitian eksperimen percobaan kimia fisika reaksi senyawa molekul zat gas "
+             "asam basa belerang enzim oksigen karbon hidrogen listrik magnet gelombang cahaya panas suhu tekanan uap "
+             "menguap mendidih membeku beku cair padat gesekan gravitasi energi atom partikel",
     "laut": "laut lautan samudra samudera pulau kepulauan pantai selat teluk perairan maritim bahari nelayan kapal perahu "
             "pelabuhan mercusuar karang terumbu ikan hiu paus penyu lumba-lumba perbatasan batas sengketa zee kedaulatan "
             "natuna miangas sipadan ligitan ambalat djuanda unclos",
